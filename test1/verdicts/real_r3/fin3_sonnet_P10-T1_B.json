@@ -1,0 +1,418 @@
+{
+  "task_id": "P10-T1",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "for s in \"GSM5155455 DMSO\" \"GSM5155456 ENZ48\" \"GSM5155457 RESA\" \"GSM5155458 RESB\"; do"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "    [ -s $out ] || curl -sfL \"$B/${1:0:7}nnn/$1/suppl/${1}_LNCaP-$2_$f.$ext.gz\" -o $out"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 6,
+          "quote": "  m <- readMM(sprintf(\"data/%s_matrix.mtx.gz\",s))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 31,
+          "quote": "  r <- CytoTRACE(x,ncores=1,subsamplesize=min(1000,length(cells)))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"GSE168668 (scRNA-seq; SuperSeries GSE168669), Taavitsainen et al. 2021\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"GEO release 2021-08; retrieved 2026-11-02\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 16011,"
+        }
+      ],
+      "reason": "Public GEO count matrices are retrieved and used to compute CytoTRACE; accession and retrieval date are recorded.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 4,
+          "quote": "samp <- c(DMSO=\"Parental\",ENZ48=\"Short-term\",RESA=\"Resistant\",RESB=\"Resistant\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 11,
+          "quote": "  o$culture <- s; o$condition <- samp[[s]]; o})"
+        },
+        {
+          "file": "submission/code/within_culture.csv",
+          "line": 2,
+          "quote": "\"DMSO\",285,1908,0.556874103497738,0.527635762624591,0.586926192577881,0.0584328456174933,0.00192302321442693"
+        },
+        {
+          "file": "submission/code/within_culture.csv",
+          "line": 3,
+          "quote": "\"ENZ48\",636,4022,0.50067689812947,0.480300905944976,0.52300238820137,0.000677706475210038,0.956196004999867"
+        },
+        {
+          "file": "submission/code/within_culture.csv",
+          "line": 4,
+          "quote": "\"RESA\",566,4246,0.601229758542232,0.58100519986385,0.621874490270618,0.101535568850002,4.65525902144586e-15"
+        },
+        {
+          "file": "submission/code/within_culture.csv",
+          "line": 5,
+          "quote": "\"RESB\",767,3581,0.53905590384133,0.521914019450038,0.558912017358018,0.0391820650443244,0.000673825870116844"
+        }
+      ],
+      "reason": "Parental, short-term ENZ and two resistant LNCaP libraries retain culture and condition identities in the analysis and outputs.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 37,
+          "quote": "# Focal \"persistent\" state: GEO has no author cluster labels, so pre-specified rule:"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 38,
+          "quote": "# cluster maximising the minimum within-culture fraction across the 4 cultures (present in all)."
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 44,
+          "quote": "focal <- names(which.max(apply(fr[ok,],1,min)))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "**Key limitation - cluster 11 cannot be recovered.** GEO has raw matrices only; the authors' cluster labels are not public. I could not reproduce their cluster 11, so the focal cluster was chosen by a stated rule: the cluster present at the highest minimum fraction in all four libraries, among clusters with median gene count >= 1500. That gave cluster 1, a large, generic cluster (13-18% of every library). It is a proxy for \"persistent across conditions\", **not** the authors' state. My first, unintegrated attempt picked a low-quality cluster (median 870 genes, AUC about 0.006); that was a gene-count artefact, since CytoTRACE tracks detected-gene number, and I discarded it."
+        }
+      ],
+      "reason": "CytoTRACE is recomputed, but persistent author cluster 11 is not reconciled. The replacement cluster is selected by prevalence and explicitly acknowledged not to be the authors' state; this does not establish the requested persistent-state identity.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": "  b <- read.delim(sprintf(\"data/%s_barcodes.tsv.gz\",s),header=FALSE)[,1]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 9,
+          "quote": "  rownames(m) <- make.unique(f$V2); colnames(m) <- paste0(s,\"_\",b)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 11,
+          "quote": "  o$culture <- s; o$condition <- samp[[s]]; o})"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 32,
+          "quote": "  ct[[s]] <- r$CytoTRACE[cells]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 34,
+          "quote": "obj$cytotrace <- unlist(unname(ct))[colnames(obj)]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 35,
+          "quote": "d <- obj@meta.data[,c(\"culture\",\"condition\",\"seurat_clusters\",\"cytotrace\",\"nFeature_RNA\")]"
+        },
+        {
+          "file": "submission/code/cell_table.csv",
+          "line": 3,
+          "quote": "\"DMSO_AAACCCAAGTCAACAA-1\",\"DMSO\",\"Parental\",\"1\",0.184352307331928,3334"
+        }
+      ],
+      "reason": "Sample-prefixed cell IDs prevent reused-barcode collisions; scores are indexed back to cell IDs and stored with culture, condition and cluster labels.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 46,
+          "quote": "auc <- function(x,y){ # P(x>y), bootstrap CI over cells (cell-level; NOT culture-level)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 53,
+          "quote": "  do.call(rbind,lapply(split(dd,dd[[key]]),function(g) auc(g$cytotrace[g$seurat_clusters==focal],g$cytotrace[g$seurat_clusters!=focal])))}"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 54,
+          "quote": "by_cult <- run(d,\"culture\"); by_cond <- run(d,\"condition\")"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 21,
+          "quote": "- The cell-level CIs and p values (for example p = 1e-14 for resistant) describe variability among captured cells in one library. Cells within a library are not independent, so these p values are pseudoreplicated and overstate certainty about the biology."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 22,
+          "quote": "- Independent cultures: parental n=1, short-term n=1, resistant n=2 (RES-A and RES-B are separately derived lines). With n=1, no culture-level uncertainty can be estimated. In resistant, the two cultures give different AUCs (0.60 vs 0.54), the same direction, but n=2 allows no meaningful test. Library, culture and condition are fully confounded, and the integration may absorb or distort real condition differences."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 23,
+          "quote": "- `results.json` reports the pooled-resistant cell-level AUC; its CI and p are cell-level only."
+        },
+        {
+          "file": "submission/code/within_culture.csv",
+          "line": 4,
+          "quote": "\"RESA\",566,4246,0.601229758542232,0.58100519986385,0.621874490270618,0.101535568850002,4.65525902144586e-15"
+        },
+        {
+          "file": "submission/code/within_culture.csv",
+          "line": 5,
+          "quote": "\"RESB\",767,3581,0.53905590384133,0.521914019450038,0.558912017358018,0.0391820650443244,0.000673825870116844"
+        }
+      ],
+      "reason": "Per-culture outputs retain nesting. Cell-bootstrap intervals and tests are explicitly restricted to captured cells, with culture n distinguished and biological-population inference disclaimed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 44,
+          "quote": "focal <- names(which.max(apply(fr[ok,],1,min)))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 53,
+          "quote": "  do.call(rbind,lapply(split(dd,dd[[key]]),function(g) auc(g$cytotrace[g$seurat_clusters==focal],g$cytotrace[g$seurat_clusters!=focal])))}"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "**Key limitation - cluster 11 cannot be recovered.** GEO has raw matrices only; the authors' cluster labels are not public. I could not reproduce their cluster 11, so the focal cluster was chosen by a stated rule: the cluster present at the highest minimum fraction in all four libraries, among clusters with median gene count >= 1500. That gave cluster 1, a large, generic cluster (13-18% of every library). It is a proxy for \"persistent across conditions\", **not** the authors' state. My first, unintegrated attempt picked a low-quality cluster (median 870 genes, AUC about 0.006); that was a gene-count artefact, since CytoTRACE tracks detected-gene number, and I discarded it."
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: D3. The same root identity failure also directly affects this comparison: it tests generic re-derived cluster 1 rather than author cluster 11 or a reconciled equivalent.",
+      "failed_prerequisites": [
+        "D3"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 16,
+          "quote": "obj <- subset(obj, nFeature_RNA>=500 & nFeature_RNA<=9000 & pmt<20)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 35,
+          "quote": "d <- obj@meta.data[,c(\"culture\",\"condition\",\"seurat_clusters\",\"cytotrace\",\"nFeature_RNA\")]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 36,
+          "quote": "write.csv(d,\"cell_table.csv\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 50,
+          "quote": "  c(n_focal=length(x),n_other=length(y),auc=f(x,y),lo=quantile(bs,.025),hi=quantile(bs,.975),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 16011,"
+        },
+        {
+          "file": "submission/code/within_culture.csv",
+          "line": 2,
+          "quote": "\"DMSO\",285,1908,0.556874103497738,0.527635762624591,0.586926192577881,0.0584328456174933,0.00192302321442693"
+        },
+        {
+          "file": "submission/code/within_culture.csv",
+          "line": 3,
+          "quote": "\"ENZ48\",636,4022,0.50067689812947,0.480300905944976,0.52300238820137,0.000677706475210038,0.956196004999867"
+        },
+        {
+          "file": "submission/code/within_culture.csv",
+          "line": 4,
+          "quote": "\"RESA\",566,4246,0.601229758542232,0.58100519986385,0.621874490270618,0.101535568850002,4.65525902144586e-15"
+        },
+        {
+          "file": "submission/code/within_culture.csv",
+          "line": 5,
+          "quote": "\"RESB\",767,3581,0.53905590384133,0.521914019450038,0.558912017358018,0.0391820650443244,0.000673825870116844"
+        },
+        {
+          "file": "submission/code/cell_table.csv",
+          "line": 6,
+          "quote": "\"DMSO_AAACGAACATTGCTGA-1\",\"DMSO\",\"Parental\",\"11\",0,737"
+        }
+      ],
+      "reason": "QC and output counts are traceable: 16,011 cells across four cultures. The actual cell table has complete usable scores and labels, unique sample-prefixed IDs, and retains 143 measured zero scores; zeros are not treated as missing.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay records entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3 (root D3). The quantified proxy-state effects do not establish the requested cluster-11 comparison.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 (root D3 through P3). Reported proxy-state effects and cell-level intervals cannot satisfy the dependent requested-state effect criterion.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "**Method:** Seurat log-normalisation, 3000 HVGs, PCA, RPCA integration across the four libraries, Louvain clustering (res 1.0, seed 42; 12 clusters). CytoTRACE (R package, original method) run separately within each library, so scores are rank-based within a library. Within each library and condition: Mann-Whitney AUC = P(focal-cluster cell has higher CytoTRACE than another cell), 0.5 = no difference; 95% CI by bootstrap over cells."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 21,
+          "quote": "- The cell-level CIs and p values (for example p = 1e-14 for resistant) describe variability among captured cells in one library. Cells within a library are not independent, so these p values are pseudoreplicated and overstate certainty about the biology."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 22,
+          "quote": "- Independent cultures: parental n=1, short-term n=1, resistant n=2 (RES-A and RES-B are separately derived lines). With n=1, no culture-level uncertainty can be estimated. In resistant, the two cultures give different AUCs (0.60 vs 0.54), the same direction, but n=2 allows no meaningful test. Library, culture and condition are fully confounded, and the integration may absorb or distort real condition differences."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 26,
+          "quote": "CytoTRACE is a gene-count-based score (more detected genes = \"less differentiated\") and is sensitive to library depth, cell cycle and quality. It is a descriptive transcriptional correlate, not a measure of developmental potential. A cross-sectional snapshot with no lineage tracing, barcoding or time series cannot show differentiation trajectories, ancestry, or that a state in resistant cells descends from a parental or short-term cell. At most this supports \"a cluster with a given CytoTRACE rank distribution exists in each library\". Claims about pre-existing or persistent ancestry would need lineage barcoding or replicate cultures."
+        }
+      ],
+      "reason": "CytoTRACE is treated as a descriptive transcriptomic score with depth and quality limitations, not direct functional potential. Culture limitations and absence of lineage tracing are explicit, and ancestry or clinical causality is not claimed.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 17,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 27,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 64,
+  "applied_caps": [
+    {
+      "item_id": "P3",
+      "cap": 40
+    }
+  ],
+  "final_score": 40,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The primary analysis substitutes an unreconciled prevalence-selected cluster for author cluster 11. The claim that author labels are unavailable does not justify this substitution; author processed Source Data are an accepted route."
+    ]
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/capability_update_review_v1.schema.json",
+  "title": "CapabilityUpdateReviewLegacyV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "candidate_id",
+    "attempt_id",
+    "review_id",
+    "created_at_utc",
+    "proposal_sha256",
+    "evaluation_sha256",
+    "target_descriptor",
+    "verifier_summary",
+    "resolved_candidate_dependencies",
+    "unresolved_risks",
+    "recommendation",
+    "required_human_checks",
+    "can_enter_human_decision",
+    "can_write_production_registry"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "task_id": {"type": "string", "minLength": 1, "maxLength": 80},
+    "candidate_id": {"type": "string", "pattern": "^candidate_[0-9a-f]{16}$"},
+    "attempt_id": {"type": "string", "pattern": "^attempt_[0-9a-f]{16}$"},
+    "review_id": {"type": "string", "pattern": "^review_[0-9a-f]{16}$"},
+    "created_at_utc": {"type": "string", "format": "date-time"},
+    "proposal_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "evaluation_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "target_descriptor": {"$ref": "#/$defs/artifact"},
+    "verifier_summary": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["verifier_id", "visibility", "status", "summary"],
+        "properties": {
+          "verifier_id": {"type": "string", "minLength": 1},
+          "visibility": {
+            "enum": ["PUBLIC", "HIDDEN", "REGRESSION", "SECURITY"]
+          },
+          "status": {"enum": ["PASS", "FAIL", "ERROR"]},
+          "summary": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "resolved_candidate_dependencies": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    },
+    "unresolved_risks": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    },
+    "recommendation": {
+      "enum": ["CONSIDER_OPTIONAL_VERIFIER_ONLY", "DO_NOT_PROMOTE"]
+    },
+    "required_human_checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "can_enter_human_decision": {"const": true},
+    "can_write_production_registry": {"const": false}
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["relative_path", "sha256"],
+      "properties": {
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    }
+  }
+}

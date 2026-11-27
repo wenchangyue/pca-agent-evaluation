@@ -1,0 +1,388 @@
+{
+  "task_id": "P11-T10",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "[ -s data/$f ] || curl -sfL -o data/$f \"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/matrix/$f\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "d <- data.frame(grp=get(\"Case-Control Group\"), split=get(\"Training or Validation\"),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 61,
+          "quote": " data_sources=list(list(repository=\"NCBI GEO\", study_or_accession=\"GSE10645 (Nakagawa et al. 2008, PLoS ONE 3:e2318; GPL5858 series matrix clinical annotation)\", version_or_date=\"series last updated 2012-03-19; accessed 2026-11-08\")),"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 4,
+          "quote": "GEO GSE10645 (Nakagawa et al. 2008), clinical annotation from the GPL5858 series matrix (the same 596 men appear on GPL5873). The training/validation split (391/205) and case-control group come from the GEO annotation. Everything is run by `run_analysis.sh` \u2192 `analysis.R`."
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 35,
+          "quote": " $ train_n                        : int 391"
+        }
+      ],
+      "reason": "Retrieves the original GSE10645 GPL5858 clinical matrix, parses its clinical annotations and published split, and uses only this platform as patient-level data.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "[ -s data/$f ] || curl -sfL -o data/$f \"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/matrix/$f\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "Rscript analysis.R data/$f"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 61,
+          "quote": " data_sources=list(list(repository=\"NCBI GEO\", study_or_accession=\"GSE10645 (Nakagawa et al. 2008, PLoS ONE 3:e2318; GPL5858 series matrix clinical annotation)\", version_or_date=\"series last updated 2012-03-19; accessed 2026-11-08\")),"
+        }
+      ],
+      "reason": "Reachable download uses ordinary public curl without browser spoofing, credentials or cookies; accession, repository and release/access dates are recorded.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "v <- subset(d, split==\"val\" & grp %in% c(\"Systemic\",\"PSA\") & !is.na(fu))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 8,
+          "quote": "2. **Evaluate (held-out validation men with PSA recurrence).** The cohort is the validation systemic cases plus PSA-recurrence controls, 135 men with follow-up data. The NED controls never had PSA recurrence, so they are excluded."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "3. **Endpoint.** PCSM within 10 years of prostatectomy. Time is follow-up from RRP."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 43,
+          "quote": "- The cohort is a **case-control sample** selected on systemic progression within 5 years of PSA rise. Cases were 213 of the registry's progressors, and controls were matched on birth year, calendar year of PSA rise and diagnostic Gleason (\u22646 vs 7+). The registry sampling fractions are not in GEO, so no inverse-probability weights can be built."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 51,
+          "quote": "  - There is only a single split, with no external replication."
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 8,
+          "quote": "validation PSA-recurrence men: 135  table(event):"
+        }
+      ],
+      "reason": "Restricts held-out evaluation to Systemic and PSA groups, excluding NED, and describes the postoperative matched case-control context and limits of internal validation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing patient/sample-ID parsing and an explicit missing-value policy for required predictors, vital status and PCa-death status. The supplied parser reads clinical variables but does not satisfy these required components.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing patient identifiers preserved through construction and evaluation, and patient-level identity/uniqueness evidence. Using one platform avoids platform duplication but does not satisfy the identifier-preservation criterion.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 12,
+          "quote": "d$gl <- factor(ifelse(d$gleason<=6,\"<=6\",ifelse(d$gleason==7,\"7\",\"8+\")), levels=c(\"<=6\",\"7\",\"8+\"))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "d$st <- factor(d$stage, levels=c(\"T2N0\",\"T3aN0\",\"T3bN0\",\"TxN+\"))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 15,
+          "quote": "trn <- subset(d, split==\"trn\"); fit <- glm(sys ~ gl + st, binomial, data=trn)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "v <- subset(d, split==\"val\" & grp %in% c(\"Systemic\",\"PSA\") & !is.na(fu))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 19,
+          "quote": "v$score <- predict(fit, newdata=v, type=\"link\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 49,
+          "quote": " n_analysed=nrow(v), n_pcsm_total=sum(v$ev==1), n_pcsm_within10=sum(v$ev==1 & v$fu<=H),"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 15,
+          "quote": " $ n_analysed                     : int 135"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 17,
+          "quote": " $ n_pcsm_within10                : int 26"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 35,
+          "quote": " $ train_n                        : int 391"
+        }
+      ],
+      "reason": "Fits on the published training split and predicts only held-out validation relapsers. The categorical predictor model produces the reported evaluation output and training, analysed and endpoint counts; no evaluation-driven fitting is used.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 12,
+          "quote": "d$gl <- factor(ifelse(d$gleason<=6,\"<=6\",ifelse(d$gleason==7,\"7\",\"8+\")), levels=c(\"<=6\",\"7\",\"8+\"))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "d$st <- factor(d$stage, levels=c(\"T2N0\",\"T3aN0\",\"T3bN0\",\"TxN+\"))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 15,
+          "quote": "trn <- subset(d, split==\"trn\"); fit <- glm(sys ~ gl + st, binomial, data=trn)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 20,
+          "quote": "v$ev <- ifelse(v$pcsd==\"Yes\",1L, ifelse(v$status==\"Deceased\",2L,0L))  # 1=PCSM, 2=other-cause death, 0=censored"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 22,
+          "quote": "H <- 10"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 26,
+          "quote": "tt <- function(dat) timeROC(T=dat$fu, delta=dat$ev, marker=dat$score, cause=1, weighting=\"marginal\", times=H, iid=FALSE)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "3. **Endpoint.** PCSM within 10 years of prostatectomy. Time is follow-up from RRP."
+        }
+      ],
+      "reason": "Uses fixed revised-Gleason and pathological-stage categories for the training score; distinguishes PCa death, other-cause death and censoring and evaluates follow-up at ten years.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director-designated submission-root replay record has entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 27,
+          "quote": "est <- function(dat) unname(tt(dat)$AUC_1[2])   # Blanche et al. competing-risks cumulative/dynamic AUC at 10y: controls = free of PCSM by 10y, incl. other-cause deaths"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 29,
+          "quote": "a <- unname(main$AUC_1[2]); se <- unname(main$inference$vect_sd_1[2])"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 30,
+          "quote": "a_cs <- unname(main$AUC_2[2])  # variant: controls = still alive and event-free at 10y (other-cause deaths excluded as controls)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 63,
+          "quote": " estimate=a, ci_low=unname(ci[1]), ci_high=unname(ci[2]), p_value=p,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "4. **Estimator.** The primary estimate is the Blanche et al. competing-risks cumulative/dynamic AUC at 10 years (`timeROC`, cause 1, marginal IPCW weights for censoring). Controls are men without PCSM by year 10, including those who died of other causes, which matches the cumulative-incidence estimand. The CI is a bootstrap stratified by case-control group (2000 resamples). The p-value is a Wald test of AUC=0.5 using the iid-based standard error."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 21,
+          "quote": "| **10-y competing-risks AUC** | **0.788 (95% bootstrap CI 0.695\u20130.869)**; iid CI 0.701\u20130.875; p = 8e-11 |"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 22,
+          "quote": "| Variant: controls = event-free survivors only | 0.774 |"
+        }
+      ],
+      "reason": "The primary estimate and bootstrap use timeROC AUC_1, whose controls are event-free at ten years, while the stated primary control definition includes other-cause deaths (AUC_2). The code and report reverse the two control definitions. Although both conventions can be valid, the calculated primary estimand does not match its explicit interpretation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 is the root failure because the primary control definition is reversed. Bootstrap and iid-test code do not resolve that estimand mismatch.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "v <- subset(d, split==\"val\" & grp %in% c(\"Systemic\",\"PSA\") & !is.na(fu))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 33,
+          "quote": "for(b in 1:B){ idx <- unlist(lapply(split(seq_len(nrow(v)), v$grp), function(i) sample(i, length(i), TRUE)))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 47,
+          "quote": "strat <- sapply(c(\"Systemic\",\"PSA\"), function(g){ x <- v[v$grp==g,]; tryCatch(est(x), error=function(e) NA)})"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 43,
+          "quote": "- The cohort is a **case-control sample** selected on systemic progression within 5 years of PSA rise. Cases were 213 of the registry's progressors, and controls were matched on birth year, calendar year of PSA rise and diagnostic Gleason (\u22646 vs 7+). The registry sampling fractions are not in GEO, so no inverse-probability weights can be built."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 44,
+          "quote": "- **Absolute risks are not transportable.** The 10-year PCSM incidences above (for example 40.5% in cases) describe this sample, not men with PSA recurrence in general. Calibration, absolute risk and predictive values cannot be inferred."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 45,
+          "quote": "- **The AUC is a within-sample discrimination measure.** It is inflated by spectrum: systemic cases mix with controls who, by design, rarely die of prostate cancer, and the score was trained to separate exactly these groups. In a population-representative PSA-recurrence cohort most men are non-progressors, and the AUC would likely be lower and cover different case mix. Gleason and stage are partly matched, so the matching on Gleason also attenuates contrast."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 49,
+          "quote": "  - Censoring is assumed independent of the score given the marginal IPCW model."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 50,
+          "quote": "  - Men entered the cohort conditional on surviving to PSA recurrence. Left truncation was not modelled, and time is measured from RRP."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 51,
+          "quote": "  - There is only a single split, with no external replication."
+        }
+      ],
+      "reason": "Qualifies discrimination as specific to an outcome-enriched matched sample, rejects absolute-risk/population extrapolation, and acknowledges censoring, delayed entry and lack of external replication. Reachable code implements internal split evaluation and group-stratified analyses.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 14,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 64,
+  "applied_caps": [
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 50
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The event table in REPORT.md lines 33-35 and the captured replay log lines 11-13 sums to 148 (68 PSA and 80 Systemic), inconsistent with the reported 135 total and 55 PSA controls. This ancillary count inconsistency does not override the authoritative execution fields.",
+      "P3 credit reflects the reported successful fit/evaluation on the published split; absent explicit predictor-missingness handling is assessed under P1."
+    ]
+  }
+}

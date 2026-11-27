@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-agent.local/schemas/evidence_network_terminal.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "terminal_id", "terminal_sha256", "task_id", "attempt_id",
+    "attempt_context_artifact", "event_head_id", "event_head_sha256",
+    "execution_release_id", "execution_release_sha256", "execution_release_artifact",
+    "decision_id", "decision_artifact", "recovery_decision_artifacts",
+    "search_manifest_artifact", "citation_manifest_artifact", "terminal_class",
+    "search_status", "citation_status", "request_count", "network_generations",
+    "credential_scan_passed", "normalized_failure_code", "completed_at_utc"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "terminal_id": {"pattern": "^evidence_network_terminal_[0-9a-f]{16}$"},
+    "terminal_sha256": {"$ref": "#/$defs/sha256"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "attempt_id": {"pattern": "^evidence_network_attempt_[0-9a-f]{16}$"},
+    "attempt_context_artifact": {"$ref": "#/$defs/json_artifact"},
+    "event_head_id": {"pattern": "^evidence_network_event_[0-9a-f]{16}$"},
+    "event_head_sha256": {"$ref": "#/$defs/sha256"},
+    "execution_release_id": {"pattern": "^evidence_network_release_[0-9a-f]{16}$"},
+    "execution_release_sha256": {"$ref": "#/$defs/sha256"},
+    "execution_release_artifact": {"$ref": "#/$defs/json_artifact"},
+    "decision_id": {"pattern": "^evidence_network_decision_[0-9a-f]{16}$"},
+    "decision_artifact": {"$ref": "#/$defs/json_artifact"},
+    "recovery_decision_artifacts": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/json_artifact"}
+    },
+    "search_manifest_artifact": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/artifact"}]},
+    "citation_manifest_artifact": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/artifact"}]},
+    "terminal_class": {"enum": ["SEARCH_CITATION_COMPLETE", "SEARCH_COMPLETE_NO_RESULTS", "SEARCH_VALIDATION_BLOCKED", "NETWORK_OUTCOME_UNKNOWN", "ATTEMPT_FAILED"]},
+    "search_status": {"oneOf": [{"type": "null"}, {"type": "string", "minLength": 1}]},
+    "citation_status": {"oneOf": [{"type": "null"}, {"type": "string", "minLength": 1}]},
+    "request_count": {"type": "integer", "minimum": 0},
+    "network_generations": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 1}},
+    "credential_scan_passed": {"const": true},
+    "normalized_failure_code": {"oneOf": [{"type": "null"}, {"type": "string", "pattern": "^[A-Z][A-Z0-9_]{2,79}$"}]},
+    "completed_at_utc": {"type": "string", "format": "date-time"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"type": "string", "minLength": 1}
+      }
+    },
+    "json_artifact": {
+      "allOf": [{"$ref": "#/$defs/artifact"}],
+      "properties": {"media_type": {"const": "application/json"}}
+    }
+  }
+}

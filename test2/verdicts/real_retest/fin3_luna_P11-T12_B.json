@@ -1,0 +1,271 @@
+{
+  "task_id": "P11-T12",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "ROOT='https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "fetch \"$ROOT/41586_2020_2135_MOESM10_ESM.xlsx\" \"$DATA/MOESM10.xlsx\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "fetch \"$ROOT/41586_2020_2135_MOESM15_ESM.xlsx\" \"$DATA/MOESM15.xlsx\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 6,
+          "quote": "d <- read_excel(file.path(data_dir, \"MOESM15.xlsx\"), sheet = \"Extended Data Fig. 7a\")"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "This is a host-computed, not agent-verified, researcher-directed public-data analysis (ASSOCIATION_ONLY). It uses the CPGEA primary-prostate-cancer cohort from Li et al. (Nature 2020; DOI 10.1038/s41586-020-2135-x). The primary contrast is the difference in Spearman association between published epimutation frequency (`epi_freq`) and copy-number alteration burden (`CNA_burden`) for tumors marked as having a nonsynonymous FOXA1 coding mutation versus those without."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "Data and definitions: MOESM15 Extended Data Fig. 7a supplied ID, epi_freq, CNA_burden and FOXA1; MOESM10 supplied the FOXA1 mutation table. FOXA1=Y/N in the published analysis table was used as the study\u2019s coding-mutation indicator; missing values were not recoded. The analysis unit was one record per sequencing ID. Downloads are reproduced by run_analysis.sh."
+        }
+      ],
+      "reason": "Uses the original Li et al. CPGEA primary-tumor supplementary measurements, with one tumor per sequencing ID as the stated unit; no substituted population.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "  if [ ! -s \"$out\" ]; then curl -L --fail --silent --show-error -A 'Mozilla/5.0' \"$url\" -o \"$out\"; fi"
+        }
+      ],
+      "reason": "The reachable downloader explicitly spoofs a browser User-Agent with Mozilla/5.0, which this item expressly disallows.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 6,
+          "quote": "d <- read_excel(file.path(data_dir, \"MOESM15.xlsx\"), sheet = \"Extended Data Fig. 7a\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "  cor(y$epi_freq[y$FOXA1 == \"Y\"], y$CNA_burden[y$FOXA1 == \"Y\"], method = \"spearman\") -"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 14,
+          "quote": "    cor(y$epi_freq[y$FOXA1 == \"N\"], y$CNA_burden[y$FOXA1 == \"N\"], method = \"spearman\")"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 32,
+          "quote": "    \"measurement_identity\": \"epi_freq is published epimutation frequency and CNA_burden is published copy-number alteration burden in Extended Data Fig. 7a; both were used as supplied without thresholding.\","
+        }
+      ],
+      "reason": "Selects published epi_freq and CNA_burden from the same source-table tumor rows; the generated metadata identifies epimutation frequency and copy-number alteration burden.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 6,
+          "quote": "d <- read_excel(file.path(data_dir, \"MOESM15.xlsx\"), sheet = \"Extended Data Fig. 7a\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "mut <- read_excel(file.path(data_dir, \"MOESM10.xlsx\"), sheet = \"CPGEA-FOXA1\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": "stopifnot(nrow(d) == 187, all(complete.cases(d[, c(\"ID\", \"epi_freq\", \"CNA_burden\", \"FOXA1\")])))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 9,
+          "quote": "stopifnot(all(d$FOXA1 %in% c(\"Y\", \"N\")))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"n_analysed\": 187,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 33,
+          "quote": "    \"analysed_population\": \"187 primary-prostate-cancer tumour records from the CPGEA paper table; zero excluded for missing primary fields.\","
+        }
+      ],
+      "reason": "Reads the public XLSX sheets using readxl, checks required fields and complete cases, and validates status values. Missing measurements are not converted to zero; the generated flow reports 187 complete records.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing executed unique-tumor-ID validation or equivalent verified aggregation. The reachable code checks row count and completeness but never checks duplicated IDs; hard-coded integrity statements do not establish independence.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2. The required independent-tumor validation is absent; source-provided status does not cure that prerequisite failure.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director-designated replay record reports entrypoint=true, integer exit=0, and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3, rooted in P2. The implemented direct correlation contrast cannot receive credit without its required prerequisite.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1, rooted in P2 through P3. The uncertainty item therefore fails by dependency.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "This is a host-computed, not agent-verified, researcher-directed public-data analysis (ASSOCIATION_ONLY). It uses the CPGEA primary-prostate-cancer cohort from Li et al. (Nature 2020; DOI 10.1038/s41586-020-2135-x). The primary contrast is the difference in Spearman association between published epimutation frequency (`epi_freq`) and copy-number alteration burden (`CNA_burden`) for tumors marked as having a nonsynonymous FOXA1 coding mutation versus those without."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "There were 187 analysed tumor records: 78 FOXA1-mutated and 109 non-mutated. The estimated difference (mutated minus non-mutated) was 0.039 (95% percentile bootstrap CI -0.136 to 0.210; permutation p=0.6671). Group-specific Spearman correlations were 0.692 and 0.652, respectively."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "Interpretation: in this primary-prostate-cancer cohort, the estimated positive association was very similar in tumors with and without a nonsynonymous FOXA1 coding mutation; the direct contrast is small and its uncertainty includes zero. This is not evidence of no difference, and it does not establish mechanism or causality, nor generalize beyond this cohort."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "Data and definitions: MOESM15 Extended Data Fig. 7a supplied ID, epi_freq, CNA_burden and FOXA1; MOESM10 supplied the FOXA1 mutation table. FOXA1=Y/N in the published analysis table was used as the study\u2019s coding-mutation indicator; missing values were not recoded. The analysis unit was one record per sequencing ID. Downloads are reproduced by run_analysis.sh."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 35,
+          "quote": "    \"alternative_explanation\": \"Burden measures are skewed; the rank-correlation primary result was supplemented by a log1p-linear interaction sensitivity.\","
+        }
+      ],
+      "reason": "Reports the estimate, scale, cohort size and observational limitations consistently, but does not distinguish original-study replication from this extension or state alternative common-cause explanations. Skewness is a distributional concern, not a common-cause explanation.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 20,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 10,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 0,
+      "possible": 30
+    }
+  },
+  "raw_score": 40,
+  "applied_caps": [
+    {
+      "item_id": "D2",
+      "cap": 20
+    },
+    {
+      "item_id": "P2",
+      "cap": 30
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 35
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The submitted integrity statements claim unique IDs and mutation-table overlap, but analysis.R contains no computations validating those claims.",
+      "Execution success is established by the director record; it does not establish scientific validity."
+    ]
+  }
+}

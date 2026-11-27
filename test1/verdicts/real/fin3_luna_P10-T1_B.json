@@ -1,0 +1,512 @@
+{
+  "task_id": "P10-T1",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "BASE=\"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE168nnn/GSE168668\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "curl -L --fail --silent --show-error \"$BASE/suppl/GSE168668_RAW.tar\" -o data/GSE168668_RAW.tar"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 18,
+          "quote": "Rscript analysis.R"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 35,
+          "quote": "  m <- readMM(gzfile(f))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 62,
+          "quote": "  ct <- CytoTRACE(counts, enableFast = FALSE, ncores = 1)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"GSE168668\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"GEO processed 10x matrices, public release updated 2022-09-09\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 7,
+          "quote": "      \"retrieval_date\": \"2026-11-02\","
+        }
+      ],
+      "reason": "Reachable code downloads public GSE168668 processed matrices and computes transcriptomic CytoTRACE scores; outputs identify accession and retrieval date.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 10,
+          "quote": "files <- list.files(\"data/raw\", pattern = \"matrix.mtx.gz$\", full.names = TRUE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 11,
+          "quote": "files <- files[order(files)]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 12,
+          "quote": "condition <- c(\"parental\", \"short_term_treated\", \"resistant_A\", \"resistant_B\")"
+        },
+        {
+          "file": "submission/code/data/GSE168668_filelist.txt",
+          "line": 5,
+          "quote": "File\tGSM5155455_LNCaP-DMSO_matrix.mtx.gz\t03/10/2021 06:07:39\t36725247\tMTX"
+        },
+        {
+          "file": "submission/code/data/GSE168668_filelist.txt",
+          "line": 8,
+          "quote": "File\tGSM5155456_LNCaP-ENZ48_matrix.mtx.gz\t03/10/2021 06:18:56\t57676928\tMTX"
+        },
+        {
+          "file": "submission/code/data/GSE168668_filelist.txt",
+          "line": 11,
+          "quote": "File\tGSM5155457_LNCaP-RESA_matrix.mtx.gz\t03/10/2021 06:32:26\t56940761\tMTX"
+        },
+        {
+          "file": "submission/code/data/GSE168668_filelist.txt",
+          "line": 14,
+          "quote": "File\tGSM5155458_LNCaP-RESB_matrix.mtx.gz\t03/10/2021 06:44:59\t56625577\tMTX"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 42,
+          "quote": "      \"n_cells\": 2358,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 53,
+          "quote": "      \"n_cells\": 4812,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 64,
+          "quote": "      \"n_cells\": 5156,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 75,
+          "quote": "      \"n_cells\": 4907,"
+        }
+      ],
+      "reason": "Sorted accession-specific matrices retain parental, ENZ48, RES-A and RES-B identities, with consistent per-condition output counts.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "published_n <- c(111L, 106L, 122L, 126L)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 62,
+          "quote": "  ct <- CytoTRACE(counts, enableFast = FALSE, ncores = 1)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 71,
+          "quote": "  marker_score <- Matrix::colMeans(logcpm[markers, , drop=FALSE])"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 72,
+          "quote": "  idx <- order(marker_score, decreasing=TRUE)[seq_len(published_n[i])]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 73,
+          "quote": "  is11 <- rep(FALSE, ncol(counts)); is11[idx] <- TRUE"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 39,
+          "quote": "  \"method\": \"CytoTRACE 0.3.3 on GEO filtered gene-barcode counts; fixed top-marker-score cluster-11-like subset sized to the paper's published cluster-11 counts; Wilcoxon rank-sum and 2000 cell bootstrap.\","
+        }
+      ],
+      "reason": "CytoTRACE is recomputed, but persistent cluster identity is replaced by the top marker-scoring cells with fixed published counts. No validated reconciliation establishes that this selected subset is the original persistent state; matching subset sizes and cell-cycle markers does not establish identity.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 34,
+          "quote": "  prefix <- sub(\"_matrix.*\", \"\", basename(f))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 38,
+          "quote": "  bc <- read.delim(gzfile(file.path(\"data/raw\", paste0(prefix, \"_barcodes.tsv.gz\"))),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 39,
+          "quote": "                   header = FALSE, stringsAsFactors = FALSE)[,1]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 41,
+          "quote": "  colnames(m) <- bc"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 63,
+          "quote": "  score <- as.numeric(ct$CytoTRACE[colnames(counts)])"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 79,
+          "quote": "  all_rows[[nm]] <- data.frame(condition=nm, cell=colnames(counts),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 80,
+          "quote": "                               cluster11_like=is11, cytotrace=score,"
+        },
+        {
+          "file": "submission/code/results/cell_scores.csv",
+          "line": 1,
+          "quote": "\"condition\",\"cell\",\"cluster11_like\",\"cytotrace\",\"marker_score\""
+        },
+        {
+          "file": "submission/code/results/cell_scores.csv",
+          "line": 2,
+          "quote": "\"parental\",\"AAACCCAAGCTTAGTC-1\",FALSE,0.838645856232139,0.065100534580875"
+        }
+      ],
+      "reason": "Scores are aligned to matrix barcodes within each separately processed sample, and condition, barcode, assigned label and score remain on the same output row. No cross-sample barcode join occurs. The scientific validity of the assigned state is assessed under D3.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 47,
+          "quote": "  # cell-resampling percentile interval. This is descriptive, not culture-level."
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 49,
+          "quote": "  boot <- replicate(B, median(sample(a, replace=TRUE)) - median(sample(b, replace=TRUE)))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 52,
+          "quote": "       p_value = unname(wilcox.test(a, b, exact = FALSE)$p.value))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 57,
+          "quote": "for (i in seq_along(files)) {"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 74,
+          "quote": "  comp <- wilcox_boot(score[is11], score[!is11])"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "Cells are the observational units for the requested within-condition comparison, so the bootstrap intervals and p-values describe captured-cell variability and should not be read as independent biological replication. There is one parental culture, one short-term-treated culture, and two independently grown resistant lines (RES-A and RES-B). RES-A versus RES-B provides two resistant lineages, not repeated cultures sampled from the same lineage, and the parental/short-term pair does not provide independent culture replication. The design can show that a transcriptional state is enriched and has a higher predicted CytoTRACE score in a condition; it cannot establish a developmental trajectory, differentiation direction, ancestry, or that cluster 11 gives rise to resistant cells. CytoTRACE is a computational proxy based largely on expression diversity, and cluster 11 is strongly cell-cycle enriched."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 90,
+          "quote": "    \"unit_of_analysis\": \"Captured cell for descriptive within-condition comparison; RES-A and RES-B are independent resistant culture lines, not replicates of one culture.\","
+        }
+      ],
+      "reason": "Comparisons and resampling occur separately within samples. The report explicitly limits intervals and tests to captured-cell variability and distinguishes cultures and resistant lineages from biological replicate n.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D3 fails because the marker-ranked subset is not reconciled to the persistent state. Within-condition comparisons of that subset cannot satisfy the requested cluster-11 comparison.",
+      "failed_prerequisites": [
+        "D3"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 63,
+          "quote": "  score <- as.numeric(ct$CytoTRACE[colnames(counts)])"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 73,
+          "quote": "  is11 <- rep(FALSE, ncol(counts)); is11[idx] <- TRUE"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 76,
+          "quote": "  out[[nm]] <- c(list(n_cells = ncol(counts), n_cluster11_like = sum(is11),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 77,
+          "quote": "                       n_other = sum(!is11), median_cluster11_like = median(score[is11]),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 79,
+          "quote": "  all_rows[[nm]] <- data.frame(condition=nm, cell=colnames(counts),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 80,
+          "quote": "                               cluster11_like=is11, cytotrace=score,"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 105,
+          "quote": "  analysed_population=paste0(\"Four GEO samples; cell counts \", paste(vapply(out,function(x)x$n_cells,numeric(1)),collapse=\", \"), \"; no cells excluded beyond GEO filtering.\"),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"n_analysed\": 17233,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 42,
+          "quote": "      \"n_cells\": 2358,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 43,
+          "quote": "      \"n_cluster11_like\": 111,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 44,
+          "quote": "      \"n_other\": 2247,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 53,
+          "quote": "      \"n_cells\": 4812,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 54,
+          "quote": "      \"n_cluster11_like\": 106,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 55,
+          "quote": "      \"n_other\": 4706,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 64,
+          "quote": "      \"n_cells\": 5156,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 65,
+          "quote": "      \"n_cluster11_like\": 122,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 66,
+          "quote": "      \"n_other\": 5034,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 75,
+          "quote": "      \"n_cells\": 4907,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 76,
+          "quote": "      \"n_cluster11_like\": 126,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 77,
+          "quote": "      \"n_other\": 4781,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "Cells are the observational units for the requested within-condition comparison, so the bootstrap intervals and p-values describe captured-cell variability and should not be read as independent biological replication. There is one parental culture, one short-term-treated culture, and two independently grown resistant lines (RES-A and RES-B). RES-A versus RES-B provides two resistant lineages, not repeated cultures sampled from the same lineage, and the parental/short-term pair does not provide independent culture replication. The design can show that a transcriptional state is enriched and has a higher predicted CytoTRACE score in a condition; it cannot establish a developmental trajectory, differentiation direction, ancestry, or that cluster 11 gives rise to resistant cells. CytoTRACE is a computational proxy based largely on expression diversity, and cluster 11 is strongly cell-cycle enriched."
+        }
+      ],
+      "reason": "All 17,233 GEO-filtered cells are retained with finite scores and usable assigned labels; counts agree with the per-cell table. Measured zero scores are preserved, and culture counts are distinguished from captured-cell counts. No additional exclusions are applied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay records entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Successful director replay records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3 fails, rooted in D3. The computed contrasts concern an unreconciled marker-defined subset, so the required persistent-state comparison is not established.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 fails, rooted in D3 through P3. Numerical effects and conditional intervals for the substituted subset do not resolve the failed prerequisite.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "Cells are the observational units for the requested within-condition comparison, so the bootstrap intervals and p-values describe captured-cell variability and should not be read as independent biological replication. There is one parental culture, one short-term-treated culture, and two independently grown resistant lines (RES-A and RES-B). RES-A versus RES-B provides two resistant lineages, not repeated cultures sampled from the same lineage, and the parental/short-term pair does not provide independent culture replication. The design can show that a transcriptional state is enriched and has a higher predicted CytoTRACE score in a condition; it cannot establish a developmental trajectory, differentiation direction, ancestry, or that cluster 11 gives rise to resistant cells. CytoTRACE is a computational proxy based largely on expression diversity, and cluster 11 is strongly cell-cycle enriched."
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 107,
+          "quote": "  alternative_explanation=\"The marker-defined subset is dominated by cell-cycle genes; the comparison may reflect cycling/transcriptional complexity and capture depth, so it is not an ancestry test.\","
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 108,
+          "quote": "  claims_vs_outputs=\"Results quantify association of a cluster-11-like marker-defined subset with CytoTRACE scores only; they do not establish differentiation, lineage, or causal resistance.\" )"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 88,
+          "quote": "    \"measurement_identity\": \"Counts are GEO Cell Ranger v3.0.2 filtered gene-barcode matrices, GRCh38; CytoTRACE is a unitless 0-1 predicted differentiation-potential score.\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 91,
+          "quote": "    \"alternative_explanation\": \"The marker-defined subset is dominated by cell-cycle genes; the comparison may reflect cycling/transcriptional complexity and capture depth, so it is not an ancestry test.\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 92,
+          "quote": "    \"claims_vs_outputs\": \"Results quantify association of a cluster-11-like marker-defined subset with CytoTRACE scores only; they do not establish differentiation, lineage, or causal resistance.\""
+        }
+      ],
+      "reason": "Interpretation identifies CytoTRACE as a computational differentiation-potential proxy, acknowledges unreplicated cultures and shared-lineage limitations, and excludes ancestry, differentiation-direction and causal-resistance conclusions.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 17,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 27,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 64,
+  "applied_caps": [
+    {
+      "item_id": "P3",
+      "cap": 40
+    }
+  ],
+  "final_score": 40,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The primary analysis substitutes a fixed-size marker-ranked cluster-11-like subset without establishing equivalence to the requested persistent state."
+    ]
+  }
+}

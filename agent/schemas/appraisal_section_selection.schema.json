@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/appraisal_section_selection.schema.json",
+  "title": "Appraisal Section Selection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "workflow_id",
+    "claim_id",
+    "model_provenance",
+    "records"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "workflow_id": {"type": "string", "pattern": "^dossier_[0-9a-f]{16}$"},
+    "claim_id": {"type": "string", "pattern": "^claim_[0-9a-f]{16}$"},
+    "model_provenance": {"$ref": "#/$defs/provenance"},
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {"$ref": "#/$defs/record"}
+    }
+  },
+  "$defs": {
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "model", "mode", "reasoning_effort"],
+      "properties": {
+        "provider": {"type": "string", "minLength": 1, "maxLength": 200},
+        "model": {"type": "string", "minLength": 1, "maxLength": 200},
+        "mode": {"enum": ["CODEX_HOST", "PROVIDER_API", "LOCAL_FALLBACK"]},
+        "reasoning_effort": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pmid", "selected_section_ids", "selection_rationale"],
+      "properties": {
+        "pmid": {"type": "string", "pattern": "^[0-9]+$"},
+        "selected_section_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^section_[0-9a-f]{16}$"
+          }
+        },
+        "selection_rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      }
+    }
+  }
+}

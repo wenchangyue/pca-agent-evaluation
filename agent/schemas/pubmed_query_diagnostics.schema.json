@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-agent.local/schemas/pubmed_query_diagnostics.schema.json",
+  "title": "PubMedQueryDiagnostics",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "query_translation_present", "query_translation",
+    "phrases_ignored", "quoted_phrases_not_found", "output_messages",
+    "error_items", "unknown_diagnostic_keys", "reason_codes", "raw_esearch_artifact",
+    "diagnostics_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "query_translation_present": {"type": "boolean"},
+    "query_translation": {"type": "string"},
+    "phrases_ignored": {"$ref": "#/$defs/strings"},
+    "quoted_phrases_not_found": {"$ref": "#/$defs/strings"},
+    "output_messages": {"$ref": "#/$defs/strings"},
+    "error_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "message"],
+        "properties": {
+          "code": {"type": "string", "minLength": 1},
+          "message": {"type": "string"}
+        }
+      }
+    },
+    "unknown_diagnostic_keys": {"$ref": "#/$defs/strings"},
+    "reason_codes": {"$ref": "#/$defs/reasonCodes"},
+    "raw_esearch_artifact": {"$ref": "#/$defs/artifact"},
+    "diagnostics_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "strings": {"type": "array", "items": {"type": "string"}},
+    "reasonCodes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "NCBI_DIAGNOSTIC_LIST_MALFORMED",
+          "NCBI_ERRORLIST_MALFORMED",
+          "NCBI_QUERY_RESPONSE_MALFORMED",
+          "NCBI_WARNINGLIST_MALFORMED"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"const": "ncbi_esearch_response"},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    }
+  }
+}

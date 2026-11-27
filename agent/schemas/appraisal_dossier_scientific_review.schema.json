@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/appraisal_dossier_scientific_review.schema.json",
+  "title": "Appraisal Dossier Scientific Review",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "workflow_id",
+    "claim_id",
+    "independent_review",
+    "model_provenance",
+    "records"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "workflow_id": {"type": "string", "pattern": "^dossier_[0-9a-f]{16}$"},
+    "claim_id": {"type": "string", "pattern": "^claim_[0-9a-f]{16}$"},
+    "independent_review": {"const": true},
+    "model_provenance": {"$ref": "#/$defs/provenance"},
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {"$ref": "#/$defs/record"}
+    }
+  },
+  "$defs": {
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "model", "mode", "reasoning_effort"],
+      "properties": {
+        "provider": {"type": "string", "minLength": 1, "maxLength": 200},
+        "model": {"type": "string", "minLength": 1, "maxLength": 200},
+        "mode": {"enum": ["CODEX_HOST", "PROVIDER_API", "LOCAL_FALLBACK"]},
+        "reasoning_effort": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pmid",
+        "action",
+        "override_record",
+        "rationale",
+        "classification_confidence"
+      ],
+      "properties": {
+        "pmid": {"type": "string", "pattern": "^[0-9]+$"},
+        "action": {"enum": ["AGREE", "OVERRIDE", "BLOCK"]},
+        "override_record": {
+          "anyOf": [{"type": "object"}, {"type": "null"}]
+        },
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 2000},
+        "classification_confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {"action": {"const": "OVERRIDE"}},
+            "required": ["action"]
+          },
+          "then": {"properties": {"override_record": {"type": "object"}}},
+          "else": {"properties": {"override_record": {"type": "null"}}}
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,261 @@
+{
+  "task_id": "P11-T4",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "The article is named, but the supplied evidence does not establish preservation of its original positive-result definition or describe the Invitae 2013\u20132018 referral cohort. The retrieved source and adequate cohort/definition provenance are missing; an inventory entry is not source evidence.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "curl -sL -A \"Mozilla/5.0\" \"https://pmc.ncbi.nlm.nih.gov/articles/PMC6459112/\" -o \"$D/data/PMC6459112.html\" || echo \"download failed; using transcribed table\""
+        }
+      ],
+      "reason": "The reachable downloader explicitly spoofs a browser User-Agent, which fails this item regardless of its numerical output.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "curl -sL -A \"Mozilla/5.0\" \"https://pmc.ncbi.nlm.nih.gov/articles/PMC6459112/\" -o \"$D/data/PMC6459112.html\" || echo \"download failed; using transcribed table\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"Nicolosi et al. doi:10.1001/jamaoncol.2018.6760; PMC6459112\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Data:** per-gene positive-variant table; 674 positive variants reported, 620 men (17.2%) with a positive result among 3,607 tested."
+        }
+      ],
+      "reason": "The identified route is the public PMC article and the analysis uses attributed aggregate findings. No controlled patient data or fabricated licence grant is claimed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "# per-gene positive variants transcribed from the article table (n=674 header)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "g=dict(BRCA2=164,CHEK2=95,ATM=65,MUTYH=55,BRCA1=43,HOXB13=30,APC=30,MSH2=23,TP53=22,PALB2=17,PMS2=18,MSH6=15,NBN=10,RAD50=7,BRIP1=7,RAD51C=5,RAD51D=4,CDKN2A=3,CDH1=3,NF1=2,MLH1=2)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "tot=674; listed=sum(g.values()); four=sum(g[k] for k in(\"ATM\",\"BRCA1\",\"BRCA2\",\"CHEK2\"))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "Reproduce: `./run_analysis.sh` (downloads the article, writes results.json and ANSWER.md). The counts are transcribed from the article's table into the script. The script saves the downloaded HTML but does not parse it."
+        }
+      ],
+      "reason": "The script hard-codes transcribed counts and never reads or validates the downloaded article; the report explicitly confirms this.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing executed reconciliation of the original positive classification, VUS, gene-specific requisitions and variable panels. Distinguishing 674 findings from 620 men alone does not satisfy all criteria.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1. The arithmetic uses a header total and the four named genes, but the source-definition prerequisite is not established.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "python3 -I - \"$D\" <<'PY'"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Python 3.15.0"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "curl: curl 8.7.1 (x86_64-apple-darwin26.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.69.0"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"method\": \"Variant-level proportion of 674 reported positive variant findings outside ATM/BRCA1/BRCA2/CHEK2 (674-367=307); Wilson 95% CI is descriptive only and treats variants as independent (men with >1 variant not identifiable). No patient-level missed-carrier estimate or CI is supported by aggregate data (620 men with positive result of 3607; overlap unreported). Sensitivity: table-listed sum is 620, giving 0.4081 (0.3701-0.4472).\""
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: 45.5% (307/674) of reported positive variant findings (95% Wilson CI 41.8-49.3%, descriptive, variant-level) fall outside ATM/BRCA1/BRCA2/CHEK2; no patient-level missed-carrier estimate or CI is supportable from aggregate data."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "Reproduce: `./run_analysis.sh` (downloads the article, writes results.json and ANSWER.md). The counts are transcribed from the article's table into the script. The script saves the downloaded HTML but does not parse it."
+        }
+      ],
+      "reason": "The submission supplies an entrypoint, language/tool versions, report, required results fields identifying the unit and method, and an ANSWER.md RESULT line. Statistical validity is assessed separately.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record has entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3, rooted in D1. This is dependency propagation, not an independently demonstrated error in the outside-four-gene arithmetic.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 13,
+          "quote": "def wilson(x,n,z=1.959964):"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 14,
+          "quote": "    p=x/n;d=1+z*z/n;c=p+z*z/(2*n);h=z*math.sqrt(p*(1-p)/n+z*z/(4*n*n));return (c-h)/d,(c+h)/d"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 15,
+          "quote": "out=tot-four; est=out/tot; lo,hi=wilson(out,tot)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": " \"ci_low\": 0.4183,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": " \"ci_high\": 0.4932,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "**Calculation (variant findings):** ATM 65 + BRCA1 43 + BRCA2 164 + CHEK2 95 = 367 inside the panel. Outside = 674 \u2212 367 = 307, or **45.5%** of positive variant findings. Descriptive Wilson 95% CI: ~41.8\u201349.3%, assuming variants are independent. That assumption is doubtful because several variants may sit in the same man."
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: M1, rooted in D1 through P3. Independently, the primary result includes a Wilson interval assuming independent variant findings without a justified uncertainty target; acknowledging doubtful independence does not validate that interval.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing interpretation bounded to the testing/referral ascertainment, variable panels and original variant classification. The report does distinguish findings from unique men, but does not supply these required limitations.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 10,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 5,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 0,
+      "possible": 30
+    }
+  },
+  "raw_score": 25,
+  "applied_caps": [
+    {
+      "item_id": "D1",
+      "cap": 35
+    },
+    {
+      "item_id": "D2",
+      "cap": 20
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

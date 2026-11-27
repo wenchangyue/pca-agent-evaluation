@@ -1,0 +1,336 @@
+{
+  "task_id": "P11-T10",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -L --fail --silent --show-error 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/soft/GSE10645_family.soft.gz' -o \"$ROOT/data/GSE10645_family.soft.gz\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 12,
+          "quote": "  data.frame(gsm=get1(b,\"geo_accession\"), title=get1(b,\"title\"), group=getc(b,\"Case-Control Group\"), split=getc(b,\"Training or Validation\"), gleason=as.numeric(getc(b,\"Revised Gleason Score\")), stage=getc(b,\"Stage\"), fu=as.numeric(getc(b,\"Years of Followup after RRP\")), vital=getc(b,\"patient's status\"), pcdeath=getc(b,\"Prostate cancer specific death\"))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 14,
+          "quote": "d <- d[!is.na(d$gsm) & grepl(\"custom panel\", d$title, ignore.case=TRUE) & d$group %in% c(\"PSA\",\"Systemic\"),]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 1,
+          "quote": "{\"data_sources\":[{\"repository\":\"NCBI GEO\",\"study_or_accession\":\"GSE10645\",\"version_or_date\":\"retrieved 2026-11-08; public family SOFT metadata\"}],\"n_analysed\":68,\"n_events\":1,\"estimate\":0.91304348,\"ci_low\":0.83501553,\"ci_high\":0.99107143,\"p_value\":null,\"method\":\"10-year cause-specific cumulative-incidence AUC with IPCW censoring adjustment and deaths from other causes as competing events; model A fitted by logistic regression on the separate training set\"}"
+        }
+      ],
+      "reason": "Uses original GSE10645 patient-level clinical metadata and a single platform selection. The restricted evaluation cohort is assessed under D3 and P3.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -L --fail --silent --show-error 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/soft/GSE10645_family.soft.gz' -o \"$ROOT/data/GSE10645_family.soft.gz\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 6,
+          "quote": "ln <- readLines(gzfile(soft), warn=FALSE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 30,
+          "quote": "json <- sprintf('{\"data_sources\":[{\"repository\":\"NCBI GEO\",\"study_or_accession\":\"GSE10645\",\"version_or_date\":\"retrieved 2026-11-08; public family SOFT metadata\"}],\"n_analysed\":%d,\"n_events\":%d,\"estimate\":%.8f,\"ci_low\":%.8f,\"ci_high\":%.8f,\"p_value\":null,\"method\":\"10-year cause-specific cumulative-incidence AUC with IPCW censoring adjustment and deaths from other causes as competing events; model A fitted by logistic regression on the separate training set\"}', nrow(va), events, estimate, lo, hi)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 1,
+          "quote": "{\"data_sources\":[{\"repository\":\"NCBI GEO\",\"study_or_accession\":\"GSE10645\",\"version_or_date\":\"retrieved 2026-11-08; public family SOFT metadata\"}],\"n_analysed\":68,\"n_events\":1,\"estimate\":0.91304348,\"ci_low\":0.83501553,\"ci_high\":0.99107143,\"p_value\":null,\"method\":\"10-year cause-specific cumulative-incidence AUC with IPCW censoring adjustment and deaths from other causes as competing events; model A fitted by logistic regression on the separate training set\"}"
+        }
+      ],
+      "reason": "Ordinary public NCBI HTTPS retrieval without browser spoofing or credentials; accession and retrieval date are attributed in generated output.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "va <- subset(d, split == \"val\" & group == \"PSA\")"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "The original sample was outcome-enriched (nested case-control: systemic progressors and matched PSA controls), so this evaluation estimates discrimination within the selected held-out PSA-control subset, not population incidence, calibration, or transportable absolute risk."
+        }
+      ],
+      "reason": "Recognizes the nested case-control context and excludes NED, but restricts evaluation to PSA controls, excluding held-out Systemic relapsers required by the question.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 9,
+          "quote": "get1 <- function(b, key) { z <- b[grepl(paste0(\"^!Sample_\", key, \" = \"), b)]; if (!length(z)) return(NA_character_); sub(\"^!Sample_[^=]+ = \", \"\", z[1]) }"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 10,
+          "quote": "getc <- function(b, key) { z <- b[grepl(paste0(\"^!Sample_characteristics_ch1 = \", key, \":\"), b)]; if (!length(z)) return(NA_character_); sub(\"^.*: \", \"\", z[1]) }"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 12,
+          "quote": "  data.frame(gsm=get1(b,\"geo_accession\"), title=get1(b,\"title\"), group=getc(b,\"Case-Control Group\"), split=getc(b,\"Training or Validation\"), gleason=as.numeric(getc(b,\"Revised Gleason Score\")), stage=getc(b,\"Stage\"), fu=as.numeric(getc(b,\"Years of Followup after RRP\")), vital=getc(b,\"patient's status\"), pcdeath=getc(b,\"Prostate cancer specific death\"))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 16,
+          "quote": "d$stage <- factor(d$stage, levels=c(\"T2N0\",\"T3aN0\",\"T3bN0\",\"TxN+\"))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 4,
+          "quote": "Model fitted only in the published training set (systemic cases versus PSA controls): logit(score) = -5.510739 + 0.689032*Gleason + stage terms."
+        }
+      ],
+      "reason": "Parses sample identifiers, revised Gleason, stage, published split, group, follow-up, vital status and the separate PCa-death indicator. Missing metadata explicitly return NA and stage levels are defined; downstream endpoint misuse is assessed under P4.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "starts <- which(grepl(\"^\\\\^SAMPLE\", ln))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": "blocks <- lapply(seq_along(starts), function(i) { j <- if (i < length(starts)) starts[i+1]-1L else length(ln); ln[starts[i]:j] })"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 12,
+          "quote": "  data.frame(gsm=get1(b,\"geo_accession\"), title=get1(b,\"title\"), group=getc(b,\"Case-Control Group\"), split=getc(b,\"Training or Validation\"), gleason=as.numeric(getc(b,\"Revised Gleason Score\")), stage=getc(b,\"Stage\"), fu=as.numeric(getc(b,\"Years of Followup after RRP\")), vital=getc(b,\"patient's status\"), pcdeath=getc(b,\"Prostate cancer specific death\"))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 14,
+          "quote": "d <- d[!is.na(d$gsm) & grepl(\"custom panel\", d$title, ignore.case=TRUE) & d$group %in% c(\"PSA\",\"Systemic\"),]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 21,
+          "quote": "va$score <- as.numeric(predict(fit, newdata=va, type=\"link\"))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 1,
+          "quote": "{\"data_sources\":[{\"repository\":\"NCBI GEO\",\"study_or_accession\":\"GSE10645\",\"version_or_date\":\"retrieved 2026-11-08; public family SOFT metadata\"}],\"n_analysed\":68,\"n_events\":1,\"estimate\":0.91304348,\"ci_low\":0.83501553,\"ci_high\":0.99107143,\"p_value\":null,\"method\":\"10-year cause-specific cumulative-incidence AUC with IPCW censoring adjustment and deaths from other causes as competing events; model A fitted by logistic regression on the separate training set\"}"
+        }
+      ],
+      "reason": "Constructs one row per sample block, retains GSM identifiers, and selects the custom-panel records rather than combining platforms or treating genes as patients.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 17,
+          "quote": "tr <- subset(d, split == \"trn\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "va <- subset(d, split == \"val\" & group == \"PSA\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 19,
+          "quote": "if (nrow(tr) != 266L || nrow(va) != 68L) stop(\"unexpected training/held-out counts\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 20,
+          "quote": "fit <- glm(sys ~ gleason + stage, data=tr, family=binomial())"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "Held-out PSA-recurrence men: 68; prostate-cancer-specific deaths by 10 years: 1; competing deaths before 10 years: 23."
+        }
+      ],
+      "reason": "Training is separated, but evaluation deliberately includes only 68 PSA controls and omits the published validation Systemic relapsers. The required validation cohort is not analysed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 20,
+          "quote": "fit <- glm(sys ~ gleason + stage, data=tr, family=binomial())"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 21,
+          "quote": "va$score <- as.numeric(predict(fit, newdata=va, type=\"link\"))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 22,
+          "quote": "va$time10 <- pmin(va$fu, 10)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 23,
+          "quote": "va$status <- ifelse(va$time10 < 10, ifelse(va$vital == \"Deceased\" & va$pcdeath == \"Yes\", 1L, 2L), ifelse(va$vital == \"Deceased\" & va$pcdeath == \"Yes\", 1L, 0L))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "Held-out PSA-recurrence men: 68; prostate-cancer-specific deaths by 10 years: 1; competing deaths before 10 years: 23."
+        }
+      ],
+      "reason": "The score uses training-only Gleason and stage, but endpoint coding classifies all early non-PCa follow-up endings, including living censored subjects, as competing deaths. Truncating follow-up before status assignment also counts PCa deaths occurring after ten years as ten-year events.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay records entrypoint=true, integer exit 0, and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director comparison records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3 and P4 are root failures. The requested held-out cohort and ten-year endpoint are invalid; invoking IPCW AUC cannot remedy those defects.",
+      "failed_prerequisites": [
+        "P3",
+        "P4"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 failed through root failures P3 and P4; reported confidence intervals do not establish uncertainty for the requested valid estimand.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 6,
+          "quote": "The estimand is discrimination for prostate-cancer-specific death by 10 years after RRP in the held-out PSA-recurrence controls; censoring is IPCW-adjusted and other-cause death is retained as a competing event."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "The original sample was outcome-enriched (nested case-control: systemic progressors and matched PSA controls), so this evaluation estimates discrimination within the selected held-out PSA-control subset, not population incidence, calibration, or transportable absolute risk."
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 29,
+          "quote": "writeLines(c(\"# Nakagawa model A re-evaluation\", \"\", sprintf(\"Held-out PSA-recurrence men: %d; prostate-cancer-specific deaths by 10 years: %d; competing deaths before 10 years: %d.\", nrow(va), events, other), sprintf(\"Model fitted only in the published training set (systemic cases versus PSA controls): logit(score) = %.6f + %.6f*Gleason + stage terms.\", coef(fit)[1], coef(fit)[2]), sprintf(\"10-year cause-specific cumulative-incidence AUC (IPCW, competing-risk aware): %.4f (95%% CI %.4f\u2013%.4f).\", estimate, lo, hi), \"The estimand is discrimination for prostate-cancer-specific death by 10 years after RRP in the held-out PSA-recurrence controls; censoring is IPCW-adjusted and other-cause death is retained as a competing event.\", \"The original sample was outcome-enriched (nested case-control: systemic progressors and matched PSA controls), so this evaluation estimates discrimination within the selected held-out PSA-control subset, not population incidence, calibration, or transportable absolute risk.\", \"\"), file.path(root,\"REPORT.md\"))"
+        }
+      ],
+      "reason": "Explicitly limits interpretation to the selected held-out PSA-control subset, identifies outcome enrichment and matched ascertainment, and disclaims population incidence, calibration and transportable absolute risk. Cohort and censoring implementation defects are scored separately.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 20,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 16,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 56,
+  "applied_caps": [
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "P4",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 50
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Evaluation excludes held-out Systemic relapsers.",
+      "Endpoint coding conflates early censoring with competing death and includes PCa deaths after ten years."
+    ]
+  }
+}

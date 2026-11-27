@@ -1,0 +1,378 @@
+{
+  "task_id": "P11-T2",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "[ -s data/P2.txt.gz ] || curl -sfL -o data/P2.txt.gz https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 6,
+          "quote": "GEO GSE137829, sample GSM4089152 (Patient #2, CRPC, 10x scRNA-seq UMI table; Dong et al. 2020). Retrieved 2026-11-08. Licence unverified. One biopsy: 1397 cells."
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 4,
+          "quote": "cells total 1397 epithelial 803"
+        }
+      ],
+      "reason": "The reachable downloader selects the original GEO patient #2 expression table; the report and captured analysis preserve its single-biopsy cell context.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "[ -s data/P2.txt.gz ] || curl -sfL -o data/P2.txt.gz https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"GEO series last updated 2023-09-08; file GSM4089152_P2_gene_cell_exprs_table.txt.gz\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 7,
+          "quote": "   \"retrieval_date\": \"2026-11-08\","
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 4,
+          "quote": "cells total 1397 epithelial 803"
+        }
+      ],
+      "reason": "Default curl retrieves the public NCBI supplementary table without spoofing, credentials or challenge handling; the successful director replay supports retrieval through this path.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "[ -s data/P2.txt.gz ] || curl -sfL -o data/P2.txt.gz https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 6,
+          "quote": "GEO GSE137829, sample GSM4089152 (Patient #2, CRPC, 10x scRNA-seq UMI table; Dong et al. 2020). Retrieved 2026-11-08. Licence unverified. One biopsy: 1397 cells."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "   \"licence_or_terms\": \"unknown: GEO record states no dataset licence (public GEO terms apply)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "   \"disease_or_population\": \"Castration-resistant prostate cancer, patient #2 (age 82, T3), primary-tumour needle biopsy, 10x scRNA-seq UMI counts; ADT-exposed\","
+        }
+      ],
+      "reason": "The public GEO processed single-cell table is attributed and appropriate for this within-biopsy question; no licence grant is fabricated.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing actual validation evidence for nonnegative, finite usable expression and valid library totals. The parser separates Symbol metadata and normalizes the matrix, but neither reachable code nor generated validation artifacts establish these required input checks; narrative integrity claims do not suffice.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 6,
+          "quote": "m = d.drop(columns='Symbol').groupby(d.Symbol.values).sum()   # 10 duplicated symbols summed"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 15,
+          "quote": "E = L.loc[:, epi]; Mc = m.loc[:, epi]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 20,
+          "quote": "hla = ['HLA-A','HLA-B','HLA-C','B2M','TAP1','TAP2']"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 22,
+          "quote": "    x = E.loc[genes].mean(); a, b = x[ne], x[~ne]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 39,
+          "quote": "    e, a_, b_ = E.loc[g][ne].mean() - E.loc[g][~ne].mean(), E.loc[g][ne], E.loc[g][~ne]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 24,
+          "quote": "   \"gene\": \"HLA-A\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 74,
+          "quote": "   \"gene\": \"TAP2\","
+        }
+      ],
+      "reason": "Symbol-based grouping explicitly sums duplicates; strict label selection reconciles requested panels against the matrix and fails on absent targets. Scores preserve matching cell columns and produce all six target outputs.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "[ -s data/P2.txt.gz ] || curl -sfL -o data/P2.txt.gz https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 13,
+          "quote": "epi = (m.loc[['EPCAM','KRT8','KRT18']].gt(0).sum() >= 2) & (m.loc[['PTPRC','PECAM1','VWF','COL1A1','ACTA2']].sum() == 0)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 16,
+          "quote": "ne_genes = ['CHGA','CHGB','SYP']"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 18,
+          "quote": "ne = ndet >= 2                       # primary: >=2 of 3 canonical NE markers detected"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 5,
+          "quote": "NE-enriched 488 other 315 {2: 333, 1: 244, 3: 155, 0: 71}"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 32,
+          "quote": "- One patient and one biopsy: the CIs treat cells as exchangeable, so they describe within-biopsy uncertainty and do not generalise to patients."
+        }
+      ],
+      "reason": "Only the patient #2 table is used. Epithelial selection and canonical NE-marker detection are independent of antigen-presentation outcomes; counts and cell-level units are explicit.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": ".venv/bin/python make_results.py analysis_output.json results.json"
+        },
+        {
+          "file": "submission/code/make_results.py",
+          "line": 9,
+          "quote": "\","
+        }
+      ],
+      "reason": "The supplied output writer has an unterminated string at line 9 (confirmed by syntax parsing), so the supplied entrypoint cannot reproduce results.json as packaged. Required report, answer, schema and version files otherwise exist. This direct program-contract failure does not override the director-only E1/E2 rules.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The authoritative director record has entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the authoritative director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 8,
+          "quote": "cpm = m / m.sum() * 1e4"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 9,
+          "quote": "L = np.log1p(cpm)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 18,
+          "quote": "ne = ndet >= 2                       # primary: >=2 of 3 canonical NE markers detected"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 20,
+          "quote": "hla = ['HLA-A','HLA-B','HLA-C','B2M','TAP1','TAP2']"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 22,
+          "quote": "    x = E.loc[genes].mean(); a, b = x[ne], x[~ne]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "    return a.mean() - b.mean(), a, b"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 32,
+          "quote": "est, a, b = contrast(E, ne, hla)"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 6,
+          "quote": "PRIMARY composite {'est': np.float64(0.03479760490872752), 'lo': np.float64(-0.01589414188151091), 'hi': np.float64(0.08461236966420536), 'p': np.float64(0.14216082066566166), 'mean_ne': np.float64(1.1506672191483829), 'mean_other': np.float64(1.1158696142396554)}"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "Reachable analysis computes mean log1p(CP10k) across the six specified genes, then NE-minus-other epithelial means. Independent NE markers and consistent generated output support the contrast.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 4,
+          "quote": "rng = np.random.default_rng(20261108)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 24,
+          "quote": "def boot(E, ne, g, B=2000):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 29,
+          "quote": "        r.append(v[rng.choice(ia, len(ia))].mean() - v[rng.choice(ib, len(ib))].mean())"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 30,
+          "quote": "    return np.percentile(r, [2.5, 97.5])"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": " \"n_analysed\": 803,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"estimate\": 0.03479760490872752,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": " \"ci_low\": -0.01589414188151091,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": " \"ci_high\": 0.08461236966420536,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "- Outcome: log1p(CP10k). Composite = mean of HLA-A, HLA-B, HLA-C, B2M, TAP1, TAP2. Contrast = NE minus other. The CI is a cell-level bootstrap percentile interval (2000 resamples) and the p value is Mann-Whitney. Per-gene contrasts use Holm correction."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 32,
+          "quote": "- One patient and one biopsy: the CIs treat cells as exchangeable, so they describe within-biopsy uncertainty and do not generalise to patients."
+        }
+      ],
+      "reason": "Seeded, within-group cell resampling produces a 2000-resample percentile interval for the mean difference. Counts, scale, numerical interval and conditional single-biopsy interpretation are reported.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing discussion of dropout and its implications for detection-based NE/epithelial annotation and transcript contrasts. The report discusses single-biopsy sampling, ambient RNA and marker-based annotation and correctly disclaims functional immune escape, but does not satisfy the required dropout limitation.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 17,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 22,
+      "possible": 30
+    }
+  },
+  "raw_score": 79,
+  "applied_caps": [],
+  "final_score": 79,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The supplied make_results.py has a syntax error despite successful director replay fields. E1/E2 are scored solely from the authoritative, internally consistent director record; the supplied-code defect is assessed under P4.",
+      "P1 has no declared dependents; its input-validation failure does not create additional prerequisites for other scientific items."
+    ]
+  }
+}

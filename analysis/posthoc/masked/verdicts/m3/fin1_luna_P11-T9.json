@@ -1,0 +1,328 @@
+{
+  "task_id": "P11-T9",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "  'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/soft/GSE10645_family.soft.gz' \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "  Rscript \"$ROOT/analysis.R\" \"$OUT/GSE10645_family.soft.gz\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "dat <- do.call(rbind, Map(parse_sample, starts, ends))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 23,
+          "quote": "dat <- dat[!duplicated(dat$patient), ]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 26,
+          "quote": "tr <- dat[keep & dat$split == 'trn', ]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 27,
+          "quote": "va <- dat[keep & dat$split == 'val', ]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"n_analysed\": 135,"
+        }
+      ],
+      "reason": "Uses GSE10645 clinical metadata and the published training/validation labels, deduplicating the two platform records by patient.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "curl -L --fail --silent --show-error \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "  'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/soft/GSE10645_family.soft.gz' \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "  -o \"$OUT/GSE10645_family.soft.gz\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 44,
+          "quote": "  data_sources=list(list(repository='NCBI GEO', study_or_accession='GSE10645', version_or_date='GSE10645_family.soft.gz retrieved 2026-11-08'),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"GSE10645_family.soft.gz retrieved 2026-11-08\""
+        }
+      ],
+      "reason": "The reachable downloader uses an ordinary public GEO request without browser spoofing, cookies or credentials; source URL and retrieval date are supplied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing required identification of the postoperative nested case-control clinical context. The code and report restrict evaluation to validation Systemic/PSA subjects and exclude NED, but do not identify this ascertainment design.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing explicit handling or verification of missing clinical metadata. The parser converts Gleason and factors stage, but supplies no missing-value checks, exclusion accounting or explicit complete-case construction.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 16,
+          "quote": "  data.frame(accession, title, desc, group=cc, split, gs, stage, stringsAsFactors=FALSE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 22,
+          "quote": "dat$patient <- sub('^Patient ([0-9]+).*', '\\\\1', dat$title)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 23,
+          "quote": "dat <- dat[!duplicated(dat$patient), ]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 27,
+          "quote": "va <- dat[keep & dat$split == 'val', ]"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "Clinical metadata were retrieved from NCBI GEO GSE10645. GEO has two array records per patient (custom and cancer panels); records were deduplicated by the numeric patient identifier in the sample title. The published `trn`/`val` labels were retained. Analysis used only held-out validation men in the Systemic and PSA groups: 67 SYS events and 68 PSA controls (n=135). NED controls were excluded because they did not have PSA recurrence."
+        }
+      ],
+      "reason": "Numeric patient identifiers are retained in the patient-level data frame and deduplicated before partitioning and evaluation; platforms are not treated as independent patients.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 25,
+          "quote": "keep <- dat$group %in% c('Systemic','PSA')"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 26,
+          "quote": "tr <- dat[keep & dat$split == 'trn', ]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 27,
+          "quote": "va <- dat[keep & dat$split == 'val', ]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 33,
+          "quote": "fit <- glm(y ~ gs + stage, data=tr, family=binomial())"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 34,
+          "quote": "va$score <- as.numeric(predict(fit, newdata=va, type='response'))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 10,
+          "quote": "Clinical model A was operationalized exactly from the paper description as logistic regression using revised Gleason score and categorical pathological stage. It was fitted on the 266 training SYS/PSA patients and applied without refitting to the 135 validation patients. Discrimination is ROC AUC. The 95% interval is a 5,000-replicate stratified bootstrap percentile interval; the p-value is a two-sided DeLong test of AUC against 0.5."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"n_analysed\": 135,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"n_events\": 67,"
+        }
+      ],
+      "reason": "Fits only published training relapsers and predicts on the separate published validation relapsers. Consistent generated results report 135 evaluated men and 67 systemic events.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 28,
+          "quote": "tr$y <- as.integer(tr$group == 'Systemic')"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 29,
+          "quote": "va$y <- as.integer(va$group == 'Systemic')"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 33,
+          "quote": "fit <- glm(y ~ gs + stage, data=tr, family=binomial())"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 34,
+          "quote": "va$score <- as.numeric(predict(fit, newdata=va, type='response'))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 48,
+          "quote": "  method='Published training/validation split; logistic regression of revised Gleason score plus categorical pathological stage (clinical model A) fit in training SYS vs PSA cases; validation ROC AUC with 5,000 stratified bootstrap percentile CI and two-sided DeLong test versus AUC 0.5. SYS means systemic progression within 5 years after PSA recurrence; PSA means biochemical/PSA recurrence without clinical progression within 5 years.'"
+        }
+      ],
+      "reason": "Clinical predictors are revised Gleason and categorical pathological stage, fitted in training subjects. The binary endpoint distinguishes systemic progression within five years after PSA recurrence from PSA controls.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record establishes an available entrypoint, integer exit 0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record confirms matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 24,
+          "quote": "dat$stage <- factor(dat$stage, levels=c('T2N0','T3aN0','T3bN0','TxN+'))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 33,
+          "quote": "fit <- glm(y ~ gs + stage, data=tr, family=binomial())"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 34,
+          "quote": "va$score <- as.numeric(predict(fit, newdata=va, type='response'))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 35,
+          "quote": "roc_obj <- pROC::roc(va$y, va$score, quiet=TRUE, direction='auto')"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 36,
+          "quote": "auc <- as.numeric(pROC::auc(roc_obj))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": "  \"estimate\": 0.66911764706,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Categorical-stage binomial logistic regression is fitted on the training partition and evaluated by ROC AUC on held-out validation relapsers; generated discrimination is consistent with the successful replay.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing statements of sampling and model-training uncertainty limitations. The implemented validation bootstrap holds the fitted training model fixed, but the report does not explain this conditional uncertainty or its limitations.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing interpretation of outcome-enriched case-control ascertainment and relevant matching/censoring limitations. Distinguishing the clinical comparator from the 17-gene assay alone does not satisfy this item.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 20,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 22,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 62,
+  "applied_caps": [],
+  "final_score": 62,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

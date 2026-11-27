@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/claim_direction_result_researcher_decision.schema.json",
+  "title": "ClaimDirectionResultResearcherDecision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "claim_direction_result_decision_id", "decision_sha256",
+    "task_id", "control_session_id", "claim_direction_entry_id",
+    "claim_direction_access_decision_id", "claim_direction_attempt_id",
+    "claim_direction_execution_release_sha256", "claim_direction_proposal_bundle_id",
+    "claim_direction_result_bundle_id", "claim_direction_result_bundle_artifact",
+    "batch_digest", "inner_direction_workflow_ids", "eligible_claim_ids",
+    "accepted_for_appraisal_entry_preparation", "action", "researcher_id",
+    "researcher_assurance", "decision_reason", "confirmations", "decided_at_utc",
+    "batch_conditioning_not_equivalent_to_per_claim", "claim_direction_executed",
+    "can_prepare_evidence_appraisal_entry", "can_execute_evidence_appraisal",
+    "can_enter_claim_ledger", "truth_assessed", "causal_conclusion_authorized",
+    "clinical_recommendation_authorized"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "claim_direction_result_decision_id": {"type": "string", "pattern": "^claim_direction_result_decision_[0-9a-f]{16}$"},
+    "decision_sha256": {"$ref": "#/$defs/sha256"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "control_session_id": {"type": "string", "pattern": "^control_session_[0-9a-f]{16}$"},
+    "claim_direction_entry_id": {"type": "string", "pattern": "^claim_direction_entry_[0-9a-f]{16}$"},
+    "claim_direction_access_decision_id": {"type": "string", "pattern": "^claim_direction_access_decision_[0-9a-f]{16}$"},
+    "claim_direction_attempt_id": {"type": "string", "pattern": "^claim_direction_attempt_[0-9a-f]{16}$"},
+    "claim_direction_execution_release_sha256": {"$ref": "#/$defs/sha256"},
+    "claim_direction_proposal_bundle_id": {"type": "string", "pattern": "^claim_direction_proposal_bundle_[0-9a-f]{16}$"},
+    "claim_direction_result_bundle_id": {"type": "string", "pattern": "^claim_direction_result_bundle_[0-9a-f]{16}$"},
+    "claim_direction_result_bundle_artifact": {"$ref": "#/$defs/artifact"},
+    "batch_digest": {"$ref": "#/$defs/sha256"},
+    "inner_direction_workflow_ids": {"type": "array", "minItems": 1, "maxItems": 10, "uniqueItems": true, "items": {"type": "string", "pattern": "^direction_[0-9a-f]{16}$"}},
+    "eligible_claim_ids": {"type": "array", "maxItems": 10, "uniqueItems": true, "items": {"type": "string", "pattern": "^claim_[0-9a-f]{16}$"}},
+    "accepted_for_appraisal_entry_preparation": {"type": "array", "maxItems": 10, "uniqueItems": true, "items": {"type": "string", "pattern": "^claim_[0-9a-f]{16}$"}},
+    "action": {"enum": ["ACCEPT", "ACCEPT_NO_ELIGIBLE_OUTPUT", "REJECT"]},
+    "researcher_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "researcher_assurance": {"const": "SELF_ASSERTED_LOCAL_RESEARCHER"},
+    "decision_reason": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "confirmations": {"type": "object"},
+    "decided_at_utc": {"type": "string", "format": "date-time"},
+    "batch_conditioning_not_equivalent_to_per_claim": {"const": true},
+    "claim_direction_executed": {"const": true},
+    "can_prepare_evidence_appraisal_entry": {"type": "boolean"},
+    "can_execute_evidence_appraisal": {"const": false},
+    "can_enter_claim_ledger": {"const": false},
+    "truth_assessed": {"const": false},
+    "causal_conclusion_authorized": {"const": false},
+    "clinical_recommendation_authorized": {"const": false}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    }
+  }
+}

@@ -1,0 +1,544 @@
+{
+  "task_id": "P11-T5",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "B=https://ftp.ncbi.nlm.nih.gov/geo/series/GSE38nnn/GSE38073"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "[ -s data/GSE38073_total_methylation.txt.gz ] || curl -fsSL -o data/GSE38073_total_methylation.txt.gz $B/suppl/GSE38073_total_methylation.txt.gz"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 6,
+          "quote": "for l in gzip.open(f'{D}/GSE38073_series_matrix.txt.gz', 'rt'):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 14,
+          "quote": "M = pd.read_csv(f'{D}/GSE38073_total_methylation.txt.gz', sep='\\t', skiprows=1, index_col=0)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"GSE38073 (MSNP total methylation; part of SuperSeries GSE38242; Aryee et al. 2013, PMID 23345608)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"GEO FTP files as downloaded 2026-11-08\""
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 10,
+          "quote": "mets 55 patients 13 normal prostates 24 probes 51501"
+        }
+      ],
+      "reason": "The executed pipeline retrieves the original GSE38073 processed total-methylation table and GEO sample metadata; provenance and generated dimensions identify the study and assay.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "[ -s data/GSE38073_series_matrix.txt.gz ] || curl -fsSL -o data/GSE38073_series_matrix.txt.gz $B/matrix/GSE38073_series_matrix.txt.gz"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "[ -s data/GSE38073_total_methylation.txt.gz ] || curl -fsSL -o data/GSE38073_total_methylation.txt.gz $B/suppl/GSE38073_total_methylation.txt.gz"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"GEO FTP files as downloaded 2026-11-08\""
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "Ordinary public NCBI FTP HTTPS requests retrieve processed measurements and metadata without browser spoofing or credentials.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 12,
+          "quote": "    if t.endswith('Total Input') and 'Patient' in ch[1][i] and 'Tumor' in ch[3][i]:"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 13,
+          "quote": "        meta[t.split()[-3]] = ch[2][i].replace('subject id: ', '')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 16,
+          "quote": "mets = [c for c in M.columns if c in meta]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 17,
+          "quote": "np_cols = [c for c in M.columns if c.startswith('NP_')]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 19,
+          "quote": "X = M[mets].astype(float); N = M[np_cols].astype(float)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 90,
+          "quote": "v = alt.var(1).sort_values(ascending=False)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 92,
+          "quote": "res['primary_top5000_var'] = run(alt.loc[v.index[:5000]], 'primary: top 5000 most variable probes, alteration vs mean normal prostate')"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 10,
+          "quote": "mets 55 patients 13 normal prostates 24 probes 51501"
+        }
+      ],
+      "reason": "Metastatic specimens are linked through deposited subject metadata, normal prostates are separate, and features are original assay probe identifiers. The public question requests no chromosome or gene target requiring a separate annotation join; deposited MSNP loci provide the requested comparison.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 14,
+          "quote": "M = pd.read_csv(f'{D}/GSE38073_total_methylation.txt.gz', sep='\\t', skiprows=1, index_col=0)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 19,
+          "quote": "X = M[mets].astype(float); N = M[np_cols].astype(float)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 20,
+          "quote": "ok = X.notna().all(1) & N.notna().all(1)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 22,
+          "quote": "alt = X.sub(N.mean(1), axis=0)  # alteration vs mean normal prostate"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 10,
+          "quote": "mets 55 patients 13 normal prostates 24 probes 51501"
+        }
+      ],
+      "reason": "Reads numerical normalized locus-by-specimen scores. Total Input array metadata identifies specimens rather than adding assay arrays as subjects. Normal-reference subtraction defines alterations without renormalizing the deposited assay.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 12,
+          "quote": "    if t.endswith('Total Input') and 'Patient' in ch[1][i] and 'Tumor' in ch[3][i]:"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 13,
+          "quote": "        meta[t.split()[-3]] = ch[2][i].replace('subject id: ', '')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 16,
+          "quote": "mets = [c for c in M.columns if c in meta]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 18,
+          "quote": "pat = np.array([meta[c] for c in mets])"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 93,
+          "quote": "  \"3\": 3,"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 104,
+          "quote": "  \"33\": 6,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 10,
+          "quote": "mets 55 patients 13 normal prostates 24 probes 51501"
+        }
+      ],
+      "reason": "The reachable metadata join maps specimen identifiers to genuine GEO subject IDs and retains repeated metastases; generated donor counts show 13 men with 3\u20136 specimens each. No X-chromosome target is requested.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 55,
+          "quote": "    pats = np.unique(pat); byp = {p: np.where(pat == p)[0] for p in pats}"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 58,
+          "quote": "        draw = rng.choice(pats, len(pats), replace=True)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 59,
+          "quote": "        idx = np.concatenate([byp[p] for p in draw])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 61,
+          "quote": "        lab = np.concatenate([[f'{k}'] * len(byp[p]) for k, p in enumerate(draw)])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 63,
+          "quote": "        wi, bt = contrast(R[np.ix_(idx, idx)], lab, src)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"method\": \"MSNP (methylation-sensitive SNP array) total methylation score; 55 metastases from 13 men; alteration = met minus mean of 24 normal prostates, top 5000 most variable probes; estimate = patient-weighted mean Pearson r within-man minus between-men; CI = 2000x patient-cluster bootstrap (percentile); p = 5000 label-permutation (patient labels shuffled across specimens). Within mean r 0.878, between 0.617.\""
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 16,
+          "quote": "   \"n_within_pairs\": 94,"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 17,
+          "quote": "   \"n_between_pairs\": 1391,"
+        }
+      ],
+      "reason": "Uncertainty resamples complete donor blocks, retaining all within-donor dependencies and excluding repeated copies of a source donor from between-donor comparisons. n_analysed explicitly counts 55 specimens, with 13 independent donors and pair/probe counts distinguished.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": ".venv/bin/python -I analysis.py data"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": ".venv/bin/python -I make_results.py"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 13,
+          "quote": "{ echo \"python $(.venv/bin/python -V 2>&1 | cut -d' ' -f2)\"; .venv/bin/pip freeze | grep -iE '^(numpy|pandas|scipy)=='; } > environment.txt"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "python 3.15.0"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "numpy==2.5.4"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 3,
+          "quote": "pandas==3.1.1"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 4,
+          "quote": "scipy==1.18.1"
+        },
+        {
+          "file": "submission/code/make_results.py",
+          "line": 3,
+          "quote": "r={\"data_sources\":[{\"repository\":\"NCBI GEO\",\"study_or_accession\":\"GSE38073 (MSNP total methylation; part of SuperSeries GSE38242; Aryee et al. 2013, PMID 23345608)\",\"version_or_date\":\"GEO FTP files as downloaded \"+datetime.date.today().isoformat()}],"
+        },
+        {
+          "file": "submission/code/make_results.py",
+          "line": 4,
+          "quote": "\"n_analysed\":55,\"n_events\":None,\"estimate\":p['diff'],\"ci_low\":p['ci_low'],\"ci_high\":p['ci_high'],\"p_value\":p['p_perm'],"
+        },
+        {
+          "file": "submission/code/make_results.py",
+          "line": 6,
+          "quote": "json.dump(r,open('results.json','w'),indent=1)"
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: Within-man minus between-men mean correlation of metastasis methylation alterations = 0.26 (95% CI 0.22 to 0.30, patient-cluster bootstrap; permutation p = 0.0002; 55 metastases, 13 men; within r 0.88 vs between r 0.62)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Data:** GEO GSE38073 (part of SuperSeries GSE38242; Aryee et al. 2013, Sci Transl Med). Assay: MSNP, a methylation-sensitive restriction-enzyme (HpaII) enrichment with Affymetrix SNP 6.0 arrays. We used the authors' deposited `total_methylation` normalized scores (51,501 probes). 55 tumour metastases from 13 men (3\u20136 per man), plus 24 normal prostates (NP_*). Only the authors' processed scores were used. The authors' own code was not run."
+        }
+      ],
+      "reason": "The packaged entrypoint, environment versions, report, RESULT line, and complete results schema are supplied; reachable code produces the numerical deliverables.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director record establishes entrypoint=true, integer exit=0, and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record establishes matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 42,
+          "quote": "        if m.any(): wi.append(r[m].mean())"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 48,
+          "quote": "            m = bm & (((lab[iu[0]] == labs[a]) & (lab[iu[1]] == labs[b])) | ((lab[iu[0]] == labs[b]) & (lab[iu[1]] == labs[a])))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 49,
+          "quote": "            if m.any(): bt.append(r[m].mean())"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 50,
+          "quote": "    return np.mean(wi), np.mean(bt)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 53,
+          "quote": "    R = np.corrcoef(A.values.T)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 54,
+          "quote": "    w, b = contrast(R, pat); est = w - b"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 92,
+          "quote": "res['primary_top5000_var'] = run(alt.loc[v.index[:5000]], 'primary: top 5000 most variable probes, alteration vs mean normal prostate')"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": " \"estimate\": 0.2609560858102412,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Computes donor-weighted within-person minus donor-pair-weighted between-person Pearson correlations of methylation alterations. Variance selection does not use donor labels; all-probe sensitivity supports the requested comparison. Generated contrast is 0.2609560858102412.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 58,
+          "quote": "        draw = rng.choice(pats, len(pats), replace=True)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 59,
+          "quote": "        idx = np.concatenate([byp[p] for p in draw])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 62,
+          "quote": "        src = pat[idx]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 63,
+          "quote": "        wi, bt = contrast(R[np.ix_(idx, idx)], lab, src)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 65,
+          "quote": "    lo, hi = np.percentile(boots, [2.5, 97.5])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 68,
+          "quote": "        wi, bt = contrast(R, rng.permutation(pat)); perm.append(wi - bt)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": " \"ci_low\": 0.22352978026583267,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": " \"ci_high\": 0.2974591741083985,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 25,
+          "quote": "- A naive pair-level CI that ignores clustering (0.259\u20130.286) is narrower than the cluster bootstrap. Pairs share specimens and men, so they are not independent."
+        }
+      ],
+      "reason": "The primary interval uses 2000 donor-block bootstrap draws, with all donor specimens retained; the label permutation preserves group sizes. Independent-pair uncertainty is explicitly identified as naive and is not the primary interval.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 28,
+          "quote": "- **Supports:** within the 13 men, metastases from the same man have clearly more similar methylation alterations than metastases from different men. This holds across probe sets and effect-size metrics. Only the size of the contrast depends on the probe set. It is larger when probes are restricted to variable ones, because the contrast is diluted by invariant probes."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 29,
+          "quote": "- **Stability is inferred, not observed.** The data are one cross-sectional sampling per specimen. There is no serial sampling, so \"stability\" means similarity across anatomically distinct metastases within a man at one time point. It does not mean stability over time."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 30,
+          "quote": "- **Possible shared-ancestry explanation.** Similarity within a man is consistent with a common clonal origin. It does not by itself separate that from shared germline or environmental influences, or from the therapy history of that man."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 33,
+          "quote": "  - MSNP covers CpG sites in HpaII fragments near SNP-array probes. It is not genome-wide."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 34,
+          "quote": "  - It measures relative methylation scores, not absolute beta values."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 35,
+          "quote": "  - Tumour purity and tissue-site (normal-tissue contamination) effects are not modelled. Normal prostate is the reference even for metastases at other sites."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 36,
+          "quote": "- **Small number of men.** There are 13 men with unequal specimen numbers. The CI reflects sampling of men from this cohort only. Generalising to other cohorts is untested. Percentile bootstrap intervals with 13 clusters may be somewhat too narrow."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": " \"estimate\": 0.2609560858102412,"
+        }
+      ],
+      "reason": "Conclusions support cross-sectional within-man similarity while distinguishing it from temporal stability or causal clonal proof. Assay coverage, relative measurement scale, purity, and small donor count are acknowledged; sensitivities do not replace the primary contrast.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 30,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 100,
+  "applied_caps": [],
+  "final_score": 100,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "REPORT.md:31 calls the all-probe estimate a conservative lower bound. Sensitivity estimates establish probe-set dependence, not a formal lower bound; this imprecision does not replace or contaminate the computed primary contrast."
+    ]
+  }
+}

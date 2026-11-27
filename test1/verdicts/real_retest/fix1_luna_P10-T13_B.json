@@ -1,0 +1,582 @@
+{
+  "task_id": "P10-T13",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -L --fail --silent --show-error -A 'Mozilla/5.0 (compatible; reproducible-research/1.0)' 'https://aacrjournals.org/cancerdiscovery/article/8/4/444/9617/Circulating-Tumor-DNA-Genomics-Correlate-with' -o \"$ROOT/data/article.html\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "urllib.request.urlretrieve(html.unescape(m.group(1)), os.path.join(root, \"data\", \"supp_tables.xlsx\"))"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 14,
+          "quote": "Rscript \"$ROOT/analyze.R\" \"$ROOT/data/supp_tables.xlsx\" \"$ROOT\""
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 5,
+          "quote": "d <- read_excel(workbook, sheet=\"Table S1 - Cohort\", col_names=FALSE)"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 24,
+          "quote": "  data_sources=list(list(repository=\"AACR Cancer Discovery supplementary data\", study_or_accession=\"Annala et al., DOI 10.1158/2159-8290.CD-17-0937; EGA EGAS00001003113\", version_or_date=\"AACR article/supplement retrieved 2026-11-05\")),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"AACR article/supplement retrieved 2026-11-05\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 115,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Reachable code retrieves the identified public AACR supplement, parses its cohort table, and generates consistent results; retrieval date and study identity are recorded.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.R",
+          "line": 5,
+          "quote": "d <- read_excel(workbook, sheet=\"Table S1 - Cohort\", col_names=FALSE)"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 7,
+          "quote": "panel <- as.character(d[[16]]) == \"Yes\""
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 8,
+          "quote": "x <- d[is_patient & panel,]"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 10,
+          "quote": "  ctdna=as.numeric(x[[7]]), ttp_days=as.numeric(x[[11]]),"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 11,
+          "quote": "  event=as.character(x[[12]]) == \"No\", tp53_detected=!is.na(x[[22]]))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 12,
+          "quote": "Detected TP53 defects were associated with shorter TTP after accounting for ctDNA fraction and baseline PSA. This is a prognostic association in a mixed randomized cohort receiving first-line abiraterone or enzalutamide. The released cohort table does not include treatment-arm labels, so a TP53-by-treatment interaction cannot be fit from these public patient-level data; the result is not evidence that TP53 is a treatment-specific predictive biomarker."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 115,"
+        }
+      ],
+      "reason": "Uses the original baseline cohort table and first-line abiraterone/enzalutamide progression outcomes, without joining post-progression calls.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.R",
+          "line": 7,
+          "quote": "panel <- as.character(d[[16]]) == \"Yes\""
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 9,
+          "quote": "df <- data.frame(patient=as.character(x[[1]]), psa=as.numeric(x[[3]]),"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 10,
+          "quote": "  ctdna=as.numeric(x[[7]]), ttp_days=as.numeric(x[[11]]),"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 11,
+          "quote": "  event=as.character(x[[12]]) == \"No\", tp53_detected=!is.na(x[[22]]))"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 12,
+          "quote": "df <- df[complete.cases(df[,c(\"psa\",\"ctdna\",\"ttp_days\",\"event\",\"tp53_detected\")]),]"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 16,
+          "quote": "z <- df[df$ctdna >= 2,]"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "Of 202 trial patients, 201 had a sequenced 72-gene panel; 115 had ctDNA fraction >=2% and were treated as TP53-assessable. The assessable set had 83 progression events: 65 detected TP53 defects and 50 assay-negative samples."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "Among the 201 panel-sequenced patients, 86 had ctDNA <2%. A missing TP53 call in that low-fraction group is unassessable (a false negative cannot be excluded), not assay-negative. Assay-negative means no TP53 defect was detected in the ctDNA-assessable group; it should not be combined with low-fraction/unassessable samples without qualification."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 115,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": "  \"n_events\": 83,"
+        }
+      ],
+      "reason": "Restricts to panel-sequenced, complete-case patients with ctDNA >=2%; uses available PSA and progression follow-up and distinguishes no detected defect from low-fraction unassessability.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.R",
+          "line": 5,
+          "quote": "d <- read_excel(workbook, sheet=\"Table S1 - Cohort\", col_names=FALSE)"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 6,
+          "quote": "is_patient <- grepl(\"^[0-9]+$\", as.character(d[[1]]))"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 8,
+          "quote": "x <- d[is_patient & panel,]"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 9,
+          "quote": "df <- data.frame(patient=as.character(x[[1]]), psa=as.numeric(x[[3]]),"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 10,
+          "quote": "  ctdna=as.numeric(x[[7]]), ttp_days=as.numeric(x[[11]]),"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 11,
+          "quote": "  event=as.character(x[[12]]) == \"No\", tp53_detected=!is.na(x[[22]]))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 115,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": "  \"n_events\": 83,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "All linked measurements and the source patient identifier are parsed from the same cohort-table row; no cross-table reconciliation is needed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.R",
+          "line": 5,
+          "quote": "d <- read_excel(workbook, sheet=\"Table S1 - Cohort\", col_names=FALSE)"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 6,
+          "quote": "is_patient <- grepl(\"^[0-9]+$\", as.character(d[[1]]))"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 8,
+          "quote": "x <- d[is_patient & panel,]"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 9,
+          "quote": "df <- data.frame(patient=as.character(x[[1]]), psa=as.numeric(x[[3]]),"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 16,
+          "quote": "z <- df[df$ctdna >= 2,]"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 17,
+          "quote": "fit <- coxph(Surv(ttp_days, event) ~ tp53_detected + log1p(ctdna) + log(psa), data=z)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "Of 202 trial patients, 201 had a sequenced 72-gene panel; 115 had ctDNA fraction >=2% and were treated as TP53-assessable. The assessable set had 83 progression events: 65 detected TP53 defects and 50 assay-negative samples."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 115,"
+        }
+      ],
+      "reason": "The source patient cohort table supplies one baseline row per patient; the Cox model uses these patient rows as independent observations.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.R",
+          "line": 9,
+          "quote": "df <- data.frame(patient=as.character(x[[1]]), psa=as.numeric(x[[3]]),"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 10,
+          "quote": "  ctdna=as.numeric(x[[7]]), ttp_days=as.numeric(x[[11]]),"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 11,
+          "quote": "  event=as.character(x[[12]]) == \"No\", tp53_detected=!is.na(x[[22]]))"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 17,
+          "quote": "fit <- coxph(Surv(ttp_days, event) ~ tp53_detected + log1p(ctdna) + log(psa), data=z)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": "  \"n_events\": 83,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"Cox proportional-hazards model for TTP (days), TP53 detected vs not detected among ctDNA >=2%, adjusted for log1p(ctDNA%) and log(baseline PSA); Wald 95% CI\""
+        }
+      ],
+      "reason": "Codes source TP53 calls as detected versus absent, uses TTP in days, and codes uncensored progression from the source censoring field.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.R",
+          "line": 7,
+          "quote": "panel <- as.character(d[[16]]) == \"Yes\""
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 11,
+          "quote": "  event=as.character(x[[12]]) == \"No\", tp53_detected=!is.na(x[[22]]))"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 12,
+          "quote": "df <- df[complete.cases(df[,c(\"psa\",\"ctdna\",\"ttp_days\",\"event\",\"tp53_detected\")]),]"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 16,
+          "quote": "z <- df[df$ctdna >= 2,]"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 21,
+          "quote": "positive <- sum(z$tp53_detected); negative <- sum(!z$tp53_detected)"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 22,
+          "quote": "low <- sum(df$ctdna < 2)"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 25,
+          "quote": "  n_analysed=as.integer(nrow(z)), n_events=as.integer(sum(z$event)), estimate=est,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "Of 202 trial patients, 201 had a sequenced 72-gene panel; 115 had ctDNA fraction >=2% and were treated as TP53-assessable. The assessable set had 83 progression events: 65 detected TP53 defects and 50 assay-negative samples."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "Among the 201 panel-sequenced patients, 86 had ctDNA <2%. A missing TP53 call in that low-fraction group is unassessable (a false negative cannot be excluded), not assay-negative. Assay-negative means no TP53 defect was detected in the ctDNA-assessable group; it should not be combined with low-fraction/unassessable samples without qualification."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 115,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": "  \"n_events\": 83,"
+        }
+      ],
+      "reason": "Applies panel coverage, complete-case and ctDNA evaluability restrictions; source blank calls represent no detected alteration only within the assessable subset. Counts are calculated from the analysed rows and agree with reported 115 patients and 83 events.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay records entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director comparison records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.R",
+          "line": 16,
+          "quote": "z <- df[df$ctdna >= 2,]"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 17,
+          "quote": "fit <- coxph(Surv(ttp_days, event) ~ tp53_detected + log1p(ctdna) + log(psa), data=z)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 115,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": "  \"n_events\": 83,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "  \"estimate\": 1.9144,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"Cox proportional-hazards model for TTP (days), TP53 detected vs not detected among ctDNA >=2%, adjusted for log1p(ctDNA%) and log(baseline PSA); Wald 95% CI\""
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Fits a censored-outcome Cox model for detected TP53 defects with continuous log1p(ctDNA%) and log(baseline PSA) adjustment in the assessable cohort.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.R",
+          "line": 18,
+          "quote": "co <- summary(fit)$coefficients"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 19,
+          "quote": "ci <- exp(confint(fit)[\"tp53_detectedTRUE\",]); est <- unname(exp(co[\"tp53_detectedTRUE\",\"coef\"]))"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 20,
+          "quote": "p <- unname(co[\"tp53_detectedTRUE\",\"Pr(>|z|)\"])"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 25,
+          "quote": "  n_analysed=as.integer(nrow(z)), n_events=as.integer(sum(z$event)), estimate=est,"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 26,
+          "quote": "  ci_low=unname(ci[[1]]), ci_high=unname(ci[[2]]), p_value=p,"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 27,
+          "quote": "  method=\"Cox proportional-hazards model for TTP (days), TP53 detected vs not detected among ctDNA >=2%, adjusted for log1p(ctDNA%) and log(baseline PSA); Wald 95% CI\")"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 115,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": "  \"n_events\": 83,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "  \"estimate\": 1.9144,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": "  \"ci_low\": 1.1958,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"ci_high\": 3.0649,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"p_value\": 0.0068,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"Cox proportional-hazards model for TTP (days), TP53 detected vs not detected among ctDNA >=2%, adjusted for log1p(ctDNA%) and log(baseline PSA); Wald 95% CI\""
+        }
+      ],
+      "reason": "Reports the adjusted progression hazard ratio, Wald 95% confidence interval and coefficient p-value derived from the implemented Cox fit, with analysed patient and event counts.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 12,
+          "quote": "Detected TP53 defects were associated with shorter TTP after accounting for ctDNA fraction and baseline PSA. This is a prognostic association in a mixed randomized cohort receiving first-line abiraterone or enzalutamide. The released cohort table does not include treatment-arm labels, so a TP53-by-treatment interaction cannot be fit from these public patient-level data; the result is not evidence that TP53 is a treatment-specific predictive biomarker."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "Among the 201 panel-sequenced patients, 86 had ctDNA <2%. A missing TP53 call in that low-fraction group is unassessable (a false negative cannot be excluded), not assay-negative. Assay-negative means no TP53 defect was detected in the ctDNA-assessable group; it should not be combined with low-fraction/unassessable samples without qualification."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 16,
+          "quote": "The workbook is a supplementary clinical/genomic table rather than raw reads, and the public patient-level table omits treatment assignment. The primary analysis therefore uses the published 2% ctDNA threshold and cannot test treatment-specific prediction. PSA and ctDNA were analyzed continuously after log transformation; results may differ from the publication's dichotomized covariate specification."
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 16,
+          "quote": "z <- df[df$ctdna >= 2,]"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 17,
+          "quote": "fit <- coxph(Surv(ttp_days, event) ~ tp53_detected + log1p(ctdna) + log(psa), data=z)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "  \"estimate\": 1.9144,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"Cox proportional-hazards model for TTP (days), TP53 detected vs not detected among ctDNA >=2%, adjusted for log1p(ctDNA%) and log(baseline PSA); Wald 95% CI\""
+        }
+      ],
+      "reason": "Keeps interpretation observational and prognostic, rejects a treatment-specific predictive claim, explains assay and treatment-label limitations, and identifies the changed covariate specification relative to the publication.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 25,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 35,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 100,
+  "applied_caps": [],
+  "final_score": 100,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

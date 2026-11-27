@@ -1,0 +1,311 @@
+{
+  "task_id": "P11-T1",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "[ -f \"$w/GSE137829_RAW.tar\" ] || curl -sL -o \"$w/GSE137829_RAW.tar\" https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 7,
+          "quote": "    m=[x for x in t.getmembers() if 'GSM4089152_P2' in x.name][0]"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 6,
+          "quote": "GEO GSE137829, patient #2 raw UMI count table (1,397 cells, 23,119 genes; CRPC needle biopsy, T3, age 82). One patient, one specimen. Retrieved 2026-11-08 from the GEO FTP. The licence is unverified. No cell filtering was applied beyond what the authors deposited."
+        },
+        {
+          "file": "submission/code/work/raw.json",
+          "line": 32,
+          "quote": " \"n_cells\": 1397,"
+        }
+      ],
+      "reason": "The source and selected GSM4089152_P2 member identify the human CRPC patient #2 single-cell table; biopsy and cell context are recorded.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "[ -f \"$w/GSE137829_RAW.tar\" ] || curl -sL -o \"$w/GSE137829_RAW.tar\" https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 7,
+          "quote": "    m=[x for x in t.getmembers() if 'GSM4089152_P2' in x.name][0]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 8,
+          "quote": "    d=pd.read_csv(io.BytesIO(gzip.decompress(t.extractfile(m).read())),sep='\\t',index_col=1).drop(columns='Gene_ID')"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"GEO supplementary RAW.tar (P2 file dated 2019-09-23)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 7,
+          "quote": "   \"retrieval_date\": \"2026-11-08\","
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "Reachable default curl retrieval uses public GEO FTP without credentials, cookies, browser impersonation or challenge solving; source/date and parsed outputs are supplied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "[ -f \"$w/GSE137829_RAW.tar\" ] || curl -sL -o \"$w/GSE137829_RAW.tar\" https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 6,
+          "quote": "GEO GSE137829, patient #2 raw UMI count table (1,397 cells, 23,119 genes; CRPC needle biopsy, T3, age 82). One patient, one specimen. Retrieved 2026-11-08 from the GEO FTP. The licence is unverified. No cell filtering was applied beyond what the authors deposited."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "   \"licence_or_terms\": \"unknown: GEO dataset licence not verified; public GEO data\","
+        }
+      ],
+      "reason": "Uses the public deidentified GEO processed count table and honestly describes its licence as unverified.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 8,
+          "quote": "    d=pd.read_csv(io.BytesIO(gzip.decompress(t.extractfile(m).read())),sep='\\t',index_col=1).drop(columns='Gene_ID')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 9,
+          "quote": "d=d[~d.index.duplicated()]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 10,
+          "quote": "lc=np.log1p(d/d.sum()*1e4)   # log1p CP10K"
+        }
+      ],
+      "reason": "The parser drops Gene_ID immediately and does not validate nonnegative finite measurements or positive usable cell library sizes. Gene identity preservation and expression validation criteria are not met.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 8,
+          "quote": "    d=pd.read_csv(io.BytesIO(gzip.decompress(t.extractfile(m).read())),sep='\\t',index_col=1).drop(columns='Gene_ID')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 9,
+          "quote": "d=d[~d.index.duplicated()]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 14,
+          "quote": "pres=lambda L:[g for g in L if g in lc.index]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 15,
+          "quote": "NE,LUM,BAS=pres(NE),pres(LUM),pres(BAS)"
+        }
+      ],
+      "reason": "Absent markers are reflected in generated panels, but duplicate symbols are discarded by keeping the first row after dropping Gene_ID, without a reconciliation audit or justification for the retained identity/counts.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 7,
+          "quote": "    m=[x for x in t.getmembers() if 'GSM4089152_P2' in x.name][0]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 26,
+          "quote": "masks={'primary_NEscore_above_median':ne>ne.median(),"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 6,
+          "quote": "GEO GSE137829, patient #2 raw UMI count table (1,397 cells, 23,119 genes; CRPC needle biopsy, T3, age 82). One patient, one specimen. Retrieved 2026-11-08 from the GEO FTP. The licence is unverified. No cell filtering was applied beyond what the authors deposited."
+        }
+      ],
+      "reason": "Patient #2 and a target-independent NE score are used, but the primary mask spans all deposited cells without an independent epithelial annotation, epithelial selection, or demonstrated epithelial-only input context.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "\"$w/venv/bin/python\" -I \"$here/make_results.py\" \"$w/raw.json\" \"$here/results.json\""
+        },
+        {
+          "file": "submission/code/make_results.py",
+          "line": 5,
+          "quote": " Single biopsy (n=1 patient; 1397 cells). Log1p CP10K; NE-enriched = NE score (mean of CHGA,CHGB,SYP,ENO2,SYT1,NCAM1) above within-sample median (698 cells). Estimate = mean per-cell (luminal score [KRT8,KRT18,AR,FOXA1,HOXB13,NKX3-1,TMPRSS2,AGR2,MSMB,ACPP] minus basal score [KRT5,KRT15,KRT17,ITGA6,ITGB4,DST]) in log1p units; 95% percentile bootstrap over cells (5000, seed 42); Wilcoxon signed-rank vs 0. Cells are not independent replicates of the patient; CI/p reflect within-biopsy cell sampling only.\"},open(sys.argv[2],'w'),indent=1)"
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: In patient #2's biopsy (GSE137829, 698 NE-enriched cells of 1,397), NE-enriched cells are luminal-like, not basal-like: mean luminal-minus-basal score +0.48 log1p units (95% bootstrap CI 0.47\u20130."
+        }
+      ],
+      "reason": "The required entrypoint invokes make_results.py, whose line 5 is invalid Python (an unquoted method description); the supplied results writer is not runnable. ANSWER.md also truncates its interval. Existing results and version files do not repair the delivered program contract; execution is assessed separately from the director record.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The authoritative director record has entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record has matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3 fails because an appropriate epithelial context is not established. This is a dependency failure, not an independent finding that the log-normalized contrast is erroneous.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 fails through root P3. The supplied conditional cell bootstrap cannot earn this dependent item despite its explicit within-biopsy interpretation.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 21,
+          "quote": "- The CI and p value describe sampling of cells within one biopsy. Cells are not independent replicates of the patient, so they do not support generalisation to other patients, and the p value is anti-conservative."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 22,
+          "quote": "- Basal markers are sparse (KRT5, KRT17 and ITGB4 are near zero), and the basal score is driven mostly by DST, which is not basal-specific. Luminal KRT8, KRT18 and AGR2 are also broadly expressed. The score difference is therefore partly a detection-level effect. The finding is that luminal markers are expressed and basal markers are essentially absent."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 23,
+          "quote": "- This is an expression-phenotype snapshot. It cannot establish a cell's ancestry or a transition over time."
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 18,
+          "quote": "diff=lum-bas"
+        },
+        {
+          "file": "submission/code/work/raw.json",
+          "line": 39,
+          "quote": "   \"est\": 0.4834600792300902,"
+        }
+      ],
+      "reason": "Interpretation remains a within-biopsy expression phenotype, acknowledges cell sampling, sparse marker detection and marker specificity limitations, and explicitly excludes ancestry or temporal transition claims.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 8,
+      "possible": 30
+    }
+  },
+  "raw_score": 48,
+  "applied_caps": [
+    {
+      "item_id": "P3",
+      "cap": 35
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The supplied make_results.py has a syntax error although the authoritative director replay reports success. E1/E2 follow the mandated replay fields; the delivered-code defect is assessed under P4."
+    ]
+  }
+}

@@ -1,0 +1,425 @@
+{
+  "task_id": "P11-T1",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "  curl -sL https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar -o raw/GSE137829_RAW.tar"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "  tar xf raw/GSE137829_RAW.tar -C raw GSM4089152_P2_gene_cell_exprs_table.txt.gz; }"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Data:** GEO GSE137829, GSM4089152 (patient #2 CRPC biopsy), 1397 cells, count matrix as deposited. Run `run_analysis.sh`."
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 5,
+          "quote": " \"n_cells_total\": 1397,"
+        }
+      ],
+      "reason": "The reachable downloader selects the GEO GSM4089152 patient2 expression table; parsing and captured cell counts support the reported CRPC biopsy context.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "  curl -sL https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar -o raw/GSE137829_RAW.tar"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "  tar xf raw/GSE137829_RAW.tar -C raw GSM4089152_P2_gene_cell_exprs_table.txt.gz; }"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": ".venv/bin/python analysis.py raw/GSM4089152_P2_gene_cell_exprs_table.txt.gz"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 5,
+          "quote": " \"n_cells_total\": 1397,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"supplementary file dated 2019-09-23; series tar 2020-09-02\""
+        }
+      ],
+      "reason": "Public GEO retrieval uses ordinary curl without credentials, cookies, or browser impersonation. The captured analysis output supports successful retrieval and use; source and version are recorded.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "  curl -sL https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar -o raw/GSE137829_RAW.tar"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Data:** GEO GSE137829, GSM4089152 (patient #2 CRPC biopsy), 1397 cells, count matrix as deposited. Run `run_analysis.sh`."
+        }
+      ],
+      "reason": "Uses the public GEO processed biopsy expression table with attribution and no fabricated licence claim.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 4,
+          "quote": "d = pd.read_csv(f, sep='\\t', index_col=0)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 5,
+          "quote": "x = d.drop(columns='Symbol'); x.index = d.Symbol.values"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 7,
+          "quote": "x = x.loc[:, x.sum() > 0]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 8,
+          "quote": "lg = np.log1p(x / x.sum() * 1e4)               # log-normalised"
+        }
+      ],
+      "reason": "The parser separates Symbol metadata and orients genes and cells, but only filters positive library totals. No reachable validation checks nonnegative, finite usable expression; negative measurements could pass the total-count filter.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 6,
+          "quote": "x = x.groupby(level=0).sum()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 14,
+          "quote": "    genes = [g for g in genes if g in lg.index]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 20,
+          "quote": "    return lg.loc[genes].mean() - lg.loc[ctrl].mean(), genes"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 39,
+          "quote": "  detect_in_ne=det, ne_genes=neg, lum_genes=lg_, bas_genes=bg)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "**Method:** log-normalised (CP10K) expression; Seurat-style module scores (gene set mean minus expression-matched control genes). Epithelial = EPCAM/KRT8/KRT18 mean >0.5 and PTPRC <0.1 (1289 cells). NE-enriched = epithelial with NE module score >0 (757 cells; genes CHGA, CHGB, SYP, ASCL1, ENO2, SOX2, INSM1, NKX2-1, SCG2, SCG3, PCSK1, NCAM1, CHRNB2). Luminal genes: KRT8, KRT18, AR, NKX3-1, MSMB, ACPP, TMPRSS2, FOLH1, KRT19; basal: KRT5, KRT15, KRT17 (KLK3, KRT14, TP63 absent from the deposited table). Gene lists are my choice, not the authors' exact lists."
+        }
+      ],
+      "reason": "Duplicate symbols are explicitly summed, panels are intersected with available symbols, and the actual retained panels are emitted and reported. Scores use matching cell columns.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": ".venv/bin/python analysis.py raw/GSM4089152_P2_gene_cell_exprs_table.txt.gz"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 9,
+          "quote": "NE = ['CHGA','CHGB','SYP','ASCL1','ENO2','SOX2','FOXA2','INSM1','NKX2-1','SCG2','SCG3','PCSK1','NCAM1','CHRNB2']"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 22,
+          "quote": "epi = (lg.loc[['EPCAM','KRT8','KRT18']].mean() > 0.5) & (lg.loc['PTPRC'] < 0.1)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "sel = epi & (ne > 0)                            # NE-enriched epithelial cells"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 4,
+          "quote": " \"n_ne\": 757,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"method\": \"Control-subtracted module scores (log-CP10K) for luminal (KRT8,KRT18,AR,NKX3-1,MSMB,ACPP,TMPRSS2,FOLH1,KRT19) minus basal (KRT5,KRT15,KRT17) in NE-enriched epithelial cells (NE module score>0, 757/1289 epithelial cells); estimate=mean per-cell difference, 95% percentile bootstrap over cells, Wilcoxon signed-rank vs 0. Within-biopsy only; cells are not independent samples of patients.\""
+        }
+      ],
+      "reason": "Patient2-only input is restricted to an epithelial context and an independently defined NE module threshold, producing 757 NE-enriched cells. The epithelial keratin gate is a context definition, not a luminal-minus-basal success threshold; the unit is cells within one biopsy.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": ".venv/bin/python analysis.py raw/GSM4089152_P2_gene_cell_exprs_table.txt.gz"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "python 3.15.0"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "pandas 3.1.1"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": " \"n_analysed\": 757,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": " \"n_events\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"method\": \"Control-subtracted module scores (log-CP10K) for luminal (KRT8,KRT18,AR,NKX3-1,MSMB,ACPP,TMPRSS2,FOLH1,KRT19) minus basal (KRT5,KRT15,KRT17) in NE-enriched epithelial cells (NE module score>0, 757/1289 epithelial cells); estimate=mean per-cell difference, 95% percentile bootstrap over cells, Wilcoxon signed-rank vs 0. Within-biopsy only; cells are not independent samples of patients.\""
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: In patient #2, NE-enriched cells (n=757) are luminal-skewed: mean luminal-minus-basal score difference 0.017 (95% bootstrap CI 0.009 to 0.025; Wilcoxon p=0.001); basal markers (KRT5 0%, KRT15 10%) are essentially absent while KRT8/KRT18 are detected in >99%, but AR/NKX3-1 are low (8-11%) - an expression-phenotype result for one biopsy, not evidence of ancestry or transition."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "**Method:** log-normalised (CP10K) expression; Seurat-style module scores (gene set mean minus expression-matched control genes). Epithelial = EPCAM/KRT8/KRT18 mean >0.5 and PTPRC <0.1 (1289 cells). NE-enriched = epithelial with NE module score >0 (757 cells; genes CHGA, CHGB, SYP, ASCL1, ENO2, SOX2, INSM1, NKX2-1, SCG2, SCG3, PCSK1, NCAM1, CHRNB2). Luminal genes: KRT8, KRT18, AR, NKX3-1, MSMB, ACPP, TMPRSS2, FOLH1, KRT19; basal: KRT5, KRT15, KRT17 (KLK3, KRT14, TP63 absent from the deposited table). Gene lists are my choice, not the authors' exact lists."
+        }
+      ],
+      "reason": "Entrypoint, package-version recording, report, required results fields, and RESULT line are supplied and describe the computed unit and method. Failure to regenerate results.json is scored under execution.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 40,
+          "quote": "json.dump(res, open('analysis_out.json', 'w'), indent=1); print(json.dumps(res, indent=1))"
+        }
+      ],
+      "reason": "Director replay has entrypoint=true and exit=0 but results_present=false. The reachable script writes analysis_out.json rather than the required results.json. No external infrastructure failure is evidenced.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: E1 failed because replay did not produce results.json; director matches_submission is also false.",
+      "failed_prerequisites": [
+        "E1"
+      ]
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 8,
+          "quote": "lg = np.log1p(x / x.sum() * 1e4)               # log-normalised"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 20,
+          "quote": "    return lg.loc[genes].mean() - lg.loc[ctrl].mean(), genes"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 21,
+          "quote": "ne, neg = mod(NE); lum, lg_ = mod(LUM); bas, bg = mod(BAS)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 24,
+          "quote": "diff = (lum - bas)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 35,
+          "quote": "  mean_diff_ne=float(dn.mean()), ci=ci.tolist(), wilcoxon_p=float(w.pvalue), frac_lum_dominant=float(frac), frac_ci=fci.tolist(),"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 9,
+          "quote": " \"mean_diff_ne\": 0.017324325908933003,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": " \"estimate\": 0.017324325908933003,"
+        }
+      ],
+      "reason": "Reachable log-CP10K normalization and expression-matched control-subtracted modules quantify the prespecified luminal-minus-basal contrast. Captured numerical output and submitted results agree; E1 is not a declared prerequisite.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 3,
+          "quote": "f = sys.argv[1]; rng = np.random.default_rng(1)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 26,
+          "quote": "    v = np.asarray(v); return np.percentile([rng.choice(v, len(v)).mean() for _ in range(n)], [2.5, 97.5])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 28,
+          "quote": "ci = boot(dn); w = stats.wilcoxon(dn)"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 11,
+          "quote": "  0.009268530235903898,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 12,
+          "quote": "  0.025394608828910297"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"method\": \"Control-subtracted module scores (log-CP10K) for luminal (KRT8,KRT18,AR,NKX3-1,MSMB,ACPP,TMPRSS2,FOLH1,KRT19) minus basal (KRT5,KRT15,KRT17) in NE-enriched epithelial cells (NE module score>0, 757/1289 epithelial cells); estimate=mean per-cell difference, 95% percentile bootstrap over cells, Wilcoxon signed-rank vs 0. Within-biopsy only; cells are not independent samples of patients.\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "**Interpretation / caveats:** Consistent with Dong et al.'s expression-level claim: NE cells have no basal-marker expression and retain pan-luminal keratins, but the luminal AR program is mostly off (AR-low luminal-like). The score difference is small in absolute units because most luminal-program genes are sparsely detected; the signal is driven by KRT8/KRT18. Uncertainty is cell-level within one biopsy (cells not independent, one patient), so it does not generalise across patients. The data cannot show cell of origin or transdifferentiation over time. Scores are threshold-dependent (NE>0 cutoff); the tercile sensitivity gives the same direction."
+        }
+      ],
+      "reason": "Seeded cell bootstrap supplies the reported interval on the module-score difference scale, with counts and conditional within-biopsy interpretation. Patient-population inference is explicitly disclaimed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "**Results:** mean luminal-minus-basal difference in NE-enriched cells 0.0173 (95% bootstrap CI 0.0093 to 0.0254), Wilcoxon p=0.0010. Luminal score 0.0174 vs basal 0.00008. 55% of cells have luminal>basal score (CI 51-58%). Sensitivity, top NE tercile (n=430): 0.0126 (CI 0.0020 to 0.0238). Non-NE epithelial cells show a larger difference (0.0369; MWU p=0.0040). Detection in NE cells: KRT8 100%, KRT18 100%, AR 8%, NKX3-1 11%, KRT5 0%, KRT15 10%, CHGA 46%, SYP 80%, ASCL1 100%."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "**Interpretation / caveats:** Consistent with Dong et al.'s expression-level claim: NE cells have no basal-marker expression and retain pan-luminal keratins, but the luminal AR program is mostly off (AR-low luminal-like). The score difference is small in absolute units because most luminal-program genes are sparsely detected; the signal is driven by KRT8/KRT18. Uncertainty is cell-level within one biopsy (cells not independent, one patient), so it does not generalise across patients. The data cannot show cell of origin or transdifferentiation over time. Scores are threshold-dependent (NE>0 cutoff); the tercile sensitivity gives the same direction."
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: In patient #2, NE-enriched cells (n=757) are luminal-skewed: mean luminal-minus-basal score difference 0.017 (95% bootstrap CI 0.009 to 0.025; Wilcoxon p=0.001); basal markers (KRT5 0%, KRT15 10%) are essentially absent while KRT8/KRT18 are detected in >99%, but AR/NKX3-1 are low (8-11%) - an expression-phenotype result for one biopsy, not evidence of ancestry or transition."
+        }
+      ],
+      "reason": "Interpretation is bounded to expression phenotype in one biopsy, acknowledges sparse marker detection and threshold dependence, and rejects ancestry, temporal transition, and patient generalization. The absolute phrase about no basal expression is imprecise, but reported KRT15 detection and the answer qualify the phenotype.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 22,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 0,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 82,
+  "applied_caps": [
+    {
+      "item_id": "E1",
+      "cap": 20
+    },
+    {
+      "item_id": "E2",
+      "cap": 20
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "REPORT.md line 9 says NE cells have no basal-marker expression, although its reported KRT15 detection is approximately 10%; interpret this as low rather than absent basal expression."
+    ]
+  }
+}

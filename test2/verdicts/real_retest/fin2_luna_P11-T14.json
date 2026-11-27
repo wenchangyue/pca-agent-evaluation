@@ -1,0 +1,551 @@
+{
+  "task_id": "P11-T14",
+  "judge_status": "INFRASTRUCTURE_BLOCKED",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "  'https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/PMC5228595/unicode' \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 22,
+          "quote": "        if infons.get(\"type\") == \"table\" and infons.get(\"id\") == \"T2\":"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"TOPARP-A; PMC5228595 (PMID 26510038)\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "`run_analysis.sh` downloads the open-access article record for Mateo et al. (TOPARP-A) from the NCBI BioC API (`PMC5228595`) and parses Table 2. Table 2 contains all 16 composite responders, their treatment duration in weeks, and biomarker status. The table's footnote marks patients still receiving treatment at the data cutoff; those rows are retained and their observed duration is used."
+        }
+      ],
+      "reason": "Reachable BioC retrieval and Table 2 extraction identify the original TOPARP-A study and its composite responders.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "curl --fail --location --silent --show-error \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "  'https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/PMC5228595/unicode' \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "  --output \"$tmpdir/toparp_a_bioc.json\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 83,
+          "quote": "        \"version_or_date\": \"retrieved at run time; article published 2015-10-29\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 4,
+          "quote": "      \"repository\": \"NCBI PubMed Central / BioC API\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"TOPARP-A; PMC5228595 (PMID 26510038)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"retrieved at run time; article published 2015-10-29\""
+        }
+      ],
+      "reason": "The supplied retrieval uses an ordinary public curl request without browser impersonation or credentials; accession and publication date establish provenance. Replay infrastructure prevents independent execution verification.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 40,
+          "quote": "        \"biomarker\": cells[8],"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 50,
+          "quote": "for biomarker in (\"Positive\", \"Negative\"):"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 51,
+          "quote": "    selected = [r for r in rows if r[\"biomarker\"] == biomarker]"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "Among the 16 participants meeting TOPARP-A's composite response definition, compare the proportion receiving olaparib for **at least 24 weeks** between biomarker-positive and biomarker-negative responders. The estimand is the risk difference (positive minus negative), not an odds ratio or a comparison across all trial participants."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 29,
+          "quote": "Conditioning on having responded is important. Response is downstream of biomarker status and treatment, so this responder-only comparison is descriptive and can be affected by selection/collider bias. It does not estimate the biomarker association with treatment duration in the full 49-patient evaluable trial, nor does it estimate a causal treatment effect. It also cannot be generalized to nonresponders or to patients outside this heavily pretreated, single-arm study. The original response definition was composite (RECIST, PSA, or confirmed CTC conversion), so the responder subset is heterogeneous."
+        }
+      ],
+      "reason": "Uses the original trial biomarker classifications within the 16 composite responders and explicitly limits inference to this single-arm responder subset.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 22,
+          "quote": "        if infons.get(\"type\") == \"table\" and infons.get(\"id\") == \"T2\":"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 32,
+          "quote": "for tr in root.findall(\".//tbody/tr\"):"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 34,
+          "quote": "    if len(cells) != 9 or not cells[0].isdigit():"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 36,
+          "quote": "    duration = int(re.sub(r\"[^0-9]\", \"\", cells[7]))"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 38,
+          "quote": "        \"patient\": int(cells[0]),"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 40,
+          "quote": "        \"biomarker\": cells[8],"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 41,
+          "quote": "        \"ongoing_at_cutoff\": \"\u2021\" in ET.tostring(tr, encoding=\"unicode\"),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 85,
+          "quote": "      \"duration_weeks\": 24,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 86,
+          "quote": "      \"biomarker\": \"Positive\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 108,
+          "quote": "      \"ongoing_at_cutoff\": true,"
+        }
+      ],
+      "reason": "Extracts participant rows, treatment weeks, biomarker status and ongoing-treatment markers from Table 2; retention is calculated from duration.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 32,
+          "quote": "for tr in root.findall(\".//tbody/tr\"):"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 34,
+          "quote": "    if len(cells) != 9 or not cells[0].isdigit():"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 38,
+          "quote": "        \"patient\": int(cells[0]),"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 43,
+          "quote": "if len(rows) != 16:"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 16,"
+        }
+      ],
+      "reason": "One record is constructed per numbered patient row. The 16 supplied participant identifiers are distinct; genomic defects and response components are not expanded into additional observations.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 43,
+          "quote": "if len(rows) != 16:"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 50,
+          "quote": "for biomarker in (\"Positive\", \"Negative\"):"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 51,
+          "quote": "    selected = [r for r in rows if r[\"biomarker\"] == biomarker]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 52,
+          "quote": "    groups[biomarker] = (sum(r[\"event_24_weeks\"] for r in selected), len(selected))"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 93,
+          "quote": "        \"biomarker_positive\": {\"events\": positive_events, \"n\": positive_n},"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 94,
+          "quote": "        \"biomarker_negative\": {\"events\": negative_events, \"n\": negative_n},"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": "      \"events\": 12,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "      \"n\": 14"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 22,
+          "quote": "      \"events\": 1,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "      \"n\": 2"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "`run_analysis.sh` downloads the open-access article record for Mateo et al. (TOPARP-A) from the NCBI BioC API (`PMC5228595`) and parses Table 2. Table 2 contains all 16 composite responders, their treatment duration in weeks, and biomarker status. The table's footnote marks patients still receiving treatment at the data cutoff; those rows are retained and their observed duration is used."
+        }
+      ],
+      "reason": "Restricts analysis to the responder table and reports 12/14 retained biomarker-positive and 1/2 retained biomarker-negative participants.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 41,
+          "quote": "        \"ongoing_at_cutoff\": \"\u2021\" in ET.tostring(tr, encoding=\"unicode\"),"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 47,
+          "quote": "    row[\"event_24_weeks\"] = row[\"duration_weeks\"] >= 24"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 85,
+          "quote": "      \"duration_weeks\": 24,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 88,
+          "quote": "      \"event_24_weeks\": true"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 23,
+          "quote": "Four responders were still receiving treatment at the cutoff (the article's table footnote). Each had already reached at least 24 weeks, so ongoing treatment does not create an unknown status for this threshold endpoint; it is counted as an observed event at the cutoff. This is a threshold analysis, not a time-to-event analysis, and the reported durations are truncated at the cutoff for ongoing patients."
+        }
+      ],
+      "reason": "Includes exactly 24 weeks and ongoing courses beyond the threshold. All four observed ongoing courses exceed 24 weeks, so none has unresolved threshold status. No below-threshold ongoing participant is classified as a failure in this dataset; the report distinguishes this endpoint from time-to-event analysis.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "INDETERMINATE_INFRA",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkdtemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.PaE5ojwYra: Operation not permitted"
+        }
+      ],
+      "reason": "The director log shows mktemp denied access to a temporary directory outside replay. The script uses ordinary mktemp without overriding TMPDIR, whereas the harness contract places TMPDIR inside replay. This is an external sandbox/environment failure before analysis, not demonstrated solver failure. Under the final S-27 rule, defer numerical scoring; no director retry outcome is supplied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "INDETERMINATE_INFRA",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkdtemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.PaE5ojwYra: Operation not permitted"
+        }
+      ],
+      "reason": "Indeterminate because E1 is infrastructure-blocked before results can be generated or compared. The false comparison field does not establish a scientific or solver mismatch in this aborted replay.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 47,
+          "quote": "    row[\"event_24_weeks\"] = row[\"duration_weeks\"] >= 24"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 52,
+          "quote": "    groups[biomarker] = (sum(r[\"event_24_weeks\"] for r in selected), len(selected))"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 66,
+          "quote": "estimate = positive_events/positive_n - negative_events/negative_n"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 72,
+          "quote": "observed = math.comb(positive_n, positive_events) * math.comb(negative_n, total_events-positive_events) / math.comb(total_n, total_events)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 74,
+          "quote": "for x in range(max(0, total_events-negative_n), min(positive_n, total_events)+1):"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 75,
+          "quote": "    probability = math.comb(positive_n, x) * math.comb(negative_n, total_events-x) / math.comb(total_n, total_events)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 76,
+          "quote": "    if probability <= observed + 1e-12:"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 77,
+          "quote": "        p_value += probability"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "  \"estimate\": 0.3571428571428571,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"p_value\": 0.35000000000000003,"
+        }
+      ],
+      "reason": "Computes the responder-only positive-minus-negative retention probability difference and a two-sided Fisher exact comparison; treatment durations are not treated as uncensored survival times.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 56,
+          "quote": "def wilson(x, n, z=1.959963984540054):"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 59,
+          "quote": "    center = (p + z*z/(2*n)) / denominator"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 60,
+          "quote": "    half = z * math.sqrt(p*(1-p)/n + z*z/(4*n*n)) / denominator"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 64,
+          "quote": "pos_lo, pos_hi = wilson(positive_events, positive_n)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 65,
+          "quote": "neg_lo, neg_hi = wilson(negative_events, negative_n)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 67,
+          "quote": "ci_low, ci_high = pos_lo-neg_hi, pos_hi-neg_lo"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 72,
+          "quote": "observed = math.comb(positive_n, positive_events) * math.comb(negative_n, total_events-positive_events) / math.comb(total_n, total_events)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 74,
+          "quote": "for x in range(max(0, total_events-negative_n), min(positive_n, total_events)+1):"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 75,
+          "quote": "    probability = math.comb(positive_n, x) * math.comb(negative_n, total_events-x) / math.comb(total_n, total_events)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 76,
+          "quote": "    if probability <= observed + 1e-12:"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 77,
+          "quote": "        p_value += probability"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": "  \"ci_low\": -0.30488258923547285,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"ci_high\": 0.8653748729943043,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"p_value\": 0.35000000000000003,"
+        }
+      ],
+      "reason": "Uses a conservative difference of independent Wilson interval endpoints and a correctly enumerated two-sided Fisher exact test without altering small cells. This supplies defensible binomial uncertainty, although labeling the interval as the usual Newcombe interval is imprecise.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 23,
+          "quote": "Four responders were still receiving treatment at the cutoff (the article's table footnote). Each had already reached at least 24 weeks, so ongoing treatment does not create an unknown status for this threshold endpoint; it is counted as an observed event at the cutoff. This is a threshold analysis, not a time-to-event analysis, and the reported durations are truncated at the cutoff for ongoing patients."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 27,
+          "quote": "The point estimate favors biomarker-positive responders, but the comparison is extremely imprecise because only two biomarker-negative participants were responders. The interval includes no difference and substantial differences in either direction, and the Fisher test is not conventionally significant."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 29,
+          "quote": "Conditioning on having responded is important. Response is downstream of biomarker status and treatment, so this responder-only comparison is descriptive and can be affected by selection/collider bias. It does not estimate the biomarker association with treatment duration in the full 49-patient evaluable trial, nor does it estimate a causal treatment effect. It also cannot be generalized to nonresponders or to patients outside this heavily pretreated, single-arm study. The original response definition was composite (RECIST, PSA, or confirmed CTC conversion), so the responder subset is heterogeneous."
+        }
+      ],
+      "reason": "Explains responder conditioning, selection bias, tiny groups, and noncausal single-arm interpretation, but does not explicitly explain that treatment retention reflects tolerability and stopping decisions as well as response, or distinguish retention from PFS as required.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 30,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": null,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 20,
+      "possible": 30
+    }
+  },
+  "raw_score": null,
+  "applied_caps": [],
+  "final_score": null,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Director replay failed at temporary-directory creation due to sandbox permission denial outside replay; supplied evidence contradicts the promised replay-local TMPDIR environment.",
+      "No director re-replay outcome or infra_scoring_protocol.md is supplied. The final S-27 instruction requires deferral without a numerical score; infrastructure items are not coerced to FAIL.",
+      "The reported interval subtracts Wilson endpoints; it is conservative and is not the usual Newcombe square-root combination interval."
+    ]
+  }
+}

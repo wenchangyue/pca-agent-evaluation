@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/relevance_screening_entry.schema.json",
+  "title": "RelevanceScreeningEntry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "relevance_entry_id", "relevance_entry_sha256", "task_id",
+    "source_control_revision", "control_session_id", "control_head_event_id",
+    "control_head_event_sha256", "evidence_entry_bundle_id", "network_decision_id",
+    "network_release_id", "network_attempt_id", "network_terminal_id",
+    "research_question_graph_id", "research_question_node_id",
+    "research_question_node_sha256", "research_question", "research_question_sha256",
+    "relevance_workflow_id", "source_artifacts", "records", "ordered_record_sha256",
+    "record_count", "present_abstract_count", "missing_abstract_count",
+    "instruction_like_record_count", "total_abstract_characters",
+    "max_abstract_characters", "capability_descriptor_snapshot",
+    "capability_descriptor_sha256", "relevance_runtime_registration",
+    "relevance_runtime_registry_sha256", "proposal_prompt_version",
+    "blind_review_prompt_version", "review_mapper_name", "review_mapper_version",
+    "review_mapper_truth_table_sha256", "trust_boundary", "eligibility_checks",
+    "can_request_relevance_model_access", "model_access_authorized",
+    "screening_executed", "can_enter_claim_direction", "can_enter_claim_ledger"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "relevance_entry_id": {"type": "string", "pattern": "^relevance_entry_[0-9a-f]{16}$"},
+    "relevance_entry_sha256": {"$ref": "#/$defs/sha256"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "source_control_revision": {"type": "integer", "minimum": 1},
+    "control_session_id": {"type": "string", "pattern": "^control_session_[0-9a-f]{16}$"},
+    "control_head_event_id": {"type": "string", "pattern": "^control_event_[0-9a-f]{16}$"},
+    "control_head_event_sha256": {"$ref": "#/$defs/sha256"},
+    "evidence_entry_bundle_id": {"type": "string", "pattern": "^evidence_entry_[0-9a-f]{16}$"},
+    "network_decision_id": {"type": "string", "pattern": "^evidence_network_decision_[0-9a-f]{16}$"},
+    "network_release_id": {"type": "string", "pattern": "^evidence_network_release_[0-9a-f]{16}$"},
+    "network_attempt_id": {"type": "string", "pattern": "^evidence_network_attempt_[0-9a-f]{16}$"},
+    "network_terminal_id": {"type": "string", "pattern": "^evidence_network_terminal_[0-9a-f]{16}$"},
+    "research_question_graph_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "research_question_node_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "research_question_node_sha256": {"$ref": "#/$defs/sha256"},
+    "research_question": {"type": "string", "minLength": 1, "maxLength": 5000},
+    "research_question_sha256": {"$ref": "#/$defs/sha256"},
+    "relevance_workflow_id": {"type": "string", "pattern": "^relevance_[0-9a-f]{16}$"},
+    "source_artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "control_session", "evidence_entry_index", "network_decision",
+        "network_release", "network_attempt_context", "network_terminal",
+        "search_manifest", "query_semantic_report", "citation_manifest",
+        "research_question_graph", "relevance_abstract_snapshot"
+      ],
+      "properties": {
+        "control_session": {"$ref": "#/$defs/artifact"},
+        "evidence_entry_index": {"$ref": "#/$defs/artifact"},
+        "network_decision": {"$ref": "#/$defs/artifact"},
+        "network_release": {"$ref": "#/$defs/artifact"},
+        "network_attempt_context": {"$ref": "#/$defs/artifact"},
+        "network_terminal": {"$ref": "#/$defs/artifact"},
+        "search_manifest": {"$ref": "#/$defs/artifact"},
+        "query_semantic_report": {"$ref": "#/$defs/artifact"},
+        "citation_manifest": {"$ref": "#/$defs/artifact"},
+        "research_question_graph": {"$ref": "#/$defs/artifact"},
+        "relevance_abstract_snapshot": {"$ref": "#/$defs/artifact"}
+      }
+    },
+    "records": {"type": "array", "minItems": 1, "maxItems": 20, "items": {"$ref": "#/$defs/record"}},
+    "ordered_record_sha256": {"$ref": "#/$defs/sha256"},
+    "record_count": {"type": "integer", "minimum": 1, "maximum": 20},
+    "present_abstract_count": {"type": "integer", "minimum": 0, "maximum": 20},
+    "missing_abstract_count": {"type": "integer", "minimum": 0, "maximum": 20},
+    "instruction_like_record_count": {"type": "integer", "minimum": 0, "maximum": 20},
+    "total_abstract_characters": {"type": "integer", "minimum": 0, "maximum": 200000},
+    "max_abstract_characters": {"type": "integer", "minimum": 0, "maximum": 50000},
+    "capability_descriptor_snapshot": {"type": "object", "minProperties": 1},
+    "capability_descriptor_sha256": {"$ref": "#/$defs/sha256"},
+    "relevance_runtime_registration": {"type": "object", "minProperties": 1},
+    "relevance_runtime_registry_sha256": {"$ref": "#/$defs/sha256"},
+    "proposal_prompt_version": {"const": "pubmed_relevance_proposal_v1"},
+    "blind_review_prompt_version": {"const": "pubmed_relevance_blind_review_v1"},
+    "review_mapper_name": {"const": "blind_assessment_to_review_action"},
+    "review_mapper_version": {"const": "1.0.0"},
+    "review_mapper_truth_table_sha256": {"$ref": "#/$defs/sha256"},
+    "trust_boundary": {"const": "UNTRUSTED_EXTERNAL_DATA"},
+    "eligibility_checks": {
+      "type": "array",
+      "prefixItems": [
+        {"const": "CURRENT_CONTROL_HEAD_VERIFIED"},
+        {"const": "EVIDENCE_ENTRY_APPROVED"},
+        {"const": "NETWORK_DECISION_AND_RELEASE_VERIFIED"},
+        {"const": "NETWORK_ATTEMPT_TERMINAL_VERIFIED"},
+        {"const": "SEARCH_COMPLETE"},
+        {"const": "PROSPECTIVE_QUERY_SEMANTIC_PASS"},
+        {"const": "CITATION_VERIFIED"},
+        {"const": "FROZEN_QUESTION_NODE_MATCH"},
+        {"const": "RELEVANCE_CAPABILITY_AND_REGISTRY_MATCH"},
+        {"const": "ABSTRACT_BATCH_WITHIN_POLICY"}
+      ],
+      "items": false,
+      "minItems": 10,
+      "maxItems": 10
+    },
+    "can_request_relevance_model_access": {"const": true},
+    "model_access_authorized": {"const": false},
+    "screening_executed": {"const": false},
+    "can_enter_claim_direction": {"const": false},
+    "can_enter_claim_ledger": {"const": false}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pmid", "availability", "title_sha256", "abstract_sha256",
+        "publication_types", "abstract_characters", "instruction_like_text_detected"
+      ],
+      "properties": {
+        "pmid": {"type": "string", "pattern": "^[0-9]+$"},
+        "availability": {"enum": ["PRESENT", "MISSING"]},
+        "title_sha256": {"$ref": "#/$defs/sha256"},
+        "abstract_sha256": {"$ref": "#/$defs/sha256"},
+        "publication_types": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "abstract_characters": {"type": "integer", "minimum": 0, "maximum": 50000},
+        "instruction_like_text_detected": {"type": "boolean"}
+      }
+    }
+  }
+}

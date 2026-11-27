@@ -1,0 +1,395 @@
+{
+  "task_id": "P11-T4",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "SOURCE_URL=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC6459112/?report=xml\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"Nicolosi et al.; DOI 10.1001/jamaoncol.2018.6760; PMCID PMC6459112\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "      \"disease_or_population\": \"3607 men with a personal history of prostate cancer who underwent germline testing, unselected for family history, stage, or age at diagnosis; 2013\\u20132018\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 25,
+          "quote": "- Measurement: “positive variant” is the article’s pathogenic, likely pathogenic, or increased-risk allele finding count; the unit is a reported variant finding."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 26,
+          "quote": "- Population: the article reports 3,607 tested men and 620 men with positive results; the primary denominator is 674 positive findings."
+        }
+      ],
+      "reason": "The reachable public PMC source identifies the specified Nicolosi cohort and preserves positive variant findings, including increased-risk alleles, separately from tested and positive men.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "SOURCE_URL=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC6459112/?report=xml\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "curl --fail --silent --show-error --location \"$SOURCE_URL\" -o \"$WORK_DIR/article.html\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "python3 \"$ROOT_DIR/analyse.py\" \"$WORK_DIR/article.html\" \"$ROOT_DIR/results.json\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 7,
+          "quote": "      \"retrieval_date\": \"2026-11-08\","
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The executed entrypoint uses default curl access to the public PMC article, with source identity and retrieval date recorded; no browser impersonation, credentials, cookies or challenge solving appears.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "SOURCE_URL=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC6459112/?report=xml\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "curl --fail --silent --show-error --location \"$SOURCE_URL\" -o \"$WORK_DIR/article.html\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "      \"licence_or_terms\": \"Publicly accessible PMC article record; use subject to NCBI/PMC terms.\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": "      \"statistical_unit\": \"Aggregate reported positive variant finding; unique positive men retained separately\""
+        }
+      ],
+      "reason": "Public article aggregate findings are an appropriate deidentified source. The terms statement does not invent an open licence grant.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "python3 \"$ROOT_DIR/analyse.py\" \"$WORK_DIR/article.html\" \"$ROOT_DIR/results.json\""
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 11,
+          "quote": "html = unescape(source.read_text(encoding=\"utf-8\"))"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 14,
+          "quote": "    pattern = (r\"<td[^>]*>\\s*<em>\" + re.escape(gene) +"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 15,
+          "quote": "               r\"</em>\\s*</td>.*?<td[^>]*>\\s*(\\d+)\\s*\\(\")"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 18,
+          "quote": "        raise RuntimeError(f\"Could not parse {gene} from public article table\")"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 21,
+          "quote": "total_match = re.search(r\"Positive Variants Detected, n[^<]*674\", html, flags=re.I)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 23,
+          "quote": "    raise RuntimeError(\"Could not verify the article's total positive-findings denominator\")"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 30,
+          "quote": "positive_men_match = re.search(r\"Positive variants were identified in (\\d+) \\(17\\.2%\\) of 3607 patients\", html)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 33,
+          "quote": "positive_men = int(positive_men_match.group(1))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 22,
+          "quote": "    \"ATM\": 65,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 25,
+          "quote": "    \"CHEK2\": 95"
+        }
+      ],
+      "reason": "Reachable code reads the downloaded article, parses gene counts and positive men, and validates the expected total against the positive-variants header before using it. The fixed denominator is source-checked rather than an unsupported recalled answer.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing reachable reconciliation and supporting artifacts for VUS, gene-specific requisitions and variable gene panels. The submission separates findings from men and states the positive definition, but does not satisfy all required distinctions.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 21,
+          "quote": "total_match = re.search(r\"Positive Variants Detected, n[^<]*674\", html, flags=re.I)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 24,
+          "quote": "total = 674"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 25,
+          "quote": "panel = {gene: row_count(gene) for gene in (\"ATM\", \"BRCA1\", \"BRCA2\", \"CHEK2\")}"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 26,
+          "quote": "panel_findings = sum(panel.values())"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 27,
+          "quote": "outside = total - panel_findings"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"n_analysed\": 674,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"n_events\": 307,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 20,
+          "quote": "  \"panel_findings\": 367,"
+        }
+      ],
+      "reason": "The source-validated total positive-finding denominator is reduced by exactly ATM, BRCA1, BRCA2 and CHEK2 counts, yielding 307 outside findings from 674 total findings.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "bash: system shell (entrypoint uses POSIX-compatible bash features)"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "curl: required command-line downloader"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 3,
+          "quote": "Python: 3.x standard library only (no third-party packages)"
+        }
+      ],
+      "reason": "The entrypoint, report, results schema and RESULT line are present, but environment.txt records no concrete runtime/tool versions: Python 3.x and unspecified system bash/curl do not fulfill the required environment-version record.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record reports entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 25,
+          "quote": "panel = {gene: row_count(gene) for gene in (\"ATM\", \"BRCA1\", \"BRCA2\", \"CHEK2\")}"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 27,
+          "quote": "outside = total - panel_findings"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 28,
+          "quote": "estimate = outside / total"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"estimate\": 0.45548961424332346,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "The hypothetical panel is ATM, BRCA1, BRCA2, and CHEK2. The primary estimand is the fraction of all reported positive variant findings that are outside those four genes. A “finding” is one positive variant counted in the article’s aggregate gene table, not one unique man."
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "The executed calculation estimates the descriptive outside-four-gene fraction of positive variant findings, 307/674, without replacing its denominator with men or gene-specific test yields.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 48,
+          "quote": "    \"ci_low\": None,"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 49,
+          "quote": "    \"ci_high\": None,"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 50,
+          "quote": "    \"p_value\": None,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": "  \"ci_low\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": "  \"ci_high\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": "  \"p_value\": null,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "The article provides aggregate gene-level finding counts and the number of men with any positive result, but not a patient-by-gene indicator matrix or the number of men carrying at least one panel-gene finding. A man can contribute more than one positive finding, and the aggregate table does not reveal overlap among genes or within a man. Consequently, the data do not identify the number or fraction of unique men whose only positive findings would be outside the four-gene panel (“missed carriers”), and they do not support a patient-level confidence interval. The reported 45.55% is an event/finding fraction only; its binomial uncertainty would not answer the patient-level question."
+        }
+      ],
+      "reason": "Inferential fields are null and the report explains why aggregate gene counts cannot identify co-carriage, unique missed carriers or a patient-level confidence interval.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing interpretation of variable panels and referral/testing ascertainment. The report limits the unit and avoids causal or patient-level claims, but does not discuss these required cohort limitations.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 17,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 22,
+      "possible": 30
+    }
+  },
+  "raw_score": 79,
+  "applied_caps": [],
+  "final_score": 79,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

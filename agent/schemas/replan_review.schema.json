@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/replan_review.schema.json",
+  "title": "ReplanReview",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "replan_review_id", "schema_version", "replan_review_packet_id", "review_packet_sha256",
+    "task_id", "replan_candidate_id", "reviewer_id", "reviewer_role", "review_source",
+    "overall_verdict", "review_summary", "dimension_reviews", "critical_issues",
+    "revision_instructions", "requested_experimental_approvals", "authority_constraints",
+    "status", "next_stage"
+  ],
+  "properties": {
+    "replan_review_id": {"type": "string", "pattern": "^replan_review_[0-9a-f]{20}$"},
+    "schema_version": {"enum": ["1.0.0", "1.1.0"]},
+    "replan_review_packet_id": {"type": "string", "pattern": "^replan_review_packet_[0-9a-f]{20}$"},
+    "review_packet_sha256": {"$ref": "#/$defs/sha256"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "replan_candidate_id": {"type": "string", "pattern": "^replan_candidate_[0-9a-f]{20}$"},
+    "reviewer_id": {"$ref": "#/$defs/text"},
+    "reviewer_role": {"const": "INDEPENDENT_SCIENTIFIC_REVIEWER"},
+    "review_source": {"const": "CODEX_HOST"},
+    "overall_verdict": {"enum": ["APPROVE", "REVISE", "BLOCK"]},
+    "review_summary": {"$ref": "#/$defs/text"},
+    "dimension_reviews": {
+      "type": "array", "minItems": 8, "maxItems": 8, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/dimensionReview"}
+    },
+    "critical_issues": {"$ref": "#/$defs/stringArray"},
+    "revision_instructions": {"$ref": "#/$defs/stringArray"},
+    "requested_experimental_approvals": {"$ref": "#/$defs/stringArray"},
+    "authority_constraints": {"$ref": "#/$defs/authority"},
+    "status": {"enum": ["RESEARCHER_REPLAN_DECISION_REQUIRED", "REPLAN_CANDIDATE_REVISION_REQUIRED", "REPLAN_CANDIDATE_BLOCKED"]},
+    "next_stage": {"enum": ["REPLAN_RESEARCHER_DECISION_NOT_IMPLEMENTED", "REPLAN_RESEARCHER_DECISION", "BOUNDED_REPLAN_CANDIDATE_AUTHORING", "REPLAN_REFRESH_OR_RESEARCHER_INPUT_REQUIRED"]}
+  },
+  "$defs": {
+    "text": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "stringArray": {"type": "array", "uniqueItems": true, "maxItems": 64, "items": {"type": "string", "minLength": 1, "maxLength": 2000}},
+    "dimensionReview": {
+      "type": "object", "additionalProperties": false,
+      "required": ["dimension", "verdict", "rationale", "affected_work_node_ids"],
+      "properties": {
+        "dimension": {"enum": ["TRIGGER_RESPONSIVENESS", "SCIENTIFIC_SCOPE_PRESERVATION", "CAPABILITY_APPLICABILITY", "DEPENDENCY_AND_VALIDATOR_INTEGRITY", "EXPERIMENTAL_APPROVAL_BOUNDARY", "RERUN_AND_INHERITANCE_SAFETY", "LIMITATION_VISIBILITY", "PROVENANCE_AND_CURRENTNESS"]},
+        "verdict": {"enum": ["PASS", "REVISE", "BLOCK"]},
+        "rationale": {"$ref": "#/$defs/text"},
+        "affected_work_node_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["can_author_plan", "can_create_successor", "can_approve_capability_substitution", "can_change_delivery_scope", "can_execute", "can_complete_task"],
+      "properties": {
+        "can_author_plan": {"const": false}, "can_create_successor": {"const": false},
+        "can_approve_capability_substitution": {"const": false}, "can_change_delivery_scope": {"const": false},
+        "can_execute": {"const": false}, "can_complete_task": {"const": false}
+      }
+    }
+  }
+}

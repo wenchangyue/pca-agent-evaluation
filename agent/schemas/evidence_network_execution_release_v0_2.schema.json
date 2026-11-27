@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-agent.local/schemas/evidence_network_execution_release_v0_2.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "release_id", "release_sha256", "task_id", "control_session_id",
+    "source_control_revision", "source_control_event_sha256", "evidence_entry_bundle_id",
+    "evidence_entry_index_artifact", "decision_id", "decision_artifact", "candidate_id",
+    "candidate_sha256", "selected_question_node_id", "ordered_lane",
+    "question_bound_pubmed_search_request", "pubmed_search_execution_request",
+    "execution_request_sha256", "capability_registry_sha256",
+    "selection_policy_registry_sha256", "playbook_registry_sha256",
+    "evidence_runtime_registry_sha256", "search_descriptor_sha256",
+    "citation_descriptor_sha256", "network_policy", "credential_preflight",
+    "execution_attempt_number", "release_status", "blocker_codes",
+    "query_semantic_contract"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.2.0"},
+    "release_id": {"pattern": "^evidence_network_release_[0-9a-f]{16}$"},
+    "release_sha256": {"$ref": "#/$defs/sha256"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "control_session_id": {"type": "string", "minLength": 1},
+    "source_control_revision": {"type": "integer", "minimum": 1},
+    "source_control_event_sha256": {"$ref": "#/$defs/sha256"},
+    "evidence_entry_bundle_id": {"pattern": "^evidence_entry_[0-9a-f]{16}$"},
+    "evidence_entry_index_artifact": {"$ref": "#/$defs/artifact"},
+    "decision_id": {"pattern": "^evidence_network_decision_[0-9a-f]{16}$"},
+    "decision_artifact": {"$ref": "#/$defs/artifact"},
+    "candidate_id": {"pattern": "^evidence_entry_candidate_[0-9a-f]{16}$"},
+    "candidate_sha256": {"$ref": "#/$defs/sha256"},
+    "selected_question_node_id": {"type": "string", "minLength": 1},
+    "ordered_lane": {
+      "type": "array",
+      "prefixItems": [
+        {"const": "PUBMED_SEARCH"},
+        {"const": "PUBMED_CITATION_VERIFICATION"}
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "question_bound_pubmed_search_request": {"type": "object"},
+    "pubmed_search_execution_request": {"type": "object"},
+    "execution_request_sha256": {"$ref": "#/$defs/sha256"},
+    "capability_registry_sha256": {"$ref": "#/$defs/sha256"},
+    "selection_policy_registry_sha256": {"$ref": "#/$defs/sha256"},
+    "playbook_registry_sha256": {"$ref": "#/$defs/sha256"},
+    "evidence_runtime_registry_sha256": {"$ref": "#/$defs/sha256"},
+    "search_descriptor_sha256": {"$ref": "#/$defs/sha256"},
+    "citation_descriptor_sha256": {"$ref": "#/$defs/sha256"},
+    "network_policy": {"$ref": "#/$defs/network_policy"},
+    "credential_preflight": {"$ref": "#/$defs/credential_preflight"},
+    "execution_attempt_number": {"const": 1},
+    "release_status": {"enum": ["READY_FOR_NETWORK_EXECUTION", "BLOCKED"]},
+    "blocker_codes": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    },
+    "query_semantic_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version", "parser_version", "validation_mode", "approved_query",
+        "approved_query_sha256", "compile_status", "reason_codes", "canonical_ast",
+        "canonical_ast_sha256", "leaves", "requires_exact_boolean_topology",
+        "allows_automatic_term_mapping", "contract_sha256"
+      ],
+      "properties": {
+        "schema_version": {"const": "0.1.0"},
+        "parser_version": {"const": "pubmed_explicit_field_boolean_v1"},
+        "validation_mode": {"const": "PROSPECTIVE_GATE"},
+        "approved_query": {"type": "string", "minLength": 1},
+        "approved_query_sha256": {"$ref": "#/$defs/sha256"},
+        "compile_status": {"enum": ["SUPPORTED", "BLOCKED", "UNSUPPORTED_FOR_PROSPECTIVE_GATE"]},
+        "reason_codes": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+        "canonical_ast": {"oneOf": [{"type": "null"}, {"type": "object"}]},
+        "canonical_ast_sha256": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/sha256"}]},
+        "leaves": {"type": "array", "items": {"type": "object"}},
+        "requires_exact_boolean_topology": {"const": true},
+        "allows_automatic_term_mapping": {"const": false},
+        "contract_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "network_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version", "https_hostname_allowlist", "operations", "follow_redirects",
+        "global_minimum_interval_seconds", "request_timeout_seconds",
+        "max_attempts_per_endpoint", "task_lock_budget_diagnostic_seconds",
+        "max_efetch_bytes", "tool_email_registration_status", "policy_reference"
+      ],
+      "properties": {
+        "schema_version": {"const": "0.1.0"},
+        "https_hostname_allowlist": {"type": "array", "prefixItems": [{"const": "eutils.ncbi.nlm.nih.gov"}], "items": false},
+        "operations": {"type": "array", "prefixItems": [{"const": "PUBMED_ESEARCH"}, {"const": "PUBMED_ESUMMARY"}, {"const": "PUBMED_EFETCH"}], "items": false},
+        "follow_redirects": {"const": false},
+        "global_minimum_interval_seconds": {"const": 0.34},
+        "request_timeout_seconds": {"type": "number", "minimum": 1, "maximum": 20},
+        "max_attempts_per_endpoint": {"type": "integer", "minimum": 1, "maximum": 3},
+        "task_lock_budget_diagnostic_seconds": {"const": 225.0},
+        "max_efetch_bytes": {"const": 20000000},
+        "tool_email_registration_status": {"const": "UNVERIFIED"},
+        "policy_reference": {"const": "https://www.ncbi.nlm.nih.gov/books/NBK25497/"}
+      }
+    },
+    "credential_preflight": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contact_email_configured", "api_key_configured"],
+      "properties": {
+        "contact_email_configured": {"type": "boolean"},
+        "api_key_configured": {"type": "boolean"}
+      }
+    }
+  }
+}

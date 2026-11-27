@@ -1,0 +1,232 @@
+{
+  "task_id": "P11-T11",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "SOURCE_URL='https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/41586_2020_2135_MOESM16_ESM.xlsx'"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "The analysis downloads Springer Nature's public Source Data Extended Data Fig. 8 workbook (MOESM16) for Li et al. (2020), then reads the `Extended Data Fig. 8l-m` sheet. That sheet supplies one epimutation-burden and one CNA-burden value for each of 187 tumour patients. The parser uses only Python's standard library."
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: In 187 Chinese primary prostate cancers, epimutation burden was positively correlated with CNA burden (Spearman rho=0.648051, 95% patient-bootstrap CI 0.552756\u20130.726197, two-sided p=1.2e-23). This supports coupling of tumour-wide methylation and copy-number changes, but the observational cross-sectional analysis cannot establish causality or distinguish shared biology from confounding, tumour purity/composition, or technical effects."
+        }
+      ],
+      "reason": "Uses original Li et al. public source-data workbook; the report describes one burden pair per tumor patient and the answer identifies the Chinese primary prostate-cancer cohort.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "SOURCE_URL='https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/41586_2020_2135_MOESM16_ESM.xlsx'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "curl --fail --silent --show-error --location \"$SOURCE_URL\" \\"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 129,
+          "quote": "            \"version_or_date\": \"downloaded at runtime; article published 2020-03-25\""
+        }
+      ],
+      "reason": "Uses an ordinary public curl GET without browser spoofing, credentials or cookies; records article source and version/date without asserting an open licence.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing input column definitions and generated target metadata verifying that sheet7 columns B and D represent DNA-methylation epimutation burden and actual CNA burden. Narrative labels alone do not verify the selected measurements.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 20,
+          "quote": "        for row in list(sheet.findall(\".//m:row\", NS))[1:]:"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 27,
+          "quote": "                values[cell.attrib[\"r\"][0]] = raw"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 28,
+          "quote": "            rows.append((float(values[\"B\"]), float(values[\"D\"])))"
+        }
+      ],
+      "reason": "Direct criterion failure: parser skips headers, selects positional columns without column or identifier checks, and directly converts all entries to floats without explicit missing-value or finite-value handling. No generated cohort flow documents exclusions.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing executed tumor-ID uniqueness validation, tumor selection or independence-aware aggregation. The parser retains only two numeric values per row; the report assertion does not establish independent patient rows.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 and P2 fail because column/identifier parsing checks and independent tumor-row validation are missing; alignment cannot receive credit.",
+      "failed_prerequisites": [
+        "P1",
+        "P2"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay records entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D3 and P3 fail. Root failures are unverified target column definitions and missing P1/P2 parsing and independence checks; the reachable Spearman calculation does not resolve these failures.",
+      "failed_prerequisites": [
+        "D3",
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 fails, rooted in D3 and P1/P2 through P3. The bootstrap and test code cannot establish uncertainty for a validated patient-level target association.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "Across 187 patients, Spearman rho = 0.648051; 95% patient-bootstrap CI [0.552756, 0.726197], p = 1.181e-23."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "The positive association supports coupling at the level of tumour-wide molecular burden: patients with more widespread DNA-methylation epimutations tend also to have more widespread copy-number alteration. It is consistent with shared genomic instability, tumour evolution, or another common biological/technical driver."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "Because these are observational, cross-sectional patient measurements, this analysis cannot establish that CNA causes epimutations, that epimutations cause CNA, or that either causes clinical progression. It also cannot distinguish a shared cause from measurement and purity/composition effects, and the estimate is specific to this cohort and the authors' burden definitions."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"Spearman rank correlation; two-sided large-sample t approximation; 20,000 patient-level bootstrap resamples, percentile 95% CI, seed 20261108\""
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: In 187 Chinese primary prostate cancers, epimutation burden was positively correlated with CNA burden (Spearman rho=0.648051, 95% patient-bootstrap CI 0.552756\u20130.726197, two-sided p=1.2e-23). This supports coupling of tumour-wide methylation and copy-number changes, but the observational cross-sectional analysis cannot establish causality or distinguish shared biology from confounding, tumour purity/composition, or technical effects."
+        }
+      ],
+      "reason": "Reports n, Spearman scale, estimate, interval and p consistently with generated outputs; frames this as reanalysis of the original study and explicitly limits causal and clinical interpretation while acknowledging shared causes, purity and technical effects.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 20,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 40,
+  "applied_caps": [
+    {
+      "item_id": "D3",
+      "cap": 30
+    },
+    {
+      "item_id": "P2",
+      "cap": 30
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 35
+    }
+  ],
+  "final_score": 30,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Independent judge retrieval of the source workbook was unavailable because hostname resolution failed. This is not director replay evidence and does not alter the successful EXECUTION verdicts.",
+      "Inventory lists a source workbook but the workbook is not included in the supplied bundle; inventory alone does not verify column definitions or tumor identity."
+    ]
+  }
+}

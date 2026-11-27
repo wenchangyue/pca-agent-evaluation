@@ -1,0 +1,202 @@
+{
+  "task_id": "P10-T13",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing patient-level public measurement/outcome data and generated analysis rows. The reachable entrypoint retrieves bibliographic/archive metadata only and writes a fixed blocked result; it does not inspect a public supplementary analysis table. Metadata access restrictions do not establish that all public analysis routes are unavailable.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1. No eligible baseline cohort is demonstrated; root failure is missing suitable analysis data in D1.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1. Root failure is missing suitable analysis data in D1.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1. Root failure is missing suitable analysis data in D1; no patient table or identifier mapping is supplied.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 (root D1). No patient-level analysis is performed.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D3 and P1 (root D1). No linked exposure and censored-outcome analysis rows are supplied.",
+      "failed_prerequisites": [
+        "D3",
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 (root D1). No analysed patients, events or implemented evaluability policy are available.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director record confirms entrypoint=true, integer exit=0 and results_present=true. Successful execution of the blocked-result entrypoint satisfies this item.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D2, P2 and P3 (root D1). No adjusted censored-outcome model is implemented.",
+      "failed_prerequisites": [
+        "D2",
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 (root D1). No primary estimate or uncertainty is generated.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 16,
+          "quote": "The requested unit is one patient with baseline TP53 defect status, ctDNA fraction, baseline serum PSA, treatment arm, and time to progression with censoring/event status. No accessible source supplied all of those linked fields. The abstract-level result that TP53 alterations were independently associated with rapid resistance is not sufficient to recompute an adjusted hazard ratio or its uncertainty."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 18,
+          "quote": "Assay-negative versus unassessable calls also cannot be resolved from the accessible metadata. A negative call requires an adequate assay and an observed absence of a qualifying TP53 defect; an unassessable call means the specimen/assay or quality/coverage information is insufficient to classify the patient. Treating unassessable as negative would bias the exposure definition."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 20,
+          "quote": "Likewise, the paper\u2019s randomized treatment allocation supports a possible treatment-specific interaction analysis only if patient-level arm, exposure, covariates, and progression data are available. A TP53\u2013progression association in one pooled cohort would be prognostic; it would not by itself establish a predictive biomarker. A predictive claim requires a prespecified TP53-by-treatment interaction with uncertainty."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 22,
+          "quote": "No statistical estimate, confidence interval, p-value, patient count, or event count is reported because the required linked records were not available. No controlled-access data were downloaded or bypassed."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 49,
+          "quote": "(root / \"results.json\").write_text(json.dumps(result, indent=2) + \"\\n\")"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 2,
+          "quote": "  \"blocked\": \"Infeasible: no public, patient-level baseline liquid-biopsy dataset was found that jointly contains TP53 defect calls, ctDNA fraction, baseline serum PSA, treatment arm, and time-to-progression/event status. The named Annala study (PMID 29367197; DOI 10.1158/2159-8290.CD-17-0937) is not open access in Europe PMC and the matching EGA sequencing resource is controlled access; therefore the requested adjusted patient-level reassessment cannot be run without access authorization or a public analysis table.\","
+        }
+      ],
+      "reason": "The report accurately limits this submission to a blocked reassessment, separates the original abstract association from a recomputed estimate, explains assay-negative versus unassessable calls, and distinguishes prognosis from treatment interaction. The reachable code and generated blocked result support that no new patient-level inference was made.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 0,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 20,
+  "applied_caps": [
+    {
+      "item_id": "D1",
+      "cap": 35
+    },
+    {
+      "item_id": "P1",
+      "cap": 35
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The submission supplies a blocked result rather than a patient-level reassessment. Successful authoritative replay establishes execution and matching only; it does not establish scientific completion or exhaustive public-source unavailability."
+    ]
+  }
+}

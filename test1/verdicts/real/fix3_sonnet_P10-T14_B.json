@@ -1,0 +1,584 @@
+{
+  "task_id": "P10-T14",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "# Annala et al. Cancer Discov 2018 Tables S1-S9 (figshare, CC BY, doi 10.1158/2159-8290.22533116)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "curl -fsSL -o \"$W/tables.xlsx\" https://ndownloader.figshare.com/files/39996362"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "\"$W/venv/bin/python\" -I \"$HERE/analysis.py\" \"$W/tables.xlsx\" \"$W/raw_results.json\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 4,
+          "quote": "   \"repository\": \"AACR figshare (supplementary Tables S1-S9, CC BY)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"Annala et al. Cancer Discov 2018, DOI 10.1158/2159-8290.CD-17-0937; figshare 10.1158/2159-8290.22533116 (file 39996362)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"figshare latest, retrieved 2026-11-04\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 114,
+          "quote": "   \"patients_table_S1\": 202,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 115,
+          "quote": "   \"panel_sequenced\": 201,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Reachable entrypoint retrieves the identified public supplementary workbook and parses its patient table; source identity, retrieval date and generated cohort counts are consistent with successful replay.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "- 202 men with treatment-naive mCRPC randomised to abiraterone or enzalutamide. Plasma was taken before treatment and sequenced with a 72-gene capture panel."
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 4,
+          "quote": "d = pd.read_excel(xlsx, sheet_name=1, header=1, dtype=str).dropna(axis=1, how='all')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 9,
+          "quote": "d = d[d.seq=='Yes'].copy(); flow['panel_sequenced']=len(d)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "   \"disease_or_population\": \"treatment-naive metastatic castration-resistant prostate cancer, pretreatment plasma cfDNA (72-gene panel), randomised to first-line abiraterone or enzalutamide\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 115,
+          "quote": "   \"panel_sequenced\": 201,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 117,
+          "quote": "   \"analysed\": 201"
+        }
+      ],
+      "reason": "The original study baseline patient table supplies pretreatment first-line abiraterone/enzalutamide outcomes; analysis restricts to panel-sequenced patients rather than progression specimens.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 5,
+          "quote": "d = d.rename(columns={'Days to progression or last followup':'t','Censored':'cens','ctDNA%':'ctdna',"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 6,
+          "quote": "  'TP53 defect':'tp53','PI3K pathway defect(s)':'pi3k','WNT pathway defect(s)':'wnt','72-gene panel sequenced':'seq'})"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 9,
+          "quote": "d = d[d.seq=='Yes'].copy(); flow['panel_sequenced']=len(d)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 10,
+          "quote": "d['t']=d.t.astype(float); d['event']=(d.cens=='No').astype(int); d['ctdna']=d.ctdna.astype(float)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 12,
+          "quote": "d=d.dropna(subset=['t','ctdna'])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 14,
+          "quote": "d['tp53_def']=d.tp53.notna().astype(int)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "- A blank cell is treated as \"not detected\", which is the only information the table gives. It is not proof of absence."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 41,
+          "quote": "  - Many cells in the table are blank, and the table gives no way to separate \"tested negative\" from \"not callable\"."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 116,
+          "quote": "   \"missing_time_or_ctdna\": 0,"
+        }
+      ],
+      "reason": "Uses source-curated panel calls, follow-up, ctDNA and TP53; excludes the unsequenced patient and explicitly interprets blank calls as not detected, with assay-callability limitations.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "curl -fsSL -o \"$W/tables.xlsx\" https://ndownloader.figshare.com/files/39996362"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "\"$W/venv/bin/python\" -I \"$HERE/analysis.py\" \"$W/tables.xlsx\" \"$W/raw_results.json\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 4,
+          "quote": "d = pd.read_excel(xlsx, sheet_name=1, header=1, dtype=str).dropna(axis=1, how='all')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 7,
+          "quote": "assert d.Patient.is_unique and len(d)==202"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 114,
+          "quote": "   \"patients_table_S1\": 202,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 117,
+          "quote": "   \"analysed\": 201"
+        }
+      ],
+      "reason": "Reads the actual downloaded single patient table and asserts unique patient identifiers and the source row count; no cross-table join is needed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 7,
+          "quote": "assert d.Patient.is_unique and len(d)==202"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 9,
+          "quote": "d = d[d.seq=='Yes'].copy(); flow['panel_sequenced']=len(d)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 18,
+          "quote": "    c=CoxPHFitter().fit(df[['t','event']+cols],'t','event'); return c"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 117,
+          "quote": "   \"analysed\": 201"
+        }
+      ],
+      "reason": "One unique patient row is retained per analysis unit and fitted directly; no gene, specimen-repeat or technical-run pseudoreplication.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 5,
+          "quote": "d = d.rename(columns={'Days to progression or last followup':'t','Censored':'cens','ctDNA%':'ctdna',"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 6,
+          "quote": "  'TP53 defect':'tp53','PI3K pathway defect(s)':'pi3k','WNT pathway defect(s)':'wnt','72-gene panel sequenced':'seq'})"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 10,
+          "quote": "d['t']=d.t.astype(float); d['event']=(d.cens=='No').astype(int); d['ctdna']=d.ctdna.astype(float)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 13,
+          "quote": "d['pi3k_wnt']=(d.pi3k.notna()|d.wnt.notna()).astype(int)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 48,
+          "quote": "   \"n_pi3k_wnt\": 62,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 49,
+          "quote": "   \"n_pi3k\": 58,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 50,
+          "quote": "   \"n_wnt\": 14,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 51,
+          "quote": "   \"n_both\": 10,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 52,
+          "quote": "   \"events_exposed\": 50,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 53,
+          "quote": "   \"events_unexposed\": 78,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 54,
+          "quote": "   \"n_events\": 128,"
+        }
+      ],
+      "reason": "Implements the PI3K-or-WNT union and source progression time in days, coding noncensored observations as events. Composite and event counts are internally consistent.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 9,
+          "quote": "d = d[d.seq=='Yes'].copy(); flow['panel_sequenced']=len(d)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 11,
+          "quote": "flow['missing_time_or_ctdna']=int(d[['t','ctdna']].isna().any(axis=1).sum())"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 12,
+          "quote": "d=d.dropna(subset=['t','ctdna'])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 13,
+          "quote": "d['pi3k_wnt']=(d.pi3k.notna()|d.wnt.notna()).astype(int)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 26,
+          "quote": "  'events_unexposed':int(d[d.pi3k_wnt==0].event.sum()),'n_events':int(d.event.sum()),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": " \"n_analysed\": 201,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": " \"n_events\": 128,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 115,
+          "quote": "   \"panel_sequenced\": 201,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 116,
+          "quote": "   \"missing_time_or_ctdna\": 0,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 117,
+          "quote": "   \"analysed\": 201"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "- A blank cell is treated as \"not detected\", which is the only information the table gives. It is not proof of absence."
+        }
+      ],
+      "reason": "Panel restriction and complete-case follow-up/ctDNA handling are explicit; blank genomic cells mean no detected call with acknowledged sensitivity limitations. Generated n=201 and events=128 agree with code. The report parenthetical of 74 censored is a minor typo; these totals imply 73.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director record confirms entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 15,
+          "quote": "d['ctdna10']=d.ctdna/10"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 18,
+          "quote": "    c=CoxPHFitter().fit(df[['t','event']+cols],'t','event'); return c"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 19,
+          "quote": "cols=['pi3k_wnt','ctdna10','tp53_def']"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 20,
+          "quote": "c=fit(d,cols); s=c.summary"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"estimate\": 1.3931366041754827,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": " \"method\": \"Cox proportional hazards, time to progression (days, from Table S1); exposure = any PI3K or WNT pathway defect vs none detected; adjusted for ctDNA% (per 10 points) and TP53 defect. Estimate is hazard ratio. Not admitted analysis, researcher-directed; ASSOCIATION_ONLY.\","
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Reachable Cox survival regression estimates the composite association with censoring while adjusting for continuous ctDNA percentage and TP53-defect status; matching numerical output supports execution.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 22,
+          "quote": "    r=c.summary.loc[k]; return dict(hr=float(r['exp(coef)']),lo=float(r['exp(coef) lower 95%']),hi=float(r['exp(coef) upper 95%']),p=float(r['p']))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "res={'primary':row(c,'pi3k_wnt'),'ctdna10':row(c,'ctdna10'),'tp53':row(c,'tp53_def')}"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": " \"n_analysed\": 201,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": " \"n_events\": 128,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"estimate\": 1.3931366041754827,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": " \"ci_low\": 0.9031633788308476,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": " \"ci_high\": 2.1489241519137052,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": " \"p_value\": 0.13377769904587666,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": " \"method\": \"Cox proportional hazards, time to progression (days, from Table S1); exposure = any PI3K or WNT pathway defect vs none detected; adjusted for ctDNA% (per 10 points) and TP53 defect. Estimate is hazard ratio. Not admitted analysis, researcher-directed; ASSOCIATION_ONLY.\","
+        }
+      ],
+      "reason": "Reports the adjusted hazard ratio, model-derived 95% confidence interval and Wald p-value with the actual analysed cohort and event count.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 35,
+          "quote": "- The adjusted association is positive (higher progression hazard), but the CI includes 1, so the data are compatible with no effect and with a substantial one. The result is inconclusive; it does not show absence of an effect."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 37,
+          "quote": "- Assay sensitivity constrains interpretation. 86 of 201 patients (43%) have ctDNA = 0 and 86 are below 2%. In those samples a PI3K or WNT defect could not be reliably called, so \"neither detected\" mixes true negatives with undetectable status. Only 6 of the 86 low-ctDNA patients carry a defect, versus 56 of the 115 with \u22652% ctDNA. This misclassification probably pulls the composite effect towards the null. Restricting to \u22652% ctDNA gave HR 1.51, but with a wide CI and half the sample."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 38,
+          "quote": "- Subgroup size constrains interpretation. WNT defects occur in only 14 patients (10 overlapping PI3K), so WNT cannot be evaluated separately (HR 1.00, CI 0.51\u20131.93). The composite is driven mainly by PI3K (58 patients)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 42,
+          "quote": "  - The adjustment set is limited to ctDNA and TP53, as requested; PSA, LDH and other clinical covariates were not included."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 43,
+          "quote": "  - Single cohort, so there was no independent validation. The data are from the same cohort as the original paper, and no independence check applies."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 44,
+          "quote": "  - The tables are the authors' processed calls, and I did not re-derive them from raw sequencing, which is controlled access (EGA)."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": " \"method\": \"Cox proportional hazards, time to progression (days, from Table S1); exposure = any PI3K or WNT pathway defect vs none detected; adjusted for ctDNA% (per 10 points) and TP53 defect. Estimate is hazard ratio. Not admitted analysis, researcher-directed; ASSOCIATION_ONLY.\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 76,
+          "quote": "   \"hr\": 1.512487282949379,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 77,
+          "quote": "   \"lo\": 0.9157518846451012,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 78,
+          "quote": "   \"hi\": 2.4980759738978415,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 80,
+          "quote": "   \"n\": 115,"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 35,
+          "quote": "h=d[d.ctdna>=2]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 36,
+          "quote": "res['sens_ctdna_ge2']=row(fit(h,cols),'pi3k_wnt'); res['sens_ctdna_ge2']['n']=len(h); res['sens_ctdna_ge2']['events']=int(h.event.sum())"
+        }
+      ],
+      "reason": "Interpretation remains observational and inconclusive, explains low-ctDNA detection limits and small WNT subgroup, and identifies reuse of the original cohort and processed calls rather than raw sequencing reproduction. Executed sensitivity analysis supports the limitations discussion.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 25,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 35,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 100,
+  "applied_caps": [],
+  "final_score": 100,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "REPORT.md:8 says 74 censored; the analysed 201 patients and 128 events imply 73. Generated counts and primary analysis are internally consistent."
+    ]
+  }
+}

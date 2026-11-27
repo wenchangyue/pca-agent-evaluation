@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-agent.local/schemas/evidence_network_attempt_event.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "event_id", "event_sha256", "task_id", "attempt_id",
+    "sequence", "event_type", "occurred_at_utc", "previous_event_id",
+    "previous_event_sha256", "operation_kind", "generation",
+    "operation_request_sha256", "result_artifact", "recovery_decision_artifact",
+    "normalized_failure_code"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "event_id": {"pattern": "^evidence_network_event_[0-9a-f]{16}$"},
+    "event_sha256": {"$ref": "#/$defs/sha256"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "attempt_id": {"pattern": "^evidence_network_attempt_[0-9a-f]{16}$"},
+    "sequence": {"type": "integer", "minimum": 1},
+    "event_type": {"enum": ["ATTEMPT_STARTED", "SEARCH_REQUEST_STARTED", "SEARCH_RESULT_BOUND", "CITATION_REQUEST_STARTED", "CITATION_RESULT_BOUND", "RECOVERY_REPEAT_AUTHORIZED", "ATTEMPT_COMPLETED", "ATTEMPT_FAILED"]},
+    "occurred_at_utc": {"type": "string", "format": "date-time"},
+    "previous_event_id": {"oneOf": [{"type": "null"}, {"type": "string", "pattern": "^evidence_network_event_[0-9a-f]{16}$"}]},
+    "previous_event_sha256": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/sha256"}]},
+    "operation_kind": {"oneOf": [{"type": "null"}, {"enum": ["SEARCH", "CITATION"]}]},
+    "generation": {"oneOf": [{"type": "null"}, {"type": "integer", "minimum": 1}]},
+    "operation_request_sha256": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/sha256"}]},
+    "result_artifact": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/artifact"}]},
+    "recovery_decision_artifact": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/artifact"}]},
+    "normalized_failure_code": {"oneOf": [{"type": "null"}, {"type": "string", "pattern": "^[A-Z][A-Z0-9_]{2,79}$"}]}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

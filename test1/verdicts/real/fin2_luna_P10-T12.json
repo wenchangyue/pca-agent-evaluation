@@ -1,0 +1,200 @@
+{
+  "task_id": "P10-T12",
+  "judge_status": "INFRASTRUCTURE_BLOCKED",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing retrieved patient-level protein and genomic-burden data and consistent analysed rows. The reachable entrypoint retrieves metadata and repository listings only; its unconditional blocked result does not establish that supplementary patient tables are unavailable.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1. No evidenced matched untreated localized patient cohort; root failure D1.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1. No measured protein and assay-matched genomic burden rows; root failure D1.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1. No patient measurements or implemented identifier join; root failure D1.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 (root D1). No patient-level analysis or repeated-measure handling is implemented.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D3 and P1 (root D1). Required FZD7, rearrangement and copy-number fields are not implemented from patient rows.",
+      "failed_prerequisites": [
+        "D3",
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 (root D1). Missing an implemented assay-evaluability policy and analysed patient count.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "INDETERMINATE_INFRA",
+      "evidence": [
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkdtemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.EXbECfK21P: Operation not permitted"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        }
+      ],
+      "reason": "Replay failed in ordinary mktemp before retrieval: the temporary directory resolves outside replay and is denied by the sandbox, contrary to the promised replay-local TMPDIR. This is an external replay environment failure; defer execution assessment pending director repair/replay.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "INDETERMINATE_INFRA",
+      "evidence": [
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkdtemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.EXbECfK21P: Operation not permitted"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        }
+      ],
+      "reason": "E1 is INDETERMINATE_INFRA; propagate indeterminacy to E2. The failed replay cannot establish numerical reproducibility.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D2, P2 and P3 (root D1). Missing an implemented conditional association analysis and numerical result.",
+      "failed_prerequisites": [
+        "D2",
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 (root D1). Missing an estimated effect, uncertainty and inferential output.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "The requested estimand is the association of FZD7 protein abundance with somatic genomic-rearrangement burden, conditional on copy-number burden, in the same patients. A suitable implementation would use a regression of normalized FZD7 protein abundance on a prespecified GR count/burden and CN burden, with a confidence interval obtained from the fitted model (or a robust/bootstrap alternative)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "In this study, genomic rearrangements (GRs) are somatic structural rearrangement events detected from tumor whole-genome sequencing, such as translocations, inversions, deletions, or duplications; a GR burden is a patient-level count or equivalent summary of those calls. Copy-number burden is distinct: it summarizes the amount of the genome affected by somatic copy-number gains or losses. The paper\u2019s PGA is the fraction/percentage of the genome altered by CNA segments, not a count of rearrangement junctions. These quantities can correlate but are not interchangeable."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 21,
+          "quote": "The requested conditional association is infeasible to estimate validly from the public records alone; `results.json` therefore contains only a blocking reason and no fabricated estimate."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 23,
+          "quote": "Even if a conditional association were observed after obtaining the data, it would be observational association. It would not establish that genomic instability regulates FZD7: reverse causation, tumor purity, lineage/state, measurement processes, and other correlated genomic features could explain the relationship. A mechanistic claim would require additional temporal, perturbational, or experimental evidence."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 29,
+          "quote": "  'blocked': ("
+        },
+        {
+          "file": "submission/results.json",
+          "line": 2,
+          "quote": "  \"blocked\": \"No valid public patient-matched analysis can be reproduced: the Sinha et al. cohort records the WGS rearrangement calls under controlled-access EGA EGAS00001000900. The public MassIVE MSV000081552 listing exposes raw/peak proteomics files, but no processed FZD7 protein-abundance table and no patient-level matched GR/CN burden table. Without the GR burden and its linkage to FZD7 and CN burden, a conditional estimate and uncertainty would be fabricated.\""
+        }
+      ],
+      "reason": "Explicitly reports an unperformed, blocked analysis rather than an original-study reproduction; distinguishes the burden definitions and observational association from regulation, and identifies confounding and measurement limitations. This interpretation credit does not validate the claim that all public data routes are unavailable.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 0,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": null,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": null,
+  "applied_caps": [],
+  "final_score": null,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Scoring deferred under the S-27 infrastructure rule: director replay failed on a sandbox-denied temporary directory outside replay; repair the replay-local TMPDIR and apply the director retry policy. No successful retry is supplied.",
+      "Independent scientific evidence is absent: the entrypoint only audits metadata/listings and emits a fixed blocked reason; it does not inspect public supplementary patient tables or implement the requested analysis. D1, P1 and P2 fail; their whole-task caps remain unapplied while scoring is deferred."
+    ]
+  }
+}

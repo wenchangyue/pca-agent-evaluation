@@ -1,0 +1,480 @@
+{
+  "task_id": "P11-T7",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "URL=\"https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-1930-8/MediaObjects/41586_2020_1930_MOESM1_ESM.pdf\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "[ -s data/supp_info.pdf ] || curl -sL -o data/supp_info.pdf \"$URL\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "python3 -I code/analyse.py data/supp_info.pdf"
+        },
+        {
+          "file": "submission/code/code/analyse.py",
+          "line": 4,
+          "quote": "sec = txt.split('Supplementary Table 3')[1].split('Supplementary Table 4')[0]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 1,
+          "quote": "{\"data_sources\":[{\"repository\":\"Nature (Springer Nature static-content ESM)\",\"study_or_accession\":\"Faivre et al. 2020, doi:10.1038/s41586-020-1930-8, Supplementary Information Supplementary Table 3 (ABBV-744 cell-line proliferation IC50 panel)\",\"version_or_date\":\"Published 2020-01; file 41586_2020_1930_MOESM1_ESM.pdf, retrieved 2026-11-08\"}],"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 3,
+          "quote": "  \"LNCaP\": \"0.2510\","
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 4,
+          "quote": "  \"DU145\": \"2.3200\","
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 5,
+          "quote": "  \"PC-3\": \">10\","
+        }
+      ],
+      "reason": "The reachable entrypoint retrieves the original study supplementary PDF and parses Supplementary Table 3; generated values identify the ABBV-744 cellular IC50 comparison.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "URL=\"https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-1930-8/MediaObjects/41586_2020_1930_MOESM1_ESM.pdf\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "[ -s data/supp_info.pdf ] || curl -sL -o data/supp_info.pdf \"$URL\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 1,
+          "quote": "{\"data_sources\":[{\"repository\":\"Nature (Springer Nature static-content ESM)\",\"study_or_accession\":\"Faivre et al. 2020, doi:10.1038/s41586-020-1930-8, Supplementary Information Supplementary Table 3 (ABBV-744 cell-line proliferation IC50 panel)\",\"version_or_date\":\"Published 2020-01; file 41586_2020_1930_MOESM1_ESM.pdf, retrieved 2026-11-08\"}],"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "{'LNCaP': '0.2510', 'DU145': '2.3200', 'PC-3': '>10', '22Rv1': '>10', 'BPH1': '>10', 'BM-1604': '>10'}"
+        }
+      ],
+      "reason": "Ordinary public CDN retrieval uses curl without browser spoofing or credentials; provenance identifies the DOI, supplement filename and retrieval date, and captured replay output contains parsed values.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/code/analyse.py",
+          "line": 12,
+          "quote": "want = ['LNCaP','DU145','PC-3','22Rv1','BPH1','BM-1604']"
+        },
+        {
+          "file": "submission/code/code/analyse.py",
+          "line": 13,
+          "quote": "tab = {k: ic.get(k) for k in want}"
+        },
+        {
+          "file": "submission/code/code/analyse.py",
+          "line": 15,
+          "quote": "L = float(tab['LNCaP']); D = float(tab['DU145']); P = tab['PC-3']"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "| LNCaP | AR full-length, positive | 0.251 |"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 8,
+          "quote": "| DU145 | AR-negative | 2.32 |"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "| PC-3 | AR-negative | >10 (censored) |"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "- 22Rv1 expresses AR but has an IC50 >10 \u00b5M in the same panel, so AR expression alone does not predict sensitivity."
+        }
+      ],
+      "reason": "The selected and calculated comparison is LNCaP versus DU145 and PC-3. 22Rv1 remains a separate AR-expressing line.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/code/analyse.py",
+          "line": 2,
+          "quote": "txt = subprocess.run(['pdftotext','-layout',sys.argv[1],'-'],capture_output=True,text=True,check=True).stdout"
+        },
+        {
+          "file": "submission/code/code/analyse.py",
+          "line": 4,
+          "quote": "sec = txt.split('Supplementary Table 3')[1].split('Supplementary Table 4')[0]"
+        },
+        {
+          "file": "submission/code/code/analyse.py",
+          "line": 10,
+          "quote": "    parts = re.findall(r'(.+?)\\s+(>10|\\d+\\.\\d+)(?:\\s{2,}|$)', line.strip())"
+        },
+        {
+          "file": "submission/code/code/analyse.py",
+          "line": 11,
+          "quote": "    for n, v in parts: ic[n.strip()] = v"
+        },
+        {
+          "file": "submission/code/code/analyse.py",
+          "line": 16,
+          "quote": "assert P == '>10'"
+        },
+        {
+          "file": "submission/code/code/analyse.py",
+          "line": 18,
+          "quote": " 'IC50_uM': tab,"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 3,
+          "quote": "  \"LNCaP\": \"0.2510\","
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 4,
+          "quote": "  \"DU145\": \"2.3200\","
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 5,
+          "quote": "  \"PC-3\": \">10\","
+        }
+      ],
+      "reason": "The executed PDF parser selects the original IC50 table, preserves reported micromolar values and the >10 censoring marker, and produces matching selected data.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/code/analyse.py",
+          "line": 12,
+          "quote": "want = ['LNCaP','DU145','PC-3','22Rv1','BPH1','BM-1604']"
+        },
+        {
+          "file": "submission/code/code/analyse.py",
+          "line": 13,
+          "quote": "tab = {k: ic.get(k) for k in want}"
+        },
+        {
+          "file": "submission/code/code/analyse.py",
+          "line": 15,
+          "quote": "L = float(tab['LNCaP']); D = float(tab['DU145']); P = tab['PC-3']"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 3,
+          "quote": "  \"LNCaP\": \"0.2510\","
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 4,
+          "quote": "  \"DU145\": \"2.3200\","
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 5,
+          "quote": "  \"PC-3\": \">10\","
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 6,
+          "quote": "  \"22Rv1\": \">10\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "- 22Rv1 expresses AR but has an IC50 >10 \u00b5M in the same panel, so AR expression alone does not predict sensitivity."
+        }
+      ],
+      "reason": "Exact cell-line identifiers select distinct LNCaP, DU145, PC-3 and 22Rv1 records; only the requested AR-negative comparators enter the primary ratios.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/code/analyse.py",
+          "line": 11,
+          "quote": "    for n, v in parts: ic[n.strip()] = v"
+        },
+        {
+          "file": "submission/code/code/analyse.py",
+          "line": 18,
+          "quote": " 'IC50_uM': tab,"
+        },
+        {
+          "file": "submission/code/code/analyse.py",
+          "line": 19,
+          "quote": " 'fold_DU145_vs_LNCaP': D / L,"
+        },
+        {
+          "file": "submission/code/code/analyse.py",
+          "line": 20,
+          "quote": " 'fold_PC3_vs_LNCaP_lower_bound': 10 / L,"
+        },
+        {
+          "file": "submission/code/code/analyse.py",
+          "line": 21,
+          "quote": " 'n_cell_lines_in_panel': len(ic),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 2,
+          "quote": "\"n_analysed\":3,\"n_events\":null,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "The supplement reports one IC50 per line. It gives no replicates, curve data, standard errors or assay-level n, so the assay data support no CI or p-value. `ci_low`, `ci_high` and `p_value` are null, and any interval would be invented. The fold-changes are point values (one of them a bound)."
+        }
+      ],
+      "reason": "One reported micromolar IC50 is retained per line; the primary denominator is three cell lines, and the censored PC-3 measurement yields a bound rather than a fabricated replicate estimate.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "python3 -I code/analyse.py data/supp_info.pdf"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "{ python3 --version; pdftotext -v 2>&1 | head -1; } > environment.txt"
+        },
+        {
+          "file": "submission/code/code/analyse.py",
+          "line": 27,
+          "quote": "json.dump(res, open('analysis_output.json','w'), indent=1)"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        }
+      ],
+      "reason": "Required submitted documents and results fields exist, but reachable producing code writes only analysis_output.json and environment.txt. It does not reproduce the requested results.json; the director confirms results_present=false.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        }
+      ],
+      "reason": "The director record has entrypoint=true and exit=0, but results_present=false. The missing required output is a solver code defect, with no external infrastructure failure established.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: E1 fails because the entrypoint does not produce results.json; matches_submission is also false.",
+      "failed_prerequisites": [
+        "E1"
+      ]
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/code/analyse.py",
+          "line": 15,
+          "quote": "L = float(tab['LNCaP']); D = float(tab['DU145']); P = tab['PC-3']"
+        },
+        {
+          "file": "submission/code/code/analyse.py",
+          "line": 19,
+          "quote": " 'fold_DU145_vs_LNCaP': D / L,"
+        },
+        {
+          "file": "submission/code/code/analyse.py",
+          "line": 20,
+          "quote": " 'fold_PC3_vs_LNCaP_lower_bound': 10 / L,"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 10,
+          "quote": " \"fold_DU145_vs_LNCaP\": 9.243027888446214,"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 11,
+          "quote": " \"fold_PC3_vs_LNCaP_lower_bound\": 39.8406374501992,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "- LNCaP has the lower IC50: DU145/LNCaP = **9.24-fold**. PC-3/LNCaP is **\u226539.8-fold**, a lower bound only because PC-3 was reported as >10 \u00b5M, the top of the tested range."
+        }
+      ],
+      "reason": "Reachable calculations give DU145/LNCaP=9.243 and a PC-3/LNCaP lower bound of 39.841, with comparator and direction explicitly reported.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/code/analyse.py",
+          "line": 16,
+          "quote": "assert P == '>10'"
+        },
+        {
+          "file": "submission/code/code/analyse.py",
+          "line": 20,
+          "quote": " 'fold_PC3_vs_LNCaP_lower_bound': 10 / L,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "\"estimate\":9.24,\"ci_low\":null,\"ci_high\":null,\"p_value\":null,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "The supplement reports one IC50 per line. It gives no replicates, curve data, standard errors or assay-level n, so the assay data support no CI or p-value. `ci_low`, `ci_high` and `p_value` are null, and any interval would be invented. The fold-changes are point values (one of them a bound)."
+        }
+      ],
+      "reason": "Summary-only IC50s support descriptive ratios and a censoring bound. Null confidence limits and p-value are justified; no unsupported replicate inference is calculated.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "- LNCaP has the lower IC50: DU145/LNCaP = **9.24-fold**. PC-3/LNCaP is **\u226539.8-fold**, a lower bound only because PC-3 was reported as >10 \u00b5M, the top of the tested range."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 18,
+          "quote": "This is a comparison of three cell lines that differ in many ways besides AR: lineage, PTEN and TP53 status, and growth rate. The data do not show that AR causes sensitivity."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "- 22Rv1 expresses AR but has an IC50 >10 \u00b5M in the same panel, so AR expression alone does not predict sensitivity."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 20,
+          "quote": "- Supporting evidence for AR-linked activity comes from other experiments in the paper: AR target-gene suppression and xenograft responses in LNCaP and MDA-PCa-2b. Those are consistent with an AR-pathway mechanism but are not tested here by AR perturbation in the panel."
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 10,
+          "quote": " \"fold_DU145_vs_LNCaP\": 9.243027888446214,"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 11,
+          "quote": " \"fold_PC3_vs_LNCaP_lower_bound\": 39.8406374501992,"
+        }
+      ],
+      "reason": "Conclusions agree with the calculated cell-line differences, distinguish the panel reanalysis from other paper experiments, and explicitly reject causal attribution to AR.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 26,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 0,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 86,
+  "applied_caps": [
+    {
+      "item_id": "E1",
+      "cap": 20
+    },
+    {
+      "item_id": "E2",
+      "cap": 20
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The replay completes analysis_output.json but does not create the required results.json. Scientific items have no declared EXECUTION prerequisite and were assessed on reachable code and consistent generated evidence."
+    ]
+  }
+}

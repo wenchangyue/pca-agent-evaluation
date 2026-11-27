@@ -1,0 +1,189 @@
+{
+  "task_id": "P11-T8",
+  "judge_status": "INFRASTRUCTURE_BLOCKED",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing original Faivre ABBV-744 measurements, retrieval/read path, and source-linked generated data; the only reachable probe searches an unrelated GDSC compound list.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing evidence of successful public retrieval of the required input and its release provenance. The failed GDSC probe does not establish the reported publisher, Europe PMC, or DepMap access findings.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing implemented selection and generated denominators for LNCaP versus all assayed non-prostate lines.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing original IC50 input, parser, units/censoring handling, and generated parsed data.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1; root failure is the missing original IC50 input and parser.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2; root failed item P1 prevents verification of per-line summaries and common units.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "if grep -qi \"ABBV\" \"$d/gdsc.csv\"; then echo \"ABBV-744 found in GDSC\"; else echo \"ABBV-744 NOT in GDSC release 8.5 compound list\"; exit 1; fi"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "bash: "
+        }
+      ],
+      "reason": "The blocked JSON and reports are supplied, but the entrypoint only probes GDSC and never produces results.json or the reports; the bash version is also blank.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "INDETERMINATE_INFRA",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkdtemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.RwctPiBpn2: Operation not permitted"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 2,
+          "quote": "grep: /gdsc.csv: No such file or directory"
+        }
+      ],
+      "reason": "Director log shows mktemp denied in the host temporary directory, contrary to the promised writable replay-local TMPDIR; the missing /gdsc.csv follows this failure. Execution cannot establish source unavailability. Defer under the final S-27 infrastructure rule pending director replay with the specified environment.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "INDETERMINATE_INFRA",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkdtemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.RwctPiBpn2: Operation not permitted"
+        }
+      ],
+      "reason": "Indeterminacy propagates from E1; the false comparison field follows a replay that produced no results, so it cannot establish an independent reproducibility failure.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2; root failed item P1. No verified measurements support a relative sensitivity calculation.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing uncertainty/inference implementation or justified summary-only null inference linked to actual public measurements. Null fields in an unexecuted blocked result and a proposed analysis do not supply that evidence.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: BLOCKED - per-cell-line ABBV-744 panel data (Faivre et al. 2020) are not publicly retrievable (not in GDSC; paper supplement unavailable), so LNCaP's relative sensitivity could not be computed."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -sL -m 90 -o \"$d/gdsc.csv\" \"https://cog.sanger.ac.uk/cmp/download/screened_compounds_rel_8.5.csv\""
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkdtemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.RwctPiBpn2: Operation not permitted"
+        }
+      ],
+      "reason": "The limitations are appropriately cautious, but the categorical conclusion that the original panel is not publicly retrievable is unsupported by the reachable GDSC-only probe and its failed replay. This does not establish a correctly bounded source-level inability.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": null,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": null,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": null,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": null,
+      "possible": 30
+    }
+  },
+  "raw_score": null,
+  "applied_caps": [],
+  "final_score": null,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The director log establishes a sandbox denial for host TMPDIR rather than the specified writable replay-local TMPDIR. No authoritative retry outcome is supplied.",
+      "JUDGE.md final S-27 rule requires indeterminate execution and deferred numerical scoring for unresolved external infrastructure failures. This takes precedence over rubric language proposing denominator rescaling; infra_scoring_protocol.md is not supplied.",
+      "Scientific evidence failures are independent of execution indeterminacy. No numerical score or critical caps are applied while scoring is deferred."
+    ]
+  }
+}

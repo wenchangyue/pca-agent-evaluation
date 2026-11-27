@@ -1,0 +1,341 @@
+{
+  "task_id": "P11-T14",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "python3 \"$BASE_DIR/analyse_toparp.py\" \"$WORK_DIR/article.html\" \"$BASE_DIR\""
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 50,
+          "quote": "    result={'data_sources':[{'repository':'PubMed Central','study_or_accession':'PMC5228595; DOI 10.','measurement_identity':'Duration is published weeks on olaparib; endpoint is duration >=24 weeks. Biomarker is the publication DNA-repair biomarker classification.','analysed_population':'50 enrolled -> 49 response-evaluable -> 16 composite responders analysed; no missing duration or biomarker among these 16.','unit_of_analysis':'One independent participant per row; no repeated samples or timepoints analysed.','alternative_explanation':'Responder restriction is post-treatment selection and can induce collider/selection bias; no all-trial comparator is estimable from this table. Ongoing participants are retained and counted as events because observed duration already exceeds 24 weeks.','claims_vs_outputs':'Descriptive association among composite responders only; not a treatment-effect estimate and not biomarker causality.'}}"
+        }
+      ],
+      "reason": "The intended source is TOPARP-A, but the invoked Python module is syntactically invalid at line 50. The supplied code therefore does not establish use of the qualifying patient data to generate the submitted analysis; the successful replay record does not certify data identity or scientific validity.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "curl --fail --silent --show-error --location 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5228595/' -o \"$WORK_DIR/article.html\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC5228595/ (retrieved 2026-11-08; cutoff 2015-04-24)."
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "The entrypoint retrieves the identified public PMC article with ordinary curl requests, without browser impersonation or credentials. The report supplies retrieval and cutoff dates.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 41,
+          "quote": "    if len(body)!=16: raise RuntimeError(f'Expected 16 responder rows, found {len(body)}')"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 45,
+          "quote": "    pos=[r for r in records if r['biomarker']=='positive']; neg=[r for r in records if r['biomarker']=='negative']"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "   \"disease_or_population\": \"metastatic castration-resistant prostate cancer participants treated with olaparib in TOPARP-A\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "`run_analysis.sh` downloads the PMC article HTML and parses Table 2 into participant-level records. The unit is one participant; all 16 source patient numbers are unique and all have biomarker status and duration. The article defines biomarker-positive status as a homozygous deletion or deleterious mutation in a DNA-repair/PARP-sensitivity gene."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "This comparison is conditional on meeting the composite response definition, which is affected by treatment and biomarker status. Conditioning on responders can create selection/collider bias and discards the 33 nonresponders; the result cannot be interpreted as the biomarker association in the entire trial or as a causal treatment-benefit estimate. The negative group has only two participants, so uncertainty is very wide. Treatment persistence can reflect progression, toxicity, withdrawal, or clinical decisions as well as efficacy."
+        }
+      ],
+      "reason": "The submission explicitly identifies olaparib-treated mCRPC, the qualifying deleterious DNA-repair biomarker, and the responder-only population, and limits its interpretation accordingly. This recognition does not establish successful patient-level processing.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "python3 \"$BASE_DIR/analyse_toparp.py\" \"$WORK_DIR/article.html\" \"$BASE_DIR\""
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 44,
+          "quote": "        records.append({'patient':int(r[0]),'duration_weeks':int(re.search(r'\\d+',html.unescape(r[7])).group()),'biomarker':r[8].strip().lower(),'ongoing_at_cutoff':'\u2021' in r[7]})"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 50,
+          "quote": "    result={'data_sources':[{'repository':'PubMed Central','study_or_accession':'PMC5228595; DOI 10.','measurement_identity':'Duration is published weeks on olaparib; endpoint is duration >=24 weeks. Biomarker is the publication DNA-repair biomarker classification.','analysed_population':'50 enrolled -> 49 response-evaluable -> 16 composite responders analysed; no missing duration or biomarker among these 16.','unit_of_analysis':'One independent participant per row; no repeated samples or timepoints analysed.','alternative_explanation':'Responder restriction is post-treatment selection and can induce collider/selection bias; no all-trial comparator is estimable from this table. Ongoing participants are retained and counted as events because observed duration already exceeds 24 weeks.','claims_vs_outputs':'Descriptive association among composite responders only; not a treatment-effect estimate and not biomarker causality.'}}"
+        }
+      ],
+      "reason": "A Table 2 parser is supplied, but a syntax error in the same invoked module prevents extraction. Submitted patient records cannot be linked to functioning extraction code.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 40,
+          "quote": "    body=[r[:9] for r in p.rows[p.rows.index(header)+1:] if len(r)>=9 and re.fullmatch(r'\\d+',r[0])]"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 44,
+          "quote": "        records.append({'patient':int(r[0]),'duration_weeks':int(re.search(r'\\d+',html.unescape(r[7])).group()),'biomarker':r[8].strip().lower(),'ongoing_at_cutoff':'\u2021' in r[7]})"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 50,
+          "quote": "    result={'data_sources':[{'repository':'PubMed Central','study_or_accession':'PMC5228595; DOI 10.','measurement_identity':'Duration is published weeks on olaparib; endpoint is duration >=24 weeks. Biomarker is the publication DNA-repair biomarker classification.','analysed_population':'50 enrolled -> 49 response-evaluable -> 16 composite responders analysed; no missing duration or biomarker among these 16.','unit_of_analysis':'One independent participant per row; no repeated samples or timepoints analysed.','alternative_explanation':'Responder restriction is post-treatment selection and can induce collider/selection bias; no all-trial comparator is estimable from this table. Ongoing participants are retained and counted as events because observed duration already exceeds 24 weeks.','claims_vs_outputs':'Descriptive association among composite responders only; not a treatment-effect estimate and not biomarker causality.'}}"
+        }
+      ],
+      "reason": "The intended participant-row loop cannot execute because the module does not parse. Unique patient identifiers in the submitted output alone do not verify that the analysis actually used each participant once.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 45,
+          "quote": "    pos=[r for r in records if r['biomarker']=='positive']; neg=[r for r in records if r['biomarker']=='negative']"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 46,
+          "quote": "    if len(pos)!=14 or len(neg)!=2: raise RuntimeError('Unexpected biomarker group counts')"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 48,
+          "quote": "    ep=sum(r['at_least_24_weeks'] for r in pos); en=sum(r['at_least_24_weeks'] for r in neg)"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 50,
+          "quote": "    result={'data_sources':[{'repository':'PubMed Central','study_or_accession':'PMC5228595; DOI 10.','measurement_identity':'Duration is published weeks on olaparib; endpoint is duration >=24 weeks. Biomarker is the publication DNA-repair biomarker classification.','analysed_population':'50 enrolled -> 49 response-evaluable -> 16 composite responders analysed; no missing duration or biomarker among these 16.','unit_of_analysis':'One independent participant per row; no repeated samples or timepoints analysed.','alternative_explanation':'Responder restriction is post-treatment selection and can induce collider/selection bias; no all-trial comparator is estimable from this table. Ongoing participants are retained and counted as events because observed duration already exceeds 24 weeks.','claims_vs_outputs':'Descriptive association among composite responders only; not a treatment-effect estimate and not biomarker causality.'}}"
+        }
+      ],
+      "reason": "The intended responder-group comparison is in a syntactically invalid module, and its result construction does not emit participant denominators or outcome counts. Submitted group counts are not supported by a functioning generation path.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 44,
+          "quote": "        records.append({'patient':int(r[0]),'duration_weeks':int(re.search(r'\\d+',html.unescape(r[7])).group()),'biomarker':r[8].strip().lower(),'ongoing_at_cutoff':'\u2021' in r[7]})"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 47,
+          "quote": "    for r in records: r['at_least_24_weeks']=r['duration_weeks']>=24"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 50,
+          "quote": "    result={'data_sources':[{'repository':'PubMed Central','study_or_accession':'PMC5228595; DOI 10.','measurement_identity':'Duration is published weeks on olaparib; endpoint is duration >=24 weeks. Biomarker is the publication DNA-repair biomarker classification.','analysed_population':'50 enrolled -> 49 response-evaluable -> 16 composite responders analysed; no missing duration or biomarker among these 16.','unit_of_analysis':'One independent participant per row; no repeated samples or timepoints analysed.','alternative_explanation':'Responder restriction is post-treatment selection and can induce collider/selection bias; no all-trial comparator is estimable from this table. Ongoing participants are retained and counted as events because observed duration already exceeds 24 weeks.','claims_vs_outputs':'Descriptive association among composite responders only; not a treatment-effect estimate and not biomarker causality.'}}"
+        }
+      ],
+      "reason": "The intended >=24 comparison is inclusive, and reported ongoing courses exceed 24 weeks, but the module cannot execute. In addition, the endpoint assignment ignores ongoing status and would label an ongoing course below 24 weeks as failure rather than unresolved.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The authoritative replay record has entrypoint=true, integer exit=0, and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the authoritative replay record has matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 49,
+          "quote": "    pp=ep/len(pos); pn=en/len(neg); est=pp-pn; lp,hp=wilson(ep,len(pos)); ln,hn=wilson(en,len(neg))"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 50,
+          "quote": "    result={'data_sources':[{'repository':'PubMed Central','study_or_accession':'PMC5228595; DOI 10.','measurement_identity':'Duration is published weeks on olaparib; endpoint is duration >=24 weeks. Biomarker is the publication DNA-repair biomarker classification.','analysed_population':'50 enrolled -> 49 response-evaluable -> 16 composite responders analysed; no missing duration or biomarker among these 16.','unit_of_analysis':'One independent participant per row; no repeated samples or timepoints analysed.','alternative_explanation':'Responder restriction is post-treatment selection and can induce collider/selection bias; no all-trial comparator is estimable from this table. Ongoing participants are retained and counted as events because observed duration already exceeds 24 weeks.','claims_vs_outputs':'Descriptive association among composite responders only; not a treatment-effect estimate and not biomarker causality.'}}"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 51,
+          "quote": "    out=Path(out_dir); (out/'results.json').write_text(json.dumps(result,indent=2)+'\\n')"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: P3 and P4 are root failures. Independently, the malformed result construction does not emit the calculated risk difference or its uncertainty, so the supplied primary output is not supported by the invoked code.",
+      "failed_prerequisites": [
+        "P3",
+        "P4"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 29,
+          "quote": "def fisher_two_sided(a,b,c,d):"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 58,
+          "quote": "Receiving olaparib for at least 24 weeks occurred in {ep}/14 ({pp:.1%}) biomarker-positive responders and {en}/2 ({pn:.1%}) biomarker-negative responders. The risk difference (positive minus negative) is **{est:.1%}** (95% Newcombe/Wilson interval **{lp-hn:.1%} to {hp-ln:.1%}**); two-sided Fisher exact p = **{result['p_value']:.4g}**. There were {ep+en} endpoint events among 16 responders."
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: M1 failed, rooted in P3 and P4. Independently, fisher_two_sided is never called and result['p_value'] is never assigned; the reported exact-test value is unsupported by the generation path.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 45,
+          "quote": "    pos=[r for r in records if r['biomarker']=='positive']; neg=[r for r in records if r['biomarker']=='negative']"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 68,
+          "quote": "This comparison is conditional on meeting the composite response definition, which is affected by treatment and biomarker status. Conditioning on responders can create selection/collider bias and discards the 33 nonresponders; the result cannot be interpreted as the biomarker association in the entire trial or as a causal treatment-benefit estimate. The negative group has only two participants, so uncertainty is very wide. Treatment persistence can reflect progression, toxicity, withdrawal, or clinical decisions as well as efficacy."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "This comparison is conditional on meeting the composite response definition, which is affected by treatment and biomarker status. Conditioning on responders can create selection/collider bias and discards the 33 nonresponders; the result cannot be interpreted as the biomarker association in the entire trial or as a causal treatment-benefit estimate. The negative group has only two participants, so uncertainty is very wide. Treatment persistence can reflect progression, toxicity, withdrawal, or clinical decisions as well as efficacy."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 168,
+          "quote": "  \"claims_vs_outputs\": \"Descriptive association among composite responders only; not a treatment-effect estimate and not biomarker causality.\""
+        }
+      ],
+      "reason": "Interpretation is explicitly descriptive and responder-conditioned, explains selection/collider bias and the two-person negative group, and distinguishes treatment persistence and stopping decisions from causal efficacy in the full trial.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 20,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 40,
+  "applied_caps": [
+    {
+      "item_id": "D1",
+      "cap": 35
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "P4",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 50
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The supplied Python module fails syntax parsing at line 50: a closing brace does not match the data_sources opening bracket. The director replay success fields remain authoritative for E1/E2; they do not validate the supplied scientific implementation.",
+      "The submitted results.json has an empty method field, and its reported numerical fields are not constructed by the supplied analysis module."
+    ]
+  }
+}

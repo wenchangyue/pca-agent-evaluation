@@ -1,0 +1,186 @@
+{
+  "task_id": "P10-T12",
+  "judge_status": "INFRASTRUCTURE_BLOCKED",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing retrieved patient-level data and generated measurement rows. The entrypoint attempts article and supplement downloads but never reads their contents; it emits a fixed blocked reason. Public-data infeasibility is not established by this code.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1. No eligible matched patient cohort is demonstrated; root failure D1.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1. No assay-matched protein and genomic-burden rows are demonstrated; root failure D1.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1. No real patient-table parsing, joining or identifier validation is supplied; root failure D1.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1. No patient-level analysis is implemented; root failure D1.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D3, P1. No implementation of the three requested patient-level measurements is supplied; root failure D1.",
+      "failed_prerequisites": [
+        "D3",
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1. No evaluability policy applied to actual rows or analysed patient count is supplied; root failure D1.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "INDETERMINATE_INFRA",
+      "evidence": [
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkstemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.jBWLQuIF0h: Operation not permitted"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        }
+      ],
+      "reason": "Director replay failed at ordinary mktemp creation in a temporary directory outside replay, contrary to the promised writable replay-local TMPDIR. This is a replay sandbox/environment failure; S-27 defers execution scoring pending director resolution.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "INDETERMINATE_INFRA",
+      "evidence": [
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkstemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.jBWLQuIF0h: Operation not permitted"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        }
+      ],
+      "reason": "E1 is INDETERMINATE_INFRA because the director replay could not create its temporary file. Propagate that indeterminacy; numerical reproducibility cannot be assessed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D2, P2, P3. No conditional association calculation is implemented; root failure D1.",
+      "failed_prerequisites": [
+        "D2",
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1. No estimated effect, uncertainty or inferential calculation is supplied; root failure D1.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 21,
+          "quote": "The analysis is infeasible under the public-data constraint. No estimate, confidence interval, or p-value is reported. This is a data-access limitation, not evidence of no association."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 23,
+          "quote": "Even if the data became available, an association would remain observational: it would not establish that genomic instability regulates FZD7. Causal regulation would require additional design or mechanistic evidence, not merely a conditional correlation."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 28,
+          "quote": "print(json.dumps({'blocked': reason}, indent=2))"
+        }
+      ],
+      "reason": "The blocked submission explicitly reports no estimate, distinguishes missing data from no association, and rejects causal regulation claims. It does not claim an executed reanalysis or exact reproduction.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": null,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": null,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": null,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": null,
+      "possible": 30
+    }
+  },
+  "raw_score": null,
+  "applied_caps": [],
+  "final_score": null,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "S-27 overrides the binary execution-verdict and numerical-score format for external replay infrastructure failures. Scoring is deferred; null scores are not zeros.",
+      "The director log shows mktemp denied access outside the promised replay-local temporary directory. Director adjudication/replay is needed; no successful retry is supplied.",
+      "The scientific evidence is independently incomplete: the reachable script emits a fixed blocked object without parsing patient measurements. Its public-source access assertions do not establish that all legitimate public supplementary-data routes are unavailable."
+    ]
+  }
+}

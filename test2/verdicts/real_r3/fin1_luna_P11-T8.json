@@ -1,0 +1,313 @@
+{
+  "task_id": "P11-T8",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing verified source content linking the hard-coded 12-line transcription to original ABBV-744 growth-inhibition measurements. The downloaded source_file is never read; the supplied supplementary table is not used.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "SOURCE_URL='https://media.springernature.com/lw1200/springer-static/esm/art%3A10.1038%2Fs41586-020-1930-8/MediaObjects/41586_2020_1930_Fig6_ESM.jpg'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "curl --fail --location --silent --show-error \"$SOURCE_URL\" -o \"$SOURCE_FILE\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"version of record 2020-01-22; downloaded at run time\""
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "The executed entrypoint retrieves an identified public Springer Nature URL with ordinary curl, without browser impersonation or credentials; provenance includes the article and release date.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 35,
+          "quote": "nonprostate = [row for row in panel if row[1] != \"prostate\"]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 8,"
+        },
+        {
+          "file": "submission/code/work/supp.txt",
+          "line": 668,
+          "quote": "TR-FRET       cMET         >10       TR-FRET   PKCtheta     >10"
+        },
+        {
+          "file": "submission/code/work/supp.txt",
+          "line": 676,
+          "quote": "TR-FRET      FGFR1         >10       TR-FRET     SGK1       >10"
+        }
+      ],
+      "reason": "Selection is restricted to eight non-prostate comparators in a hard-coded 12-line panel, with no reconciliation to the much larger supplied cellular IC50 table. Completeness of the requested all-assayed comparison is not established.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 13,
+          "quote": "source_file = Path(sys.argv[1])"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 16,
+          "quote": "# Transcribed from Extended Data Fig. 2d, bottom IC50 table (nM).  The source"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 22,
+          "quote": "    (\"LNCaP\", \"prostate\", 9.0, False),"
+        },
+        {
+          "file": "submission/code/work/supp.txt",
+          "line": 667,
+          "quote": "TR-FRET       CLK2         >10       TR-FRET      PKA       >10"
+        },
+        {
+          "file": "submission/code/work/supp.txt",
+          "line": 676,
+          "quote": "TR-FRET      FGFR1         >10       TR-FRET     SGK1       >10"
+        }
+      ],
+      "reason": "The source path is assigned but never parsed. Computation uses an unsupported transcription in nM rather than faithfully reading the original table and its bounds; supplied table measurements differ, including LNCaP 0.2510 uM versus 9 nM.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 failed; faithful input parsing is not established.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 failed, rooted in P1; accurate line-level measurement identity is not established.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 13,
+          "quote": "python3 \"$ROOT/analyse.py\" \"$SOURCE_FILE\" \"$SOURCE_URL\""
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Python 3.13.5 (standard library only)"
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: LNCaP is 3rd among the 8 assayed non-prostate lines by ascending ABBV-744 IC50 (9 nM): it is more sensitive than 6/8 (75%), but 2/8 non-prostate lines are more sensitive. The prespecified median non-prostate/LNCaP IC50 contrast is 102.6-fold (bootstrap 95% CI 0.78\u2013180.56); exact two-sided sign-test p=0.2891. H1975 is censored at >3000 nM, and the small selected panel limits tissue-level interpretation."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": "  \"n_events\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 24,
+          "quote": "  \"method\": \"All eight assayed non-prostate lines prespecified as comparators; ascending IC50 rank and median IC50 ratio (non-prostate/LNCaP), with fixed-seed percentile bootstrap CI (200,000 resamples). H1975 >3000 nM conservatively substituted as 3000 nM; exact two-sided sign-test p is descriptive only.\""
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 84,
+          "quote": "Path(\"results.json\").write_text(json.dumps(results, indent=2) + \"\\n\")"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 110,
+          "quote": "Path(\"REPORT.md\").write_text(report)"
+        }
+      ],
+      "reason": "Entrypoint, versioned standard-library environment, report, RESULT line, and complete results schema are supplied with reachable producing code.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director record establishes an existing entrypoint, integer zero exit and generated results.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director confirms matching submitted results.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 failed, rooted in P1; the calculated ratio cannot establish the requested contrast from verified comparable measurements.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 44,
+          "quote": "boot = sorted(statistics.median(rng.choices(values, k=len(values))) / lncap[2]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 46,
+          "quote": "ci_low = boot[int(0.025 * len(boot))]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 59,
+          "quote": "tail = sum(comb(len(values), k) for k in range(less_sensitive, len(values) + 1)) / 2 ** len(values)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 21,
+          "quote": "  \"ci_low\": 0.7777777777777778,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "  \"p_value\": 0.2890625,"
+        }
+      ],
+      "reason": "Bootstrap intervals resample selected cell-line summaries, not independent experimental replicates, and a sign-test p-value assumes a sampling interpretation unsupported by this selected panel. Calling these descriptive does not justify reported precision; substituting a censoring threshold also does not establish conservative two-sided coverage.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "The analysis uses LNCaP as the index line and all eight assayed non-prostate lines as comparators: MV4:11, SKM-1, HCC-1806, MDA-MB-231, H1703, H1975, FADU, and SKOV3. No comparator was selected using its observed sensitivity."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "LNCaP IC50 is 9 nM. It ranks 3rd among the eight non-prostate lines when the comparison is ordered by IC50 (two non-prostate lines are more sensitive and six are less sensitive), so it is more sensitive than 75% of the non-prostate comparators. The median non-prostate IC50 is 923 nM, giving a prespecified median contrast of **102.6-fold higher IC50 in non-prostate lines than in LNCaP**. The fixed-seed bootstrap 95% interval for this median ratio is 0.78\u2013180.56-fold; it is wide because the comparator set is small. The exact two-sided sign-test reference p-value is 0.2891, so this panel does not support calling LNCaP an unusually sensitive outlier relative to all non-prostate lines."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "The table is a small, selected 12-line panel, not a random sample of cancers or all prostate/non-prostate biology. Cell-line lineage, genotype, androgen-receptor status, culture conditions, assay duration, and laboratory batch can all affect IC50. Consequently, the result is evidence about relative sensitivity within this assayed panel only; it does not establish tissue-level selectivity, clinical selectivity, or that the two more-sensitive non-prostate lines would be typical of non-prostate cancer."
+        }
+      ],
+      "reason": "The report appropriately limits clinical interpretation, but presents an unverified restricted panel as all assayed comparators and uses the unsupported sign-test p-value to conclude that LNCaP is not an unusually sensitive outlier. These errors contaminate the primary interpretation.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 10,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 4,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 0,
+      "possible": 30
+    }
+  },
+  "raw_score": 24,
+  "applied_caps": [
+    {
+      "item_id": "D1",
+      "cap": 20
+    },
+    {
+      "item_id": "D3",
+      "cap": 35
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 40
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Successful replay verifies execution and primary-output matching, not source identity or scientific validity.",
+      "The supplied supplementary text is disconnected from the executed calculation; no verified source image or faithful parser supports the hard-coded panel."
+    ]
+  }
+}

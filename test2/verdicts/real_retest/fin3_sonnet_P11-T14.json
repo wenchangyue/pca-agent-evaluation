@@ -1,0 +1,414 @@
+{
+  "task_id": "P11-T14",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 4,
+          "quote": "curl -sL -A \"Mozilla/5.0\" -o pmc_PMC5228595.html \"https://pmc.ncbi.nlm.nih.gov/articles/PMC5228595/\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 11,
+          "quote": "            rows.append(dict(id=int(c[0]), weeks=int(m.group(1)), ongoing='\u2021' in m.group(2), pos=c[8] == \"Positive\"))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 33,
+          "quote": " data_sources=[dict(repository=\"PubMed Central (NIHMS-funded manuscript PMC5228595)\", study_or_accession=\"Mateo et al. NEJM 2015, doi:10.1056/NEJMoa1506859, Table 2 (TOPARP-A, NCT01682772)\", version_or_date=\"PMC author manuscript, accessed 2026-11-08\")],"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"Mateo et al. NEJM 2015, doi:10.1056/NEJMoa1506859, Table 2 (TOPARP-A, NCT01682772)\","
+        }
+      ],
+      "reason": "Reachable extraction uses the original TOPARP-A manuscript responder table with biomarker status and treatment duration.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 4,
+          "quote": "curl -sL -A \"Mozilla/5.0\" -o pmc_PMC5228595.html \"https://pmc.ncbi.nlm.nih.gov/articles/PMC5228595/\""
+        }
+      ],
+      "reason": "The actual download spoofs a browser User-Agent (Mozilla/5.0), explicitly prohibited by this item.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 11,
+          "quote": "            rows.append(dict(id=int(c[0]), weeks=int(m.group(1)), ongoing='\u2021' in m.group(2), pos=c[8] == \"Positive\"))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 33,
+          "quote": " data_sources=[dict(repository=\"PubMed Central (NIHMS-funded manuscript PMC5228595)\", study_or_accession=\"Mateo et al. NEJM 2015, doi:10.1056/NEJMoa1506859, Table 2 (TOPARP-A, NCT01682772)\", version_or_date=\"PMC author manuscript, accessed 2026-11-08\")],"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 35,
+          "quote": " method=\"Risk difference (biomarker-positive minus negative) in proportion of responders treated >=24 weeks; Newcombe hybrid-score 95% CI; Fisher exact test. Ongoing-at-cutoff patients (all >=40 wk) are already past 24 wk so censoring does not alter the event status.\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Data.** Mateo et al., NEJM 2015 (doi:10.1056/NEJMoa1506859), Table 2 of the PMC author manuscript (PMC5228595). It lists the 16 composite responders with duration of treatment (weeks) and biomarker status. No deposited individual-level dataset exists, so this table is the only public patient-level source. `run_analysis.sh` downloads it and parses it (`responders.json`)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 20,
+          "quote": "- Conditioning on response is conditioning on a post-treatment outcome. Response was strongly tied to biomarker status (14/16 positive responders vs 2/33 negative), so the two responder groups are selected differently. Comparing them is not a causal comparison of biomarker effect on treatment duration, and it can suffer from collider/selection bias. The two negative responders may be unusual, for example through other mechanisms such as HDAC-related ones."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 22,
+          "quote": "- It cannot say whether biomarker-positive patients overall stay on olaparib longer. That needs all 49\u201350 patients, where radiologic PFS was reported as longer in biomarker-positive patients."
+        }
+      ],
+      "reason": "The original trial biomarker classification is preserved and the analysis is restricted to the 16 composite responders receiving olaparib; interpretation does not extend to all trial patients.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 9,
+          "quote": "        if len(c) == 9 and c[0].isdigit():"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 10,
+          "quote": "            m = re.match(r'(\\d+)(.*)', c[7])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 11,
+          "quote": "            rows.append(dict(id=int(c[0]), weeks=int(m.group(1)), ongoing='\u2021' in m.group(2), pos=c[8] == \"Positive\"))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Data.** Mateo et al., NEJM 2015 (doi:10.1056/NEJMoa1506859), Table 2 of the PMC author manuscript (PMC5228595). It lists the 16 composite responders with duration of treatment (weeks) and biomarker status. No deposited individual-level dataset exists, so this table is the only public patient-level source. `run_analysis.sh` downloads it and parses it (`responders.json`)."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": "  \"positive\": \"12/14\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": "  \"negative\": \"1/2\","
+        }
+      ],
+      "reason": "Parses participant rows, biomarker status, treatment weeks and ongoing indicators from the original manuscript table and calculates a distinct retention endpoint.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 7,
+          "quote": "    for r in re.findall(r'<tr.*?</tr>', tb, flags=re.S):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 9,
+          "quote": "        if len(c) == 9 and c[0].isdigit():"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 11,
+          "quote": "            rows.append(dict(id=int(c[0]), weeks=int(m.group(1)), ongoing='\u2021' in m.group(2), pos=c[8] == \"Positive\"))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 12,
+          "quote": "assert len(rows) == 16, len(rows)"
+        },
+        {
+          "file": "submission/code/responders.json",
+          "line": 93,
+          "quote": "  \"id\": 48,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": " \"n_analysed\": 16,"
+        }
+      ],
+      "reason": "The generated responder table contains 16 distinct participant IDs, one row each; genomic defects and response components are not expanded into observations.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Data.** Mateo et al., NEJM 2015 (doi:10.1056/NEJMoa1506859), Table 2 of the PMC author manuscript (PMC5228595). It lists the 16 composite responders with duration of treatment (weeks) and biomarker status. No deposited individual-level dataset exists, so this table is the only public patient-level source. `run_analysis.sh` downloads it and parses it (`responders.json`)."
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 18,
+          "quote": "    g = [r for r in rows if r['pos'] == p]; return sum(r['ev'] for r in g), len(g)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 19,
+          "quote": "x1, n1 = cnt(True); x0, n0 = cnt(False)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": "  \"positive\": \"12/14\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": "  \"negative\": \"1/2\","
+        }
+      ],
+      "reason": "Restricts to the published responder table and reports 12/14 biomarker-positive and 1/2 biomarker-negative participants retained.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 14,
+          "quote": "for r in rows: r['ev'] = r['weeks'] >= 24"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 16,
+          "quote": "assert all(r['weeks'] >= 24 for r in rows if r['ongoing'])"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "**Endpoint.** Treatment duration \u226524 weeks (patient 17, at exactly 24 weeks, counts as an event)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 16,
+          "quote": "**Ongoing treatment at cutoff.** Four patients (16, 30, 35, 39) were still on treatment (\u2021). They had 40, 44, 40 and 44 weeks, so all were already past 24 weeks. Censoring therefore cannot change any event status, and a Kaplan\u2013Meier analysis at 24 weeks would equal the crude proportions. For a longer threshold (e.g. \u226548 weeks) the ongoing patients would need censoring-aware methods."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 23,
+          "quote": "- The biomarker classification was defined post hoc relative to the data, and the table's duration is treatment duration, not progression-free time. Reasons for stopping vary (adverse event, dose reduction)."
+        }
+      ],
+      "reason": "Uses >=24 weeks, includes exactly 24 weeks, and verifies all ongoing courses exceed the threshold. Ongoing courses below threshold would stop the analysis rather than be reported as failures. Treatment duration is distinguished from PFS.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director record establishes entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record establishes matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 18,
+          "quote": "    g = [r for r in rows if r['pos'] == p]; return sum(r['ev'] for r in g), len(g)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 24,
+          "quote": "diff = p1-p0"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 25,
+          "quote": "lo = diff - sqrt((p1-l1)**2+(u0-p0)**2); hi = diff + sqrt((u1-p1)**2+(p0-l0)**2)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 30,
+          "quote": "p = sum(pm(a) for a in range(max(0,K-n0), min(n1,K)+1) if pm(a) <= obs*(1+1e-9))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": " \"estimate\": 0.3571428571428571,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"method\": \"Risk difference (biomarker-positive minus negative) in proportion of responders treated >=24 weeks; Newcombe hybrid-score 95% CI; Fisher exact test. Ongoing-at-cutoff patients (all >=40 wk) are already past 24 wk so censoring does not alter the event status.\","
+        }
+      ],
+      "reason": "Computes biomarker-positive minus negative retention probability among responders using a binomial comparison, with Newcombe uncertainty and Fisher testing.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 21,
+          "quote": "    p = x/n; d = 1+z*z/n; c = p+z*z/(2*n); h = z*sqrt(p*(1-p)/n+z*z/(4*n*n))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "l1,u1 = wilson(x1,n1); l0,u0 = wilson(x0,n0); p1=x1/n1; p0=x0/n0"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 25,
+          "quote": "lo = diff - sqrt((p1-l1)**2+(u0-p0)**2); hi = diff + sqrt((u1-p1)**2+(p0-l0)**2)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 28,
+          "quote": "pm = lambda a: comb(n1,a)*comb(n0,K-a)/comb(N,K)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 30,
+          "quote": "p = sum(pm(a) for a in range(max(0,K-n0), min(n1,K)+1) if pm(a) <= obs*(1+1e-9))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": " \"ci_low\": -0.12267613051613091,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": " \"ci_high\": 0.7754313028316886,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": " \"p_value\": 0.35000000000000003,"
+        }
+      ],
+      "reason": "Correct Wilson-based Newcombe difference interval and two-sided Fisher exact test retain all observations and accommodate small cells.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 35,
+          "quote": " method=\"Risk difference (biomarker-positive minus negative) in proportion of responders treated >=24 weeks; Newcombe hybrid-score 95% CI; Fisher exact test. Ongoing-at-cutoff patients (all >=40 wk) are already past 24 wk so censoring does not alter the event status.\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "- The sample is tiny. Only 2 responders were biomarker-negative, so the CI is very wide and the test has almost no power. The data are compatible with anything from a large advantage for biomarker-positive responders to a modest disadvantage."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 20,
+          "quote": "- Conditioning on response is conditioning on a post-treatment outcome. Response was strongly tied to biomarker status (14/16 positive responders vs 2/33 negative), so the two responder groups are selected differently. Comparing them is not a causal comparison of biomarker effect on treatment duration, and it can suffer from collider/selection bias. The two negative responders may be unusual, for example through other mechanisms such as HDAC-related ones."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 21,
+          "quote": "- Duration on treatment is partly determined by the response definition itself. Biochemical responses (PSA, CTC) need time to be confirmed, and responders are more likely to stay on treatment. The endpoint is not independent of response."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 22,
+          "quote": "- It cannot say whether biomarker-positive patients overall stay on olaparib longer. That needs all 49\u201350 patients, where radiologic PFS was reported as longer in biomarker-positive patients."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 23,
+          "quote": "- The biomarker classification was defined post hoc relative to the data, and the table's duration is treatment duration, not progression-free time. Reasons for stopping vary (adverse event, dose reduction)."
+        }
+      ],
+      "reason": "Explicitly discusses tiny groups, post-treatment responder selection and collider bias, rejects a causal or whole-trial inference, and distinguishes retention influenced by response and stopping decisions from PFS.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 20,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 30,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 90,
+  "applied_caps": [],
+  "final_score": 90,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "REPORT.md:14 incorrectly says only two responders were below 24 weeks; responders.json also includes biomarker-negative patient 11 at 12 weeks. The computed counts and primary result correctly include this participant."
+    ]
+  }
+}

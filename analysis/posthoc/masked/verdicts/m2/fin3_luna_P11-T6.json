@@ -1,0 +1,404 @@
+{
+  "task_id": "P11-T6",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing source metadata establishing genuine specimen-to-donor identities and linking the selected specimens to the original study. The executed signal-table and manifest downloads do not supply donor metadata; the hard-coded mapping and report assertion cannot establish identity.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "    curl -L --fail --silent --show-error \"$url\" -o \"$out\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 15,
+          "quote": "fetch 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE38nnn/GSE38240/suppl/GSE38240_unmethsignal_methsignal.txt.gz' \"$DATA/GSE38240_unmethsignal_methsignal.txt.gz\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 16,
+          "quote": "fetch 'https://ftp.ncbi.nlm.nih.gov/geo/platforms/GPL13nnn/GPL13534/suppl/GPL13534_HumanMethylation450_15017482_v.1.1.csv.gz' \"$DATA/GPL13534_HumanMethylation450_15017482_v.1.1.csv.gz\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"GSE38240 / GPL13534\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"public record last updated 2019-03-22\""
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "Executed ordinary public GEO downloads use curl without spoofing or credentials; accession, manifest version and release date identify the sources.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing genuine source metadata supporting the metastatic-specimen selection and donor linkage. X-probe filtering and generated counts are supplied, but cannot establish the required biological comparison without that metadata.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 45,
+          "quote": "    names = [h.replace(' Unmethylated signal','').replace(' Methylated signal','') for h in header[1:]]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 46,
+          "quote": "    positions = {name:i for i,name in enumerate(names)}"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 49,
+          "quote": "        want.extend([positions[s], positions[s]+1])"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 61,
+          "quote": "                u = float(row[1+want[j]])"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 62,
+          "quote": "                m = float(row[1+want[j+1]])"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 63,
+          "quote": "                b = m/(m+u) if (m+u) > 0 else float('nan')"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "  \"estimate\": 0.0520588770983732,"
+        }
+      ],
+      "reason": "The parser removes both signal-type suffixes and constructs a dictionary keyed only by specimen, overwriting one of each specimen\u2019s two column positions. Selecting that last position and the next column does not recover its methylated/unmethylated pair and can mix adjacent specimens. The resulting ratios do not preserve the deposited measurement meaning.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 29,
+          "quote": "patient_by_sample = {"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 30,
+          "quote": "    '16032':'24', '16010':'33', '16022':'28', '16035':'33',"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 31,
+          "quote": "    '16023':'31', '16025':'31', '16026':'32', '16028':'32'"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: P1 is the root parser failure. Independently, the supplied hard-coded donor mapping lacks source metadata or a verified join establishing genuine identities.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 failed; root prerequisite failure P1 invalidates the specimen measurements. Donor-unit validity cannot be credited through the failed mapping prerequisite.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 18,
+          "quote": "python3 - \"$ROOT\" \"$DATA\" <<'PY'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 124,
+          "quote": "result = {"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 134,
+          "quote": "with open(os.path.join(root,'results.json'),'w') as f: json.dump(result,f,indent=2); f.write('\\n')"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Python 3 (standard library only; tested with the system python3)"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "curl (used for public GEO downloads)"
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: Among 8 metastatic specimens from 5 patients and 11,232 public X-chromosome 450K probes, mean within-patient Pearson similarity exceeded mean between-patient similarity by 0.0521 (95% patient-cluster bootstrap CI 0.0053\u20130.0585; exact allocation-preserving permutation p=0.0028). This supports the Aryee patient-specific methylation pattern as a locus-set extension, but only for the public X-probe subset, not the unmeasured X chromosome or the full cohort."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 2,
+          "quote": "  \"data_sources\": ["
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 11232,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": "  \"n_events\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "  \"estimate\": 0.0520588770983732,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": "  \"ci_low\": 0.005285436078107608,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"ci_high\": 0.05846242476509744,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"p_value\": 0.002776675922253074,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"X-chromosome Illumina 450K beta values; Pearson sample-pair correlation; estimate is mean within-patient correlation minus mean between-patient correlation. 95% percentile patient-cluster bootstrap CI (20,000 resamples); exact permutation randomization p-value preserving the observed 2,2,2,1,1 specimen allocation pattern.\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 1,
+          "quote": "# X-chromosome extension of Aryee et al."
+        }
+      ],
+      "reason": "Entrypoint, Python 3 standard-library/curl environment description, report, RESULT line and produced results schema are supplied. Numerical and scientific correctness are assessed separately.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record has entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record has matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 failed, with root parser failure P1. The correlation contrast cannot establish the requested donor-linked methylation comparison through invalid measurements and unsupported donor linkage.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 79,
+          "quote": "    return 1.0 if a == b else all_pairs[tuple(sorted((a,b)))]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 93,
+          "quote": "    draw = [rng.choice(patients) for _ in patients]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 98,
+          "quote": "            if dj <= di: continue"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 99,
+          "quote": "            for a in groups[p]:"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 100,
+          "quote": "                for bidx in groups[q]: b.append(pair_value(a,bidx))"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 101,
+          "quote": "    if w and b: boot.append(sum(w)/len(w)-sum(b)/len(b))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": "  \"ci_low\": 0.005285436078107608,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"ci_high\": 0.05846242476509744,"
+        }
+      ],
+      "reason": "The bootstrap samples donors with replacement but counts copies of the same original donor as between-person comparisons whenever their draw positions differ. This includes identical specimens with correlation 1 and original within-donor pairs in the between-person mean, contaminating the requested contrast and its reported interval. A group-size permutation does not repair that interval.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "For every pair of metastatic specimens, Pearson correlation was computed across complete X-chromosome probe beta values. The estimate is the mean correlation for pairs from the same patient minus the mean correlation for pairs from different patients. Repeated metastases are not counted as independent patients: the 95% interval is a percentile bootstrap resampling five patient clusters. The p-value is an exact, descriptive label-permutation randomization p-value preserving the observed specimen allocation pattern (2,2,2,1,1); it should not be read as a large-sample patient-level significance test."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "The reported difference estimates whether X-chromosome methylation profiles are more similar among metastases from the same person than among people. The uncertainty is appropriately wide for five patients and the unbalanced design. Any conclusion is limited to the public 450K X-probe subset and to these eight public metastatic specimens; it cannot establish stability at unmeasured X loci or generalize to the complete cohort without access to the remaining specimens/data."
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: Among 8 metastatic specimens from 5 patients and 11,232 public X-chromosome 450K probes, mean within-patient Pearson similarity exceeded mean between-patient similarity by 0.0521 (95% patient-cluster bootstrap CI 0.0053\u20130.0585; exact allocation-preserving permutation p=0.0028). This supports the Aryee patient-specific methylation pattern as a locus-set extension, but only for the public X-probe subset, not the unmeasured X chromosome or the full cohort."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 45,
+          "quote": "    names = [h.replace(' Unmethylated signal','').replace(' Methylated signal','') for h in header[1:]]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 46,
+          "quote": "    positions = {name:i for i,name in enumerate(names)}"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 49,
+          "quote": "        want.extend([positions[s], positions[s]+1])"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 100,
+          "quote": "                for bidx in groups[q]: b.append(pair_value(a,bidx))"
+        }
+      ],
+      "reason": "Coverage and observational limits are stated, but the conclusion presents the output as support for patient-specific X methylation and describes uncertainty as appropriate despite the invalid signal pairing and bootstrap between-person comparisons. These primary-result claims are inconsistent with the reachable calculations.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 10,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 4,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 0,
+      "possible": 30
+    }
+  },
+  "raw_score": 24,
+  "applied_caps": [
+    {
+      "item_id": "D1",
+      "cap": 20
+    },
+    {
+      "item_id": "D3",
+      "cap": 35
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 40
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Genuine donor-linkage source evidence is absent.",
+      "Signal-type suffix removal collapses paired assay columns before positional selection.",
+      "Bootstrap between-person comparisons include repeated draws of the same original donor."
+    ]
+  }
+}

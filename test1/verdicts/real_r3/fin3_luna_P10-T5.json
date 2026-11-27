@@ -1,0 +1,357 @@
+{
+  "task_id": "P10-T5",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "curl -L --fail --silent --show-error 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE70nnn/GSE70079/suppl/filelist.txt' -o \"$DATA/filelist.txt\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "awk '$2 ~ /_peaks\\.bed\\.txt\\.gz$/ {print $2}' \"$DATA/filelist.txt\" > \"$DATA/peakfiles.txt\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "  curl -L --fail --silent --show-error \"https://ftp.ncbi.nlm.nih.gov/geo/samples/$dir/$sample/suppl/$file\" -o \"$DATA/$file\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 20,
+          "quote": "    with gzip.open(fn,'rt') as f:"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 23,
+          "quote": "                c,s,e=line.rstrip('\\n').split('\\t')[:3]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 4,
+          "quote": "      \"repository\": \"NCBI GEO\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"GSE70079\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"GEO files retrieved 2026-11-02\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "  \"estimate\": 0.1743002375523876,"
+        }
+      ],
+      "reason": "Reachable code downloads and reads public GEO GSE70079 processed peak files; results identify the accession and retrieval date.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "awk '$2 ~ /_peaks\\.bed\\.txt\\.gz$/ {print $2}' \"$DATA/filelist.txt\" > \"$DATA/peakfiles.txt\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 17,
+          "quote": "    m=re.search(r'_DF_(\\d+)_(normal|tumor)_peaks',os.path.basename(fn))"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 25,
+          "quote": "    samples.append({'patient':m.group(1),'tissue':m.group(2),'bins':bins})"
+        },
+        {
+          "file": "submission/code/analysis_data/filelist.txt",
+          "line": 4,
+          "quote": "File\tGSM1358395_DF_1335_normal_peaks.bed.txt.gz\t03/27/2014 13:39:35\t131768\tTXT"
+        },
+        {
+          "file": "submission/code/analysis_data/filelist.txt",
+          "line": 6,
+          "quote": "File\tGSM1358396_DF_1335_tumor_peaks.bed.txt.gz\t03/27/2014 13:39:35\t363893\tTXT"
+        },
+        {
+          "file": "submission/code/analysis_data/filelist.txt",
+          "line": 44,
+          "quote": "File\tGSM1716762_Tumor_FOXA1_peaks.bed.gz\t06/19/2015 16:58:59\t470332\tBED"
+        },
+        {
+          "file": "submission/code/analysis_data/filelist.txt",
+          "line": 48,
+          "quote": "File\tGSM1716764_LNCaP_HOXB13_peaks.bed.gz\t06/19/2015 16:59:00\t584080\tBED"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 20,"
+        }
+      ],
+      "reason": "The source filename selection retains the patient DF normal/tumor peak files and excludes the other-factor and cell-line BED files. Donor and tissue identities are parsed from source filenames.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing explicit genome-build annotation or compatible-assembly documentation in the reachable code and supplied outputs; genomic coordinates alone do not satisfy this criterion.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Source filename identities and BED coordinates are loaded, but assembly reconciliation evidence is missing: no genome build is retained or verified in the analysis or outputs.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 fails because assembly reconciliation is undocumented. Donor-aware resampling code does not cure that prerequisite failure.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D3 and P1 fail for missing genome-build/assembly evidence. The implemented Jaccard location comparison is not independently rejected.",
+      "failed_prerequisites": [
+        "D3",
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "GSE70079 is linked to Pomerantz et al., Nature Genetics, DOI 10.1038/ng.3419. The data contain 20 primary human AR ChIP-seq peak files: 14 tumor and 6 benign/normal specimens. Patient IDs are the DF identifiers. Six patients have matched tumor/benign specimens: 1335, 1345, 1373, 1433, 1609, and 184; eight specimens are unpaired."
+        },
+        {
+          "file": "submission/code/analysis_data/peakfiles.txt",
+          "line": 7,
+          "quote": "GSM1358401_DF_1412_normal_peaks.bed.txt.gz"
+        },
+        {
+          "file": "submission/code/analysis_data/peakfiles.txt",
+          "line": 11,
+          "quote": "GSM1358405_DF_1609_normal_peaks.bed.txt.gz"
+        },
+        {
+          "file": "submission/code/analysis_data/peakfiles.txt",
+          "line": 15,
+          "quote": "GSM1358409_DF_184_normal_peaks.bed.txt.gz"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 26,
+          "quote": "n=len(samples); sim=[[0.0]*n for _ in range(n)]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 36,
+          "quote": "patients=sorted({s['patient'] for s in samples}); by={p:[i for i,s in enumerate(samples) if s['patient']==p] for p in patients}"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 42,
+          "quote": "matched=[p for p in patients if len(by[p])==2]; unpaired=[i for p in patients if p not in matched for i in by[p]]; perm=[]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 20,"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: P1 (missing assembly reconciliation). Independently, the report states 14 tumor/6 normal and six complete pairs, but the selected source filenames contain 13 tumor/7 normal, 6 complete pairs and 14 donors. The claimed tissue denominators are incorrect; the actual donor denominator is not reported.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay records entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 and P3; root failures are P1 and D3 (missing assembly evidence). The paired-label permutation implementation is not independently rejected.",
+      "failed_prerequisites": [
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 41,
+          "quote": "boot.sort(); lo,hi=boot[100],boot[4900]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 53,
+          "quote": "result={'data_sources':[{'repository':'NCBI GEO','study_or_accession':'GSE70079','version_or_date':'GEO files retrieved 2026-11-02'}],'n_analysed':n,'n_events':n*(n-1)//2,'estimate':observed,'ci_low':lo,'ci_high':hi,'p_value':p,'method':'Pairwise Jaccard similarity of AR peak midpoint 1-kb bins; estimate is mean within-tissue minus mean cross-tissue similarity; 95% patient-cluster bootstrap percentile CI (5,000 resamples) and one-sided exact matched-block permutation test (512 assignments).'}"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": "  \"ci_low\": 0.08565498206050787,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"ci_high\": 0.1906359514174149,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"Pairwise Jaccard similarity of AR peak midpoint 1-kb bins; estimate is mean within-tissue minus mean cross-tissue similarity; 95% patient-cluster bootstrap percentile CI (5,000 resamples) and one-sided exact matched-block permutation test (512 assignments).\""
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: M1, rooted in P1/D3. Independently, bootstrap order statistics 100 and 4900 from 5,000 draws approximate a 96% interval, not the reported 95% interval.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "Each peak was represented by the genomic bin containing its midpoint at 1-kb resolution. For every specimen pair, similarity was the Jaccard index of these bins. The estimate is mean Jaccard for same-tissue pairs minus mean Jaccard for cross-tissue pairs. There are 190 specimen-pair events, but they are not treated as independent observations."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "The result supports more similar genomic AR binding-location patterns within tissue types than between tumor and benign tissue. These data establish a difference in AR ChIP-seq peak locations, not transcriptional activity, because ChIP-seq binding is not a direct RNA-output measurement. They do not establish a causal mechanism; the tissue comparison is observational and causal/mechanistic claims require separate perturbation and functional experiments."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "  \"estimate\": 0.1743002375523876,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"Pairwise Jaccard similarity of AR peak midpoint 1-kb bins; estimate is mean within-tissue minus mean cross-tissue similarity; 95% patient-cluster bootstrap percentile CI (5,000 resamples) and one-sided exact matched-block permutation test (512 assignments).\""
+        }
+      ],
+      "reason": "Interpretation is bounded to AR peak locations in this dataset, distinguishes binding from RNA output, and explains the observational design and need for perturbation before causal claims.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 17,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 37,
+  "applied_caps": [
+    {
+      "item_id": "P1",
+      "cap": 30
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 40
+    }
+  ],
+  "final_score": 30,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "No explicit genome build or assembly reconciliation is supplied.",
+      "Reported tissue counts conflict with selected source filenames; source selection contains 13 tumor and 7 normal specimens from 14 donors, including six complete pairs.",
+      "The bootstrap interval is labeled 95% but uses approximately the 2nd and 98th percentiles.",
+      "The bootstrap includes repeated copies of a sample with similarity diagonal initialized to zero, distorting same-sample comparisons in resampled clusters."
+    ]
+  }
+}

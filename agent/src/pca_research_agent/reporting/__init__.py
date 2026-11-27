@@ -1,0 +1,1 @@
+"""Audited report-consumption boundaries."""

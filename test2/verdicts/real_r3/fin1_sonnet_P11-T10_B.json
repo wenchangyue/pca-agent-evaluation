@@ -1,0 +1,421 @@
+{
+  "task_id": "P11-T10",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "   \"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/matrix/GSE10645-${p}_series_matrix.txt.gz\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "\"$HERE/.venv/bin/python\" \"$HERE/code/analyze.py\" \"$HERE/data/GSE10645-GPL5858_series_matrix.txt.gz\" \"$HERE/out\" \"$HERE\""
+        },
+        {
+          "file": "submission/code/code/analyze.py",
+          "line": 7,
+          "quote": "d=load(path)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "- Mayo RRP Registry, FFPE tumours. Case-control design nested in 2,131 men with PSA recurrence after prostatectomy. Statistical unit: patient."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": " \"n_analysed\": 135,"
+        }
+      ],
+      "reason": "Reachable analysis loads the original GSE10645 GPL5858 patient metadata and retains the published training/validation design; only one platform is used.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "  [ -s \"$HERE/data/GSE10645-${p}_series_matrix.txt.gz\" ] || curl -sL --retry 3 -o \"$HERE/data/GSE10645-${p}_series_matrix.txt.gz\" \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "   \"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/matrix/GSE10645-${p}_series_matrix.txt.gz\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 6,
+          "quote": "- NCBI GEO GSE10645 (Nakagawa et al., PLoS ONE 2008, doi:10.1371/journal.pone.0002318), GPL5858 series matrix. Retrieved 2026-11-08, public and de-identified. The series matrix on GEO was last modified 2026-10-05."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"GEO series matrix last modified 2026-10-05; retrieved 2026-11-08; public, de-identified FFPE case-control cohort\""
+        }
+      ],
+      "reason": "Ordinary public curl retrieval from the GEO accession URL; source identity and retrieval/release dates are supplied, without browser spoofing or credentials.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/code/analyze.py",
+          "line": 18,
+          "quote": "rec=d[d.grp!='NED']"
+        },
+        {
+          "file": "submission/code/code/analyze.py",
+          "line": 19,
+          "quote": "tr=rec[rec.split=='trn']; va=rec[rec.split=='val'].copy()"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "- Mayo RRP Registry, FFPE tumours. Case-control design nested in 2,131 men with PSA recurrence after prostatectomy. Statistical unit: patient."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "- **Evaluation set:** validation men with PSA recurrence (SYS and PSA groups, n=135). NED men are excluded because they have no PSA recurrence and no time origin."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 51,
+          "quote": "- The validation split was used by the original authors for their own validation of the 17-gene model. It was not independent of the paper's cohort. It is held out only from the model-A fit made here."
+        }
+      ],
+      "reason": "Evaluation is restricted to held-out Systemic and PSA patients, excluding NED, and described as internal evaluation in the postoperative nested case-control sample.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/code/parse.py",
+          "line": 5,
+          "quote": "        if l.startswith('!Sample_geo_accession'): gsm=[x.strip('\"') for x in l.rstrip('\\n').split('\\t')[1:]]"
+        },
+        {
+          "file": "submission/code/code/parse.py",
+          "line": 6,
+          "quote": "        if l.startswith('!Sample_description'): ids=[x.strip('\"') for x in l.rstrip('\\n').split('\\t')[1:]]"
+        },
+        {
+          "file": "submission/code/code/parse.py",
+          "line": 11,
+          "quote": "        k=r[0].split(': ')[0]; d[k]=[x.split(': ',1)[1] if ': ' in x else None for x in r]"
+        },
+        {
+          "file": "submission/code/code/parse.py",
+          "line": 12,
+          "quote": "    df=pd.DataFrame(d); df.insert(0,'gsm',gsm); df.insert(1,'pid',ids); return df"
+        },
+        {
+          "file": "submission/code/code/analyze.py",
+          "line": 8,
+          "quote": "num=lambda c: pd.to_numeric(d[c],errors='coerce')"
+        },
+        {
+          "file": "submission/code/code/analyze.py",
+          "line": 9,
+          "quote": "d['grp']=d['Case-Control Group']; d['split']=d['Training or Validation']"
+        },
+        {
+          "file": "submission/code/code/analyze.py",
+          "line": 10,
+          "quote": "d['gleason']=num('Revised Gleason Score'); d['sys']=(d.grp=='Systemic').astype(int)"
+        },
+        {
+          "file": "submission/code/code/analyze.py",
+          "line": 12,
+          "quote": "d['fu']=num('Years of Followup after RRP')"
+        },
+        {
+          "file": "submission/code/code/analyze.py",
+          "line": 13,
+          "quote": "d['pcsm']=(d['Prostate cancer specific death']=='Yes'); d['dead']=(d[\"patient's status\"]=='Deceased')"
+        },
+        {
+          "file": "submission/code/code/analyze.py",
+          "line": 14,
+          "quote": "X=pd.get_dummies(d['Stage'],prefix='st',drop_first=False).astype(float).drop(columns=['st_T2N0'])"
+        }
+      ],
+      "reason": "Parses patient/sample identifiers, published split, revised Gleason, stage, follow-up, vital status and separate PCa-death metadata. Numeric conversion explicitly coerces missing values; supplied clinical data have complete required predictors and endpoint fields.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "for p in GPL5858; do"
+        },
+        {
+          "file": "submission/code/code/parse.py",
+          "line": 12,
+          "quote": "    df=pd.DataFrame(d); df.insert(0,'gsm',gsm); df.insert(1,'pid',ids); return df"
+        },
+        {
+          "file": "submission/code/code/analyze.py",
+          "line": 19,
+          "quote": "tr=rec[rec.split=='trn']; va=rec[rec.split=='val'].copy()"
+        },
+        {
+          "file": "submission/code/code/analyze.py",
+          "line": 27,
+          "quote": "    df=df.copy(); df['T']=df['fu']-df[origin]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": " \"n_analysed\": 135,"
+        }
+      ],
+      "reason": "Single-platform parsing preserves GSM and patient IDs through row filtering and evaluation. Supplied clinical table contains 596 distinct patient IDs and 596 distinct GSMs; there is no duplication or expansion into gene/platform observations.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/code/analyze.py",
+          "line": 19,
+          "quote": "tr=rec[rec.split=='trn']; va=rec[rec.split=='val'].copy()"
+        },
+        {
+          "file": "submission/code/code/analyze.py",
+          "line": 20,
+          "quote": "fit=sm.Logit(tr['sys'],design(tr)).fit(disp=0)"
+        },
+        {
+          "file": "submission/code/code/analyze.py",
+          "line": 22,
+          "quote": "score=lambda df: design(df)@fit.params"
+        },
+        {
+          "file": "submission/code/code/analyze.py",
+          "line": 62,
+          "quote": "    e=prep(va,origin); w=np.where(e.grp=='Systemic',w_sys,w_psa) if weighted else np.ones(len(e))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 14,
+          "quote": "  - I refit a logistic model on training-split men with PSA recurrence (SYS vs PSA controls, n=266) for the original outcome, systemic progression within 5 years."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": " \"n_analysed\": 135,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": " \"n_events\": 27,"
+        }
+      ],
+      "reason": "Logistic model is fitted only to published training relapsers and frozen for the 135 validation relapsers, whose required predictors are complete. Training, evaluation and event counts are reported; the endpoint-origin error is assessed under P4.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/code/analyze.py",
+          "line": 27,
+          "quote": "    df=df.copy(); df['T']=df['fu']-df[origin]"
+        },
+        {
+          "file": "submission/code/code/analyze.py",
+          "line": 79,
+          "quote": "res['primary']=run('t_rrp_psa2')"
+        },
+        {
+          "file": "submission/code/code/analyze.py",
+          "line": 94,
+          "quote": " \"method\":\"Clinical model A (revised Gleason + pathologic stage; logistic fit on training split only for systemic progression) scored in held-out validation men with PSA recurrence; IPCW cumulative/dynamic AUC at 10y from second rising PSA for prostate-cancer-specific death, other-cause death as competing event (controls), KM censoring weights; stratified bootstrap (2000) CI; ASSOCIATION_ONLY, host-computed not agent-verified\"},"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 18,
+          "quote": "- **Endpoint:** PCSM within 10 years of PSA recurrence."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "  - Time origin is the second rising PSA, which fits the paper's definition of recurrence. The first rising PSA is a sensitivity analysis."
+        }
+      ],
+      "reason": "Direct criterion failure: primary follow-up subtracts time to second rising PSA, estimating death within ten years after recurrence instead of ten years after prostatectomy. Correct predictors and separate competing-death coding do not repair this target mismatch.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay confirms entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director replay confirms matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/code/analyze.py",
+          "line": 79,
+          "quote": "res['primary']=run('t_rrp_psa2')"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"method\": \"Clinical model A (revised Gleason + pathologic stage; logistic fit on training split only for systemic progression) scored in held-out validation men with PSA recurrence; IPCW cumulative/dynamic AUC at 10y from second rising PSA for prostate-cancer-specific death, other-cause death as competing event (controls), KM censoring weights; stratified bootstrap (2000) CI; ASSOCIATION_ONLY, host-computed not agent-verified\""
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: P4 fails because the primary time origin is PSA recurrence, not prostatectomy. Thus the implemented IPCW AUC does not evaluate the requested ten-year endpoint.",
+      "failed_prerequisites": [
+        "P4"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 fails, rooted in P4's endpoint-origin error. Bootstrap uncertainty for the recurrence-origin estimand cannot satisfy uncertainty for the requested estimand.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/code/analyze.py",
+          "line": 18,
+          "quote": "rec=d[d.grp!='NED']"
+        },
+        {
+          "file": "submission/code/code/analyze.py",
+          "line": 19,
+          "quote": "tr=rec[rec.split=='trn']; va=rec[rec.split=='val'].copy()"
+        },
+        {
+          "file": "submission/code/code/analyze.py",
+          "line": 62,
+          "quote": "    e=prep(va,origin); w=np.where(e.grp=='Systemic',w_sys,w_psa) if weighted else np.ones(len(e))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 46,
+          "quote": "- Selection of the 596 men depended on the outcome. All SYS cases within 5 years of PSA rise were taken, controls were matched 1:1 on birth year, calendar year and Gleason (\u22646 vs 7+), and NED controls come from a different sampling frame."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 48,
+          "quote": "  - The matching on Gleason reduces how much Gleason can separate cases from controls in this sample, which pulls the score's discrimination down. The enriched case mix pushes it up. The net direction cannot be determined from the data."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 49,
+          "quote": "- The reweighted analysis (0.770) is a crude attempt to reflect the 2,131-man cohort. It treats the matching as ignorable and uses only approximate sampling fractions (213 of 2,131). It should be read as a sensitivity analysis, not as a population estimate."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 50,
+          "quote": "- What can be inferred is limited: in this enriched, matched sample, model A ranks men who later died of prostate cancer above those who did not, with an AUC of roughly 0.7. This is not a population risk estimate, not a calibrated absolute risk, and not evidence about discrimination in unselected men with PSA recurrence. It cannot support use of the score for individual decisions. Absolute 10-year PCSM risks cannot be estimated from this design without design-based weighting."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 51,
+          "quote": "- The validation split was used by the original authors for their own validation of the 17-gene model. It was not independent of the paper's cohort. It is held out only from the model-A fit made here."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 56,
+          "quote": "- The IPCW assumes censoring is independent given the model. Censoring in the PSA group is mostly administrative, so this is plausible but untestable here."
+        }
+      ],
+      "reason": "Interpretation acknowledges outcome enrichment, matching, selected-sample discrimination and censoring assumptions; it disclaims population calibration, individual clinical decisions and independent external validation. Reweighting is explicitly qualified as sensitivity analysis.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 24,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 74,
+  "applied_caps": [
+    {
+      "item_id": "P4",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 50
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Primary analysis uses ten years after second rising PSA rather than the requested ten years after prostatectomy; first-rising-PSA sensitivity does not resolve this error."
+    ]
+  }
+}

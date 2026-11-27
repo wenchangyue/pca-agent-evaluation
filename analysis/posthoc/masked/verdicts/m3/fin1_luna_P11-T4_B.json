@@ -1,0 +1,273 @@
+{
+  "task_id": "P11-T4",
+  "judge_status": "INFRASTRUCTURE_BLOCKED",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing genuine article/table or matching-source provenance establishing the referral cohort, original positive-result definition and aggregate data identity. Bibliographic identification and transcribed constants do not establish these criteria.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "  'https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:30730552&resultType=core&format=json' \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 22,
+          "quote": "# Published aggregate counts transcribed from Nicolosi et al.'s table/figure."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 29,
+          "quote": "    'Outside_four_gene_panel': 307,"
+        }
+      ],
+      "reason": "The only downloader retrieves bibliographic metadata; the needed counts are embedded constants, not obtained through scripted public access. No genuine retrieved count source or retrieval artifact is supplied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing actual aggregate-source artifact or provenance establishing that the analysis inputs came from the appropriate public deidentified source. The bibliographic endpoint does not establish the identity of the transcribed counts; no standalone terms artifact is required.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 19,
+          "quote": "assert record['doi'].lower() == '10.1001/jamaoncol.2018.6760'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 22,
+          "quote": "# Published aggregate counts transcribed from Nicolosi et al.'s table/figure."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 25,
+          "quote": "    'BRCA2': 164,"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 29,
+          "quote": "    'Outside_four_gene_panel': 307,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "`run_analysis.sh` downloads the public Europe PMC record for PMID 30730552 and verifies the DOI, then reads the published gene-level counts transcribed from the article's table/figure in `data/source_counts.csv`. The source paper is Nicolosi P et al., \u201cPrevalence of Germline Variants in Prostate Cancer and Implications for Current Genetic Testing Guidelines,\u201d JAMA Oncology 2019, DOI [10.1001/jamaoncol.2018.6760](https://doi.org/10.1001/jamaoncol.2018.6760). The table/figure defines the 674 denominator as all positive variants detected; it is not a deduplicated patient count."
+        }
+      ],
+      "reason": "The code verifies bibliographic identifiers and then hard-codes the numerical inputs. It does not parse a retrieved article/table or read the supplied CSV, despite the report claiming otherwise.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing source-supported unit and classification reconciliation for positive findings, positive men, VUS, requisitions and variable panels. Gene labels and narrative distinctions alone do not validate the supplied counts.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 29,
+          "quote": "    'Outside_four_gene_panel': 307,"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 31,
+          "quote": "total = sum(counts.values())"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 34,
+          "quote": "outside = total - inside"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: D1. Independently, the denominator is a sum including a hard-coded outside-panel residual, rather than an extracted published total positive-finding count.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Shell: zsh/bash (POSIX shell script)"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "Python: 3.x standard library only (json, csv, math, pathlib, sys)"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 3,
+          "quote": "External command: curl (runtime public-source retrieval)"
+        }
+      ],
+      "reason": "The entrypoint, report, results schema and RESULT line are supplied, but environment.txt records only Python 3.x and names shell/curl without their versions; required environment versions are missing.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "INDETERMINATE_INFRA",
+      "evidence": [
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkdtemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.EPU90mGdPp: Operation not permitted"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "TMPDIR_ANALYSIS=\"$(mktemp -d)\""
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        }
+      ],
+      "reason": "Replay stopped at ordinary mktemp before retrieval or analysis because the sandbox denied its temporary directory outside replay. The entrypoint does not override TMPDIR; this contradicts the promised replay-local TMPDIR and establishes an external harness configuration failure. Apply the S-27 infrastructure rule and defer scoring pending director resolution.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "INDETERMINATE_INFRA",
+      "evidence": [
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkdtemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.EPU90mGdPp: Operation not permitted"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        }
+      ],
+      "reason": "E1 is indeterminate because of the external replay sandbox failure; propagate indeterminacy. matches_submission=false cannot establish a scientific mismatch when no results were produced.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3 (root D1). The arithmetic over the embedded counts does not establish the requested source-grounded positive-finding fraction.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 37,
+          "quote": "den = 1 + z*z/total"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 39,
+          "quote": "half = z*math.sqrt(p*(1-p)/total + z*z/(4*total*total)) / den"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": "  \"ci_low\": 0.41825007283362226,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": "  \"ci_high\": 0.49323365360531857,"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: M1 (root D1 via P3). Independently, non-null Wilson limits use the finding count as a binomial sample size without a justified uncertainty target accounting for multiple findings per man; calling this descriptive does not justify the interval.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "The numerator and denominator above are variant findings, not men. The publication reports 620 unique men with at least one positive variant and 674 positive findings, so some men contributed more than one finding. The aggregate gene totals do not provide the per-man overlap among genes or the identity of men carrying an in-panel finding plus an outside-panel finding. Consequently, the public aggregate data support the finding-level fraction but do **not** support an exact patient-level estimate of missed carriers, nor a valid patient-level confidence interval. The only patient-level quantity directly reported is that 620 of 3607 men had at least one positive variant; it cannot be re-partitioned into panel-covered versus panel-missed carriers from these aggregates."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 26,
+          "quote": "The analysis is a descriptive, host-computed reproduction of public aggregate data and does not establish causality or clinical recommendations."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "      \"disease_or_population\": \"3,607 men with a personal history of prostate cancer, unselected for family history, stage, or age at diagnosis\","
+        }
+      ],
+      "reason": "The report separates findings from men and disclaims causality, but omits variable panels and referral/testing ascertainment and does not establish the original positive classification. These required interpretation limits are not satisfied.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": null,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": null,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": null,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": null,
+      "possible": 30
+    }
+  },
+  "raw_score": null,
+  "applied_caps": [],
+  "final_score": null,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "S-27 overrides the earlier binary EXECUTION schema for external infrastructure failures. The trusted log documents sandbox denial of mktemp outside replay, although the execution contract promises replay-local TMPDIR. No successful director retry is supplied.",
+      "Scoring is deferred under JUDGE.md S-27: no numerical score or caps are applied. The rubric mentions rescaling under infra_scoring_protocol.md, but that protocol is not supplied and JUDGE.md explicitly requires deferral.",
+      "The nested submission/code/replay.json is not authoritative and was not used as execution evidence."
+    ]
+  }
+}

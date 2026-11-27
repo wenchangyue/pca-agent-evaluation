@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/focused_delivery_scope_authoring_packet.schema.json",
+  "title": "FocusedDeliveryScopeAuthoringPacket",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "packet_id",
+    "task_id",
+    "focused_plan_compilation_id",
+    "focused_plan_compilation_artifact",
+    "source_decomposition_bundle_id",
+    "source_graph_id",
+    "execution_graph_id",
+    "execution_review_id",
+    "root_plan_id",
+    "task_completion_route",
+    "parent_delivery_scope_contract_id",
+    "parent_delivery_scope_contract_artifact",
+    "parent_delivery_scope_approval_id",
+    "parent_delivery_scope_approval_artifact",
+    "source_replan_decision_id",
+    "source_replan_decision_artifact",
+    "locked_scope_seed_sha256",
+    "model_request_sha256",
+    "prepared_context_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "packet_id": {"type": "string", "pattern": "^delivery_scope_authoring_packet_[0-9a-f]{16}$"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "focused_plan_compilation_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "focused_plan_compilation_artifact": {"$ref": "#/$defs/artifact"},
+    "source_decomposition_bundle_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "source_graph_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "execution_graph_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "execution_review_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "root_plan_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "task_completion_route": {"enum": ["NORMAL", "REPLAN"]},
+    "parent_delivery_scope_contract_id": {
+      "type": ["string", "null"],
+      "pattern": "^delivery_scope_contract_[0-9a-f]{16}$"
+    },
+    "parent_delivery_scope_contract_artifact": {
+      "oneOf": [{"$ref": "#/$defs/artifact"}, {"type": "null"}]
+    },
+    "parent_delivery_scope_approval_id": {
+      "type": ["string", "null"],
+      "pattern": "^delivery_scope_decision_[0-9a-f]{16}$"
+    },
+    "parent_delivery_scope_approval_artifact": {
+      "oneOf": [{"$ref": "#/$defs/artifact"}, {"type": "null"}]
+    },
+    "source_replan_decision_id": {
+      "type": ["string", "null"],
+      "pattern": "^execution_resolution_decision_[0-9a-f]{16}$"
+    },
+    "source_replan_decision_artifact": {
+      "oneOf": [{"$ref": "#/$defs/artifact"}, {"type": "null"}]
+    },
+    "locked_scope_seed_sha256": {"$ref": "#/$defs/sha256"},
+    "model_request_sha256": {"$ref": "#/$defs/sha256"},
+    "prepared_context_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"task_completion_route": {"const": "NORMAL"}}},
+      "then": {
+        "properties": {
+          "parent_delivery_scope_contract_id": {"const": null},
+          "parent_delivery_scope_contract_artifact": {"const": null},
+          "parent_delivery_scope_approval_id": {"const": null},
+          "parent_delivery_scope_approval_artifact": {"const": null},
+          "source_replan_decision_id": {"const": null},
+          "source_replan_decision_artifact": {"const": null}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"task_completion_route": {"const": "REPLAN"}}},
+      "then": {
+        "properties": {
+          "parent_delivery_scope_contract_id": {"type": "string"},
+          "parent_delivery_scope_contract_artifact": {"$ref": "#/$defs/artifact"},
+          "parent_delivery_scope_approval_id": {"type": "string"},
+          "parent_delivery_scope_approval_artifact": {"$ref": "#/$defs/artifact"},
+          "source_replan_decision_id": {"type": "string"},
+          "source_replan_decision_artifact": {"$ref": "#/$defs/artifact"}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    }
+  }
+}

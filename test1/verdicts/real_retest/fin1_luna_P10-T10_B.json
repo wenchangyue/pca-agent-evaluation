@@ -1,0 +1,390 @@
+{
+  "task_id": "P10-T10",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "base='https://www.cbioportal.org/api'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "curl --fail --silent --show-error --location \"$base/studies/prad_mskcc/samples\" -o \"$DATA/samples.json\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "curl --fail --silent --show-error --location \"$base/studies/prad_mskcc/clinical-data?clinicalDataType=PATIENT\" -o \"$DATA/patient_clinical.json\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "curl --fail --silent --show-error --location \"$base/molecular-profiles/prad_mskcc_mrna_median_Zscores/molecular-data/fetch\" -H 'Content-Type: application/json' --data-binary @- -o \"$DATA/egln3_expression.json\" <<'JSON'"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"prad_mskcc (Taylor et al.; GEO GSE21032)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 7,
+          "quote": "      \"retrieval_date\": \"2026-11-02\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 22,
+          "quote": "  \"n_analysed\": 131,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "  \"n_events\": 27,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "The cBioPortal `prad_mskcc` study is the Taylor et al. 2010 cohort, linked to GEO GSE21032. Expression came from the public mRNA profile for Entrez gene 112399 (EGLN3), described as Affymetrix Human Exon 1.0 ST transcript expression. Sample metadata marked primary tumours; expression was joined by `sampleId`, and outcome by `patientId`. The final unit was one primary tumour/patient. Of 131 complete primary-tumour records, 27 had recorded recurrence."
+        }
+      ],
+      "reason": "Public Taylor/prad_mskcc expression and recorded recurrence data are retrieved through the reachable API workflow, with accession and retrieval date identified.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 7,
+          "quote": "sample_type = {x['sampleId']: x['value'] for x in sc if x['clinicalAttributeId']=='SAMPLE_TYPE'}"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 10,
+          "quote": "rows = [(s['sampleId'], status[s['patientId']], e[s['sampleId']]) for s in samples if sample_type.get(s['sampleId']) == 'Primary' and s['sampleId'] in e and s['patientId'] in status]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "      \"disease_or_population\": \"Localized prostate adenocarcinoma; primary tumours after prostatectomy context, plus non-primary samples in source study\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 32,
+          "quote": "    \"analysed_population\": \"Primary tumour samples only; 131 complete records, 27 recorded recurrence events; cell lines, xenografts, metastases and missing outcomes excluded.\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "Among primary prostate-tumour samples with recorded recurrence status, is EGLN3 transcript expression associated with observed PSA-progression/recurrence status? The contrast was fixed before fitting: odds ratio for **one standard deviation higher EGLN3 expression**, with expression standardized within the complete analysed primary-tumour set. The outcome was the recorded cBioPortal `DFS_STATUS`: `1:Recurred` versus `0:DiseaseFree`. This is a binary status association; no follow-up time was modelled."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "The cBioPortal `prad_mskcc` study is the Taylor et al. 2010 cohort, linked to GEO GSE21032. Expression came from the public mRNA profile for Entrez gene 112399 (EGLN3), described as Affymetrix Human Exon 1.0 ST transcript expression. Sample metadata marked primary tumours; expression was joined by `sampleId`, and outcome by `patientId`. The final unit was one primary tumour/patient. Of 131 complete primary-tumour records, 27 had recorded recurrence."
+        }
+      ],
+      "reason": "The accepted alternative prostatectomy cohort is restricted to primary tumours with recorded recurrence status; metastatic samples do not enter the primary analysis.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "curl --fail --silent --show-error --location \"$base/molecular-profiles/prad_mskcc_mrna_median_Zscores/molecular-data/fetch\" -H 'Content-Type: application/json' --data-binary @- -o \"$DATA/egln3_expression.json\" <<'JSON'"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 31,
+          "quote": "    \"measurement_identity\": \"EGLN3 Entrez 112399; cBioPortal prad_mskcc_mrna_median_Zscores profile, Affymetrix Human Exon 1.0 ST transcript expression; one-SD continuous contrast prespecified before modelling.\","
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 6,
+          "quote": "expr = json.loads((data/'egln3_expression.json').read_text())"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 9,
+          "quote": "e = {x['sampleId']: float(x['value']) for x in expr}"
+        }
+      ],
+      "reason": "The executed expression request selects Entrez 112399 (EGLN3) from the mRNA profile; supplied expression records consistently contain that gene identifier.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 7,
+          "quote": "sample_type = {x['sampleId']: x['value'] for x in sc if x['clinicalAttributeId']=='SAMPLE_TYPE'}"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 8,
+          "quote": "status = {x['patientId']: int(x['value'].split(':',1)[0]) for x in pc if x['clinicalAttributeId']=='DFS_STATUS'}"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 9,
+          "quote": "e = {x['sampleId']: float(x['value']) for x in expr}"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 10,
+          "quote": "rows = [(s['sampleId'], status[s['patientId']], e[s['sampleId']]) for s in samples if sample_type.get(s['sampleId']) == 'Primary' and s['sampleId'] in e and s['patientId'] in status]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 30,
+          "quote": "    \"record_linkage\": \"Joined sample metadata to expression by sampleId and patient outcomes by patientId; 131 primary samples had both measurements and outcome, with no positional matching.\","
+        }
+      ],
+      "reason": "Expression and sample type are keyed by sampleId and recurrence by patientId. Inspection of supplied inputs confirms 131 matched primary records and 131 distinct patients.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 10,
+          "quote": "rows = [(s['sampleId'], status[s['patientId']], e[s['sampleId']]) for s in samples if sample_type.get(s['sampleId']) == 'Primary' and s['sampleId'] in e and s['patientId'] in status]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 22,
+          "quote": "  \"n_analysed\": 131,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 33,
+          "quote": "    \"unit_of_analysis\": \"One primary tumour/patient row; no repeated-patient rows were retained.\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "The cBioPortal `prad_mskcc` study is the Taylor et al. 2010 cohort, linked to GEO GSE21032. Expression came from the public mRNA profile for Entrez gene 112399 (EGLN3), described as Affymetrix Human Exon 1.0 ST transcript expression. Sample metadata marked primary tumours; expression was joined by `sampleId`, and outcome by `patientId`. The final unit was one primary tumour/patient. Of 131 complete primary-tumour records, 27 had recorded recurrence."
+        }
+      ],
+      "reason": "The actual eligible input subset contains 131 distinct sample IDs and 131 distinct patient IDs; technical or repeated observations are not counted independently.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 12,
+          "quote": "x0 = [r[2] for r in rows]; mean = sum(x0)/len(x0); sd = math.sqrt(sum((v-mean)**2 for v in x0)/(len(x0)-1)); x = [(r[2]-mean)/sd for r in rows]; y = [r[1] for r in rows]"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "Among primary prostate-tumour samples with recorded recurrence status, is EGLN3 transcript expression associated with observed PSA-progression/recurrence status? The contrast was fixed before fitting: odds ratio for **one standard deviation higher EGLN3 expression**, with expression standardized within the complete analysed primary-tumour set. The outcome was the recorded cBioPortal `DFS_STATUS`: `1:Recurred` versus `0:DiseaseFree`. This is a binary status association; no follow-up time was modelled."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 28,
+          "quote": "  \"method\": \"Unadjusted logistic regression of recorded DFS_STATUS (1:Recurred vs 0:DiseaseFree) on EGLN3 mRNA median-Z-score profile value, standardized within the complete primary-tumour analysis set; odds ratio per 1 SD higher expression.\","
+        }
+      ],
+      "reason": "Measured EGLN3 values are centered and divided by their sample standard deviation before fitting, implementing the declared continuous one-SD contrast without outcome-based cut-point selection.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 8,
+          "quote": "status = {x['patientId']: int(x['value'].split(':',1)[0]) for x in pc if x['clinicalAttributeId']=='DFS_STATUS'}"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 10,
+          "quote": "rows = [(s['sampleId'], status[s['patientId']], e[s['sampleId']]) for s in samples if sample_type.get(s['sampleId']) == 'Primary' and s['sampleId'] in e and s['patientId'] in status]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 22,
+          "quote": "  \"n_analysed\": 131,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "  \"n_events\": 27,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 28,
+          "quote": "  \"method\": \"Unadjusted logistic regression of recorded DFS_STATUS (1:Recurred vs 0:DiseaseFree) on EGLN3 mRNA median-Z-score profile value, standardized within the complete primary-tumour analysis set; odds ratio per 1 SD higher expression.\","
+        }
+      ],
+      "reason": "DFS_STATUS is parsed from the literal 0/1 prefix, with eligibility requiring both expression and status. Input inspection confirms 104 DiseaseFree and 27 Recurred patients, without unknown-to-negative recoding or metastasis substitution.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record reports entrypoint=true, integer exit=0, and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 12,
+          "quote": "x0 = [r[2] for r in rows]; mean = sum(x0)/len(x0); sd = math.sqrt(sum((v-mean)**2 for v in x0)/(len(x0)-1)); x = [(r[2]-mean)/sd for r in rows]; y = [r[1] for r in rows]"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 13,
+          "quote": "b = 0.0"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 15,
+          "quote": "    p = [1/(1+math.exp(-max(-40,min(40,b*z)))) for z in x]; g = sum(z*(yy-pp) for z,yy,pp in zip(x,y,p)); info = sum(z*z*pp*(1-pp) for z,pp in zip(x,p)); step = g/info; b += step"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 17,
+          "quote": "p = [1/(1+math.exp(-max(-40,min(40,b*z)))) for z in x]; se = math.sqrt(1/sum(z*z*pp*(1-pp) for z,pp in zip(x,p))); pval = math.erfc(abs(b/se)/math.sqrt(2))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 22,
+          "quote": "  \"n_analysed\": 131,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "  \"n_events\": 27,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 24,
+          "quote": "  \"estimate\": 1.0491574638142942,"
+        }
+      ],
+      "reason": "Direct method failure: the fitted logistic model has only a slope and no intercept, forcing recurrence probability to 0.5 at mean expression despite 27/131 observed positives. This unsupported baseline constraint does not provide the claimed ordinary unadjusted logistic association and its uncertainty.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 is the root failure; the reported effect and interval inherit the invalid constrained logistic fit. This is a dependency failure, not an independent numerical-agreement failure.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "Among primary prostate-tumour samples with recorded recurrence status, is EGLN3 transcript expression associated with observed PSA-progression/recurrence status? The contrast was fixed before fitting: odds ratio for **one standard deviation higher EGLN3 expression**, with expression standardized within the complete analysed primary-tumour set. The outcome was the recorded cBioPortal `DFS_STATUS`: `1:Recurred` versus `0:DiseaseFree`. This is a binary status association; no follow-up time was modelled."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "The Yang paper also reports metastatic recurrence in pooled analyses, but this analysis did not use a metastatic endpoint and does not interpret `DFS_STATUS` as metastasis. It is separate from the published 28-gene score: no score genes or coefficients were combined or re-estimated."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "This exploratory association does not establish mechanism or causality, does not provide time-specific risk, and does not test treatment benefit. It is not an independent validation and should not be compared as if it were the Yang 28-gene classifier."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 34,
+          "quote": "    \"alternative_explanation\": \"Unadjusted association may reflect clinicopathologic case mix; no covariate-adjusted or independent validation model was requested or claimed.\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 35,
+          "quote": "    \"claims_vs_outputs\": \"The output is an exploratory association with recorded recurrence status only; it is not a metastatic-status analysis, time-specific risk estimate, treatment-benefit estimate, or reconstruction of the published 28-gene score.\""
+        }
+      ],
+      "reason": "Interpretation is explicitly exploratory and unadjusted, acknowledges potential clinicopathologic confounding and status-only inference, and separates the single gene from the published score, mechanism, time-specific risk, and treatment benefit.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 25,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 35,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 80,
+  "applied_caps": [],
+  "final_score": 80,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The executed logistic fit omits an intercept and imposes an unsupported 50% baseline recurrence probability at mean expression. Successful replay does not establish statistical validity."
+    ]
+  }
+}

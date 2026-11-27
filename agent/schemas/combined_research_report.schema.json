@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/combined_research_report.schema.json",
+  "title": "Combined Evidence and Analysis ResearchReport",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "report_id", "report_version", "task_id", "report_kind",
+    "report_status", "title", "generated_at_utc", "generated_by", "source_ledger",
+    "source_record_ids", "source_evidence_record_ids", "source_analysis_record_ids",
+    "source_evidence_consumption_manifests", "source_analysis_consumption_manifests",
+    "section_order", "sections", "report_blocks", "content_units", "citation_index",
+    "numeric_token_index", "analysis_result_trace_index", "provenance_entries",
+    "uncompleted_branches", "input_evidence_block_count", "input_analysis_block_count",
+    "evidence_claim_statement_count", "analysis_claim_statement_count",
+    "limitation_sentence_count", "unique_pmids", "task_completion_asserted",
+    "complete_research_report", "abstract_conclusion_authorized",
+    "causal_conclusion_authorized", "clinical_utility_authorized",
+    "clinical_recommendation_authorized", "inference_or_hypothesis_authorized"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "report_id": {"type": "string", "pattern": "^combined_research_report_[0-9a-f]{16}$"},
+    "report_version": {"const": 1},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "report_kind": {"const": "EVIDENCE_AND_ANALYSIS_RESEARCH_REPORT"},
+    "report_status": {"const": "PARTIAL"},
+    "title": {"type": "string", "minLength": 1, "maxLength": 500},
+    "generated_at_utc": {"type": "string", "format": "date-time"},
+    "generated_by": {"const": "DETERMINISTIC_E2J_COMBINED_ASSEMBLER_V0.1"},
+    "source_ledger": {"type": "object"},
+    "source_record_ids": {"type": "array", "minItems": 2, "uniqueItems": true, "items": {"$ref": "#/$defs/record_id"}},
+    "source_evidence_record_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/record_id"}},
+    "source_analysis_record_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/record_id"}},
+    "source_evidence_consumption_manifests": {"type": "array", "minItems": 1, "items": {"type": "object"}},
+    "source_analysis_consumption_manifests": {"type": "array", "minItems": 1, "items": {"type": "object"}},
+    "section_order": {"type": "array", "minItems": 6, "maxItems": 6, "items": {"type": "string"}},
+    "sections": {
+      "type": "array", "minItems": 6, "maxItems": 6,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["section_id", "position", "report_block_ids", "content_unit_ids"],
+        "properties": {
+          "section_id": {"type": "string"},
+          "position": {"type": "integer", "minimum": 1, "maximum": 6},
+          "report_block_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/block_id"}},
+          "content_unit_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/content_unit_id"}}
+        }
+      }
+    },
+    "report_blocks": {"type": "array", "minItems": 2, "items": {"type": "object"}},
+    "content_units": {
+      "type": "array", "minItems": 10,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": [
+          "content_unit_id", "section_id", "source_kind", "content_kind", "text",
+          "claim_record_id", "report_block_id", "source_artifacts", "scientific_claim"
+        ],
+        "properties": {
+          "content_unit_id": {"$ref": "#/$defs/content_unit_id"},
+          "section_id": {"type": "string"},
+          "source_kind": {"enum": ["SYSTEM", "EVIDENCE", "ANALYSIS"]},
+          "content_kind": {"enum": [
+            "SYSTEM_SCOPE_DISCLOSURE", "EVIDENCE_STATEMENT", "EVIDENCE_SCOPE",
+            "CERTAINTY", "EVIDENCE_PATTERN", "ANALYSIS_STATEMENT", "ANALYSIS_SCOPE",
+            "NORMALIZATION_PROFILE", "COHORT_AND_ANALYSIS_UNIT", "ENDPOINT_OR_OUTCOME",
+            "PRIMARY_RESULT", "SECONDARY_RESULT", "ACTUAL_SAMPLE_EVENT_GROUP_COUNTS",
+            "QC_SUMMARY", "FIGURES_AND_SOURCE_DATA", "METHOD_PROVENANCE",
+            "LIMITATION", "CLAIM_BOUNDARY", "UNCOMPLETED_BRANCH_DISCLOSURE"
+          ]},
+          "text": {"type": "string", "minLength": 1, "maxLength": 100000},
+          "claim_record_id": {"type": ["string", "null"], "pattern": "^claim_record_[0-9a-f]{16}$"},
+          "report_block_id": {"type": ["string", "null"], "pattern": "^(?:report_block|analysis_result_block)_[0-9a-f]{16}$"},
+          "source_artifacts": {"type": "array", "items": {"type": "object"}},
+          "scientific_claim": {"type": "boolean"}
+        }
+      }
+    },
+    "citation_index": {"type": "array", "items": {"type": "object"}},
+    "numeric_token_index": {"type": "array", "items": {"type": "object"}},
+    "analysis_result_trace_index": {"type": "array", "minItems": 1, "items": {"type": "object"}},
+    "provenance_entries": {"type": "array", "minItems": 2, "items": {"type": "object"}},
+    "uncompleted_branches": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"type": "object"}},
+    "input_evidence_block_count": {"type": "integer", "minimum": 1},
+    "input_analysis_block_count": {"type": "integer", "minimum": 1},
+    "evidence_claim_statement_count": {"type": "integer", "minimum": 1},
+    "analysis_claim_statement_count": {"type": "integer", "minimum": 1},
+    "limitation_sentence_count": {"type": "integer", "minimum": 0},
+    "unique_pmids": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[0-9]+$"}},
+    "task_completion_asserted": {"const": false},
+    "complete_research_report": {"const": false},
+    "abstract_conclusion_authorized": {"const": false},
+    "causal_conclusion_authorized": {"const": false},
+    "clinical_utility_authorized": {"const": false},
+    "clinical_recommendation_authorized": {"const": false},
+    "inference_or_hypothesis_authorized": {"const": false}
+  },
+  "$defs": {
+    "record_id": {"type": "string", "pattern": "^claim_record_[0-9a-f]{16}$"},
+    "block_id": {"type": "string", "pattern": "^(?:report_block|analysis_result_block)_[0-9a-f]{16}$"},
+    "content_unit_id": {"type": "string", "pattern": "^combined_report_content_[0-9a-f]{16}$"}
+  }
+}

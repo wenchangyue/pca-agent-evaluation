@@ -1,0 +1,227 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/evidence_search_manifest.schema.json",
+  "title": "EvidenceSearchManifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "manifest_id",
+    "source",
+    "source_url",
+    "query",
+    "query_translation",
+    "sort",
+    "requested_retmax",
+    "total_count",
+    "returned_count",
+    "records",
+    "retrieved_at_utc",
+    "tool_name",
+    "api_key_used",
+    "contact_email_supplied",
+    "request_count",
+    "raw_response_sha256",
+    "task_id",
+    "artifact_index_relative_path",
+    "raw_response_artifacts",
+    "validation_results",
+    "status",
+    "warnings"
+  ],
+  "properties": {
+    "schema_version": {"enum": ["1.1.0", "2.0.0", "3.0.0"]},
+    "manifest_id": {"type": "string", "minLength": 1},
+    "source": {"const": "PubMed"},
+    "source_url": {"type": "string", "minLength": 1},
+    "query": {"type": "string", "minLength": 1},
+    "query_translation": {"type": "string"},
+    "sort": {"enum": ["relevance", "pub_date", "Author", "JournalName"]},
+    "requested_retmax": {"type": "integer", "minimum": 1, "maximum": 100},
+    "total_count": {"type": "integer", "minimum": 0},
+    "returned_count": {"type": "integer", "minimum": 0},
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "pmid",
+          "title",
+          "journal",
+          "publication_date",
+          "authors",
+          "doi",
+          "pmcid",
+          "publication_types"
+        ]
+      }
+    },
+    "retrieved_at_utc": {"type": "string", "minLength": 1},
+    "tool_name": {"const": "prostate_cancer_research_agent"},
+    "api_key_used": {"type": "boolean"},
+    "contact_email_supplied": {"const": true},
+    "request_count": {"type": "integer", "minimum": 1},
+    "raw_response_sha256": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+    },
+    "task_id": {
+      "type": ["string", "null"],
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "artifact_index_relative_path": {
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "raw_response_artifacts": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/artifactReference"}
+    },
+    "validation_results": {"type": "array", "items": {"type": "object"}},
+    "status": {"enum": ["COMPLETE", "PARTIAL", "INVALID"]},
+    "warnings": {"type": "array", "items": {"type": "string"}},
+    "execution_provenance": {"$ref": "#/$defs/executionProvenance"}
+  },
+  "$defs": {
+    "artifactReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_type",
+        "relative_path",
+        "sha256",
+        "byte_size",
+        "media_type"
+      ],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "executionProvenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "source_decomposition_bundle_id",
+        "source_decomposition_bundle_artifact",
+        "research_question_graph_id",
+        "research_question_graph_artifact",
+        "research_question_node_id",
+        "research_question_node_sha256",
+        "scientific_review_id",
+        "scientific_review_artifact",
+        "capability_id",
+        "capability_version",
+        "capability_descriptor_snapshot",
+        "capability_descriptor_sha256",
+        "execution_request_sha256",
+        "upstream_manifest_artifact"
+      ],
+      "properties": {
+        "schema_version": {"enum": ["1.0.0", "2.0.0"]},
+        "source_decomposition_bundle_id": {
+          "type": "string",
+          "pattern": "^decomposition_[0-9a-f]{16}$"
+        },
+        "source_decomposition_bundle_artifact": {"$ref": "#/$defs/artifactReference"},
+        "research_question_graph_id": {"type": "string", "minLength": 1},
+        "research_question_graph_artifact": {"$ref": "#/$defs/artifactReference"},
+        "research_question_node_id": {"type": "string", "minLength": 1},
+        "research_question_node_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "scientific_review_id": {"type": "string", "minLength": 1},
+        "scientific_review_artifact": {"$ref": "#/$defs/artifactReference"},
+        "capability_id": {"const": "pca.evidence.pubmed_search"},
+        "capability_version": {"const": "0.2.0"},
+        "capability_descriptor_snapshot": {
+          "type": "object",
+          "required": ["capability_id", "version", "capability_class"],
+          "properties": {
+            "capability_id": {"const": "pca.evidence.pubmed_search"},
+            "version": {"const": "0.2.0"},
+            "capability_class": {"const": "evidence_search"}
+          }
+        },
+        "capability_descriptor_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "execution_request_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "upstream_manifest_artifact": {"const": null},
+        "control_session_id": {"type": "string", "minLength": 1},
+        "source_control_action_intent_event_id": {"type": "string", "pattern": "^control_event_[0-9a-f]{16}$"},
+        "source_control_action_key_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "evidence_entry_bundle_id": {"type": "string", "pattern": "^evidence_entry_[0-9a-f]{16}$"},
+        "evidence_network_decision_id": {"type": "string", "pattern": "^evidence_network_decision_[0-9a-f]{16}$"},
+        "evidence_execution_release_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "evidence_network_attempt_id": {"type": "string", "pattern": "^evidence_network_attempt_[0-9a-f]{16}$"},
+        "operation_kind": {"const": "SEARCH"},
+        "generation": {"type": "integer", "minimum": 1},
+        "attempt_context_artifact": {"$ref": "#/$defs/artifactReference"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"schema_version": {"const": "2.0.0"}}},
+          "then": {
+            "required": [
+              "control_session_id", "source_control_action_intent_event_id",
+              "source_control_action_key_sha256", "evidence_entry_bundle_id",
+              "evidence_network_decision_id", "evidence_execution_release_sha256",
+              "evidence_network_attempt_id", "operation_kind", "generation",
+              "attempt_context_artifact"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {"required": ["control_session_id"]},
+                {"required": ["source_control_action_intent_event_id"]},
+                {"required": ["source_control_action_key_sha256"]},
+                {"required": ["evidence_entry_bundle_id"]},
+                {"required": ["evidence_network_decision_id"]},
+                {"required": ["evidence_execution_release_sha256"]},
+                {"required": ["evidence_network_attempt_id"]},
+                {"required": ["operation_kind"]},
+                {"required": ["generation"]},
+                {"required": ["attempt_context_artifact"]}
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"task_id": {"type": "string"}}
+      },
+      "then": {
+        "properties": {
+          "artifact_index_relative_path": {"type": "string", "minLength": 1},
+          "raw_response_artifacts": {"minItems": 1}
+        }
+      },
+      "else": {
+        "properties": {
+          "artifact_index_relative_path": {"const": null},
+          "raw_response_artifacts": {"maxItems": 0}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"schema_version": {"enum": ["2.0.0", "3.0.0"]}}},
+      "then": {"required": ["execution_provenance"]},
+      "else": {"not": {"required": ["execution_provenance"]}}
+    },
+    {
+      "if": {"properties": {"schema_version": {"const": "2.0.0"}}},
+      "then": {"properties": {"execution_provenance": {"properties": {"schema_version": {"const": "1.0.0"}}}}}
+    },
+    {
+      "if": {"properties": {"schema_version": {"const": "3.0.0"}}},
+      "then": {"properties": {"execution_provenance": {"properties": {"schema_version": {"const": "2.0.0"}}}}}
+    }
+  ]
+}

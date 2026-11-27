@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/evidence_plan_scientific_review_packet.schema.json",
+  "title": "EvidencePlanScientificReviewPacket",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "evidence_plan_review_packet_id", "task_id",
+    "evidence_aware_plan_candidate_id", "candidate_sha256", "candidate_snapshot",
+    "review_dimensions", "review_scope", "authority_constraints", "status", "next_stage"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "evidence_plan_review_packet_id": {"type": "string", "pattern": "^evidence_plan_review_packet_[0-9a-f]{20}$"},
+    "task_id": {"$ref": "#/$defs/taskId"},
+    "evidence_aware_plan_candidate_id": {"type": "string", "pattern": "^evidence_plan_candidate_[0-9a-f]{16}$"},
+    "candidate_sha256": {"$ref": "#/$defs/sha256"},
+    "candidate_snapshot": {"type": "object", "minProperties": 1},
+    "review_dimensions": {
+      "type": "array", "minItems": 8, "maxItems": 8, "uniqueItems": true,
+      "prefixItems": [
+        {"const": "QUESTION_AND_CLAIM_ALIGNMENT"},
+        {"const": "EVIDENCE_STAGE_SEMANTICS"},
+        {"const": "DEPENDENCY_AND_ORDERING_INTEGRITY"},
+        {"const": "CAPABILITY_AND_REGISTRY_BINDING"},
+        {"const": "PROVENANCE_AND_CURRENTNESS"},
+        {"const": "COMPLETION_IMPORT_AND_DECISION_BINDING"},
+        {"const": "AUTHORITY_AND_MATERIALIZATION_BOUNDARY"},
+        {"const": "LIMITATION_AND_CLAIM_TRUTH_VISIBILITY"}
+      ],
+      "items": false
+    },
+    "review_scope": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "target_plan_schema_version", "candidate_node_count", "candidate_edge_count",
+        "assessment_target", "scientific_claim_truth_assessed",
+        "full_text_risk_of_bias_assessed", "review_instruction"
+      ],
+      "properties": {
+        "target_plan_schema_version": {"const": "5.0.0"},
+        "candidate_node_count": {"const": 5},
+        "candidate_edge_count": {"const": 4},
+        "assessment_target": {"const": "EXACT_READ_ONLY_EVIDENCE_IMPORT_PLAN_CANDIDATE"},
+        "scientific_claim_truth_assessed": {"const": false},
+        "full_text_risk_of_bias_assessed": {"const": false},
+        "review_instruction": {"$ref": "#/$defs/text"}
+      }
+    },
+    "authority_constraints": {"$ref": "#/$defs/closedAuthority"},
+    "status": {"const": "PLAN_SCIENTIFIC_REVIEW_PROPOSAL_REQUIRED"},
+    "next_stage": {"const": "PLAN_SCIENTIFIC_REVIEW_PROPOSAL"}
+  },
+  "$defs": {
+    "taskId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "text": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "closedAuthority": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "can_persist_plan", "can_execute", "can_create_analysis_attempt",
+        "can_materialize_work_node_completion", "can_append_work_node_event",
+        "can_release_dependents", "can_write_research_task_completion",
+        "can_start_coordinator", "scientific_claim_truth_assessed"
+      ],
+      "properties": {
+        "can_persist_plan": {"const": false}, "can_execute": {"const": false},
+        "can_create_analysis_attempt": {"const": false},
+        "can_materialize_work_node_completion": {"const": false},
+        "can_append_work_node_event": {"const": false},
+        "can_release_dependents": {"const": false},
+        "can_write_research_task_completion": {"const": false},
+        "can_start_coordinator": {"const": false},
+        "scientific_claim_truth_assessed": {"const": false}
+      }
+    }
+  }
+}

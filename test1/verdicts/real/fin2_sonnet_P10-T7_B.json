@@ -1,0 +1,397 @@
+{
+  "task_id": "P10-T7",
+  "judge_status": "INFRASTRUCTURE_BLOCKED",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -sfL \"https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-020-16126-7/MediaObjects/41467_2020_16126_MOESM7_ESM.xlsx\" -o \"$W/moesm7.xlsx\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "\"$W/venv/bin/python\" -I \"$D/analyse.py\" \"$W/moesm7.xlsx\" \"$D/results.json\""
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 4,
+          "quote": "ws = openpyxl.load_workbook(xlsx, data_only=True, read_only=True)['Figure 6i']"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"Blomme et al. 2020, doi:10.1038/s41467-020-16126-7, Figure 6i\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"published 2020; retrieved 2026-11-02\""
+        }
+      ],
+      "reason": "The reachable entrypoint retrieves the publisher source-data workbook and analyses its Figure 6i sheet; source identity and retrieval date are recorded in the consistent submitted output.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 4,
+          "quote": "ws = openpyxl.load_workbook(xlsx, data_only=True, read_only=True)['Figure 6i']"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 6,
+          "quote": "assert rows[2][:2] == ('LNCaP AI CTL', 'LNCaP AI DECR1 KO1'), rows[2]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 8,
+          "quote": "c = np.array([r[0] for r in d], float); k = np.array([r[1] for r in d], float)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 29,
+          "quote": "  \"measurement_identity\": \"cell count at 48 h as % of respective T0; RSL3 10 uM; no vehicle arm in this sheet\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 30,
+          "quote": "  \"analysed_population\": \"6 CTL + 6 KO1 readings; KO2 excluded as not requested\","
+        }
+      ],
+      "reason": "Figure 6i columns map LNCaP-AI control and DECR1 KO1 to the specified RSL3-exposed contrast; KO2 does not enter the result.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 8,
+          "quote": "c = np.array([r[0] for r in d], float); k = np.array([r[1] for r in d], float)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 21,
+          "quote": " method=\"Welch two-sample t on recorded assay readings (% of T0 cell count, 48 h, 10 uM RSL3); KO1 minus CTL, percentage points; wells treated as assay-level readings, not independent experiments\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": " \"unit\": \"percentage points of respective T0 cell count\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 29,
+          "quote": "  \"measurement_identity\": \"cell count at 48 h as % of respective T0; RSL3 10 uM; no vehicle arm in this sheet\","
+        }
+      ],
+      "reason": "Recorded numerical cell counts are analysed on the respective T0 percentage scale, preserving the stated 48-hour, 10 micromolar RSL3 conditions.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 6,
+          "quote": "assert rows[2][:2] == ('LNCaP AI CTL', 'LNCaP AI DECR1 KO1'), rows[2]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 8,
+          "quote": "c = np.array([r[0] for r in d], float); k = np.array([r[1] for r in d], float)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 9,
+          "quote": "diff = k.mean() - c.mean()"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 21,
+          "quote": " \"mean_ctl\": 105.49852166666666,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": " \"mean_ko1\": 69.32493333333333,"
+        }
+      ],
+      "reason": "Explicit source-header assertion and column parsing retain control and KO1 identities; the reported means and KO1-minus-control estimate are consistent.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 19,
+          "quote": " n_analysed=int(len(c)+len(k)), n_events=None,"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 23,
+          "quote": " n_per_group=dict(CTL=len(c), KO1=len(k)),"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 25,
+          "quote": " welch_df=float(df), independent_biological_experiments=\"not recoverable from source data/legend\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 31,
+          "quote": "  \"unit_of_analysis\": \"assay reading (well/replicate); independent experiment count unknown, so CI reflects assay-level variation only\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "The 6 values per group are recorded assay readings (wells/replicates). The legend and source data do not say how many independent biological experiments they come from, and they may all come from one. The CI therefore describes assay-level (within-experiment) variability only. It does not support generalising across independent experiments or clones. If the 6 readings are technical replicates of one experiment, the effective biological n could be 1 and the uncertainty would be understated."
+        }
+      ],
+      "reason": "The calculation retains recorded assay readings without pairing adjacent rows or inventing independent biological experiments; the unknown biological replication is explicitly distinguished.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 8,
+          "quote": "c = np.array([r[0] for r in d], float); k = np.array([r[1] for r in d], float)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 9,
+          "quote": "diff = k.mean() - c.mean()"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 19,
+          "quote": " n_analysed=int(len(c)+len(k)), n_events=None,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": " \"n_analysed\": 12,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": " \"estimate\": -36.17358833333333,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": "  \"CTL\": 6,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "  \"KO1\": 6"
+        }
+      ],
+      "reason": "The code computes the difference of exposed-cell means on the original normalized scale and reports six recorded observations per group, twelve total.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "INDETERMINATE_INFRA",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkdtemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.G9kjgdODPZ: Operation not permitted"
+        }
+      ],
+      "reason": "INDETERMINATE_INFRA: replay fails at temporary-directory creation with Operation not permitted in a host temporary path, before retrieval or analysis. This is a replay sandbox/TMPDIR infrastructure failure; successful execution is not established. Defer scoring pending director resolution under the fixed retry policy.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "INDETERMINATE_INFRA",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkdtemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.G9kjgdODPZ: Operation not permitted"
+        }
+      ],
+      "reason": "INDETERMINATE_INFRA: E1 infrastructure indeterminacy propagates to E2; the false comparison field after pre-analysis failure does not establish a scientific mismatch.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 9,
+          "quote": "diff = k.mean() - c.mean()"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 10,
+          "quote": "v1, v2 = k.var(ddof=1)/len(k), c.var(ddof=1)/len(c)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 13,
+          "quote": "q = stats.t.ppf(.975, df)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 20,
+          "quote": " estimate=float(diff), ci_low=float(diff-q*se), ci_high=float(diff+q*se), p_value=float(p),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": " \"estimate\": -36.17358833333333,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"method\": \"Welch two-sample t on recorded assay readings (% of T0 cell count, 48 h, 10 uM RSL3); KO1 minus CTL, percentage points; wells treated as assay-level readings, not independent experiments\","
+        }
+      ],
+      "reason": "The primary estimand is the requested KO1-minus-control exposed-cell difference of means, with assay-level Welch uncertainty; no interaction or IC50 replaces it.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 10,
+          "quote": "v1, v2 = k.var(ddof=1)/len(k), c.var(ddof=1)/len(c)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 12,
+          "quote": "df = (v1+v2)**2/(v1**2/(len(k)-1)+v2**2/(len(c)-1))"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 14,
+          "quote": "p = stats.ttest_ind(k, c, equal_var=False).pvalue"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 20,
+          "quote": " estimate=float(diff), ci_low=float(diff-q*se), ci_high=float(diff+q*se), p_value=float(p),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": " \"ci_low\": -41.65388563231366,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": " \"ci_high\": -30.693291034353,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": " \"p_value\": 4.6360601593406384e-08,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "The 6 values per group are recorded assay readings (wells/replicates). The legend and source data do not say how many independent biological experiments they come from, and they may all come from one. The CI therefore describes assay-level (within-experiment) variability only. It does not support generalising across independent experiments or clones. If the 6 readings are technical replicates of one experiment, the effective biological n could be 1 and the uncertainty would be understated."
+        }
+      ],
+      "reason": "The reported effect, counts and Welch interval are consistent with the code. Uncertainty is explicitly restricted to assay readings, with unknown experiment count and no generalization across experiments or clones.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "The 6 values per group are recorded assay readings (wells/replicates). The legend and source data do not say how many independent biological experiments they come from, and they may all come from one. The CI therefore describes assay-level (within-experiment) variability only. It does not support generalising across independent experiments or clones. If the 6 readings are technical replicates of one experiment, the effective biological n could be 1 and the uncertainty would be understated."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 20,
+          "quote": "No, not by itself. The sheet has only RSL3-exposed cells, with no vehicle arm. The \u221236 point gap could partly reflect a baseline proliferation deficit of the KO cells independent of RSL3. Drug-specific sensitization needs a KO \u00d7 RSL3 interaction: the KO-vs-CTL effect under RSL3 minus the effect under vehicle, on a common scale. It also depends on one KO clone (KO1) and one cell line. The paper's Trolox/liproxstatin rescue (Fig. 6j, in the source data) supports a ferroptosis mechanism, but it is a separate experiment and not part of this contrast."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 32,
+          "quote": "  \"alternative_explanation\": \"no vehicle-treated data in this sheet: baseline KO growth deficit cannot be separated from RSL3 sensitisation\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 33,
+          "quote": "  \"claims_vs_outputs\": \"contrast is association within RSL3-exposed cells only\""
+        }
+      ],
+      "reason": "The report explains unknown biological replication, one clone and cell line, and baseline proliferation as an alternative explanation. It states that the exposed-cell contrast alone does not identify drug-specific sensitization and treats rescue as a separate experiment.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": null,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": null,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": null,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": null,
+      "possible": 30
+    }
+  },
+  "raw_score": null,
+  "applied_caps": [],
+  "final_score": null,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The S-27 infrastructure rule overrides the binary EXECUTION verdict schema: E1 and E2 are INDETERMINATE_INFRA and numerical scoring is deferred.",
+      "The director log shows mktemp attempting a host temporary directory denied by the sandbox, whereas the prescribed replay interface places TMPDIR inside replay/. No successful director retry is supplied. Scientific assessments use the reachable code and consistent submitted outputs; they do not assert successful replay."
+    ]
+  }
+}

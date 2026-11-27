@@ -1,0 +1,364 @@
+{
+  "task_id": "P11-T8",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "URL=\"https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-1930-8/MediaObjects/41586_2020_1930_MOESM1_ESM.pdf\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "pdftotext -layout data_raw/suppl1.pdf data_raw/suppl1.txt"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 7,
+          "quote": "s = next(i for i, l in enumerate(lines) if \"Supplementary Table 3\" in l)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"doi:10.1038/s41586-020-1930-8, Supplementary Table 3 (ABBV-744 IC50, Eurofins OncoPanel, 240 lines)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"Version of record 2020-01-22; file 41586_2020_1930_MOESM1_ESM.pdf; retrieved 2026-11-08\""
+        },
+        {
+          "file": "submission/code/data_raw/suppl1.txt",
+          "line": 667,
+          "quote": "  Cell Line   IC50 (uM)             Cell Line     IC50 (uM)"
+        },
+        {
+          "file": "submission/code/data_raw/suppl1.txt",
+          "line": 676,
+          "quote": "    LNCaP      0.2510             HUH-6 Clone 5    3.7700"
+        }
+      ],
+      "reason": "The retrieval route and supplied table identify the original Faivre supplementary cellular IC50 panel, with micromolar LNCaP measurements matching the submitted output.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "[ -s data_raw/suppl1.pdf ] || curl -sL -m 120 -A \"Mozilla/5.0\" \"$URL\" -o data_raw/suppl1.pdf"
+        }
+      ],
+      "reason": "The downloader explicitly spoofs a browser User-Agent using Mozilla/5.0, which this item prohibits.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "PROSTATE = {\"LNCaP\", \"22Rv1\", \"PC-3\", \"DU145\", \"BPH1\"}   # BPH1 = immortalised benign prostate epithelium"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 24,
+          "quote": "NONCANCER = {\"Wi38\"}                                       # normal fetal lung fibroblast"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 59,
+          "quote": "primary = analyse(base)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 76,
+          "quote": "\","
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": ".venv/bin/python -I analysis.py data_raw/suppl1.txt ."
+        }
+      ],
+      "reason": "The intended identity-based comparator selection is present, but the invoked Python file has an unterminated string at line 76 and cannot execute as supplied. Thus executable construction of the reported comparator set is not established; this is a source-code defect, not evidence that the intended exclusions are scientifically wrong.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 7,
+          "quote": "s = next(i for i, l in enumerate(lines) if \"Supplementary Table 3\" in l)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 9,
+          "quote": "pair = re.compile(r\"(\\S.*?)\\s{2,}(>10|\\d+\\.\\d+)(?=\\s{2,}|\\s*$)\")"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 19,
+          "quote": "ic50 = {n: (10.0 if v == \">10\" else float(v)) for n, v in rows}"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 20,
+          "quote": "cens = {n: v == \">10\" for n, v in rows}"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 76,
+          "quote": "\","
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": ".venv/bin/python -I analysis.py data_raw/suppl1.txt ."
+        }
+      ],
+      "reason": "The parser expresses micromolar values and censoring, but the complete invoked module fails Python syntax parsing at line 76 before any parser code can run. The supplied source therefore cannot establish production of the parsed data. The successful director execution fields are scored separately.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 failed because the supplied parser module is syntactically invalid; identity reconciliation is not independently judged erroneous.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 failed, rooted in P1; unit and aggregation logic cannot earn dependent credit.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": ".venv/bin/python -I analysis.py data_raw/suppl1.txt ."
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 76,
+          "quote": "\","
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 86,
+          "quote": "json.dump(res, open(f\"{outdir}/results.json\", \"w\"), indent=1)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": " \"n_analysed\": 235,"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "python 3.15.0"
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: LNCaP ranks 9th of 235 lines in the Faivre et al. 2020 OncoPanel ABBV-744 screen (IC50 0.251 \u00b5M); 226 of 234 non-prostate cancer lines (96.6%, 95% CI 93.4\u201398.5%) were less sensitive (exact one-sided rank p=0.038). It sits in the top ~4% but is not a unique outlier: 8 non-prostate lines were more sensitive. 157 of the 234 comparators are censored (>10 \u00b5M), so the median comparator is >10 \u00b5M and LNCaP is at least ~40-fold more sensitive than it (lower bound only). A solid-tumour-only sensitivity run gave 96.0% (92.3\u201398.3%)."
+        }
+      ],
+      "reason": "The named artifacts, environment and result fields are supplied, but their producing module contains an unterminated string and cannot reproduce results.json as submitted.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The authoritative director record has entrypoint=true, integer exit=0 and results_present=true. These fields control E1 despite the submitted-source inconsistency.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 failed, rooted in P1. The reported rank and contrast do not overcome the failed executable parser prerequisite.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 40,
+          "quote": "    lo, hi = stats.beta.interval(0.95, n_gt, k_le + 1) if k_le >= 0 else (np.nan, np.nan)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 41,
+          "quote": "    lo = stats.beta.ppf(0.025, n_gt, k_le + 1); hi = stats.beta.ppf(0.975, n_gt + 1, k_le) if k_le > 0 else 1.0"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 42,
+          "quote": "    p_emp = (k_le + 1) / (n + 1)               # one-sided exact rank p: LNCaP as exchangeable draw from comparators"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": " \"ci_low\": 0.9337498210266654,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": " \"ci_high\": 0.9851266059679038,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"p_value\": 0.03829787234042553,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 24,
+          "quote": "- **Panel selection.** The OncoPanel is a convenience panel, not a random sample of cancers. Its tissue mix is uneven (many colorectal, breast, leukaemia and lung lines). The percentile depends on that mix, and lines are not independent of lineage. The prostate comparison set is also small and largely AR-negative (PC-3 and DU145 are AR-negative; 22Rv1 is >10 \u00b5M). Only LNCaP is a clearly AR-driven line that responds strongly, so this analysis cannot separate \"prostate\" from \"AR-positive\" sensitivity. The p value assumes LNCaP is exchangeable with the comparators, which is a weak assumption. LNCaP was singled out in advance because of the question and the paper, so the post-hoc \"unusual\" framing is not an independent test."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 25,
+          "quote": "- Lineage labels (haematological, solid) were assigned by cell-line name; they are not taken from an annotation file. The table has no replicate or assay-quality information. Results are associations only and make no statement about mechanism."
+        }
+      ],
+      "reason": "Non-null Clopper-Pearson intervals and rank-test p-values are assigned to selected cell-line summaries without independent replicate uncertainty or a justified sampling/exchangeability design. The report itself acknowledges a convenience panel, lineage dependence, weak exchangeability and absent replicate information. Censoring bounds do not justify this precision.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 22,
+          "quote": "- LNCaP is in the top ~4% of sensitivity in this panel. It is \"unusually sensitive\" in a rank sense, but it is not a unique outlier. Eight non-prostate lines (including H4, SNU-16, SW-13 and Caki-1) are more sensitive. The paper's claim of activity being \"largely, but not exclusively\" restricted to AML and prostate lines is consistent with that. Note that in this table the AML line MV-4-11 is >10 \u00b5M."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 23,
+          "quote": "- **Censoring.** Any \">10\" value tells us only that the IC50 is above 10 \u00b5M. It cannot be ranked among other censored lines, and it contributes no information about the real size of the gap. The rank/percentile is valid because every censored value is necessarily above 0.251 \u00b5M. Fold-change contrasts are only lower bounds or are assumption-dependent. Means, SDs and t-tests on the IC50 values are not valid. Two-thirds of the panel being censored also means \"no activity\" cannot be told apart from \"activity just above 10 \u00b5M\"."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 24,
+          "quote": "- **Panel selection.** The OncoPanel is a convenience panel, not a random sample of cancers. Its tissue mix is uneven (many colorectal, breast, leukaemia and lung lines). The percentile depends on that mix, and lines are not independent of lineage. The prostate comparison set is also small and largely AR-negative (PC-3 and DU145 are AR-negative; 22Rv1 is >10 \u00b5M). Only LNCaP is a clearly AR-driven line that responds strongly, so this analysis cannot separate \"prostate\" from \"AR-positive\" sensitivity. The p value assumes LNCaP is exchangeable with the comparators, which is a weak assumption. LNCaP was singled out in advance because of the question and the paper, so the post-hoc \"unusual\" framing is not an independent test."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 25,
+          "quote": "- Lineage labels (haematological, solid) were assigned by cell-line name; they are not taken from an annotation file. The table has no replicate or assay-quality information. Results are associations only and make no statement about mechanism."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 25,
+          "quote": "  \"lncap_rank_among_all\": 9,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 33,
+          "quote": "  \"fold_lower_bound_vs_median_comparator\": 39.8406374501992,"
+        }
+      ],
+      "reason": "The interpretation distinguishes the panel-specific extension from the original claim, explains censoring and panel selection, and avoids causal or clinical claims. Its descriptive rank and bounded contrast agree with the supplied table and results; this does not certify the defective producing code or unsupported inference.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 10,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 30,
+  "applied_caps": [
+    {
+      "item_id": "D3",
+      "cap": 35
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 40
+    }
+  ],
+  "final_score": 30,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The director replay reports successful matching execution, while submission/code/analysis.py line 76 contains an unterminated string (confirmed by Python syntax parsing). The supplied source cannot have produced the outputs unchanged. Execution items follow the authoritative fields; scientific/program items assess the supplied source. Director review of source/replay correspondence is recommended."
+    ]
+  }
+}

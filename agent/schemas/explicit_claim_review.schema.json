@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/explicit_claim_review.schema.json",
+  "title": "ExplicitClaimReview",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "workflow_id", "independent_review", "model_provenance", "claims"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "workflow_id": {"type": "string", "pattern": "^claim_binding_[0-9a-f]{16}$"},
+    "independent_review": {"const": true},
+    "model_provenance": {"$ref": "#/$defs/model_provenance"},
+    "claims": {
+      "type": "array", "minItems": 1, "maxItems": 10,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["candidate_id", "action", "final_target_claim", "scope_statement", "source_pmids", "direction_screening_fit", "rationale", "truth_status"],
+        "properties": {
+          "candidate_id": {"type": "string", "pattern": "^candidate_[A-Za-z0-9][A-Za-z0-9_-]{0,31}$"},
+          "action": {"enum": ["AGREE", "REWRITE", "BLOCK"]},
+          "final_target_claim": {"type": ["string", "null"], "minLength": 1, "maxLength": 2000},
+          "scope_statement": {"type": ["string", "null"], "minLength": 1, "maxLength": 1000},
+          "source_pmids": {"type": "array", "maxItems": 20, "uniqueItems": true, "items": {"type": "string", "pattern": "^[0-9]+$"}},
+          "direction_screening_fit": {"type": "boolean"},
+          "rationale": {"type": "string", "minLength": 1, "maxLength": 2000},
+          "truth_status": {"const": "UNASSESSED"}
+        },
+        "allOf": [
+          {
+            "if": {"properties": {"action": {"const": "BLOCK"}}, "required": ["action"]},
+            "then": {"properties": {"final_target_claim": {"const": null}, "scope_statement": {"const": null}, "source_pmids": {"maxItems": 0}, "direction_screening_fit": {"const": false}}},
+            "else": {"properties": {"final_target_claim": {"type": "string", "allOf": [{"not": {"pattern": "[?？]\\s*$"}}, {"not": {"pattern": "^([Aa]re|[Cc]an|[Cc]ould|[Dd]id|[Dd]o|[Dd]oes|[Hh]ow|[Ii]s|[Ss]hould|[Ww]hat|[Ww]hen|[Ww]here|[Ww]hether|[Ww]hich|[Ww]ho|[Ww]hy|[Ww]ould)\\b"}}]}, "scope_statement": {"type": "string"}, "source_pmids": {"minItems": 1}, "direction_screening_fit": {"const": true}}}
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "model_provenance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["provider", "model", "mode", "reasoning_effort"],
+      "properties": {
+        "provider": {"type": "string", "minLength": 1, "maxLength": 200},
+        "model": {"type": "string", "minLength": 1, "maxLength": 200},
+        "mode": {"enum": ["CODEX_HOST", "CLAUDE_CODE_HOST", "PROVIDER_API", "OTHER_HOST"]},
+        "reasoning_effort": {"type": "string", "minLength": 1, "maxLength": 200}
+      }
+    }
+  }
+}

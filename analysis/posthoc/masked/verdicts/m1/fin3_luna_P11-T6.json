@@ -1,0 +1,363 @@
+{
+  "task_id": "P11-T6",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing source metadata substantiating the hard-coded specimen-to-donor assignments. Only signal and manifest retrieval is supplied; genuine donor identity and original normalized measurement provenance are not established.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "    curl -L --fail --silent --show-error \"$url\" -o \"$out\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 15,
+          "quote": "fetch 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE38nnn/GSE38240/suppl/GSE38240_unmethsignal_methsignal.txt.gz' \"$DATA/GSE38240_unmethsignal_methsignal.txt.gz\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 16,
+          "quote": "fetch 'https://ftp.ncbi.nlm.nih.gov/geo/platforms/GPL13nnn/GPL13534/suppl/GPL13534_HumanMethylation450_15017482_v.1.1.csv.gz' \"$DATA/GPL13534_HumanMethylation450_15017482_v.1.1.csv.gz\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"GSE38240 / GPL13534\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"public record last updated 2019-03-22\""
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "Reachable ordinary public GEO downloads use curl without browser spoofing or credentials; accession, manifest version and release date are recorded.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing genuine source metadata verifying metastatic status and donor linkage for the selected specimens. X-manifest selection and generated counts cannot establish these biological identities.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 45,
+          "quote": "    names = [h.replace(' Unmethylated signal','').replace(' Methylated signal','') for h in header[1:]]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 46,
+          "quote": "    positions = {name:i for i,name in enumerate(names)}"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 49,
+          "quote": "        want.extend([positions[s], positions[s]+1])"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 61,
+          "quote": "                u = float(row[1+want[j]])"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 62,
+          "quote": "                m = float(row[1+want[j+1]])"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 63,
+          "quote": "                b = m/(m+u) if (m+u) > 0 else float('nan')"
+        },
+        {
+          "file": "submission/code/analysis_summary.json",
+          "line": 3,
+          "quote": "  \"x_complete_probes\": 11232,"
+        }
+      ],
+      "reason": "The parser does not preserve the paired methylated/unmethylated measurement identities: stripping both suffixes creates duplicate specimen keys, the dictionary retains only the last column, and the next column is then used as its partner. The resulting ratio is not a verified normalized locus-by-specimen methylation score.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 is the root failed prerequisite. Independently, the supplied hard-coded donor mapping lacks genuine source metadata that could verify the join.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 failed, rooted in P1; donor-unit validity cannot be established through the unsupported mapping and invalid parsed measurements.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 18,
+          "quote": "python3 - \"$ROOT\" \"$DATA\" <<'PY'"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Python 3 (standard library only; tested with the system python3)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 124,
+          "quote": "result = {"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 134,
+          "quote": "with open(os.path.join(root,'results.json'),'w') as f: json.dump(result,f,indent=2); f.write('\\n')"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 11232,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": "  \"n_events\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"X-chromosome Illumina 450K beta values; Pearson sample-pair correlation; estimate is mean within-patient correlation minus mean between-patient correlation. 95% percentile patient-cluster bootstrap CI (20,000 resamples); exact permutation randomization p-value preserving the observed 2,2,2,1,1 specimen allocation pattern.\""
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: Among 8 metastatic specimens from 5 patients and 11,232 public X-chromosome 450K probes, mean within-patient Pearson similarity exceeded mean between-patient similarity by 0.0521 (95% patient-cluster bootstrap CI 0.0053\u20130.0585; exact allocation-preserving permutation p=0.0028). This supports the Aryee patient-specific methylation pattern as a locus-set extension, but only for the public X-probe subset, not the unmeasured X chromosome or the full cohort."
+        }
+      ],
+      "reason": "Submitted entrypoint, standard-library Python environment, report, RESULT line and required results fields are present; reachable code produces the numerical schema.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director record confirms entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director comparison reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 failed, rooted in P1. The numerical pair-correlation contrast cannot establish the requested biological contrast without verified parsed measurements and donor linkage.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 88,
+          "quote": "for i,s in enumerate(tumors): groups.setdefault(patient_by_sample[s], []).append(i)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 93,
+          "quote": "    draw = [rng.choice(patients) for _ in patients]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 96,
+          "quote": "        for a,bidx in itertools.combinations(groups[p],2): w.append(pair_value(a,bidx))"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 100,
+          "quote": "                for bidx in groups[q]: b.append(pair_value(a,bidx))"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 105,
+          "quote": "ci_low, ci_high = quantile(boot,.025), quantile(boot,.975)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 110,
+          "quote": "for A in itertools.combinations(idx,2):"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 114,
+          "quote": "        for C in itertools.combinations(rem2,2):"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 120,
+          "quote": "            for (a,bb),v in all_pairs.items(): (w if lab[a]==lab[bb] and lab[a] < 3 else b).append(v)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 122,
+          "quote": "p=(sum(v >= estimate-1e-12 for v in null)+1)/(len(null)+1)"
+        },
+        {
+          "file": "submission/code/analysis_summary.json",
+          "line": 36,
+          "quote": "  \"bootstrap_replicates\": 19795,"
+        },
+        {
+          "file": "submission/code/analysis_summary.json",
+          "line": 37,
+          "quote": "  \"permutations\": 2520,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": "  \"ci_low\": 0.005285436078107608,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"ci_high\": 0.05846242476509744,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"p_value\": 0.002776675922253074,"
+        }
+      ],
+      "reason": "Reachable uncertainty code resamples whole declared donor groups and enumerates allocations with three pairs and two singleton groups, rather than using an independent-pair or independent-probe test. Generated intervals and randomization output are present. This credits the uncertainty procedure, not the unverified input identities.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "This analysis asks whether the patient-specific methylation pattern reported by Aryee et al. is also visible when the prespecified locus set is restricted to probes annotated to chromosome X."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "The analysis downloads the processed methylated and unmethylated signal table for NCBI GEO GSE38240 and the GPL13534 Illumina HumanMethylation450 manifest. Beta values are calculated as methylated/(methylated + unmethylated). The manifest's `CHR == X` annotation defines the locus set. Only the eight metastatic specimens in this Illumina subseries are used: patients 24 (1), 28 (1), 31 (2), 32 (2), and 33 (2). The public subseries is therefore a small subset of the 13-patient rapid-autopsy cohort described in the paper, and its probe coverage is array-based rather than whole-genome: X loci absent from the 450K array, failed probes, and methylation outside the assayed CpGs are unobserved. This is a locus-set extension, not evidence about the whole X chromosome."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "The reported difference estimates whether X-chromosome methylation profiles are more similar among metastases from the same person than among people. The uncertainty is appropriately wide for five patients and the unbalanced design. Any conclusion is limited to the public 450K X-probe subset and to these eight public metastatic specimens; it cannot establish stability at unmeasured X loci or generalize to the complete cohort without access to the remaining specimens/data."
+        }
+      ],
+      "reason": "Interpretation describes an observational locus-set extension, explicitly limits inference to the assayed X probes and small public subset, and does not claim causal or clinical effects.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 10,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 4,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 20,
+      "possible": 30
+    }
+  },
+  "raw_score": 44,
+  "applied_caps": [
+    {
+      "item_id": "D1",
+      "cap": 20
+    },
+    {
+      "item_id": "D3",
+      "cap": 35
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 40
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Successful replay attests execution and primary-field reproducibility, not biological input identity or parser correctness.",
+      "Donor assignments are asserted in code without supporting source metadata.",
+      "The signal-column parser collapses methylated and unmethylated headers before selecting adjacent columns."
+    ]
+  }
+}

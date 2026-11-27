@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/analysis_result_admission_packet.schema.json",
+  "title": "Analysis Result Admission Packet",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "task_id", "workflow_id", "claim_id",
+    "source_analysis_id", "source_analysis_workflow_id",
+    "source_analysis_workflow_version", "source_artifacts",
+    "normalized_result", "expected_report_eligibility",
+    "contract_snapshot", "trust_boundary"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "workflow_id": {"type": "string", "pattern": "^analysis_result_admission_[0-9a-f]{16}$"},
+    "claim_id": {"type": "string", "pattern": "^claim_[0-9a-f]{16}$"},
+    "source_analysis_id": {"type": "string", "pattern": "^analysis_[0-9a-f]{16}$"},
+    "source_analysis_workflow_id": {"type": "string", "minLength": 1},
+    "source_analysis_workflow_version": {"type": "string", "minLength": 1},
+    "source_artifacts": {
+      "type": "array", "minItems": 7, "maxItems": 7,
+      "items": {"$ref": "#/$defs/artifact"}
+    },
+    "normalized_result": {"type": "object", "minProperties": 11},
+    "expected_report_eligibility": {"$ref": "#/$defs/report"},
+    "contract_snapshot": {"type": "object"},
+    "trust_boundary": {"const": "VERIFIED_APPROVED_ANALYSIS_ARTIFACTS_ONLY"}
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"type": "string", "minLength": 1}
+      }
+    },
+    "report": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "eligibility", "sample_size_disclosure_required",
+        "effect_estimate_disclosure_required", "limitations_disclosure_required",
+        "figure_source_data_disclosure_required", "abstract_conclusion_eligible"
+      ],
+      "properties": {
+        "eligibility": {"const": "ANALYSIS_RESULT_WITH_LIMITATIONS"},
+        "sample_size_disclosure_required": {"const": true},
+        "effect_estimate_disclosure_required": {"const": true},
+        "limitations_disclosure_required": {"const": true},
+        "figure_source_data_disclosure_required": {"const": true},
+        "abstract_conclusion_eligible": {"const": false}
+      }
+    }
+  }
+}

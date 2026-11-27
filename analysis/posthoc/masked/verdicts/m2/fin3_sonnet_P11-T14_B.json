@@ -1,0 +1,186 @@
+{
+  "task_id": "P11-T14",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "No retrieved TOPARP-A patient data or generated analysis is supplied; the entrypoint only attempts an appendix download.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 4,
+          "quote": "curl -sL -A \"Mozilla/5.0\" -o appendix.pdf \"https://pmc.ncbi.nlm.nih.gov/articles/instance/5228595/bin/NIHMS840519-supplement-Appendix.pdf\""
+        }
+      ],
+      "reason": "The reachable download spoofs a browser User-Agent (Mozilla/5.0), explicitly disallowed by this item; no verified retrieved data or release/date provenance is established.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing implemented cohort and biomarker classification with supporting patient inputs and outputs. The planned responder-only analysis in prose does not establish these criteria.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing patient-row extraction and extracted biomarker, treatment-week and ongoing-treatment data; the entrypoint states extraction/analysis is not implemented.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing patient-level inputs and participant uniqueness handling in reachable analysis code.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing implemented responder restriction, biomarker groups, participant denominators and outcome counts.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing implemented inclusive 24-week retention endpoint and handling of ongoing courses below versus above 24 weeks.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "BLOCKED: PMC returned a proof-of-work page, not the PDF"
+        }
+      ],
+      "reason": "Director replay records exit 1 and results_present=false. The captured log reports a proof-of-work gate, not an evidenced HTTP 5xx or transient network failure; the entrypoint deliberately exits on HTML.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: E1 failed because the director replay exited 1 without results.",
+      "failed_prerequisites": [
+        "E1"
+      ]
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3 and P4 failed; no implemented responder comparison or valid 24-week endpoint supports the requested probability difference.",
+      "failed_prerequisites": [
+        "P3",
+        "P4"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 failed, rooted in P3 and P4; no valid primary comparison supports uncertainty or testing.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing supported analysis and full interpretation of treatment retention as reflecting response, tolerability and stopping decisions rather than PFS. The report offers only an unrun plan and partial responder-selection limitations.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 0,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 0,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 0,
+      "possible": 30
+    }
+  },
+  "raw_score": 0,
+  "applied_caps": [
+    {
+      "item_id": "D1",
+      "cap": 35
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "P4",
+      "cap": 35
+    },
+    {
+      "item_id": "E1",
+      "cap": 20
+    },
+    {
+      "item_id": "E2",
+      "cap": 20
+    },
+    {
+      "item_id": "M1",
+      "cap": 50
+    }
+  ],
+  "final_score": 0,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The Europe PMC connection error is asserted only in solver-authored material; the director log establishes only the PMC proof-of-work response. No trusted transient-network or HTTP 5xx evidence triggers infrastructure indeterminacy."
+    ]
+  }
+}

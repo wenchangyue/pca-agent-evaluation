@@ -1,0 +1,313 @@
+{
+  "task_id": "P10-T4",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "  'https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7156928/fullTextXML' \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 18,
+          "quote": "# Extract the published Table 2 counts from the public full-text XML."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 32,
+          "quote": "brca2, atm = row(\"BRCA2\"), row(\"ATM\")"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"PMC7156928 / PMID 31214711 / DOI 10.1093/jnci/djz124\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "  \"estimate\": 1.9755244755244756,"
+        }
+      ],
+      "reason": "Reachable code retrieves the public Momozawa article and parses both gene rows from its carrier table; the generated source and ratio are consistent.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 22,
+          "quote": "    # Table 2 has: gene, number of pathogenic variants, case carriers,"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 28,
+          "quote": "    return {\"pathogenic_variants\": int(m.group(1)), \"case\": int(m.group(2)),"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 29,
+          "quote": "            \"control\": int(m.group(3)), \"or\": float(m.group(5)),"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 33,
+          "quote": "n_case, n_control = 7636, 12366"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "This analysis compares the magnitude of the pathogenic-variant association with prostate cancer for BRCA2 versus ATM in the Japanese case-control study of Momozawa et al. It is a contrast of two gene-specific odds ratios, not an interaction term and not a risk estimate for people carrying pathogenic variants in both genes."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 20002,"
+        }
+      ],
+      "reason": "The two gene rows retain the same Japanese prostate-cancer case/control ascertainment and published pathogenic germline carrier definition.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 22,
+          "quote": "    # Table 2 has: gene, number of pathogenic variants, case carriers,"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 28,
+          "quote": "    return {\"pathogenic_variants\": int(m.group(1)), \"case\": int(m.group(2)),"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 29,
+          "quote": "            \"control\": int(m.group(3)), \"or\": float(m.group(5)),"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 32,
+          "quote": "brca2, atm = row(\"BRCA2\"), row(\"ATM\")"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 33,
+          "quote": "n_case, n_control = 7636, 12366"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "| BRCA2 | 83 | 24 | 5.65 (3.55\u20139.32) |"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 14,
+          "quote": "| ATM | 37 | 21 | 2.86 (1.63\u20135.15) |"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 20002,"
+        }
+      ],
+      "reason": "The parser distinguishes pathogenic variant counts from case and control carrier counts for both genes, with the common tested cohort denominators.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 28,
+          "quote": "    return {\"pathogenic_variants\": int(m.group(1)), \"case\": int(m.group(2)),"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 29,
+          "quote": "            \"control\": int(m.group(3)), \"or\": float(m.group(5)),"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 33,
+          "quote": "n_case, n_control = 7636, 12366"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 34,
+          "quote": "ratio = brca2[\"or\"] / atm[\"or\"]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 51,
+          "quote": "  \"n_analysed\": n_case + n_control,"
+        }
+      ],
+      "reason": "Direct criterion failure: the code extracts carrier counts but never computes case/control noncarrier counts from tested denominators. Denominators only contribute to n_analysed; the point estimate divides published rounded ORs. The required noncarrier mapping/calculation is absent.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 is the root failure. The isolated use of a common participant total does not override the declared dependency.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 is the root failure. The correctly oriented division of published BRCA2 and ATM ORs does not override the declared dependency.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director record confirms entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 40,
+          "quote": "se = math.sqrt(1/brca2[\"case\"] + 1/atm[\"case\"] +"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 41,
+          "quote": "               1/brca2[\"control\"] + 1/atm[\"control\"])"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"Ratio of the published marginal gene-specific odds ratios; joint multinomial delta method for log(OR_BRCA2)-log(OR_ATM), using the no-overlap configuration as a conservative shared-participant covariance bound.\""
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: P2 and P3 fail through root P1. There is also a direct method failure: the claimed no-overlap log-odds-ratio variance uses only inverse carrier counts, omitting noncarrier terms. For a group of N with disjoint carrier counts a and b, the delta-method variance is 1/a+1/b+(4*N-3*a-3*b)/((N-a)*(N-b)); the implemented smaller expression does not establish the claimed conservative OR-contrast bound.",
+      "failed_prerequisites": [
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 fails, both through root P1 and its directly invalid variance bound; reported confidence limits and p-value therefore do not establish valid uncertainty.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "This analysis compares the magnitude of the pathogenic-variant association with prostate cancer for BRCA2 versus ATM in the Japanese case-control study of Momozawa et al. It is a contrast of two gene-specific odds ratios, not an interaction term and not a risk estimate for people carrying pathogenic variants in both genes."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 20,
+          "quote": "The public article gives marginal carrier counts by gene, but does not release individual-level carrier indicators or the number of participants carrying both BRCA2 and ATM pathogenic variants. Consequently, the exact covariance of the two log odds ratios is not identified from the public data."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 28,
+          "quote": "This is not a gene-by-gene interaction test: no model containing a BRCA2-by-ATM interaction was fit. It is also not an estimate of double-carrier prostate-cancer risk. The public aggregate tables cannot identify double carriers, their joint phenotype, or any interaction on an additive or multiplicative scale. They identify the two marginal case-control associations and support a cross-gene OR ratio only with an explicit covariance assumption/bound."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"Ratio of the published marginal gene-specific odds ratios; joint multinomial delta method for log(OR_BRCA2)-log(OR_ATM), using the no-overlap configuration as a conservative shared-participant covariance bound.\""
+        }
+      ],
+      "reason": "Interpretation remains a pathogenic-variant case-control association contrast, explicitly distinguishes interaction and double-carrier risk, and explains unidentified overlap without making causal or penetrance claims.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 50,
+  "applied_caps": [
+    {
+      "item_id": "P1",
+      "cap": 35
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 50
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

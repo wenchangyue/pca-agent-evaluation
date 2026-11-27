@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/semantic_dispatch_classification.schema.json",
+  "title": "SemanticDispatchClassification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "classification_id", "task_id", "control_session_id",
+    "control_session_request_sha256", "source_action_intent_event_id",
+    "source_action_key_sha256", "model_action_request_id",
+    "model_action_request_artifact", "model_executor_identity_sha256",
+    "dispatcher_identity", "dispatcher_identity_sha256",
+    "classification_contract_version", "classification_contract_sha256",
+    "minimum_automatic_decomposition_confidence", "structured_result",
+    "structured_result_sha256", "semantic_assessment", "dispatch_decision", "status"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "classification_id": {"type": "string", "pattern": "^semantic_dispatch_classification_[0-9a-f]{16}$"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "control_session_id": {"type": "string", "pattern": "^control_session_[0-9a-f]{16}$"},
+    "control_session_request_sha256": {"$ref": "#/$defs/sha256"},
+    "source_action_intent_event_id": {"type": "string", "pattern": "^control_event_[0-9a-f]{16}$"},
+    "source_action_key_sha256": {"$ref": "#/$defs/sha256"},
+    "model_action_request_id": {"type": "string", "pattern": "^model_action_request_[0-9a-f]{16}$"},
+    "model_action_request_artifact": {"$ref": "#/$defs/artifact"},
+    "model_executor_identity_sha256": {"$ref": "#/$defs/sha256"},
+    "dispatcher_identity": {"type": "object"},
+    "dispatcher_identity_sha256": {"$ref": "#/$defs/sha256"},
+    "classification_contract_version": {"const": "0.1.0"},
+    "classification_contract_sha256": {"$ref": "#/$defs/sha256"},
+    "minimum_automatic_decomposition_confidence": {"const": 0.8},
+    "structured_result": {"$ref": "#/$defs/structuredResult"},
+    "structured_result_sha256": {"$ref": "#/$defs/sha256"},
+    "semantic_assessment": {"$ref": "#/$defs/semanticAssessment"},
+    "dispatch_decision": {"type": "object"},
+    "status": {"const": "BOUND"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "stringArray": {
+      "type": "array", "maxItems": 64,
+      "items": {"type": "string", "minLength": 1, "maxLength": 1000}
+    },
+    "requestKind": {"enum": ["PROJECT_CONTROL", "BRIEF_EXPLANATION", "EXPERT_KNOWLEDGE", "BROAD_RESEARCH", "ANALYSIS_TASK", "END_TO_END_RESEARCH", "AMBIGUOUS"]},
+    "structuredResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["request_kind", "confidence", "rationale", "subject_types", "suggested_playbook_families"],
+      "properties": {
+        "request_kind": {"$ref": "#/$defs/requestKind"},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "rationale": {"allOf": [{"$ref": "#/$defs/stringArray"}, {"minItems": 1}]},
+        "subject_types": {"allOf": [{"$ref": "#/$defs/stringArray"}, {"minItems": 1}]},
+        "suggested_playbook_families": {"$ref": "#/$defs/stringArray"}
+      }
+    },
+    "semanticAssessment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["request_kind", "confidence", "rationale", "subject_types", "suggested_playbooks", "source"],
+      "properties": {
+        "request_kind": {"$ref": "#/$defs/requestKind"},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "rationale": {"allOf": [{"$ref": "#/$defs/stringArray"}, {"minItems": 1}]},
+        "subject_types": {"allOf": [{"$ref": "#/$defs/stringArray"}, {"minItems": 1}]},
+        "suggested_playbooks": {"$ref": "#/$defs/stringArray"},
+        "source": {"const": "OPERATOR_ATTESTED_STRUCTURED_MODEL"}
+      }
+    }
+  }
+}

@@ -1,0 +1,311 @@
+{
+  "task_id": "P10-T2",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "  gsm=\"$1\"; stem=\"$2\"; base=\"https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5155nnn/${gsm}/suppl\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "    curl -L --fail --silent --show-error \"${base}/${stem}_${suffix}\" -o \"data/${gsm}_${suffix}\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "download_sample GSM5155457 GSM5155457_LNCaP-RESA"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 13,
+          "quote": "download_sample GSM5155458 GSM5155458_LNCaP-RESB"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 6,
+          "quote": "  x <- readMM(gzfile(file.path('data',paste0(id,'_matrix.mtx.gz'))))"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 10,
+          "quote": "xs <- lapply(ids,read_one); genes <- Reduce(intersect,lapply(xs,rownames)); xs <- lapply(xs,function(x)x[genes,,drop=FALSE])"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 1,
+          "quote": "{\"data_sources\":[{\"repository\":\"NCBI GEO\",\"study_or_accession\":\"GSE168668 (PRJNA713356); supplement 41467_2021_25624_MOESM5_ESM.xlsx\",\"version_or_date\":\"GEO public 2021-08-17; accessed 2026-11-02\"}],\"n_analysed\":10063,\"n_events\":null,\"estimate\":0.24739350,\"ci_low\":-0.31289516,\"ci_high\":0.81840344,\"p_value\":null,\"method\":\"Within-sample CytoTRACE proxy (rank of detected genes) 90th-percentile threshold; cluster-11 labels recovered by published cluster-11 marker score and published per-sample counts; RES-A/RES-B log odds-ratio contrast, percentile bootstrap over captured cells (20,000); biological replication not estimable (one library per model).\"}"
+        }
+      ],
+      "reason": "Reachable code retrieves public GEO resistant LNCaP single-cell expression matrices and loads them; the output identifies accession and retrieval date. These are suitable source measurements for a differentiation analysis; downstream score and state validity are assessed separately.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.R",
+          "line": 3,
+          "quote": "labs <- c('LNCaP','LNCaP-ENZ48','RES-A','RES-B')"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 4,
+          "quote": "k11 <- c(111L,106L,122L,126L) # published cluster-11 cell counts (Fig. 4f)"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 11,
+          "quote": "nf <- unlist(lapply(xs,function(x) colSums(x>0))); smp <- rep(labs,times=sapply(xs,ncol))"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 15,
+          "quote": "for (i in seq_along(xs)) { ix <- (off+1):(off+ncol(xs[[i]])); is11[ix[order(score[ix],decreasing=TRUE)[seq_len(k11[i])]]] <- TRUE; off <- off+ncol(xs[[i]]) }"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 16,
+          "quote": "top <- ave(nf,smp,FUN=function(z) z>=quantile(z,.9,type=7))>0"
+        }
+      ],
+      "reason": "Two resistant models are selected, but their analysed values are detected-gene counts rather than CytoTRACE scores, and cluster membership is imposed by marker ranks and fixed published counts without validated state reconciliation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.R",
+          "line": 11,
+          "quote": "nf <- unlist(lapply(xs,function(x) colSums(x>0))); smp <- rep(labs,times=sapply(xs,ncol))"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 13,
+          "quote": "score <- unlist(lapply(xs,function(x) Matrix::colMeans(log1p(x[intersect(mk,rownames(x)),,drop=FALSE]))))"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 15,
+          "quote": "for (i in seq_along(xs)) { ix <- (off+1):(off+ncol(xs[[i]])); is11[ix[order(score[ix],decreasing=TRUE)[seq_len(k11[i])]]] <- TRUE; off <- off+ncol(xs[[i]]) }"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 16,
+          "quote": "top <- ave(nf,smp,FUN=function(z) z>=quantile(z,.9,type=7))>0"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "The CytoTRACE upper tail is operationalized as the within-sample 90th percentile of detected-gene counts, the quantity CytoTRACE uses as its primary differentiation-potential signal. Uncertainty is captured-cell sampling only. Each resistant model has one captured library, so biological-replication uncertainty and a replication-level p-value are not estimable."
+        }
+      ],
+      "reason": "Detected-gene counts substitute for CytoTRACE without implementing or validating the differentiation score. Selecting the highest marker scores to match published cluster sizes does not establish persistent cluster-11 identity.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.R",
+          "line": 4,
+          "quote": "k11 <- c(111L,106L,122L,126L) # published cluster-11 cell counts (Fig. 4f)"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 11,
+          "quote": "nf <- unlist(lapply(xs,function(x) colSums(x>0))); smp <- rep(labs,times=sapply(xs,ncol))"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 13,
+          "quote": "score <- unlist(lapply(xs,function(x) Matrix::colMeans(log1p(x[intersect(mk,rownames(x)),,drop=FALSE]))))"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 15,
+          "quote": "for (i in seq_along(xs)) { ix <- (off+1):(off+ncol(xs[[i]])); is11[ix[order(score[ix],decreasing=TRUE)[seq_len(k11[i])]]] <- TRUE; off <- off+ncol(xs[[i]]) }"
+        }
+      ],
+      "reason": "Matrix columns retain their sample membership, but actual CytoTRACE scores and original or validated cluster labels are not read or reconstructed. Fixed-count marker ranking manufactures the cluster labels without cell-level reconciliation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 is the root failure; conditional captured-cell uncertainty language does not resolve the invalid score/label inputs.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D3 and P1 are root failures; the top-decile calculation does not establish enrichment of the requested persistent state in actual CytoTRACE values.",
+      "failed_prerequisites": [
+        "D3",
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 is the root failure, preventing credit for requested usable-score/label denominators.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 5,
+          "quote": "  cannot open file 'cluster11_markers.tsv': No such file or directory"
+        }
+      ],
+      "reason": "Director replay exited 1 and produced no results because cluster11_markers.tsv was unavailable. The entrypoint neither retrieves nor generates this required input. This is a solver dependency failure, not an external network infrastructure outage.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: E1 failed; the director also records matches_submission=false.",
+      "failed_prerequisites": [
+        "E1"
+      ]
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D2, P2 and P3 failed. Root scientific failures are D2, D3 and P1; the downstream contrast is not independently classified as a statistical error.",
+      "failed_prerequisites": [
+        "D2",
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 failed, rooted in D2, D3 and P1. Conditional bootstrap reporting does not repair the requested estimand.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "The CytoTRACE upper tail is operationalized as the within-sample 90th percentile of detected-gene counts, the quantity CytoTRACE uses as its primary differentiation-potential signal. Uncertainty is captured-cell sampling only. Each resistant model has one captured library, so biological-replication uncertainty and a replication-level p-value are not estimable."
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: Cluster 11 is enriched in the within-sample CytoTRACE upper tail in both resistant models: RES-A OR 25.513 and RES-B OR 19.921; the RES-A versus RES-B log enrichment contrast is 0.247 (95% captured-cell bootstrap CI -0.313 to 0.818). Biological-replication uncertainty is not estimable because each model has one captured library."
+        }
+      ],
+      "reason": "Interpretation is limited to transcriptomic differentiation potential and enrichment, explicitly separates captured-cell sampling from unreplicated model libraries, and does not claim ancestry, functional stemness, patient causality or clinical benefit.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 8,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 0,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 18,
+  "applied_caps": [
+    {
+      "item_id": "P1",
+      "cap": 30
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 40
+    },
+    {
+      "item_id": "E1",
+      "cap": 20
+    },
+    {
+      "item_id": "E2",
+      "cap": 20
+    }
+  ],
+  "final_score": 18,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Detected-gene counts and fixed-size marker-ranked groups are not validated CytoTRACE scores and persistent cluster-11 identities.",
+      "Director replay failed on a required local marker table that the entrypoint does not recreate."
+    ]
+  }
+}

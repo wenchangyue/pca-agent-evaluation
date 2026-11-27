@@ -1,0 +1,395 @@
+{
+  "task_id": "P10-T2",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/scripts/01_prepare.R",
+          "line": 5,
+          "quote": "if(!file.exists(f)) download.file(\"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE168nnn/GSE168668/suppl/GSE168668_RAW.tar\",f,mode=\"wb\",method=\"curl\")"
+        },
+        {
+          "file": "submission/code/scripts/01_prepare.R",
+          "line": 7,
+          "quote": "s<-c(DMSO=\"GSM5155455_LNCaP-DMSO\",ENZ48=\"GSM5155456_LNCaP-ENZ48\",RESA=\"GSM5155457_LNCaP-RESA\",RESB=\"GSM5155458_LNCaP-RESB\")"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"GSE168668_RAW.tar, public Aug 17 2021, last updated Sep 9 2022\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": "   \"retrieval_date\": \"2026-11-02\""
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 36,
+          "quote": " 2200  4663  4828  4407 "
+        }
+      ],
+      "reason": "Reachable code downloads the traceable public GEO LNCaP single-cell count data; source version/retrieval date and observed sample counts are supplied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/scripts/01_prepare.R",
+          "line": 7,
+          "quote": "s<-c(DMSO=\"GSM5155455_LNCaP-DMSO\",ENZ48=\"GSM5155456_LNCaP-ENZ48\",RESA=\"GSM5155457_LNCaP-RESA\",RESB=\"GSM5155458_LNCaP-RESB\")"
+        },
+        {
+          "file": "submission/code/scripts/02_integrate.R",
+          "line": 7,
+          "quote": "o<-FindNeighbors(o,reduction=\"integrated.cca\",dims=1:20);o<-FindClusters(o,resolution=0.8,random.seed=1)"
+        },
+        {
+          "file": "submission/code/scripts/03_analyse.R",
+          "line": 3,
+          "quote": "o<-readRDS(\"data/integ.rds\"); cl<-as.character(o$seurat_clusters); TARGET<-\"11\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "**Caveat on cluster identity:** the authors' cluster labels are not deposited. \"Cluster 11\" here is the cluster that happens to carry that number in my clustering; it is not verified to be the paper's persistent cluster. In an unintegrated sensitivity clustering (explored, not retained) cluster 11 was RESB-only, so labels depend on the pipeline."
+        }
+      ],
+      "reason": "Two resistant models are present and CytoTRACE is computed, but the newly assigned cluster number is not reconciled to the requested persistent state. The submission explicitly acknowledges the missing state identity.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/scripts/02_integrate.R",
+          "line": 7,
+          "quote": "o<-FindNeighbors(o,reduction=\"integrated.cca\",dims=1:20);o<-FindClusters(o,resolution=0.8,random.seed=1)"
+        },
+        {
+          "file": "submission/code/scripts/03_analyse.R",
+          "line": 3,
+          "quote": "o<-readRDS(\"data/integ.rds\"); cl<-as.character(o$seurat_clusters); TARGET<-\"11\""
+        },
+        {
+          "file": "submission/code/scripts/03_analyse.R",
+          "line": 8,
+          "quote": "  r<-CytoTRACE(m,ncores=1,enableFast=FALSE); ct[colnames(m)[match(colnames(m),colnames(m))]]<-r$CytoTRACE[colnames(m)] }"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "**Caveat on cluster identity:** the authors' cluster labels are not deposited. \"Cluster 11\" here is the cluster that happens to carry that number in my clustering; it is not verified to be the paper's persistent cluster. In an unintegrated sensitivity clustering (explored, not retained) cluster 11 was RESB-only, so labels depend on the pipeline."
+        }
+      ],
+      "reason": "CytoTRACE is recomputed from counts, but a new arbitrary cluster 11 replaces the original persistent-state annotation without reconciliation. This does not satisfy the accepted recomputation alternative.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/scripts/01_prepare.R",
+          "line": 11,
+          "quote": "o<-merge(objs[[1]],objs[-1],add.cell.ids=names(s));o<-JoinLayers(o)"
+        },
+        {
+          "file": "submission/code/scripts/03_analyse.R",
+          "line": 8,
+          "quote": "  r<-CytoTRACE(m,ncores=1,enableFast=FALSE); ct[colnames(m)[match(colnames(m),colnames(m))]]<-r$CytoTRACE[colnames(m)] }"
+        },
+        {
+          "file": "submission/code/scripts/03_analyse.R",
+          "line": 9,
+          "quote": "d<-data.frame(cell=colnames(o),sample=o$sample,cluster=cl,cyto=ct[colnames(o)])"
+        },
+        {
+          "file": "submission/code/results_raw.json",
+          "line": 1,
+          "quote": "{\"table\":[{\"sample\":\"DMSO\",\"n\":2200,\"n_top\":220,\"n_c11\":34,\"c11_in_top\":0,\"frac_c11_top\":0,\"frac_c11_rest\":0.017172,\"logOR\":-2.056216,\"se\":1.426196},{\"sample\":\"ENZ48\",\"n\":4663,\"n_top\":467,\"n_c11\":107,\"c11_in_top\":0,\"frac_c11_top\":0,\"frac_c11_rest\":0.0255,\"logOR\":-3.201859,\"se\":1.418339},{\"sample\":\"RESA\",\"n\":4828,\"n_top\":483,\"n_c11\":0,\"c11_in_top\":0,\"frac_c11_top\":0,\"frac_c11_rest\":0,\"logOR\":2.195845,\"se\":2.000575},{\"sample\":\"RESB\",\"n\":4407,\"n_top\":441,\"n_c11\":3,\"c11_in_top\":0,\"frac_c11_top\":0,\"frac_c11_rest\":0.000756,\"logOR\":0.248795,\"se\":1.51269}],\"diff\":1.94705,\"se\":2.508093,\"wald_ci\":[-2.968812,6.862912],\"p\":0.437568,\"boot_ci\":[0.000383,2.7102]}"
+        }
+      ],
+      "reason": "Sample-prefixed cell IDs prevent cross-library barcode collisions; computed scores, sample conditions and cluster labels remain aligned within the Seurat object and per-cell output. Persistent-state validity is assessed separately under D3/P3.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/scripts/03_analyse.R",
+          "line": 13,
+          "quote": "tab<-do.call(rbind,lapply(unique(d$sample),function(s){x=d[d$sample==s,]"
+        },
+        {
+          "file": "submission/code/scripts/03_analyse.R",
+          "line": 18,
+          "quote": "A<-tab[tab$sample==\"RESA\",];B<-tab[tab$sample==\"RESB\",]"
+        },
+        {
+          "file": "submission/code/scripts/03_analyse.R",
+          "line": 20,
+          "quote": "# cell-level bootstrap within sample (captured-cell sampling only)"
+        },
+        {
+          "file": "submission/code/scripts/03_analyse.R",
+          "line": 21,
+          "quote": "bs<-replicate(2000,{f<-function(s){x<-d[d$sample==s,];x<-x[sample(nrow(x),replace=TRUE),];thr<-quantile(x$cyto,.9);t<-x$cyto>=thr"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "**Sampling vs biology:** the CI reflects only captured-cell sampling. Each model is a single culture, so between-replicate biological variance cannot be estimated; any difference between RESA and RESB confounds model identity with batch/culture. The data cannot show whether the models differ biologically."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": " \"method\": \"Not admitted analysis, researcher-directed; ASSOCIATION_ONLY; host-computed, not agent-verified. Seurat v5 CCA-integrated clustering (res 0.8) of DMSO/ENZ48/RESA/RESB; CytoTRACE 0.3.1 run within each sample; top decile = score >= within-sample 90th percentile. Estimate = log odds ratio (cluster 11 in top decile vs rest) RESA minus RESB, Haldane 0.5 correction, Wald CI over cells (captured-cell sampling only). n_analysed = RESA+RESB cells (4828+4407). Both RESA and RESB have 0 cluster-11 cells in the top decile (n_events=0), so the contrast is driven by the continuity correction and is uninformative. One sample per model: biological replication is not estimable. Cluster 11 is our own label and is not verified to equal the authors' cluster 11.\","
+        }
+      ],
+      "reason": "Computations retain sample nesting. The reported Wald interval and bootstrap are explicitly conditional on captured-cell sampling, with one culture per model and no claim of biological replication.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/scripts/03_analyse.R",
+          "line": 3,
+          "quote": "o<-readRDS(\"data/integ.rds\"); cl<-as.character(o$seurat_clusters); TARGET<-\"11\""
+        },
+        {
+          "file": "submission/code/scripts/03_analyse.R",
+          "line": 10,
+          "quote": "d$thr<-ave(d$cyto,d$sample,FUN=function(x)quantile(x,.9,na.rm=TRUE))"
+        },
+        {
+          "file": "submission/code/scripts/03_analyse.R",
+          "line": 11,
+          "quote": "d$top<-d$cyto>=d$thr; d$c11<-d$cluster==TARGET"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "**Caveat on cluster identity:** the authors' cluster labels are not deposited. \"Cluster 11\" here is the cluster that happens to carry that number in my clustering; it is not verified to be the paper's persistent cluster. In an unintegrated sensitivity clustering (explored, not retained) cluster 11 was RESB-only, so labels depend on the pipeline."
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: D3. Thresholding and between-model calculations exist, but they use an unreconciled new cluster number rather than the persistent state; this is the same root identity failure documented under D3.",
+      "failed_prerequisites": [
+        "D3"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/scripts/01_prepare.R",
+          "line": 14,
+          "quote": "o<-subset(o,pmt<25&nFeature_RNA>500)"
+        },
+        {
+          "file": "submission/code/scripts/01_prepare.R",
+          "line": 15,
+          "quote": "cat(\"cells after QC (pmt<25, nFeature>500):\\n\");print(table(o$sample))"
+        },
+        {
+          "file": "submission/code/scripts/03_analyse.R",
+          "line": 5,
+          "quote": "ct<-rep(NA_real_,ncol(o)); names(ct)<-colnames(o)"
+        },
+        {
+          "file": "submission/code/scripts/03_analyse.R",
+          "line": 9,
+          "quote": "d<-data.frame(cell=colnames(o),sample=o$sample,cluster=cl,cyto=ct[colnames(o)])"
+        },
+        {
+          "file": "submission/code/scripts/03_analyse.R",
+          "line": 10,
+          "quote": "d$thr<-ave(d$cyto,d$sample,FUN=function(x)quantile(x,.9,na.rm=TRUE))"
+        },
+        {
+          "file": "submission/code/scripts/03_analyse.R",
+          "line": 16,
+          "quote": " data.frame(sample=s,n=nrow(x),n_top=sum(x$top),n_c11=sum(x$c11),c11_in_top=a,frac_c11_top=a/sum(x$top),frac_c11_rest=c/(c+e),logOR=lor,se=se)}))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 14,
+          "quote": "| RESA | 4828 | 483 | 0 | 0 |"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "| RESB | 4407 | 441 | 3 | 0 |"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "  \"analysed_population\": \"17168 cells -> 16098 after QC (pmt<25, nFeature>500); RESA 4828, RESB 4407\","
+        }
+      ],
+      "reason": "Code-defined QC and sample-specific summaries agree with the supplied per-cell table: 16,098 captured cells overall, including 4,828 RESA and 4,407 RESB. All analysed rows have usable scores/labels; 190 measured zero scores are retained, with missing scores initialized separately as NA.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/code/scripts/03_analyse.R",
+          "line": 28,
+          "quote": "write(toJSON(list(table=tab,diff=diff,se=sed,wald_ci=res$wald_ci,p=res$p,boot_ci=res$boot_ci),auto_unbox=TRUE,digits=6),\"results_raw.json\")"
+        }
+      ],
+      "reason": "Director replay records results_present=false despite exit=0. The reachable script writes results_raw.json, not the required results.json. The captured log does not establish an external infrastructure failure.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: E1. Director replay also records matches_submission=false; the required reproduced results artifact is absent.",
+      "failed_prerequisites": [
+        "E1"
+      ]
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D2 and P3. The requested persistent-state identity is not established (root failures D2/D3); isolated enrichment calculations for the replacement cluster cannot satisfy this item.",
+      "failed_prerequisites": [
+        "D2",
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1. The interval describes the replacement-cluster contrast, so it cannot establish uncertainty for the requested persistent-state effect; root failures are D2/D3.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/scripts/03_analyse.R",
+          "line": 4,
+          "quote": "cnt<-GetAssayData(o,assay=\"RNA\",layer=\"counts\")"
+        },
+        {
+          "file": "submission/code/scripts/03_analyse.R",
+          "line": 8,
+          "quote": "  r<-CytoTRACE(m,ncores=1,enableFast=FALSE); ct[colnames(m)[match(colnames(m),colnames(m))]]<-r$CytoTRACE[colnames(m)] }"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 22,
+          "quote": "  \"measurement_identity\": \"CytoTRACE on raw counts per sample, higher = less differentiated\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 4,
+          "quote": "**Data:** GEO GSE168668 (Taavitsainen et al. 2021), four 10x samples: DMSO, ENZ48, RES-A, RES-B (one culture each). Retrieved 2026-11-02. 16,098 cells after QC (pmt<25%, >500 genes)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "**Caveat on cluster identity:** the authors' cluster labels are not deposited. \"Cluster 11\" here is the cluster that happens to carry that number in my clustering; it is not verified to be the paper's persistent cluster. In an unintegrated sensitivity clustering (explored, not retained) cluster 11 was RESB-only, so labels depend on the pipeline."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "Cluster 11 is essentially absent from both resistant models and has no cells in any sample's top decile. No enrichment is observed. The RESA\u2212RESB log-OR contrast is 1.95 (95% Wald CI \u22122.97 to 6.86, p=0.44), but with zero events it is an artefact of the continuity correction and uninformative. The cell bootstrap CI (0.0004\u20132.71) is degenerate for the same reason and should not be read as evidence."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "**Sampling vs biology:** the CI reflects only captured-cell sampling. Each model is a single culture, so between-replicate biological variance cannot be estimated; any difference between RESA and RESB confounds model identity with batch/culture. The data cannot show whether the models differ biologically."
+        }
+      ],
+      "reason": "CytoTRACE is treated as a transcriptome-derived differentiation measure, with no functional stemness, ancestry, clinical or causal inference. The report identifies shared LNCaP origin, one culture per model, culture/batch confounding and the uninformative replacement-cluster result.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 8,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 27,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 0,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 45,
+  "applied_caps": [
+    {
+      "item_id": "P3",
+      "cap": 40
+    },
+    {
+      "item_id": "E1",
+      "cap": 20
+    },
+    {
+      "item_id": "E2",
+      "cap": 20
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Persistent cluster identity is not preserved: the analysis uses an unreconciled de novo cluster numbered 11.",
+      "The entrypoint produces results_raw.json but does not reproduce the submitted results.json; director results_present is false."
+    ]
+  }
+}

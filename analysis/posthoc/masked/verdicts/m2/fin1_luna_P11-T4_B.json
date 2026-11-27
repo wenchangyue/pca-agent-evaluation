@@ -1,0 +1,263 @@
+{
+  "task_id": "P11-T4",
+  "judge_status": "INFRASTRUCTURE_BLOCKED",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing genuine source table/passage and provenance establishing the selected Invitae 2013\u20132018 referral cohort and original positive-result definition. Bibliographic identifier checks and asserted transcribed counts do not establish these criteria.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "  'https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:30730552&resultType=core&format=json' \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 22,
+          "quote": "# Published aggregate counts transcribed from Nicolosi et al.'s table/figure."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 29,
+          "quote": "    'Outside_four_gene_panel': 307,"
+        }
+      ],
+      "reason": "Missing retrieved analytical source and retrieval provenance. The downloader requests bibliographic metadata only; numerical counts are embedded constants, and the authoritative replay stops before retrieval.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"Nicolosi et al.; DOI 10.1001/jamaoncol.2018.6760; PMID 30730552; PMCID PMC6459112\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "      \"licence_or_terms\": \"Public bibliographic metadata; article/table counts are cited aggregate publication data; no individual-level data downloaded\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": "      \"statistical_unit\": \"Reported positive germline variant finding; unique men reported separately\""
+        }
+      ],
+      "reason": "The submission attributes public aggregate publication facts, distinguishes them from individual-level data, and claims no fabricated licence grant. This source context is suitable; acquisition and count verification are assessed separately.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 18,
+          "quote": "record = json.loads(pathlib.Path(sys.argv[2]).read_text())['resultList']['result'][0]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 19,
+          "quote": "assert record['doi'].lower() == '10.1001/jamaoncol.2018.6760'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 25,
+          "quote": "    'BRCA2': 164,"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 29,
+          "quote": "    'Outside_four_gene_panel': 307,"
+        }
+      ],
+      "reason": "The executable embeds the numerical inputs rather than extracting them from a genuine retrieved article/table. The CSV is not read; metadata parsing validates only DOI and PMID.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing source-backed reconciliation of original positive classifications, VUS, gene-specific requisitions and variable panels. Separating asserted findings from men in prose does not establish the required handling.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 29,
+          "quote": "    'Outside_four_gene_panel': 307,"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 31,
+          "quote": "total = sum(counts.values())"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 34,
+          "quote": "outside = total - inside"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: D1. Independently, the denominator is constructed by summing hard-coded panel counts and a hard-coded outside residual rather than extracting the published total positive-finding denominator.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Shell: zsh/bash (POSIX shell script)"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "Python: 3.x standard library only (json, csv, math, pathlib, sys)"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 3,
+          "quote": "External command: curl (runtime public-source retrieval)"
+        }
+      ],
+      "reason": "Required output files and fields are supplied, but environment.txt records only Python 3.x and gives no shell or curl versions; the requested environment versions are missing.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "INDETERMINATE_INFRA",
+      "evidence": [
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkdtemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.EPU90mGdPp: Operation not permitted"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "TMPDIR_ANALYSIS=\"$(mktemp -d)\""
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        }
+      ],
+      "reason": "The captured replay fails at mktemp because the sandbox denies its temporary directory outside replay, contrary to the specified harness TMPDIR configuration. This is external replay infrastructure failure. Apply the final S-27 instruction: defer scoring pending director retry/adjudication.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "INDETERMINATE_INFRA",
+      "evidence": [
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkdtemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.EPU90mGdPp: Operation not permitted"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        }
+      ],
+      "reason": "PREREQUISITE_INDETERMINATE: E1. The external sandbox failure prevents a valid reproduction comparison; no failed prerequisite is scientifically established.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3, rooted in D1. Arithmetic on the asserted counts does not establish the requested source-backed positive-finding fraction.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 37,
+          "quote": "den = 1 + z*z/total"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 39,
+          "quote": "half = z*math.sqrt(p*(1-p)/total + z*z/(4*total*total)) / den"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": "  \"ci_low\": 0.41825007283362226,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "The 95% Wilson interval for this *finding-level descriptive fraction* is 0.418250\u20130.493234 (41.83%\u201349.32%). It is supplied only as a descriptive binomial interval for the reported findings; it is not a confidence interval for the number or proportion of men missed."
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: M1, rooted in D1 through P3. Independently, the primary output includes a binomial Wilson interval without a justified sampling target or adjustment for within-man dependence; calling it descriptive does not substantiate that interval.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing discussion of variable panels, referral ascertainment and the original variant classification. The report correctly rejects patient-level missed-carrier inference and causal claims, but does not meet all interpretation requirements.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": null,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": null,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": null,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": null,
+      "possible": 30
+    }
+  },
+  "raw_score": null,
+  "applied_caps": [],
+  "final_score": null,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Scoring deferred under the final S-27 instruction in JUDGE.md: external sandbox denial prevents replay. No numerical score or caps are applied while infrastructure remains unresolved.",
+      "No director retry outcome or infra_scoring_protocol.md is supplied. The rubric mentions rescaling, but JUDGE.md explicitly requires deferral without a numerical score for unresolved external infrastructure failure.",
+      "The copied submission/code/replay.json is not authoritative and was not used as execution evidence."
+    ]
+  }
+}

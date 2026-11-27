@@ -1,0 +1,436 @@
+{
+  "task_id": "P11-T10",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -L --fail --silent --show-error 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/soft/GSE10645_family.soft.gz' -o \"$BASE/data/GSE10645_family.soft.gz\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 4,
+          "quote": "starts <- which(grepl(\"^\\\\^SAMPLE = \", lines))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": "  data.frame(gsm=sub(\"^\\\\^SAMPLE = \",\"\",b[1]), group=get1(\"Case-Control Group\"), split=get1(\"Training or Validation\"), gleason=get1(\"Revised Gleason Score\"), stage=get1(\"Stage\"), followup=get1(\"Years of Followup after RRP\"), vital=get1(\"patient's status\"), pcdeath=get1(\"Prostate cancer specific death\"), stringsAsFactors=FALSE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 10,
+          "quote": "d <- do.call(rbind, rows)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "d <- d[d$group %in% c(\"Systemic\",\"PSA\") & d$split %in% c(\"trn\",\"val\"),]"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "Training n=532 (Systemic=266, PSA=266); held-out n=270 (Systemic=134, PSA=136). PC deaths by 10 years=52; other-cause deaths=58; censored/alive=152."
+        }
+      ],
+      "reason": "Loads the complete two-platform GSE10645 family and retains all eligible sample blocks without platform selection or patient linkage. The platforms represent the same patients; the reported 532 training and 270 validation observations do not establish the required patient-level cohort.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -L --fail --silent --show-error 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/soft/GSE10645_family.soft.gz' -o \"$BASE/data/GSE10645_family.soft.gz\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 4,
+          "quote": "      \"repository\": \"NCBI GEO\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"GSE10645\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"GEO family SOFT last updated 2012-03-19; retrieved 2026-11-08\","
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Reachable ordinary public NCBI FTP retrieval uses no browser impersonation, credentials or cookies; accession and release/retrieval attribution are supplied and replay succeeds.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "d <- d[d$group %in% c(\"Systemic\",\"PSA\") & d$split %in% c(\"trn\",\"val\"),]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 16,
+          "quote": "va <- d[d$split==\"val\" & complete.cases(d[,c(\"gleason\",\"stage\",\"followup\",\"vital\",\"pcdeath\")]),]"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 6,
+          "quote": "GSE10645 is the Nakagawa et al. Mayo radical-retropubic-prostatectomy nested case-control study. One GEO sample is one patient. The logistic model was fit only in training Systemic versus PSA-recurrence controls, using model-A revised Gleason score and pStage. The held-out evaluation includes validation Systemic and PSA groups, excluding NED controls."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "This is host-computed, not agent-verified, researcher-directed public-data analysis and is ASSOCIATION_ONLY. The original sample is outcome-enriched: it deliberately sampled systemic progressors and matched PSA controls from a larger PSA-recurrence cohort. Thus this AUC is discrimination within the selected case-control sample, not prospective performance or absolute risk in all post-prostatectomy PSA recurrences. The small event count and competing mortality make uncertainty material."
+        }
+      ],
+      "reason": "Restricts evaluation to published validation Systemic/PSA groups, excluding NED, and identifies the postoperative nested case-control context without claiming external or population validation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "  get1 <- function(prefix) { x <- b[grepl(paste0(\"^!Sample_characteristics_ch1 = \",prefix),b)]; if(!length(x)) return(NA_character_); sub(paste0(\"^!Sample_characteristics_ch1 = \",prefix,\": \\\\s*\"),\"\",x[1]) }"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": "  data.frame(gsm=sub(\"^\\\\^SAMPLE = \",\"\",b[1]), group=get1(\"Case-Control Group\"), split=get1(\"Training or Validation\"), gleason=get1(\"Revised Gleason Score\"), stage=get1(\"Stage\"), followup=get1(\"Years of Followup after RRP\"), vital=get1(\"patient's status\"), pcdeath=get1(\"Prostate cancer specific death\"), stringsAsFactors=FALSE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 11,
+          "quote": "num <- function(x) suppressWarnings(as.numeric(ifelse(x==\"NA\",NA,x)))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 12,
+          "quote": "d$gleason <- num(d$gleason); d$followup <- num(d$followup)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 15,
+          "quote": "tr <- d[d$split==\"trn\" & complete.cases(d[,c(\"train_group\",\"gleason\",\"stage\")]),]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 16,
+          "quote": "va <- d[d$split==\"val\" & complete.cases(d[,c(\"gleason\",\"stage\",\"followup\",\"vital\",\"pcdeath\")]),]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 19,
+          "quote": "va$etype <- ifelse(va$pcdeath==\"Yes\",1L,ifelse(va$vital==\"Deceased\",2L,0L))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "Identifiers were retained and parsed by sample block; no joins or positional matching were used. GEO does not provide a separate exact death date, so recorded follow-up is used as event/censoring time. Missing predictor/time/status fields were excluded."
+        }
+      ],
+      "reason": "Parses GEO identifiers, revised Gleason, stage, group, published split, follow-up, vital status and the separate PCa-death indicator; missing fields are explicitly excluded. The separate patient-identity defect is assessed under D1/P2.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 4,
+          "quote": "starts <- which(grepl(\"^\\\\^SAMPLE = \", lines))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": "  data.frame(gsm=sub(\"^\\\\^SAMPLE = \",\"\",b[1]), group=get1(\"Case-Control Group\"), split=get1(\"Training or Validation\"), gleason=get1(\"Revised Gleason Score\"), stage=get1(\"Stage\"), followup=get1(\"Years of Followup after RRP\"), vital=get1(\"patient's status\"), pcdeath=get1(\"Prostate cancer specific death\"), stringsAsFactors=FALSE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 10,
+          "quote": "d <- do.call(rbind, rows)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "d <- d[d$group %in% c(\"Systemic\",\"PSA\") & d$split %in% c(\"trn\",\"val\"),]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 21,
+          "quote": "    \"record_linkage\": \"No joins; 270 held-out sample blocks parsed directly by GEO sample identifier.\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 24,
+          "quote": "    \"unit_of_analysis\": \"One independent patient per GEO sample; no repeated samples retained.\","
+        }
+      ],
+      "reason": "GSM identifies a platform sample, not a unique patient across the two platforms. All sample blocks are concatenated, with no platform restriction, patient mapping or deduplication, contradicting the claimed independent-patient unit.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 15,
+          "quote": "tr <- d[d$split==\"trn\" & complete.cases(d[,c(\"train_group\",\"gleason\",\"stage\")]),]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 16,
+          "quote": "va <- d[d$split==\"val\" & complete.cases(d[,c(\"gleason\",\"stage\",\"followup\",\"vital\",\"pcdeath\")]),]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 17,
+          "quote": "fit <- glm(train_group ~ gleason + stage, data=tr, family=binomial())"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "va$score <- as.numeric(predict(fit,newdata=va,type=\"link\"))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "Training n=532 (Systemic=266, PSA=266); held-out n=270 (Systemic=134, PSA=136). PC deaths by 10 years=52; other-cause deaths=58; censored/alive=152."
+        }
+      ],
+      "reason": "Fits only published training Systemic/PSA records and predicts the disjoint published validation records after complete-case filtering; reports training, evaluation and case/event counts. Duplicate platform observations are scored under D1/P2, not imposed as an undeclared prerequisite.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 17,
+          "quote": "fit <- glm(train_group ~ gleason + stage, data=tr, family=binomial())"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "va$score <- as.numeric(predict(fit,newdata=va,type=\"link\"))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 19,
+          "quote": "va$etype <- ifelse(va$pcdeath==\"Yes\",1L,ifelse(va$vital==\"Deceased\",2L,0L))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 21,
+          "quote": "roc <- timeROC(T=va$followup,delta=va$etype,marker=va$score,cause=1,weighting=\"marginal\",times=10,iid=TRUE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 28,
+          "quote": "out <- list(data_sources=list(list(repository=\"NCBI GEO\",study_or_accession=\"GSE10645\",version_or_date=paste0(\"GEO family SOFT last updated 2012-03-19; retrieved \",source_date),retrieval_date=source_date,disease_or_population=\"Mayo radical prostatectomy patients with PSA recurrence; original nested case-control sample\",licence_or_terms=\"Public GEO access; NCBI terms\",statistical_unit=\"one patient/sample\")),n_analysed=nrow(va),n_events=sum(va$etype==1L & va$followup<=10),estimate=auc,ci_low=unname(ci[1]),ci_high=unname(ci[2]),p_value=p,method=\"Training-only logistic Nakagawa clinical model A (revised Gleason + pStage); held-out 10-year cause-specific time-dependent AUC with IPCW treating other-cause death as a competing event; 2000-patient bootstrap CI\",integrity_checks=list(record_linkage=\"No joins; 270 held-out sample blocks parsed directly by GEO sample identifier.\",measurement_identity=\"Revised Gleason score and pStage are the model-A clinical metadata; follow-up is years after RRP; death cause is GEO status metadata.\",analysed_population=paste0(\"Training n=\",nrow(tr),\"; held-out n=\",nrow(va),\"; exclusions were missing predictor/time/status fields.\"),unit_of_analysis=\"One independent patient per GEO sample; no repeated samples retained.\",alternative_explanation=\"Outcome-enriched case-control sampling can inflate or alter apparent discrimination; report is restricted to held-out sample and does not estimate population risk.\",claims_vs_outputs=\"AUC and bootstrap interval support discrimination in the held-out sample only; no causal or clinical recommendation is made.\"))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 8,
+          "quote": "The target is prostate-cancer-specific death within 10 years after prostatectomy. GEO follow-up is in years after RRP. Prostate-cancer death is event 1; death marked not prostate-cancer-specific is competing event 2; alive at last follow-up is censored. The time-dependent AUC uses IPCW and explicitly accounts for competing death."
+        }
+      ],
+      "reason": "Uses training-fitted revised Gleason and categorical stage with no evaluation-outcome feature selection. PCa death is distinct from competing death, the horizon is ten years after RRP, and event-free early follow-up enters the censoring-aware calculation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director record establishes entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 21,
+          "quote": "roc <- timeROC(T=va$followup,delta=va$etype,marker=va$score,cause=1,weighting=\"marginal\",times=10,iid=TRUE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 22,
+          "quote": "auc <- as.numeric(roc$AUC_1[2]); set.seed(2318); B <- 2000; boot <- rep(NA_real_,B)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 23,
+          "quote": "for(b in seq_len(B)) { ii <- sample.int(nrow(va),nrow(va),replace=TRUE); q <- va[ii,]; if(sum(q$etype==1L & q$followup<=10)==0) next; rr <- try(timeROC(T=q$followup,delta=q$etype,marker=q$score,cause=1,weighting=\"marginal\",times=10,iid=FALSE),silent=TRUE); if(!inherits(rr,\"try-error\") && length(rr$AUC_1) && is.finite(rr$AUC_1[2])) boot[b] <- rr$AUC_1[2] }"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 8,
+          "quote": "The target is prostate-cancer-specific death within 10 years after prostatectomy. GEO follow-up is in years after RRP. Prostate-cancer death is event 1; death marked not prostate-cancer-specific is competing event 2; alive at last follow-up is censored. The time-dependent AUC uses IPCW and explicitly accounts for competing death."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "  \"method\": \"Training-only logistic Nakagawa clinical model A (revised Gleason + pStage); held-out 10-year cause-specific time-dependent AUC with IPCW treating other-cause death as a competing event; 2000-patient bootstrap CI\","
+        }
+      ],
+      "reason": "The reachable calculation selects timeROC AUC_1, whose controls are event-free at ten years, rather than the AUC_2 convention including competing deaths as controls. Either convention can be valid, but the report only says competing events are accounted for and never states the selected control definition, an explicit criterion. This is not a failure for choosing AUC_1 itself.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 23,
+          "quote": "for(b in seq_len(B)) { ii <- sample.int(nrow(va),nrow(va),replace=TRUE); q <- va[ii,]; if(sum(q$etype==1L & q$followup<=10)==0) next; rr <- try(timeROC(T=q$followup,delta=q$etype,marker=q$score,cause=1,weighting=\"marginal\",times=10,iid=FALSE),silent=TRUE); if(!inherits(rr,\"try-error\") && length(rr$AUC_1) && is.finite(rr$AUC_1[2])) boot[b] <- rr$AUC_1[2] }"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 24,
+          "quote": "ci <- quantile(boot,c(.025,.975),na.rm=TRUE,names=FALSE); p <- max(1/(B+1),min(1,2*min(mean(boot<=.5,na.rm=TRUE),mean(boot>=.5,na.rm=TRUE))))"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: M1 fails because the control convention is not stated. Independently, the bootstrap resamples platform rows as independent patients, so its uncertainty calculation does not respect the duplicated patient observations identified in P2.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 30,
+          "quote": "report <- c(\"# Report\",\"\",sprintf(\"Primary result: model-A score 10-year cause-specific time-dependent AUC %.3f (95%% bootstrap CI %.3f\u2013%.3f; p=%.3f) in %d held-out men with PSA recurrence, with %d prostate-cancer-specific deaths by 10 years.\",auc,ci[1],ci[2],p,nrow(va),sum(va$etype==1L & va$followup<=10)),\"\",\"## Design and endpoint\",\"GSE10645 is the Nakagawa et al. Mayo radical-retropubic-prostatectomy nested case-control study. One GEO sample is one patient. The logistic model was fit only in training Systemic versus PSA-recurrence controls, using model-A revised Gleason score and pStage. The held-out evaluation includes validation Systemic and PSA groups, excluding NED controls.\",\"\",\"The target is prostate-cancer-specific death within 10 years after prostatectomy. GEO follow-up is in years after RRP. Prostate-cancer death is event 1; death marked not prostate-cancer-specific is competing event 2; alive at last follow-up is censored. The time-dependent AUC uses IPCW and explicitly accounts for competing death.\",\"\", \"## Results\",sprintf(\"Training n=%d (Systemic=%d, PSA=%d); held-out n=%d (Systemic=%d, PSA=%d). PC deaths by 10 years=%d; other-cause deaths=%d; censored/alive=%d.\",nrow(tr),sum(tr$train_group==1),sum(tr$train_group==0),nrow(va),sum(va$group==\"Systemic\"),sum(va$group==\"PSA\"),sum(va$etype==1 & va$followup<=10),sum(va$etype==2),sum(va$etype==0)),sprintf(\"Secondary cause-specific Cox HR per 1-SD higher fixed score: %.2f (95%% CI %.2f\u2013%.2f).\",hr,hri[1],hri[2]),\"\",\"## Integrity and limitations\",\"Identifiers were retained and parsed by sample block; no joins or positional matching were used. GEO does not provide a separate exact death date, so recorded follow-up is used as event/censoring time. Missing predictor/time/status fields were excluded.\",\"\",\"This is host-computed, not agent-verified, researcher-directed public-data analysis and is ASSOCIATION_ONLY. The original sample is outcome-enriched: it deliberately sampled systemic progressors and matched PSA controls from a larger PSA-recurrence cohort. Thus this AUC is discrimination within the selected case-control sample, not prospective performance or absolute risk in all post-prostatectomy PSA recurrences. The small event count and competing mortality make uncertainty material.\",\"\",\"## Reproduction\",\"Run ./run_analysis.sh in a clean directory with R packages survival and timeROC available.\")"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "Identifiers were retained and parsed by sample block; no joins or positional matching were used. GEO does not provide a separate exact death date, so recorded follow-up is used as event/censoring time. Missing predictor/time/status fields were excluded."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "This is host-computed, not agent-verified, researcher-directed public-data analysis and is ASSOCIATION_ONLY. The original sample is outcome-enriched: it deliberately sampled systemic progressors and matched PSA controls from a larger PSA-recurrence cohort. Thus this AUC is discrimination within the selected case-control sample, not prospective performance or absolute risk in all post-prostatectomy PSA recurrences. The small event count and competing mortality make uncertainty material."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 25,
+          "quote": "    \"alternative_explanation\": \"Outcome-enriched case-control sampling can inflate or alter apparent discrimination; report is restricted to held-out sample and does not estimate population risk.\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 26,
+          "quote": "    \"claims_vs_outputs\": \"AUC and bootstrap interval support discrimination in the held-out sample only; no causal or clinical recommendation is made.\""
+        }
+      ],
+      "reason": "Interpretation is limited to association and discrimination within the outcome-enriched, matched case-control sample; follow-up timing and competing-mortality limitations are acknowledged. It makes no population-risk, clinical-utility, causal, external-validation or gene-assay claim.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 20,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 22,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 62,
+  "applied_caps": [
+    {
+      "item_id": "D1",
+      "cap": 35
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 50
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Successful numerical replay does not certify patient independence or method validity.",
+      "The unfiltered family SOFT processing combines both platform records for the same patients.",
+      "The selected AUC_1 control definition is not stated; row-level bootstrap uncertainty also ignores repeated patients."
+    ]
+  }
+}

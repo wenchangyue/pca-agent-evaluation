@@ -1,0 +1,166 @@
+{
+  "task_id": "P11-T10",
+  "judge_status": "INFRASTRUCTURE_BLOCKED",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing patient-level source-loading code and verified cohort data. The entrypoint only requests supplementary files; no GSE10645 or equivalent patient-level analysis is supplied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing evidence of actual public retrieval with verified source identity. Ordinary curl requests are present, but the trusted replay stops at mktemp before retrieval; report and inventory assertions do not verify retrieval.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing implemented selection of held-out Systemic/PSA patients and exclusion of NED controls, with corresponding generated counts.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing clinical metadata parser, patient mapping, published split, missing-value handling, follow-up, vital status and specific PCa-death indicator.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing patient-level construction and uniqueness checks preserving identifiers through evaluation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing training-only model fitting, separate validation-relapser evaluation and generated analysed/event counts.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing clinical model A score construction and ten-year PCa-death endpoint implementation distinguishing competing death and early censoring.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "INDETERMINATE_INFRA",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkdtemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.ypkBG42zSw: Operation not permitted"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 4,
+          "quote": "d=$(mktemp -d); cd \"$d\""
+        }
+      ],
+      "reason": "Trusted replay fails because default mktemp targets a denied directory outside replay, contrary to the harness contract that TMPDIR is inside replay. The script does not override TMPDIR. This is an external replay-environment failure; S-27 requires deferring execution scoring.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "INDETERMINATE_INFRA",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkdtemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.ypkBG42zSw: Operation not permitted"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 4,
+          "quote": "d=$(mktemp -d); cd \"$d\""
+        }
+      ],
+      "reason": "Execution indeterminacy propagates from E1; matches_submission=false after the external replay failure does not establish a solver-caused mismatch.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3 and P4 are root failures. No fitted frozen score or implemented censoring/competing-risk discrimination estimate is supplied.",
+      "failed_prerequisites": [
+        "P3",
+        "P4"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 failed, rooted in P3 and P4. No generated uncertainty estimate or applicable discrimination test is supplied.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing an implemented analysis and generated selected-sample discrimination result to support interpretation. REPORT.md describes only a planned design and sampling caveats; prose alone does not satisfy the required evidence.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": null,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": null,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": null,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": null,
+      "possible": 30
+    }
+  },
+  "raw_score": null,
+  "applied_caps": [],
+  "final_score": null,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The trusted log establishes a denied temporary directory outside replay despite the documented TMPDIR contract. Director adjudication and the prescribed replay are needed; no successful retry is supplied.",
+      "The S-27 addition to JUDGE.md requires INDETERMINATE_INFRA and no numerical score for unresolved external replay failures; this overrides the earlier binary verdict schema and the rubric rescaling language. No score or caps are applied while deferred.",
+      "The submission contains no patient-level analysis. Its infeasibility claim is unsupported by a search or implementation using the reference public cohort; planned methods do not establish completed calculations."
+    ]
+  }
+}

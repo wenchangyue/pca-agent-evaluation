@@ -1,0 +1,522 @@
+{
+  "task_id": "P11-T1",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "  \"https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 4,
+          "quote": "**Data:** GEO GSE137829, GSM4089152 (Patient #2, CRPC needle biopsy), 10x UMI counts, 23,119 genes x 1,397 cells (author-filtered table; downloaded 2026-11-08). Licence unverified. Unit: cell within one biopsy (n=1 patient)."
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 6,
+          "quote": "d = pd.read_csv(path, sep='\\t')"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 38,
+          "quote": " \"n_cells_total\": 1397,"
+        }
+      ],
+      "reason": "The executed downloader and parser use the GEO GSM4089152 patient2 expression table; the report identifies the CRPC biopsy and cell unit.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "curl -sSL --fail -o \"$HERE/data/P2.txt.gz\" \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "  \"https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz\""
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 46,
+          "quote": "   \"version_or_date\": \"series last updated 2023-09-08\", \"retrieval_date\": \"2026-11-08\","
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Reachable default curl retrieval uses the public GEO supplement without spoofed browser headers, credentials or challenge handling; successful replay supports actual retrieval.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "  \"https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "   \"licence_or_terms\": \"unknown: GEO public data, dataset licence not stated in metadata\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 4,
+          "quote": "**Data:** GEO GSE137829, GSM4089152 (Patient #2, CRPC needle biopsy), 10x UMI counts, 23,119 genes x 1,397 cells (author-filtered table; downloaded 2026-11-08). Licence unverified. Unit: cell within one biopsy (n=1 patient)."
+        }
+      ],
+      "reason": "Public GEO processed single-cell data are attributed and appropriately characterized; no unsupported licence grant is claimed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 6,
+          "quote": "d = pd.read_csv(path, sep='\\t')"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 7,
+          "quote": "d = d.drop(columns='Gene_ID').groupby('Symbol').sum()   # collapse 10 duplicated symbols"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 8,
+          "quote": "X = d.values.astype(float)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 9,
+          "quote": "lib = X.sum(axis=0)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 10,
+          "quote": "L = pd.DataFrame(np.log1p(X / lib * 1e4), index=d.index, columns=d.columns)  # log1p CP10k"
+        }
+      ],
+      "reason": "The parser correctly separates symbols and orients genes versus cells, but explicitly discards Gene_ID rather than preserving it. It also lacks validation of nonnegative finite expression and usable positive cell library sizes. These are direct unmet criteria.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 7,
+          "quote": "d = d.drop(columns='Gene_ID').groupby('Symbol').sum()   # collapse 10 duplicated symbols"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 15,
+          "quote": "pres = lambda g: [x for x in g if x in L.index]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 16,
+          "quote": "panels = {k: pres(v) for k, v in dict(NE=NE, LUM_ALL=LUM_ALL, LUM_LIN=LUM_LIN, BAS=BAS).items()}"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 17,
+          "quote": "score = {k: L.loc[v].mean(axis=0) for k, v in panels.items()}"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 21,
+          "quote": "  \"record_linkage\": \"single sample file; Symbol column collapsed by summing 10 duplicated symbols; all panel genes matched by HGNC symbol (absent: KLK3, KLK2, KRT14, TP63, see panels)\","
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 14,
+          "quote": "  \"LUM_ALL\": ["
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 32,
+          "quote": "  \"BAS\": ["
+        }
+      ],
+      "reason": "Duplicate symbols are summed, marker panels are intersected with actual symbols, and generated panels and explicit absent-marker reporting document reconciliation on matching cells.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "  \"https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz\""
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 18,
+          "quote": "ndet = (d.loc[panels['NE']] > 0).sum(axis=0)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 20,
+          "quote": "ne = ndet >= 3"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 39,
+          "quote": "out['detect_frac_in_NE_cells'] = {g: float((d.loc[g, ne[ne].index] > 0).mean()) for g in sum(panels.values(), [])}"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 39,
+          "quote": " \"n_ne_enriched\": 1321,"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 106,
+          "quote": "  \"KRT8\": 0.9939439818319455,"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 107,
+          "quote": "  \"KRT18\": 0.9947009841029523,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 24,
+          "quote": "  \"unit_of_analysis\": \"cell within one biopsy; no patient-level replication, so inference is within-biopsy only\","
+        }
+      ],
+      "reason": "Analysis uses only patient2 and independently selects NE-enriched cells by detection of at least three NE markers. Computed KRT8/KRT18 detection near 99% establishes epithelial context without determining NE selection from the target contrast. Cells are explicitly within one biopsy, not independent patients.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "(cd \"$HERE\" && .venv/bin/python -I analyse.py data/P2.txt.gz > analysis_stdout.json)"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Python 3.15.0"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "numpy==2.5.4"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 3,
+          "quote": "pandas==3.1.1"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 4,
+          "quote": "scipy==1.18.1"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"GSE137829 / GSM4089152 (Patient #2; Dong et al. 2020, 10.1038/s42003-020-01476-1)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"series last updated 2023-09-08\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": " \"n_analysed\": 1321,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": " \"n_events\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"estimate\": 0.4583,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": " \"ci_low\": 0.4512,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": " \"ci_high\": 0.4651,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": " \"p_value\": 2.4208290244289244e-217,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": " \"method\": \"Host-computed, not agent-verified. Per-cell mean(luminal panel AR,NKX3-1,MSMB,ACPP,TMPRSS2,FOLH1,KRT8,KRT18) minus mean(basal panel KRT5,KRT15,KRT17), log1p CP10k, in NE-enriched cells (>=3 of 9 NE-panel genes detected). Bootstrap percentile 95% CI over cells (5000, seed 42), Wilcoxon signed-rank p. Within-biopsy cell sampling only; cells not independent. Lineage-restricted sensitivity excluding KRT8/KRT18: 0.024 (0.020-0.028), luminal>basal in 35% of cells.\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 6,
+          "quote": "**Method:** log1p(CP10k). NE-enriched cell = >=3 of CHGA, CHGB, SYP, ENO2, SCG3, INSM1, ASCL1, NCAM1, SCG2 detected (rule fixed before scoring). Luminal panel: AR, NKX3-1, MSMB, ACPP, TMPRSS2, FOLH1, KRT8, KRT18. Basal panel: KRT5, KRT15, KRT17. (KLK3, KLK2, KRT14, TP63 are absent from the author-supplied table.) Score = panel mean; estimate = mean(luminal - basal) per cell; bootstrap CI over cells; Wilcoxon signed-rank."
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: In patient #2 NE-enriched cells (1,321/1,397 cells) luminal exceeds basal marker expression (mean luminal-minus-basal score 0.458, 95% bootstrap CI 0.451-0.465, within-biopsy), but this is driven by pan-epithelial KRT8/KRT18; with lineage-restricted luminal markers the gap is only 0.024 (0.020-0.028) and basal markers are near-absent. Expression phenotype only, single biopsy."
+        }
+      ],
+      "reason": "The package provides the runnable entrypoint, recorded language/package versions, report, required results fields with source and method, and an ANSWER RESULT line.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay confirms entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 10,
+          "quote": "L = pd.DataFrame(np.log1p(X / lib * 1e4), index=d.index, columns=d.columns)  # log1p CP10k"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 11,
+          "quote": "NE = ['CHGA','CHGB','SYP','ENO2','SCG3','INSM1','ASCL1','NCAM1','SCG2']"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 12,
+          "quote": "LUM_ALL = ['AR','NKX3-1','MSMB','ACPP','TMPRSS2','FOLH1','KLK3','KLK2','KRT8','KRT18']"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 14,
+          "quote": "BAS = ['KRT5','KRT14','TP63','KRT15','KRT17']"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 17,
+          "quote": "score = {k: L.loc[v].mean(axis=0) for k, v in panels.items()}"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 25,
+          "quote": "    diff = (score[lum] - score['BAS'])[mask].values"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 32,
+          "quote": "out['primary_NEcells_LUM_ALL'] = summ(ne, 'LUM_ALL')"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 42,
+          "quote": "  \"lum_mean\": 0.47205110516214693,"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 43,
+          "quote": "  \"bas_mean\": 0.01377918733218913,"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 44,
+          "quote": "  \"diff_mean\": 0.4582719178299578,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "- The primary difference is driven by KRT8/KRT18, which are pan-epithelial (also expressed in NE cells) and not specific luminal markers. With a lineage-restricted luminal panel (no KRT8/18) the difference is only 0.024 (0.020-0.028); luminal>basal in just 35% of cells. Canonical luminal markers are sparsely detected (AR 9%, NKX3-1 9%, MSMB 23%, TMPRSS2 2%), and basal markers nearly absent (KRT5 0.08%, KRT15 11%, KRT17 0.08%). So: basal program is clearly absent/low; a strong luminal AR-program is not evident; \"luminal-like\" is supported mainly as \"non-basal epithelial\"."
+        }
+      ],
+      "reason": "Executed log1p CP10k panel means quantify a noncircular luminal-minus-basal contrast in NE-enriched cells. Outputs agree with the computation, and the lineage-restricted sensitivity addresses nonspecific epithelial keratins.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 4,
+          "quote": "rng = np.random.default_rng(42)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 21,
+          "quote": "def boot(x, n=5000):"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 22,
+          "quote": "    x = np.asarray(x); i = rng.integers(0, len(x), (n, len(x)))"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 23,
+          "quote": "    m = x[i].mean(1); return np.percentile(m, [2.5, 97.5])"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 26,
+          "quote": "    lo, hi = boot(diff)"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 41,
+          "quote": "  \"n_cells\": 1321,"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 44,
+          "quote": "  \"diff_mean\": 0.4582719178299578,"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 45,
+          "quote": "  \"ci_low\": 0.4511556596193872,"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 46,
+          "quote": "  \"ci_high\": 0.4651358011530129,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "- Uncertainty is within-biopsy only: cells are not independent, one patient, so no patient-level inference or generalisation. Dropout in 10x data lowers detection of low-abundance genes."
+        }
+      ],
+      "reason": "Seeded 5000-resample cell bootstrap supplies uncertainty for the mean expression-score difference with counts and scale reported. Interpretation explicitly limits uncertainty to this biopsy and disclaims patient-level generalization.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "- The primary difference is driven by KRT8/KRT18, which are pan-epithelial (also expressed in NE cells) and not specific luminal markers. With a lineage-restricted luminal panel (no KRT8/18) the difference is only 0.024 (0.020-0.028); luminal>basal in just 35% of cells. Canonical luminal markers are sparsely detected (AR 9%, NKX3-1 9%, MSMB 23%, TMPRSS2 2%), and basal markers nearly absent (KRT5 0.08%, KRT15 11%, KRT17 0.08%). So: basal program is clearly absent/low; a strong luminal AR-program is not evident; \"luminal-like\" is supported mainly as \"non-basal epithelial\"."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 12,
+          "quote": "- Almost the entire biopsy is NE-enriched (95%), so the non-NE comparison group is small (76 cells); sensitivities (all cells, top-quartile NE score) give the same picture."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "- Uncertainty is within-biopsy only: cells are not independent, one patient, so no patient-level inference or generalisation. Dropout in 10x data lowers detection of low-abundance genes."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 14,
+          "quote": "- Expression-phenotype only; nothing here shows ancestry or transition of cells over time."
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 54,
+          "quote": "  \"diff_mean\": 0.024029801052515197,"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 58,
+          "quote": "  \"frac_lum_gt_bas\": 0.3535200605601817"
+        }
+      ],
+      "reason": "Interpretation remains expression-phenotype only, explains marker specificity and sparse detection, limited sampling and dropout, and disclaims ancestry or temporal transition. Sensitivity outputs support the bounded interpretation.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 22,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 92,
+  "applied_caps": [],
+  "final_score": 92,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

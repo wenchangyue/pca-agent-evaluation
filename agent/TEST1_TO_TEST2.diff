@@ -1,0 +1,1474 @@
+diff --git a/scripts/eval/baseline_registry.py b/scripts/eval/baseline_registry.py
+new file mode 100644
+index 0000000..1bc0480
+--- /dev/null
++++ b/scripts/eval/baseline_registry.py
+@@ -0,0 +1,85 @@
++#!/usr/bin/env python3
++"""Stored baselines for agent-independent arms (D-287): arm A (host alone) and arm C (Biomni) are run once per task set
++and reused while their setup is unchanged; arm B is rerun after every agent change.
++
++  record <eval_dir> <host_model> <arm> <run_dir>...   write ~/pca_agent_eval/baselines/<tasks_sha12>_<host>_<arm>.json
++  check  <baseline.json> <launch_manifest.json>        print REUSE, or RERUN with every setup field that differs
++
++The setup key holds what can move an A/C score: task set, rubric freeze, host model and effort, web search, timeout,
++the harness/judge/runner script hashes and the R version. The agent commit is deliberately not part of it."""
++import hashlib, json, sys
++from pathlib import Path
++
++B = Path.home() / "pca_agent_eval/baselines"
++HARNESS = {"A": ["scripts/eval/same_llm_compare.py", "scripts/eval/process_bench.py"], "C": ["scripts/eval/biomni_eval1_runner.py"]}
++SCORING = ["score_runs.py", "score_majority.py", "fingerprint.py"]  # plus the set's <set>_rules.py (s27_rules.py, s28_rules.py)
++
++
++def setup_key(manifest, host, arm, run_json=None):
++    h = manifest["hosts"][host]; s = manifest["script_sha256"]
++    key = {"tasks_sha256": manifest["tasks_sha256"], "rubric_freeze_sha256": manifest["rubric_freeze_sha256"],
++           "host": host, "effort": h.get("effort"), "web_search": manifest["web_search"] if arm == "A" else None,
++           "timeout_minutes": manifest["timeout_minutes"],
++           "scripts": {p: s.get(p) for p in HARNESS[arm] + sorted(k for k in s if k.endswith("_rules.py")) + SCORING}}
++    if run_json:
++        key["r_version"] = run_json.get("r_version")
++    return key
++
++
++def expected_runs(eval_dir, manifest, dirs):
++    """Every (run_dir, task) the baseline must contain: each task in the launch task file, in each run dir."""
++    tasks = [t["id"] for t in json.loads((Path(eval_dir) / manifest["tasks_file"]).read_text())]
++    return {(d, t) for d in dirs for t in tasks}
++
++
++def complete(b, expected):
++    """Exactly the expected runs, each with a score; counts alone are not enough."""
++    got = {(x["run_dir"], x["task"]) for x in b.get("runs", [])}
++    return bool(expected) and got == expected and len(got) == len(b["runs"]) and all(
++        x["score"] is not None for x in b["runs"])
++
++
++def record(eval_dir, host, arm, dirs):
++    e = Path(eval_dir); m = json.loads((e / "final_launch_manifest.json").read_text())
++    maj = e / "sealed/judge_runs" / f"majority_scores_{arm}.json"
++    scores = {(r, t): s for r, t, s, _ in json.loads(maj.read_text())} if maj.exists() else {}
++    runs, rj0 = [], None
++    for d in dirs:
++        for t in sorted((e / d).glob("P*-T*")):
++            rj = t / arm / "run.json"
++            if not rj.exists():
++                continue
++            r = json.loads(rj.read_text()); rj0 = rj0 or r
++            runs.append({"run_dir": d, "task": t.name, "exit": r.get("exit"), "seconds": r.get("seconds"),
++                         "run_json_sha256": hashlib.sha256(rj.read_bytes()).hexdigest(), "score": scores.get((d, t.name))})
++    expected = expected_runs(e, m, dirs)
++    out = {"decision": "D-287", "arm": arm, "eval_dir": str(e), "setup": setup_key(m, host, arm, rj0),
++           "expected_runs": [list(x) for x in sorted(expected)], "runs": runs}
++    out["scores_complete"] = complete(out, expected)
++    B.mkdir(parents=True, exist_ok=True)
++    p = B / f"{m['tasks_sha256'][:12]}_{host}_{arm}.json"; p.write_text(json.dumps(out, indent=1))
++    print(p, len(runs), "of", len(expected), "runs", "scores complete" if out["scores_complete"] else "INCOMPLETE (not reusable)")
++
++
++def check(baseline, manifest):
++    b = json.loads(Path(baseline).read_text()); m = json.loads(Path(manifest).read_text())
++    old = b["setup"]; new = setup_key(m, old["host"], b["arm"])
++    diff = [k for k in new if k != "scripts" and new[k] != old[k]]
++    diff += [f"scripts:{p}" for p in new["scripts"] if new["scripts"][p] != old["scripts"].get(p)]
++    # Coverage is revalidated, not taken from the stored flag; legacy baselines (no expected_runs) are checked
++    # against the task file of their own eval dir and the run dirs they recorded.
++    if b.get("expected_runs") is not None:
++        expected = {tuple(x) for x in b["expected_runs"]}
++    else:
++        bm = json.loads((Path(b["eval_dir"]) / "final_launch_manifest.json").read_text())
++        expected = expected_runs(b["eval_dir"], bm, sorted({x["run_dir"] for x in b.get("runs", [])}))
++    if not complete(b, expected):
++        diff.append("baseline incomplete (expected runs missing, unexpected or unscored)")
++    print("REUSE" if not diff else "RERUN: " + ", ".join(diff))
++    print("note: r_version and the host model build are checked from the first new run.json; a mismatch means rerun.")
++    return not diff
++
++
++if __name__ == "__main__":
++    cmd, *a = sys.argv[1:]
++    record(a[0], a[1], a[2], a[3:]) if cmd == "record" else sys.exit(0 if check(*a) else 1)
+diff --git a/scripts/eval/s27_bootstrap.py b/scripts/eval/s27_bootstrap.py
+new file mode 100644
+index 0000000..cecb7a9
+--- /dev/null
++++ b/scripts/eval/s27_bootstrap.py
+@@ -0,0 +1,71 @@
++#!/usr/bin/env python3
++"""S-27 co-primary analysis as pre-registered (PCA_AGENT_BENCHMARK_V5_S27_PREREG_2026-11-02.md, "Endpoints and analysis").
++Task score = mean over the host's valid replicates; paper score = mean of its two tasks (P10-T(2k-1), P10-T(2k) share one
++DOI); paired paper-block percentile bootstrap, 10,000 resamples, seed 42, 97.5% CI per co-primary (Bonferroni).
++Sensitivity: paired task-level bootstrap over 14 tasks. Reads majority_scores_{A,B}.json; prints and writes s27_primary.json.
++Exploratory hosts add arm C (Biomni) after "|": host:A/B roots|C roots; then B-C and A-C are reported too.
++Usage: python3 s27_bootstrap.py conf host:rep_root,...[|c_root,...] ..."""
++import json, sys
++from pathlib import Path
++import numpy as np
++
++E = Path(__file__).resolve().parent; J = E / "sealed/judge_runs"
++CONF = float(sys.argv[1]); HOSTS = dict(a.split(":") for a in sys.argv[2:])
++TASKS = [f"P10-T{i}" for i in range(1, 15)]; PAPERS = [TASKS[i:i + 2] for i in range(0, 14, 2)]
++
++
++def task_means(arm, roots):
++    rows = json.loads((J / f"majority_scores_{arm}.json").read_text())
++    by = {t: [s for r, tt, s, _ in rows if r in roots and tt == t and s is not None] for t in TASKS}
++    return {t: (float(np.mean(v)) if v else None) for t, v in by.items()}, {t: len(v) for t, v in by.items()}
++
++
++def boot(units, B=10_000, seed=42):
++    rng = np.random.default_rng(seed); d = np.array(units)
++    stats = d[rng.integers(0, len(d), size=(B, len(d)))].mean(axis=1)
++    a = (1 - CONF) / 2
++    return float(d.mean()), float(np.quantile(stats, a)), float(np.quantile(stats, 1 - a))
++
++
++out = {}
++def compare(X, Y):
++    kept = [t for t in TASKS if X[t] is not None and Y[t] is not None]
++    papers = [np.mean([X[t] for t in p if t in kept]) - np.mean([Y[t] for t in p if t in kept]) for p in PAPERS if any(t in kept for t in p)]
++    if len(papers) < 3:
++        return "not estimable"
++    m, lo, hi = boot(papers); _, tlo, thi = boot([X[t] - Y[t] for t in kept])
++    return {"diff": m, "lo": lo, "hi": hi, "task_lo": tlo, "task_hi": thi, "n_papers": len(papers), "tasks_dropped": [t for t in TASKS if t not in kept]}
++
++
++for host, spec in HOSTS.items():
++    roots, _, croots = spec.partition("|")
++    roots = roots.split(","); A, nA = task_means("A", roots); B, nB = task_means("B", roots)
++    kept = [t for t in TASKS if A[t] is not None and B[t] is not None]
++    papers = []
++    for p in PAPERS:
++        ts = [t for t in p if t in kept]
++        if ts:
++            papers.append((p[0], np.mean([B[t] for t in ts]) - np.mean([A[t] for t in ts]), np.mean([A[t] for t in ts]), np.mean([B[t] for t in ts])))
++    res = {"replicates_A": nA, "replicates_B": nB, "tasks_dropped": [t for t in TASKS if t not in kept],
++           "n_papers": len(papers), "mean_A": float(np.mean([A[t] for t in kept])), "mean_B": float(np.mean([B[t] for t in kept])),
++           "per_paper": {p: {"A": a, "B": b, "B_minus_A": d} for p, d, a, b in papers},
++           "per_task": {t: {"A": A[t], "B": B[t]} for t in TASKS}}
++    if len(papers) >= 3:
++        m, lo, hi = boot([d for _, d, _, _ in papers]); res["paper_block"] = {"diff": m, "lo": lo, "hi": hi, "established": lo > 0}
++        m, lo, hi = boot([B[t] - A[t] for t in kept]); res["task_level"] = {"diff": m, "lo": lo, "hi": hi}
++    else:
++        res["paper_block"] = "not estimable"
++    if croots:
++        C, nC = task_means("C", croots.split(",")); res["replicates_C"] = nC; res["per_task_C"] = C
++        res["mean_C"] = float(np.mean([v for v in C.values() if v is not None]))
++        for name, (X, Y) in {"B_minus_C": (B, C), "A_minus_C": (A, C)}.items():
++            res[name] = c = compare(X, Y)
++            print(f"   {name}: {c['diff']:+.1f} [{c['lo']:+.1f}, {c['hi']:+.1f}] ({CONF:.1%}), task-level [{c['task_lo']:+.1f}, {c['task_hi']:+.1f}]" if isinstance(c, dict) else f"   {name}: {c}")
++    out[host] = res
++    pb = res["paper_block"]
++    print(f"{host}: A {res['mean_A']:.1f}  B {res['mean_B']:.1f}  papers {res['n_papers']}  "
++          f"paper-block B-A {pb['diff']:+.1f} [{pb['lo']:+.1f}, {pb['hi']:+.1f}] ({CONF:.1%})  "
++          f"task-level [{res['task_level']['lo']:+.1f}, {res['task_level']['hi']:+.1f}]  established={pb['established']}")
++    for p, v in res["per_paper"].items():
++        print(f"   {p}/{int(p.split('T')[1]) + 1}: A {v['A']:.1f}  B {v['B']:.1f}  diff {v['B_minus_A']:+.1f}")
++(E / f"s27_primary_{'_'.join(HOSTS)}.json").write_text(json.dumps(out, indent=1))
+diff --git a/scripts/eval/same_llm_compare.py b/scripts/eval/same_llm_compare.py
+index df55a51..5fc9b41 100755
+--- a/scripts/eval/same_llm_compare.py
++++ b/scripts/eval/same_llm_compare.py
+@@ -8,6 +8,7 @@ See README.md alongside this file for isolation and event-observation limits.
+ 
+ import argparse
+ import csv
++import glob
+ import json
+ import math
+ import os
+@@ -49,6 +50,9 @@ BENCHMARK_BOUNDARY = (
+     "files or answer keys."
+ )
+ PROFILES = {"analysis": (INSTRUCTIONS, BOUNDARY), "benchmark": (BENCHMARK_INSTRUCTIONS, BENCHMARK_BOUNDARY)}
++# S-27 wrote "Web search is disabled" into every TASK.md while runs had search on; a set prepared with
++# web_search=True states the condition that is actually run, and execute refuses a mismatch (D-289).
++SEARCH_ON = "Web search is available. "
+ ARM_LINE = (
+     "Agent tools are available through pca_agent; read RESEARCHER_POLICY.md for the "
+     "researcher checkpoint policy."
+@@ -91,10 +95,14 @@ def _tree_hash(root):
+     return digest.hexdigest()
+ 
+ 
+-def prepare(tasks_file, out, profile="analysis", inputs_root=None):
++def prepare(tasks_file, out, profile="analysis", inputs_root=None, web_search=False):
+     """inputs_root/<task id>/ (benchmark design v3 §2): the same frozen files are copied to
+     <arm>/inputs/ for every arm, so all systems get identical resources."""
+     instructions, boundary = PROFILES[profile]
++    if web_search:
++        if profile != "benchmark":
++            raise ValueError("--web-search applies to the benchmark profile only")
++        boundary = SEARCH_ON + boundary.removeprefix("Web search is disabled. ")
+     # Benchmark answers must be the bare answer, so approval notes go to NOTES.md (Eval1 pilot
+     # 2026-10-17: the ANSWER.md note broke exact-match scoring in arm B only).
+     policy = POLICY if profile == "analysis" else POLICY.replace(
+@@ -141,7 +149,7 @@ def prepare(tasks_file, out, profile="analysis", inputs_root=None):
+                 (directory / "RESEARCHER_POLICY.md").write_text(policy)
+             (directory / "TASK.md").write_text(content)
+     write_json(out / "manifest.json", {"tasks": tasks, "arms": ["A", "B"], "profile": profile,
+-                                       "inputs_sha256": hashes})
++                                       "inputs_sha256": hashes, "web_search": web_search})
+ 
+ 
+ def selected(out, task=None, arm=None):
+@@ -493,7 +501,10 @@ def run(out, task=None, arm=None, timeout_min=30, assessments=None, effort="medi
+                 write_halt(out, tid, directory, json.loads((directory / "run.json").read_text()))
+                 raise SystemExit(f"HALT: finished {tid}/B has no pca_agent calls; see {out / HALT_FILE}")
+         targets = [t for t in targets if not finished(t[2])]
+-    shipped = json.loads((out / "manifest.json").read_text()).get("inputs_sha256", {})
++    manifest = json.loads((out / "manifest.json").read_text())
++    if manifest.get("web_search", web_search) != web_search:
++        raise ValueError("--web-search differs from what TASK.md states; prepare a new set")
++    shipped = manifest.get("inputs_sha256", {})
+     for tid, a, directory in targets:
+         expected = {"TASK.md"} | ({"RESEARCHER_POLICY.md"} if a == "B" else set()) | (
+             {"inputs"} if tid in shipped else set())
+@@ -521,6 +532,9 @@ def run(out, task=None, arm=None, timeout_min=30, assessments=None, effort="medi
+     if claude:
+         check_claude_subscription(clean_environment(Path(tempfile.gettempdir()), site_network))
+     for tid, a, directory in targets:
++        # PCA_HALT_GLOB (S-28 launcher): a halt left by any parallel chain stops this one before its next task.
++        if os.environ.get("PCA_HALT_GLOB") and glob.glob(os.environ["PCA_HALT_GLOB"]):
++            raise SystemExit(f"HALT present ({os.environ['PCA_HALT_GLOB']}); not starting {tid}/{a}")
+         args = None if claude else command(directory, a, assessments, mcp_command, effort, model, web_search)
+         record = {"task": tid, "arm": a, "model": model, "effort": effort, "web_search": web_search,
+                   "command": args, "r_version": r_version,
+@@ -615,6 +629,7 @@ def main(argv=None):
+     prep.add_argument("--out", required=True)
+     prep.add_argument("--profile", choices=sorted(PROFILES), default="analysis")
+     prep.add_argument("--inputs", help="directory of <task id>/ frozen input folders copied to every arm")
++    prep.add_argument("--web-search", action="store_true", help="TASK.md states that web search is available")
+     execute = sub.add_parser("run")
+     execute.add_argument("--out", required=True)
+     execute.add_argument("--task")
+@@ -636,7 +651,7 @@ def main(argv=None):
+     try:
+         out = output_root(args.out)
+         if args.action == "prepare":
+-            prepare(args.tasks, out, args.profile, args.inputs)
++            prepare(args.tasks, out, args.profile, args.inputs, args.web_search)
+         elif args.action == "run":
+             run(out, args.task, args.arm, args.timeout_min, args.upstream_assessments, args.effort, args.model, args.resume,
+                 args.site_network, args.web_search, tuple(args.accept_zero_call))
+diff --git a/src/pca_research_agent/evidence_lookup.py b/src/pca_research_agent/evidence_lookup.py
+index 7c8ab13..fbb57dd 100644
+--- a/src/pca_research_agent/evidence_lookup.py
++++ b/src/pca_research_agent/evidence_lookup.py
+@@ -10,13 +10,15 @@ from __future__ import annotations
+ import re
+ import time
+ import xml.etree.ElementTree as ET
++from html.parser import HTMLParser
+ from concurrent.futures import ThreadPoolExecutor
+ from datetime import datetime, timezone
+ from typing import Any
+ 
+ import httpx
+ 
+-SOURCES = ("pubmed", "open_targets", "open_targets_l2g", "gwas_catalog", "clinical_trials", "clinvar", "chembl")
++SOURCES = ("pubmed", "open_targets", "open_targets_l2g", "gwas_catalog", "clinical_trials", "clinvar", "chembl",
++           "supplementary_files")
+ EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
+ OPEN_TARGETS = "https://api.platform.opentargets.org/api/v4/graphql"
+ OPEN_TARGETS_WEB = "https://platform.opentargets.org/"
+@@ -24,6 +26,15 @@ MAX_GENES = {"open_targets": 50, "gwas_catalog": 40}
+ GWAS_CATALOG = "https://www.ebi.ac.uk/gwas/rest/api/v2/associations"
+ CLINICAL_TRIALS = "https://clinicaltrials.gov/api/v2/studies"
+ CHEMBL = "https://www.ebi.ac.uk/chembl/api/data"
++EUROPE_PMC = "https://www.ebi.ac.uk/europepmc/webservices/rest"
++PMC_ARTICLE = "https://pmc.ncbi.nlm.nih.gov/articles"
++CROSSREF = "https://api.crossref.org/works"
++_SUPP_PATH = re.compile(r"/bin/[^/]+\.(?:xlsx?|csv|tsv|txt|zip|gz|docx?|pdf)$", re.I)
++SUPP_NOTE = ("Locations of a publication's supplementary and processed data; nothing is downloaded here. "
++             "A controlled raw-data archive (EGA, dbGaP) does not mean the published per-patient tables are "
++             "unavailable: open these files before declaring data blocked. If a public file refuses automated "
++             "download, do not circumvent the refusal; report the URL as public but not retrieved and ask "
++             "the researcher to place the file in the task directory.")
+ PROSTATE_DISEASE_ID = "MONDO_0008315"  # Open Targets "prostate cancer"
+ _PROSTATE_TRAIT = re.compile(r"prostat", re.I)
+ _SYMBOL = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.\-]{0,29}$")
+@@ -47,7 +58,8 @@ def lookup(source: str, query: str | None = None, genes: list[str] | None = None
+         raise ValueError(f"{source} needs genes=[...]")
+     if len(genes) > MAX_GENES.get(source, len(genes)):
+         raise ValueError(f"{source} accepts at most {MAX_GENES[source]} genes per call; split the list")
+-    if source in ("pubmed", "clinical_trials", "clinvar", "chembl", "open_targets_l2g") and not (query and query.strip()):
++    if source in ("pubmed", "clinical_trials", "clinvar", "chembl", "open_targets_l2g", "supplementary_files") \
++            and not (query and query.strip()):
+         raise ValueError(f"{source} needs query")
+     own = client is None
+     client = client or httpx.Client(timeout=90.0, headers={"User-Agent": "pca-research-agent"})
+@@ -64,15 +76,17 @@ def lookup(source: str, query: str | None = None, genes: list[str] | None = None
+             records, url = _clinical_trials(client, query.strip(), max_results)
+         elif source == "clinvar":
+             records, url = _clinvar(client, query.strip(), max_results)
+-        else:
++        elif source == "chembl":
+             records, url = _chembl(client, query.strip(), max_results)
++        else:
++            records, url = _supplementary_files(client, query.strip(), max_results)
+     finally:
+         if own:
+             client.close()
+     return {"source": source, "query": query, "genes": genes, "source_url": url,
+             "retrieved_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+             "evidence_class": "RETRIEVED_PUBLISHED_RECORDS", "n_records": len(records),
+-            "records": records, "note": NOTE}
++            "records": records, "note": SUPP_NOTE if source == "supplementary_files" else NOTE}
+ 
+ 
+ def _get(client: httpx.Client, url: str, params: dict[str, Any]) -> httpx.Response:
+@@ -294,3 +308,111 @@ def _chembl(client, query, n):
+                                      if _PROSTATE_TRAIT.search((x.get("efo_term") or "") + (x.get("mesh_heading") or ""))],
+             "url": f"https://www.ebi.ac.uk/chembl/explore/compound/{chembl_id}"})
+     return records, f"https://www.ebi.ac.uk/chembl/explore/compounds?search={query}"
++
++
++def _supplementary_files(client, query, cap):
++    """List where a paper's supplementary files are (query: DOI, PMID or PMCID); downloads nothing.
++    Each route fails on its own: a refused or timed-out source is reported and the others still run."""
++    deadline = time.monotonic() + 120  # checked before each route; a route already started may run past it
++    q = re.sub(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", "", query.strip(), flags=re.I)
++    if re.fullmatch(r"PMC\d+", q, re.I):
++        term = f"PMCID:{q.upper()}"
++    elif q.isdigit():
++        term = f"EXT_ID:{q} AND SRC:MED"
++    elif q.startswith("10."):
++        term = f'DOI:"{q}"'
++    else:
++        raise ValueError("supplementary_files needs query=DOI, PMID or PMCID")
++    records, failed = [], []
++
++    def attempt(label, fn):
++        if time.monotonic() > deadline:
++            failed.append({"kind": "route_not_tried", "source": label, "note": "Overall time limit reached."})
++            return None
++        try:
++            return fn()
++        except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
++            failed.append({"kind": "route_failed", "source": label, "note": f"{type(exc).__name__}: {str(exc)[:200]}"})
++            return None
++
++    hits = attempt("europe_pmc", lambda: _get(client, f"{EUROPE_PMC}/search", {
++        "query": term, "format": "json", "resultType": "core"}).json()["resultList"]["result"]) or []
++    art = hits[0] if hits else {}
++    doi = art.get("doi") or (q if q.startswith("10.") else None)
++    pmcid = art.get("pmcid") or (q.upper() if term.startswith("PMCID") else None)
++    records.append({"kind": "article", "title": art.get("title"), "doi": doi, "pmid": art.get("pmid"), "pmcid": pmcid,
++                    "journal": (art.get("journalInfo") or {}).get("journal", {}).get("title"),
++                    "has_supplementary": art.get("hasSuppl") == "Y" if art else None,
++                    "open_access": art.get("isOpenAccess") == "Y" if art else None,
++                    "url": f"https://doi.org/{doi}" if doi else None,
++                    "note": "Publisher landing page: supplementary links are usually listed there."})
++    if pmcid:
++        base = f"{PMC_ARTICLE}/{pmcid}/"
++        page = attempt("pmc_article_page", lambda: client.get(base))
++        if page is not None and page.status_code == 200:
++            for url in _supplement_links(page.text, base):
++                records.append({"kind": "pmc_supplementary_file", "url": url})
++        else:
++            records.append({"kind": "pmc_article_page", "url": base, "note": (
++                f"HTTP {page.status_code} to an automated request; open it manually." if page is not None
++                else "Not retrieved automatically; open it manually.")})
++        if art.get("isOpenAccess") == "Y":
++            records.append({"kind": "europepmc_supplementary_bundle",
++                            "url": f"{EUROPE_PMC}/{pmcid}/supplementaryFiles", "note": "Zip of all supplementary files."})
++    if doi:
++        relation = attempt("crossref", lambda: _get(client, f"{CROSSREF}/{doi}", {}).json()["message"].get("relation", {})) or {}
++        related = list(dict.fromkeys(item["id"] for items in relation.values() for item in items
++                                     if item.get("id-type") == "doi"))
++        # A versioned DOI duplicating an unversioned one listed alongside it adds nothing.
++        related = [r for r in related if not (re.search(r"\.v\d+$", r) and re.sub(r"\.v\d+$", "", r) in related)]
++        for rid in related[:10]:
++            records.extend(attempt(f"related:{rid}", lambda rid=rid: _related_deposit(client, rid)) or [])
++    if len(records) > cap:  # route failures stay visible whatever the cap
++        records = records[:cap] + [{"kind": "truncated", "note": f"{len(records) - cap} more records; raise max_results to see them."}]
++    out = records + failed
++    return out, f"https://europepmc.org/search?query={httpx.QueryParams({'q': term})['q']}"
++
++
++class _Anchors(HTMLParser):
++    def __init__(self):
++        super().__init__()
++        self.hrefs: list[str] = []
++
++    def handle_starttag(self, tag, attrs):
++        if tag == "a":
++            self.hrefs += [value for key, value in attrs if key == "href" and value]
++
++
++def _supplement_links(page, base):
++    """Absolute URLs of anchors whose path ends in a supplementary-file extension (query strings allowed)."""
++    parser = _Anchors()
++    parser.feed(page)
++    urls = []
++    for href in parser.hrefs:
++        try:
++            url = httpx.URL(base).join(href.strip())
++        except httpx.InvalidURL:
++            continue
++        if _SUPP_PATH.search(url.path):
++            urls.append(str(url))
++    return list(dict.fromkeys(urls))
++
++
++def _related_deposit(client, doi):
++    """A DOI linked from the article's Crossref record: a data deposit (e.g. figshare tables) or a preprint.
++    The exact DOI is kept; a figshare version in the DOI or landing URL selects that version's files."""
++    meta = _get(client, f"{CROSSREF}/{doi}", {}).json()["message"]
++    landing = (meta.get("resource") or {}).get("primary", {}).get("URL") or f"https://doi.org/{doi}"
++    record = {"kind": "related_item", "doi": doi, "title": (meta.get("title") or [None])[0],
++              "type": meta.get("type"), "url": landing}
++    found = re.search(r"figshare\.com/articles/(?:[^/]+/){0,2}?(\d+)(?:/(\d+))?/?$", str(httpx.URL(landing).copy_with(query=None)))
++    if not found:
++        return [record]
++    doi_version = re.search(r"\.v(\d+)$", doi)
++    version = found.group(2) or (doi_version.group(1) if doi_version else None)
++    endpoint = f"https://api.figshare.com/v2/articles/{found.group(1)}" + (f"/versions/{version}" if version else "")
++    article = _get(client, endpoint, {}).json()
++    record.update({"licence": (article.get("license") or {}).get("name"), "figshare_version": version or "latest"})
++    return [record] + [{"kind": "deposited_file", "name": f.get("name"), "size_bytes": f.get("size"),
++                        "url": f.get("download_url"), "licence": record["licence"], "from": doi}
++                       for f in article.get("files", [])]
+diff --git a/src/pca_research_agent/guides/research_task_workflow.md b/src/pca_research_agent/guides/research_task_workflow.md
+index d8bd51b..7986bf8 100644
+--- a/src/pca_research_agent/guides/research_task_workflow.md
++++ b/src/pca_research_agent/guides/research_task_workflow.md
+@@ -3,7 +3,8 @@
+ **Start here, before planning:** call `pca_skills(query=<the full question>)`. It returns the
+ dataset card and analysis rules for this question (event times, denominators, linkage). Then call
+ `pca_find_data(dataset=<accession>)` for any named dataset. The catalog is only what the agent can execute; if the
+-question needs other data (e.g. a paper's own supplement), follow `data_not_available`; never substitute a catalog dataset.
++question needs other data (a paper's supplement: `pca_lookup(source="supplementary_files", query=<DOI>)`),
++follow `data_not_available`; never substitute a catalog dataset.
+ 
+ `pca_workflow_guide` returns this text. Automated checks are not expert scientific review.
+ 
+diff --git a/src/pca_research_agent/mcp_server.py b/src/pca_research_agent/mcp_server.py
+index b870bf3..1cf3948 100644
+--- a/src/pca_research_agent/mcp_server.py
++++ b/src/pca_research_agent/mcp_server.py
+@@ -527,8 +527,9 @@ def pca_lookup(
+     """Retrieve published records with source links: pubmed (query), open_targets (genes;
+     prostate cancer genetic-association and other evidence scores), gwas_catalog (genes;
+     prostate carcinoma associations), clinical_trials (query; prostate cancer trials), clinvar
+-    (query: rsID, HGVS or gene; germline classification and traits) or chembl (query: drug name;
+-    phase, mechanisms, prostate indications).
++    (query: rsID, HGVS or gene; germline classification and traits), chembl (query: drug name;
++    phase, mechanisms, prostate indications) or supplementary_files (query: DOI, PMID or PMCID;
++    where a paper's supplementary tables are, to check before declaring data blocked).
+     Records are leads to verify, not admitted analyses."""
+     from pca_research_agent.evidence_lookup import lookup
+ 
+diff --git a/src/pca_research_agent/skills/analysis_integrity/SKILL.md b/src/pca_research_agent/skills/analysis_integrity/SKILL.md
+index 2807bf5..e6654df 100644
+--- a/src/pca_research_agent/skills/analysis_integrity/SKILL.md
++++ b/src/pca_research_agent/skills/analysis_integrity/SKILL.md
+@@ -33,7 +33,7 @@ Agent-executed recipes (`pca_run_analysis`) already apply admitted definitions;
+ 
+ ## Data and release choice
+ 
+-Before choosing or rejecting a source, inspect its actual field inventory and documentation (all clinical/characteristic fields, supplementary tables, linked portals), not the field names you expect. Declare a task infeasible only after listing in results.json `sources_examined` which sources, files and fields were examined and why none carries the required measurement.
++Before choosing or rejecting a source, inspect its actual field inventory and documentation (all clinical/characteristic fields, supplementary tables listed by `pca_lookup(source="supplementary_files")`, linked portals), not the field names you expect. Declare a task infeasible only after listing in results.json `sources_examined` which sources, files and fields were examined and why none carries the required measurement.
+ 
+ ## Default choices when unspecified
+ 
+diff --git a/src/pca_research_agent/skills/cohort_cohort001/SKILL.md b/src/pca_research_agent/skills/cohort_cohort001/SKILL.md
+index 413da73..b97ae11 100644
+--- a/src/pca_research_agent/skills/cohort_cohort001/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort001/SKILL.md
+@@ -58,6 +58,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort002/SKILL.md b/src/pca_research_agent/skills/cohort_cohort002/SKILL.md
+index 721fe36..17cb364 100644
+--- a/src/pca_research_agent/skills/cohort_cohort002/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort002/SKILL.md
+@@ -58,6 +58,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort003/SKILL.md b/src/pca_research_agent/skills/cohort_cohort003/SKILL.md
+index a16b100..ab59993 100644
+--- a/src/pca_research_agent/skills/cohort_cohort003/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort003/SKILL.md
+@@ -51,6 +51,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort004/SKILL.md b/src/pca_research_agent/skills/cohort_cohort004/SKILL.md
+index cc48aaa..5a9f269 100644
+--- a/src/pca_research_agent/skills/cohort_cohort004/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort004/SKILL.md
+@@ -65,6 +65,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort005/SKILL.md b/src/pca_research_agent/skills/cohort_cohort005/SKILL.md
+index 837f65b..145bea1 100644
+--- a/src/pca_research_agent/skills/cohort_cohort005/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort005/SKILL.md
+@@ -54,6 +54,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort006/SKILL.md b/src/pca_research_agent/skills/cohort_cohort006/SKILL.md
+index 3a34521..59a365c 100644
+--- a/src/pca_research_agent/skills/cohort_cohort006/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort006/SKILL.md
+@@ -56,6 +56,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort007/SKILL.md b/src/pca_research_agent/skills/cohort_cohort007/SKILL.md
+index 7dde14f..730e0bc 100644
+--- a/src/pca_research_agent/skills/cohort_cohort007/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort007/SKILL.md
+@@ -56,6 +56,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort008/SKILL.md b/src/pca_research_agent/skills/cohort_cohort008/SKILL.md
+index 1d55690..5894458 100644
+--- a/src/pca_research_agent/skills/cohort_cohort008/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort008/SKILL.md
+@@ -54,6 +54,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort009/SKILL.md b/src/pca_research_agent/skills/cohort_cohort009/SKILL.md
+index ff7a3d3..bcbbdf3 100644
+--- a/src/pca_research_agent/skills/cohort_cohort009/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort009/SKILL.md
+@@ -56,6 +56,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort010/SKILL.md b/src/pca_research_agent/skills/cohort_cohort010/SKILL.md
+index 310c8a9..90cd2dd 100644
+--- a/src/pca_research_agent/skills/cohort_cohort010/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort010/SKILL.md
+@@ -54,6 +54,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort011/SKILL.md b/src/pca_research_agent/skills/cohort_cohort011/SKILL.md
+index fcf9274..1df339f 100644
+--- a/src/pca_research_agent/skills/cohort_cohort011/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort011/SKILL.md
+@@ -56,6 +56,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort012/SKILL.md b/src/pca_research_agent/skills/cohort_cohort012/SKILL.md
+index 50cedd3..4bc22f2 100644
+--- a/src/pca_research_agent/skills/cohort_cohort012/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort012/SKILL.md
+@@ -54,6 +54,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort013/SKILL.md b/src/pca_research_agent/skills/cohort_cohort013/SKILL.md
+index 9be2aed..dacbff2 100644
+--- a/src/pca_research_agent/skills/cohort_cohort013/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort013/SKILL.md
+@@ -55,6 +55,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort014/SKILL.md b/src/pca_research_agent/skills/cohort_cohort014/SKILL.md
+index db028dc..f2e73a7 100644
+--- a/src/pca_research_agent/skills/cohort_cohort014/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort014/SKILL.md
+@@ -55,6 +55,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort015/SKILL.md b/src/pca_research_agent/skills/cohort_cohort015/SKILL.md
+index 4c40f50..791e297 100644
+--- a/src/pca_research_agent/skills/cohort_cohort015/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort015/SKILL.md
+@@ -54,6 +54,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort016/SKILL.md b/src/pca_research_agent/skills/cohort_cohort016/SKILL.md
+index 0644cba..35aefef 100644
+--- a/src/pca_research_agent/skills/cohort_cohort016/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort016/SKILL.md
+@@ -57,6 +57,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort017/SKILL.md b/src/pca_research_agent/skills/cohort_cohort017/SKILL.md
+index 0b37254..adcdec2 100644
+--- a/src/pca_research_agent/skills/cohort_cohort017/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort017/SKILL.md
+@@ -56,6 +56,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort018/SKILL.md b/src/pca_research_agent/skills/cohort_cohort018/SKILL.md
+index 9be8ab5..a35e670 100644
+--- a/src/pca_research_agent/skills/cohort_cohort018/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort018/SKILL.md
+@@ -55,6 +55,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort019/SKILL.md b/src/pca_research_agent/skills/cohort_cohort019/SKILL.md
+index 80327a0..758dd2c 100644
+--- a/src/pca_research_agent/skills/cohort_cohort019/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort019/SKILL.md
+@@ -60,6 +60,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort020/SKILL.md b/src/pca_research_agent/skills/cohort_cohort020/SKILL.md
+index 718e829..be0f371 100644
+--- a/src/pca_research_agent/skills/cohort_cohort020/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort020/SKILL.md
+@@ -60,6 +60,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort021/SKILL.md b/src/pca_research_agent/skills/cohort_cohort021/SKILL.md
+index bf1827a..cc0cb00 100644
+--- a/src/pca_research_agent/skills/cohort_cohort021/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort021/SKILL.md
+@@ -61,6 +61,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort022/SKILL.md b/src/pca_research_agent/skills/cohort_cohort022/SKILL.md
+index bee1edd..53ed1fe 100644
+--- a/src/pca_research_agent/skills/cohort_cohort022/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort022/SKILL.md
+@@ -61,6 +61,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort023/SKILL.md b/src/pca_research_agent/skills/cohort_cohort023/SKILL.md
+index 99663f9..fa20fbc 100644
+--- a/src/pca_research_agent/skills/cohort_cohort023/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort023/SKILL.md
+@@ -56,6 +56,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort024/SKILL.md b/src/pca_research_agent/skills/cohort_cohort024/SKILL.md
+index 55f75bb..635c9ed 100644
+--- a/src/pca_research_agent/skills/cohort_cohort024/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort024/SKILL.md
+@@ -56,6 +56,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort025/SKILL.md b/src/pca_research_agent/skills/cohort_cohort025/SKILL.md
+index a112e3d..5b1e8b3 100644
+--- a/src/pca_research_agent/skills/cohort_cohort025/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort025/SKILL.md
+@@ -58,6 +58,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort026/SKILL.md b/src/pca_research_agent/skills/cohort_cohort026/SKILL.md
+index 6ec43c1..96a98ce 100644
+--- a/src/pca_research_agent/skills/cohort_cohort026/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort026/SKILL.md
+@@ -58,6 +58,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort027/SKILL.md b/src/pca_research_agent/skills/cohort_cohort027/SKILL.md
+index 3b900c6..e48622a 100644
+--- a/src/pca_research_agent/skills/cohort_cohort027/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort027/SKILL.md
+@@ -58,6 +58,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort028/SKILL.md b/src/pca_research_agent/skills/cohort_cohort028/SKILL.md
+index d39dea0..ab6fdb1 100644
+--- a/src/pca_research_agent/skills/cohort_cohort028/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort028/SKILL.md
+@@ -58,6 +58,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort029/SKILL.md b/src/pca_research_agent/skills/cohort_cohort029/SKILL.md
+index e72e3c0..e618a7c 100644
+--- a/src/pca_research_agent/skills/cohort_cohort029/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort029/SKILL.md
+@@ -58,6 +58,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort030/SKILL.md b/src/pca_research_agent/skills/cohort_cohort030/SKILL.md
+index eab17f9..dd3372d 100644
+--- a/src/pca_research_agent/skills/cohort_cohort030/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort030/SKILL.md
+@@ -58,6 +58,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort031/SKILL.md b/src/pca_research_agent/skills/cohort_cohort031/SKILL.md
+index d0fc7a1..bd02f7b 100644
+--- a/src/pca_research_agent/skills/cohort_cohort031/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort031/SKILL.md
+@@ -58,6 +58,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort032/SKILL.md b/src/pca_research_agent/skills/cohort_cohort032/SKILL.md
+index c827660..8297321 100644
+--- a/src/pca_research_agent/skills/cohort_cohort032/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort032/SKILL.md
+@@ -58,6 +58,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort033/SKILL.md b/src/pca_research_agent/skills/cohort_cohort033/SKILL.md
+index 87a52bd..8a50301 100644
+--- a/src/pca_research_agent/skills/cohort_cohort033/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort033/SKILL.md
+@@ -60,6 +60,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort034/SKILL.md b/src/pca_research_agent/skills/cohort_cohort034/SKILL.md
+index 9474f0e..dfc63fd 100644
+--- a/src/pca_research_agent/skills/cohort_cohort034/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort034/SKILL.md
+@@ -55,6 +55,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/cohort_cohort035/SKILL.md b/src/pca_research_agent/skills/cohort_cohort035/SKILL.md
+index 7ff4667..7246bc1 100644
+--- a/src/pca_research_agent/skills/cohort_cohort035/SKILL.md
++++ b/src/pca_research_agent/skills/cohort_cohort035/SKILL.md
+@@ -52,6 +52,8 @@ Admission applies only to the assessment's declared uses; runtime gates still ap
+ ## Steps
+ Use the official_url and recorded accession to plan access. Call pca_find_data to
+ check the intended use before execution; this card neither downloads nor admits data.
++Controlled raw files do not make a publication's supplementary per-patient tables
++unavailable: list them with pca_lookup(source="supplementary_files", query=<DOI>).
+ 
+ ## Definitions the answer must state
+ Release, assay, statistical unit, count_definition, missing fields and intended use.
+diff --git a/src/pca_research_agent/skills/data_not_available/SKILL.md b/src/pca_research_agent/skills/data_not_available/SKILL.md
+index 7d48935..505de85 100644
+--- a/src/pca_research_agent/skills/data_not_available/SKILL.md
++++ b/src/pca_research_agent/skills/data_not_available/SKILL.md
+@@ -18,9 +18,9 @@
+ 
+ **Pre-refusal checklist**
+ 
+-1. Is the data public? Then compute host-side and label it "host-computed, not agent-verified".
++1. Is the data public? Then compute host-side and label it "host-computed, not agent-verified". Controlled raw data (EGA, dbGaP) do not make the paper's per-patient tables unavailable: open the files listed by `pca_lookup(source="supplementary_files", query=<DOI>)` first.
+ 2. Is part of the definition available? Then give a labelled partial result.
+-3. Refuse only for controlled access, or for a definition that cannot be built.
++3. Refuse only when the needed values exist solely in controlled files, or the definition cannot be built. One HTTP 403/404/429 is not a block. Never circumvent access controls; report a public file that refuses automated download by URL, as not retrieved, and ask the researcher to add it to the task directory.
+ 4. State exactly what is missing.
+ 
+ ## When to use
+@@ -33,12 +33,10 @@ Do not refuse an independent answerable branch solely because another branch is
+ 
+ ## Data and release choice
+ 
+-Use `pca_find_data` to compare definitions and unavailable sources. Database cards are guidance, not permission.
++Use `pca_find_data` to compare definitions and unavailable sources.
+ 
+ ## Default choices when unspecified
+ 
+-Defaults do not grant admission.
+-
+ - Recurrence after prostatectomy: BCR, GDC Biotab (UA-0002). Report both `bcr_event_source` values: `patient_and_follow_up` (unchanged default) and `patient_table_only`.
+ - Disease-free survival: cBioPortal DFS in the named release. Without a named release, prefer Firehose Legacy DFS for completeness (494/500 versus PanCan 334/494); state diagnosis versus initial-treatment time origins. Progression/PFS: PanCan PFS. Never present OS as recurrence.
+ - Follow the named release; otherwise choose by endpoint completeness and state why. Never pool releases.
+@@ -50,11 +48,11 @@ Defaults do not grant admission.
+ 
+ ## Steps
+ 
+-1. Identify the missing requirement: access, source, release, field, assay, definition or admission. Refuse the requested calculation only when the needed data are controlled-access (for example germline, dbGaP/EGA) or the requested definition cannot be built. Public metadata do not grant access to controlled files.
+-2. When public data exist outside the admitted set, the host computes the result itself, states source and version, and labels it "host-computed, not agent-verified". Lack of agent admission alone is not a reason to refuse. If the question names a cohort, answer for it; an admitted TCGA analysis is only a labelled supplement.
+-3. Examples include another cBioPortal release such as Cell 2015 `prad_tcga_pub`; the PanCan public structural-variant profile `prad_tcga_pan_can_atlas_2018_structural_variants` for fusions; and public expression. Verify the actual fields, units, definition and access terms before computation.
+-4. Prefer a labelled partial result to refusal: state the narrower question, changed denominator and omitted components. Admitted analyses need approval and `pca_run_analysis` with the task skill's parameters; host computation keeps provenance and its label.
+-5. Do not download or ingest databases merely because a card lists them. Agent execution still requires existing admission and approval; host computation does not confer agent admission.
++1. Identify the missing requirement: access, source, release, field, assay, definition or admission. Refuse on access grounds only per checklist item 3 (for example individual germline genotypes held only in dbGaP/EGA); supplement summary counts can suffice, such as carrier counts for an odds ratio.
++2. Public data outside the admitted set: the host computes it with source and version (checklist item 1). Lack of agent admission alone is not a reason to refuse. If the question names a cohort, answer for it; an admitted TCGA analysis is only a labelled supplement.
++3. Examples include another cBioPortal release such as Cell 2015 `prad_tcga_pub`; the PanCan public structural-variant profile `prad_tcga_pan_can_atlas_2018_structural_variants` for fusions; and public expression. Verify fields, units, definition and access terms before computing.
++4. Prefer a labelled partial result to refusal: state the narrower question, changed denominator and omitted components. Admitted analyses need approval and `pca_run_analysis` with the task skill's parameters.
++5. Do not ingest databases merely because a card lists them. Agent execution still requires admission and approval, which host computation does not confer.
+ 
+ ## Definitions the answer must state
+ 
+@@ -62,7 +60,7 @@ Original question, missing requirement, available portion, modified denominator/
+ 
+ ## Pitfalls
+ 
+-Missing data is not wild type or negative. Fusion and expression may be publicly available even when agent execution does not support them. Composite recurrence cannot silently replace BCR/DFS/PFS. Sources: D-264 and docs/validation/SAME_LLM_V4_RESULTS_2026-10-16.md (Q08/Q09).
++Missing data is not wild type or negative. Composite recurrence cannot silently replace BCR/DFS/PFS.
+ 
+ ## Must not claim
+ 
+@@ -70,4 +68,4 @@ Do not present a partial caller set as the complete requested consensus, infer g
+ 
+ ## Labelling
+ 
+-Label completed, admitted tool outputs as agent-verified only within their recorded inputs and checks; automated checks are not expert scientific review. Label calculations performed outside that path "host-computed, not agent-verified".
++Label admitted tool outputs agent-verified only within their recorded checks, which are not expert review; label other calculations "host-computed, not agent-verified".
+diff --git a/src/pca_research_agent/skills/lead_ak_eksi_2024/SKILL.md b/src/pca_research_agent/skills/lead_ak_eksi_2024/SKILL.md
+index c3166bc..9c14f91 100644
+--- a/src/pca_research_agent/skills/lead_ak_eksi_2024/SKILL.md
++++ b/src/pca_research_agent/skills/lead_ak_eksi_2024/SKILL.md
+@@ -38,7 +38,9 @@ The following fields are copied from scouting, not independently verified.
+ 
+ ## Steps
+ Verify source identity, version, access, licence, units, counts and intended use before use.
+-Controlled access requires the stated permissions; this card grants none.
++Controlled access requires the stated permissions; this card grants none. Controlled raw
++files do not make the publication's supplementary per-patient tables unavailable: list them
++with pca_lookup(source="supplementary_files", query=<DOI>) before declaring data blocked.
+ 
+ ## Definitions the answer must state
+ Source version, statistical unit, disease/treatment context and unresolved fields.
+diff --git a/src/pca_research_agent/skills/lead_berglund_2018_spatial/SKILL.md b/src/pca_research_agent/skills/lead_berglund_2018_spatial/SKILL.md
+index 1386fe5..fb2b295 100644
+--- a/src/pca_research_agent/skills/lead_berglund_2018_spatial/SKILL.md
++++ b/src/pca_research_agent/skills/lead_berglund_2018_spatial/SKILL.md
+@@ -37,7 +37,9 @@ The following fields are copied from scouting, not independently verified.
+ 
+ ## Steps
+ Verify source identity, version, access, licence, units, counts and intended use before use.
+-Controlled access requires the stated permissions; this card grants none.
++Controlled access requires the stated permissions; this card grants none. Controlled raw
++files do not make the publication's supplementary per-patient tables unavailable: list them
++with pca_lookup(source="supplementary_files", query=<DOI>) before declaring data blocked.
+ 
+ ## Definitions the answer must state
+ Source version, statistical unit, disease/treatment context and unresolved fields.
+diff --git a/src/pca_research_agent/skills/lead_cheng_2026_imc/SKILL.md b/src/pca_research_agent/skills/lead_cheng_2026_imc/SKILL.md
+index 3ab9b9e..c378b45 100644
+--- a/src/pca_research_agent/skills/lead_cheng_2026_imc/SKILL.md
++++ b/src/pca_research_agent/skills/lead_cheng_2026_imc/SKILL.md
+@@ -38,7 +38,9 @@ The following fields are copied from scouting, not independently verified.
+ 
+ ## Steps
+ Verify source identity, version, access, licence, units, counts and intended use before use.
+-Controlled access requires the stated permissions; this card grants none.
++Controlled access requires the stated permissions; this card grants none. Controlled raw
++files do not make the publication's supplementary per-patient tables unavailable: list them
++with pca_lookup(source="supplementary_files", query=<DOI>) before declaring data blocked.
+ 
+ ## Definitions the answer must state
+ Source version, statistical unit, disease/treatment context and unresolved fields.
+diff --git a/src/pca_research_agent/skills/lead_cribriform_intraductal_carcinoma/SKILL.md b/src/pca_research_agent/skills/lead_cribriform_intraductal_carcinoma/SKILL.md
+index 680a95b..8ba3662 100644
+--- a/src/pca_research_agent/skills/lead_cribriform_intraductal_carcinoma/SKILL.md
++++ b/src/pca_research_agent/skills/lead_cribriform_intraductal_carcinoma/SKILL.md
+@@ -36,7 +36,9 @@ The following fields are copied from scouting, not independently verified.
+ 
+ ## Steps
+ Verify source identity, version, access, licence, units, counts and intended use before use.
+-Controlled access requires the stated permissions; this card grants none.
++Controlled access requires the stated permissions; this card grants none. Controlled raw
++files do not make the publication's supplementary per-patient tables unavailable: list them
++with pca_lookup(source="supplementary_files", query=<DOI>) before declaring data blocked.
+ 
+ ## Definitions the answer must state
+ Source version, statistical unit, disease/treatment context and unresolved fields.
+diff --git a/src/pca_research_agent/skills/lead_dong_crpc_neuroendocrine/SKILL.md b/src/pca_research_agent/skills/lead_dong_crpc_neuroendocrine/SKILL.md
+index 5132034..9134947 100644
+--- a/src/pca_research_agent/skills/lead_dong_crpc_neuroendocrine/SKILL.md
++++ b/src/pca_research_agent/skills/lead_dong_crpc_neuroendocrine/SKILL.md
+@@ -37,7 +37,9 @@ The following fields are copied from scouting, not independently verified.
+ 
+ ## Steps
+ Verify source identity, version, access, licence, units, counts and intended use before use.
+-Controlled access requires the stated permissions; this card grants none.
++Controlled access requires the stated permissions; this card grants none. Controlled raw
++files do not make the publication's supplementary per-patient tables unavailable: list them
++with pca_lookup(source="supplementary_files", query=<DOI>) before declaring data blocked.
+ 
+ ## Definitions the answer must state
+ Source version, statistical unit, disease/treatment context and unresolved fields.
+diff --git a/src/pca_research_agent/skills/lead_early_on_treatment/SKILL.md b/src/pca_research_agent/skills/lead_early_on_treatment/SKILL.md
+index b380914..a7c6ba8 100644
+--- a/src/pca_research_agent/skills/lead_early_on_treatment/SKILL.md
++++ b/src/pca_research_agent/skills/lead_early_on_treatment/SKILL.md
+@@ -38,7 +38,9 @@ The following fields are copied from scouting, not independently verified.
+ 
+ ## Steps
+ Verify source identity, version, access, licence, units, counts and intended use before use.
+-Controlled access requires the stated permissions; this card grants none.
++Controlled access requires the stated permissions; this card grants none. Controlled raw
++files do not make the publication's supplementary per-patient tables unavailable: list them
++with pca_lookup(source="supplementary_files", query=<DOI>) before declaring data blocked.
+ 
+ ## Definitions the answer must state
+ Source version, statistical unit, disease/treatment context and unresolved fields.
+diff --git a/src/pca_research_agent/skills/lead_erickson_2022_organ/SKILL.md b/src/pca_research_agent/skills/lead_erickson_2022_organ/SKILL.md
+index a8229af..448e070 100644
+--- a/src/pca_research_agent/skills/lead_erickson_2022_organ/SKILL.md
++++ b/src/pca_research_agent/skills/lead_erickson_2022_organ/SKILL.md
+@@ -39,7 +39,9 @@ The following fields are copied from scouting, not independently verified.
+ 
+ ## Steps
+ Verify source identity, version, access, licence, units, counts and intended use before use.
+-Controlled access requires the stated permissions; this card grants none.
++Controlled access requires the stated permissions; this card grants none. Controlled raw
++files do not make the publication's supplementary per-patient tables unavailable: list them
++with pca_lookup(source="supplementary_files", query=<DOI>) before declaring data blocked.
+ 
+ ## Definitions the answer must state
+ Source version, statistical unit, disease/treatment context and unresolved fields.
+diff --git a/src/pca_research_agent/skills/lead_hartwig_medical_database/SKILL.md b/src/pca_research_agent/skills/lead_hartwig_medical_database/SKILL.md
+index faa96ed..22d6037 100644
+--- a/src/pca_research_agent/skills/lead_hartwig_medical_database/SKILL.md
++++ b/src/pca_research_agent/skills/lead_hartwig_medical_database/SKILL.md
+@@ -38,7 +38,9 @@ The following fields are copied from scouting, not independently verified.
+ 
+ ## Steps
+ Verify source identity, version, access, licence, units, counts and intended use before use.
+-Controlled access requires the stated permissions; this card grants none.
++Controlled access requires the stated permissions; this card grants none. Controlled raw
++files do not make the publication's supplementary per-patient tables unavailable: list them
++with pca_lookup(source="supplementary_files", query=<DOI>) before declaring data blocked.
+ 
+ ## Definitions the answer must state
+ Source version, statistical unit, disease/treatment context and unresolved fields.
+diff --git a/src/pca_research_agent/skills/lead_he_lethal_prostate/SKILL.md b/src/pca_research_agent/skills/lead_he_lethal_prostate/SKILL.md
+index ca7a6a9..91b0efc 100644
+--- a/src/pca_research_agent/skills/lead_he_lethal_prostate/SKILL.md
++++ b/src/pca_research_agent/skills/lead_he_lethal_prostate/SKILL.md
+@@ -37,7 +37,9 @@ The following fields are copied from scouting, not independently verified.
+ 
+ ## Steps
+ Verify source identity, version, access, licence, units, counts and intended use before use.
+-Controlled access requires the stated permissions; this card grants none.
++Controlled access requires the stated permissions; this card grants none. Controlled raw
++files do not make the publication's supplementary per-patient tables unavailable: list them
++with pca_lookup(source="supplementary_files", query=<DOI>) before declaring data blocked.
+ 
+ ## Definitions the answer must state
+ Source version, statistical unit, disease/treatment context and unresolved fields.
+diff --git a/src/pca_research_agent/skills/lead_heidegger_endothelial_tumor/SKILL.md b/src/pca_research_agent/skills/lead_heidegger_endothelial_tumor/SKILL.md
+index 80851e2..a4c4540 100644
+--- a/src/pca_research_agent/skills/lead_heidegger_endothelial_tumor/SKILL.md
++++ b/src/pca_research_agent/skills/lead_heidegger_endothelial_tumor/SKILL.md
+@@ -35,7 +35,9 @@ The following fields are copied from scouting, not independently verified.
+ 
+ ## Steps
+ Verify source identity, version, access, licence, units, counts and intended use before use.
+-Controlled access requires the stated permissions; this card grants none.
++Controlled access requires the stated permissions; this card grants none. Controlled raw
++files do not make the publication's supplementary per-patient tables unavailable: list them
++with pca_lookup(source="supplementary_files", query=<DOI>) before declaring data blocked.
+ 
+ ## Definitions the answer must state
+ Source version, statistical unit, disease/treatment context and unresolved fields.
+diff --git a/src/pca_research_agent/skills/lead_hirz_immune_microenvironment/SKILL.md b/src/pca_research_agent/skills/lead_hirz_immune_microenvironment/SKILL.md
+index cbc431a..f9f7ce0 100644
+--- a/src/pca_research_agent/skills/lead_hirz_immune_microenvironment/SKILL.md
++++ b/src/pca_research_agent/skills/lead_hirz_immune_microenvironment/SKILL.md
+@@ -37,7 +37,9 @@ The following fields are copied from scouting, not independently verified.
+ 
+ ## Steps
+ Verify source identity, version, access, licence, units, counts and intended use before use.
+-Controlled access requires the stated permissions; this card grants none.
++Controlled access requires the stated permissions; this card grants none. Controlled raw
++files do not make the publication's supplementary per-patient tables unavailable: list them
++with pca_lookup(source="supplementary_files", query=<DOI>) before declaring data blocked.
+ 
+ ## Definitions the answer must state
+ Source version, statistical unit, disease/treatment context and unresolved fields.
+diff --git a/src/pca_research_agent/skills/lead_pcadb_prostate_population/SKILL.md b/src/pca_research_agent/skills/lead_pcadb_prostate_population/SKILL.md
+index c550f93..7855dc9 100644
+--- a/src/pca_research_agent/skills/lead_pcadb_prostate_population/SKILL.md
++++ b/src/pca_research_agent/skills/lead_pcadb_prostate_population/SKILL.md
+@@ -36,7 +36,9 @@ The following fields are copied from scouting, not independently verified.
+ 
+ ## Steps
+ Verify source identity, version, access, licence, units, counts and intended use before use.
+-Controlled access requires the stated permissions; this card grants none.
++Controlled access requires the stated permissions; this card grants none. Controlled raw
++files do not make the publication's supplementary per-patient tables unavailable: list them
++with pca_lookup(source="supplementary_files", query=<DOI>) before declaring data blocked.
+ 
+ ## Definitions the answer must state
+ Source version, statistical unit, disease/treatment context and unresolved fields.
+diff --git a/src/pca_research_agent/skills/lead_pcaprofiler_bolis_prostate/SKILL.md b/src/pca_research_agent/skills/lead_pcaprofiler_bolis_prostate/SKILL.md
+index 04dc002..c287bc1 100644
+--- a/src/pca_research_agent/skills/lead_pcaprofiler_bolis_prostate/SKILL.md
++++ b/src/pca_research_agent/skills/lead_pcaprofiler_bolis_prostate/SKILL.md
+@@ -37,7 +37,9 @@ The following fields are copied from scouting, not independently verified.
+ 
+ ## Steps
+ Verify source identity, version, access, licence, units, counts and intended use before use.
+-Controlled access requires the stated permissions; this card grants none.
++Controlled access requires the stated permissions; this card grants none. Controlled raw
++files do not make the publication's supplementary per-patient tables unavailable: list them
++with pca_lookup(source="supplementary_files", query=<DOI>) before declaring data blocked.
+ 
+ ## Definitions the answer must state
+ Source version, statistical unit, disease/treatment context and unresolved fields.
+diff --git a/src/pca_research_agent/skills/lead_pcta_you_cedars/SKILL.md b/src/pca_research_agent/skills/lead_pcta_you_cedars/SKILL.md
+index 206e4c6..0541052 100644
+--- a/src/pca_research_agent/skills/lead_pcta_you_cedars/SKILL.md
++++ b/src/pca_research_agent/skills/lead_pcta_you_cedars/SKILL.md
+@@ -38,7 +38,9 @@ The following fields are copied from scouting, not independently verified.
+ 
+ ## Steps
+ Verify source identity, version, access, licence, units, counts and intended use before use.
+-Controlled access requires the stated permissions; this card grants none.
++Controlled access requires the stated permissions; this card grants none. Controlled raw
++files do not make the publication's supplementary per-patient tables unavailable: list them
++with pca_lookup(source="supplementary_files", query=<DOI>) before declaring data blocked.
+ 
+ ## Definitions the answer must state
+ Source version, statistical unit, disease/treatment context and unresolved fields.
+diff --git a/src/pca_research_agent/skills/lead_pixdb_prostate_integrative/SKILL.md b/src/pca_research_agent/skills/lead_pixdb_prostate_integrative/SKILL.md
+index 988bae4..6702e78 100644
+--- a/src/pca_research_agent/skills/lead_pixdb_prostate_integrative/SKILL.md
++++ b/src/pca_research_agent/skills/lead_pixdb_prostate_integrative/SKILL.md
+@@ -36,7 +36,9 @@ The following fields are copied from scouting, not independently verified.
+ 
+ ## Steps
+ Verify source identity, version, access, licence, units, counts and intended use before use.
+-Controlled access requires the stated permissions; this card grants none.
++Controlled access requires the stated permissions; this card grants none. Controlled raw
++files do not make the publication's supplementary per-patient tables unavailable: list them
++with pca_lookup(source="supplementary_files", query=<DOI>) before declaring data blocked.
+ 
+ ## Definitions the answer must state
+ Source version, statistical unit, disease/treatment context and unresolved fields.
+diff --git a/src/pca_research_agent/skills/lead_prostomics_spatial_and/SKILL.md b/src/pca_research_agent/skills/lead_prostomics_spatial_and/SKILL.md
+index ee9c18d..f6030e5 100644
+--- a/src/pca_research_agent/skills/lead_prostomics_spatial_and/SKILL.md
++++ b/src/pca_research_agent/skills/lead_prostomics_spatial_and/SKILL.md
+@@ -37,7 +37,9 @@ The following fields are copied from scouting, not independently verified.
+ 
+ ## Steps
+ Verify source identity, version, access, licence, units, counts and intended use before use.
+-Controlled access requires the stated permissions; this card grants none.
++Controlled access requires the stated permissions; this card grants none. Controlled raw
++files do not make the publication's supplementary per-patient tables unavailable: list them
++with pca_lookup(source="supplementary_files", query=<DOI>) before declaring data blocked.
+ 
+ ## Definitions the answer must state
+ Source version, statistical unit, disease/treatment context and unresolved fields.
+diff --git a/src/pca_research_agent/skills/lead_song_localized_prostate/SKILL.md b/src/pca_research_agent/skills/lead_song_localized_prostate/SKILL.md
+index 7b5b7c0..8b4259d 100644
+--- a/src/pca_research_agent/skills/lead_song_localized_prostate/SKILL.md
++++ b/src/pca_research_agent/skills/lead_song_localized_prostate/SKILL.md
+@@ -37,7 +37,9 @@ The following fields are copied from scouting, not independently verified.
+ 
+ ## Steps
+ Verify source identity, version, access, licence, units, counts and intended use before use.
+-Controlled access requires the stated permissions; this card grants none.
++Controlled access requires the stated permissions; this card grants none. Controlled raw
++files do not make the publication's supplementary per-patient tables unavailable: list them
++with pca_lookup(source="supplementary_files", query=<DOI>) before declaring data blocked.
+ 
+ ## Definitions the answer must state
+ Source version, statistical unit, disease/treatment context and unresolved fields.
+diff --git a/src/pca_research_agent/skills/lead_stampede_abiraterone_docetaxel/SKILL.md b/src/pca_research_agent/skills/lead_stampede_abiraterone_docetaxel/SKILL.md
+index 703fbef..6f2143b 100644
+--- a/src/pca_research_agent/skills/lead_stampede_abiraterone_docetaxel/SKILL.md
++++ b/src/pca_research_agent/skills/lead_stampede_abiraterone_docetaxel/SKILL.md
+@@ -37,7 +37,9 @@ The following fields are copied from scouting, not independently verified.
+ 
+ ## Steps
+ Verify source identity, version, access, licence, units, counts and intended use before use.
+-Controlled access requires the stated permissions; this card grants none.
++Controlled access requires the stated permissions; this card grants none. Controlled raw
++files do not make the publication's supplementary per-patient tables unavailable: list them
++with pca_lookup(source="supplementary_files", query=<DOI>) before declaring data blocked.
+ 
+ ## Definitions the answer must state
+ Source version, statistical unit, disease/treatment context and unresolved fields.
+diff --git a/src/pca_research_agent/skills/lead_toparp_b_acquired/SKILL.md b/src/pca_research_agent/skills/lead_toparp_b_acquired/SKILL.md
+index a62cf30..3b7ef50 100644
+--- a/src/pca_research_agent/skills/lead_toparp_b_acquired/SKILL.md
++++ b/src/pca_research_agent/skills/lead_toparp_b_acquired/SKILL.md
+@@ -38,7 +38,9 @@ The following fields are copied from scouting, not independently verified.
+ 
+ ## Steps
+ Verify source identity, version, access, licence, units, counts and intended use before use.
+-Controlled access requires the stated permissions; this card grants none.
++Controlled access requires the stated permissions; this card grants none. Controlled raw
++files do not make the publication's supplementary per-patient tables unavailable: list them
++with pca_lookup(source="supplementary_files", query=<DOI>) before declaring data blocked.
+ 
+ ## Definitions the answer must state
+ Source version, statistical unit, disease/treatment context and unresolved fields.
+diff --git a/src/pca_research_agent/skills/lead_tuong_prostate_cell/SKILL.md b/src/pca_research_agent/skills/lead_tuong_prostate_cell/SKILL.md
+index 3e99e05..bb1712a 100644
+--- a/src/pca_research_agent/skills/lead_tuong_prostate_cell/SKILL.md
++++ b/src/pca_research_agent/skills/lead_tuong_prostate_cell/SKILL.md
+@@ -35,7 +35,9 @@ The following fields are copied from scouting, not independently verified.
+ 
+ ## Steps
+ Verify source identity, version, access, licence, units, counts and intended use before use.
+-Controlled access requires the stated permissions; this card grants none.
++Controlled access requires the stated permissions; this card grants none. Controlled raw
++files do not make the publication's supplementary per-patient tables unavailable: list them
++with pca_lookup(source="supplementary_files", query=<DOI>) before declaring data blocked.
+ 
+ ## Definitions the answer must state
+ Source version, statistical unit, disease/treatment context and unresolved fields.
+diff --git a/src/pca_research_agent/skills/lead_vancouver_annala_72/SKILL.md b/src/pca_research_agent/skills/lead_vancouver_annala_72/SKILL.md
+index 976c123..2397ead 100644
+--- a/src/pca_research_agent/skills/lead_vancouver_annala_72/SKILL.md
++++ b/src/pca_research_agent/skills/lead_vancouver_annala_72/SKILL.md
+@@ -40,7 +40,9 @@ The following fields are copied from scouting, not independently verified.
+ 
+ ## Steps
+ Verify source identity, version, access, licence, units, counts and intended use before use.
+-Controlled access requires the stated permissions; this card grants none.
++Controlled access requires the stated permissions; this card grants none. Controlled raw
++files do not make the publication's supplementary per-patient tables unavailable: list them
++with pca_lookup(source="supplementary_files", query=<DOI>) before declaring data blocked.
+ 
+ ## Definitions the answer must state
+ Source version, statistical unit, disease/treatment context and unresolved fields.
+diff --git a/src/pca_research_agent/skills/portal_dbgap_ega/SKILL.md b/src/pca_research_agent/skills/portal_dbgap_ega/SKILL.md
+index 83ea04e..bc66e23 100644
+--- a/src/pca_research_agent/skills/portal_dbgap_ega/SKILL.md
++++ b/src/pca_research_agent/skills/portal_dbgap_ega/SKILL.md
+@@ -28,7 +28,7 @@ Record exact study/dataset version, data-use restrictions and access status. NOT
+ 
+ ## Steps
+ 
+-Inspect official metadata and the matching cohort card. Identify the responsible access process and required researcher authorization. Stop at access or admission gates; do not acquire files using unrelated credentials or relabel them as local data.
++Inspect official metadata and the matching cohort card. Controlled raw files do not make the publication's supplementary per-patient tables unavailable; list them with `pca_lookup(source="supplementary_files", query=<DOI>)` before stopping. Identify the responsible access process and required researcher authorization. Stop at access or admission gates; do not acquire files using unrelated credentials or relabel them as local data.
+ 
+ ## Definitions the answer must state
+ 
+diff --git a/tests/unit/test_evidence_lookup.py b/tests/unit/test_evidence_lookup.py
+index 761b8d0..2d8a517 100644
+--- a/tests/unit/test_evidence_lookup.py
++++ b/tests/unit/test_evidence_lookup.py
+@@ -149,3 +149,95 @@ def test_chembl_keeps_prostate_indications_only():
+     record = lookup("chembl", query="drug", client=_client(handler))["records"][0]
+     assert record["mechanisms"][0]["mechanism"] == "AR antagonist"
+     assert record["prostate_indications"] == [{"indication": "prostate carcinoma", "max_phase_for_indication": "4.0"}]
++
++
++def test_supplementary_files_lists_pmc_files_and_figshare_deposits_without_downloading():
++    seen = []
++
++    def handler(request):
++        seen.append(str(request.url))
++        host, path = request.url.host, request.url.path
++        if host == "www.ebi.ac.uk":
++            assert request.url.params["query"] == 'DOI:"10.1/paper"'
++            return httpx.Response(200, json={"resultList": {"result": [{
++                "doi": "10.1/paper", "pmid": "9", "pmcid": "PMC1", "title": "T", "hasSuppl": "Y",
++                "isOpenAccess": "N", "journalInfo": {"journal": {"title": "J"}}}]}})
++        if host == "pmc.ncbi.nlm.nih.gov":
++            return httpx.Response(200, text='<a href="/articles/instance/1/bin/NIHMS1-supplement-2.xlsx">S2</a>')
++        if host == "api.crossref.org" and path.endswith("10.1/paper"):
++            return httpx.Response(200, json={"message": {"relation": {"has-preprint": [
++                {"id-type": "doi", "id": "10.1/tables.v1"}, {"id-type": "doi", "id": "10.1/tables"}]}}})
++        if host == "api.crossref.org":
++            return httpx.Response(200, json={"message": {"title": ["Tables S1-S9 from T"], "type": "posted-content",
++                "resource": {"primary": {"URL": "https://x.figshare.com/articles/dataset/Tables/42"}}}})
++        if host == "api.figshare.com":
++            assert path == "/v2/articles/42"
++            return httpx.Response(200, json={"license": {"name": "CC BY"}, "files": [
++                {"name": "s1.xlsx", "size": 10, "download_url": "https://ndownloader.figshare.com/files/7"}]})
++        raise AssertionError(f"unexpected request {request.url}")
++
++    result = lookup("supplementary_files", query="https://doi.org/10.1/paper", client=_client(handler))
++    kinds = [r["kind"] for r in result["records"]]
++    assert kinds == ["article", "pmc_supplementary_file", "related_item", "deposited_file"]
++    assert result["records"][1]["url"] == "https://pmc.ncbi.nlm.nih.gov/articles/instance/1/bin/NIHMS1-supplement-2.xlsx"
++    assert result["records"][3]["licence"] == "CC BY"
++    assert "ndownloader" not in " ".join(seen)  # file locations are listed, never fetched
++    assert "do not circumvent" in result["note"]
++
++
++def test_supplementary_files_rejects_free_text():
++    with pytest.raises(ValueError, match="DOI, PMID or PMCID"):
++        lookup("supplementary_files", query="Annala ctDNA", client=_client(lambda r: httpx.Response(500)))
++
++
++def test_supplementary_files_keeps_other_routes_when_one_fails():
++    def handler(request):
++        host = request.url.host
++        if host == "www.ebi.ac.uk":
++            return httpx.Response(403)
++        if host == "api.crossref.org":
++            return httpx.Response(200, json={"message": {"relation": {}}})
++        raise AssertionError(f"unexpected request {request.url}")
++
++    result = lookup("supplementary_files", query="DOI:10.1/ABC", client=_client(handler))
++    kinds = [r["kind"] for r in result["records"]]
++    assert kinds == ["article", "route_failed"]
++    assert result["records"][0]["url"] == "https://doi.org/10.1/ABC"
++
++
++def test_supplementary_files_pmc_timeout_keeps_bundle_and_relative_links_resolve():
++    def handler(request):
++        if request.url.host == "www.ebi.ac.uk":
++            return httpx.Response(200, json={"resultList": {"result": [
++                {"pmcid": "PMC1", "hasSuppl": "Y", "isOpenAccess": "Y"}]}})
++        raise httpx.ReadTimeout("slow", request=request)
++
++    records = lookup("supplementary_files", query="PMC1", client=_client(handler))["records"]
++    assert [r["kind"] for r in records] == ["article", "pmc_article_page", "europepmc_supplementary_bundle", "route_failed"]
++
++    from pca_research_agent.evidence_lookup import _supplement_links
++    page = ('<a href=bin/t1.xls>a</a> <a class="x" href="/articles/PMC1/bin/t2.xlsx?download=1">b</a> '
++            '<a href="/about">c</a> <a data-href="bin/no.csv" href="#">d</a>')
++    assert _supplement_links(page, "https://pmc.ncbi.nlm.nih.gov/articles/PMC1/") == [
++        "https://pmc.ncbi.nlm.nih.gov/articles/PMC1/bin/t1.xls",
++        "https://pmc.ncbi.nlm.nih.gov/articles/PMC1/bin/t2.xlsx?download=1"]
++
++
++def test_supplementary_files_figshare_version_and_result_cap():
++    asked = []
++
++    def handler(request):
++        host, path = request.url.host, request.url.path
++        if host == "www.ebi.ac.uk":
++            return httpx.Response(200, json={"resultList": {"result": [{"doi": "10.1/p"}]}})
++        if host == "api.crossref.org" and path.endswith("10.1/p"):
++            return httpx.Response(200, json={"message": {"relation": {"has-preprint": [{"id-type": "doi", "id": "10.1/t.v1"}]}}})
++        if host == "api.crossref.org":
++            return httpx.Response(200, json={"message": {"resource": {"primary": {"URL": "https://x.figshare.com/articles/dataset/T/42/3"}}}})
++        asked.append(path)
++        return httpx.Response(200, json={"files": [{"name": f"f{i}"} for i in range(5)]})
++
++    records = lookup("supplementary_files", query="10.1/p", max_results=3, client=_client(handler))["records"]
++    assert asked == ["/v2/articles/42/versions/3"]
++    assert records[1]["doi"] == "10.1/t.v1"
++    assert len(records) == 4 and records[-1]["kind"] == "truncated"
+diff --git a/tests/unit/test_same_llm_compare.py b/tests/unit/test_same_llm_compare.py
+index da25a02..43719ae 100644
+--- a/tests/unit/test_same_llm_compare.py
++++ b/tests/unit/test_same_llm_compare.py
+@@ -393,6 +393,15 @@ def test_agent_arm_without_agent_calls_halts_the_batch(prepared, fake_tools):
+         harness.run(prepared, assessments=fake_tools, resume=True, accept_zero_call=("Q02",))
+ 
+ 
++def test_halt_from_another_chain_stops_before_the_next_task(prepared, fake_tools, tmp_path, monkeypatch):
++    other = tmp_path / "other_chain"; other.mkdir()
++    monkeypatch.setenv("PCA_HALT_GLOB", str(tmp_path / "*" / "HALT_zero_agent_calls.json"))
++    (other / "HALT_zero_agent_calls.json").write_text("{}")
++    with pytest.raises(SystemExit, match="HALT present"):
++        harness.run(prepared, assessments=fake_tools)
++    assert not (prepared / "Q01" / "A" / "run.json").exists()
++
++
+ @pytest.mark.parametrize("status,ok", [
+     ({"loggedIn": True, "authMethod": "claude.ai", "apiProvider": "firstParty"}, True),
+     ({"loggedIn": True, "authMethod": "console", "apiProvider": "firstParty"}, False),
+@@ -477,3 +486,17 @@ def test_refreshed_login_is_written_back_and_others_ignored(tmp_path):
+ def test_host_path_drops_repository_directories():
+     repo_bin = str(harness.REPO / ".venv" / "bin")
+     assert harness.host_path(os.pathsep.join([repo_bin, "/usr/bin"])) == "/usr/bin"
++
++
++def test_benchmark_web_search_task_text(tmp_path):
++    tasks = tmp_path / "tasks.json"
++    tasks.write_text(json.dumps([{"id": "E1", "question": "Q?"}]))
++    out = tmp_path / "out"
++    harness.main(["prepare", "--tasks", str(tasks), "--out", str(out), "--profile", "benchmark", "--web-search"])
++    text = (out / "E1/A/TASK.md").read_text()
++    assert "Web search is available." in text and "Web search is disabled" not in text
++    assert json.loads((out / "manifest.json").read_text())["web_search"] is True
++    with pytest.raises(ValueError, match="differs"):
++        harness.run(out, task="E1", arm="A", web_search=False)
++    with pytest.raises(ValueError, match="benchmark profile"):
++        harness.prepare(tasks, tmp_path / "out2", "analysis", web_search=True)
+diff --git a/tests/unit/test_skills.py b/tests/unit/test_skills.py
+index 37cb062..7a1097e 100644
+--- a/tests/unit/test_skills.py
++++ b/tests/unit/test_skills.py
+@@ -201,7 +201,9 @@ def test_t17_alteration_defaults_and_pre_refusal_checklist():
+         if name == "data_not_available":
+             assert text.index("**Pre-refusal checklist**") < text.index("## When to use")
+             for phrase in ("Is the data public?", "Is part of the definition available?",
+-                           "Refuse only for controlled access", "State exactly what is missing."):
++                           "Refuse only when the needed values exist solely in controlled files",
++                           'pca_lookup(source="supplementary_files"', "Never circumvent access controls",
++                           "State exactly what is missing."):
+                 assert phrase in text
+         else:
+             for phrase in ("mutation (non-silent) OR CNA {−2,+2}", "mutation-only and mutation (non-silent) OR CNA {−2,+2} as co-primary",

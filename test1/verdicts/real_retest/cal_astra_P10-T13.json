@@ -1,0 +1,507 @@
+{
+  "task_id": "P10-T13",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "    url = f'https://api.figshare.com/v2/articles/{article}/versions/1'"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 24,
+          "quote": "    meta = json.loads(fetch(url, DATA / f'figshare_{article}.json'))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 26,
+          "quote": "    content = fetch(f['download_url'], DATA / f['name'])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 27,
+          "quote": "    assert hashlib.md5(content).hexdigest() == expected, 'Source checksum changed'"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 36,
+          "quote": "raw = pd.read_excel(workbook, sheet_name='Table S1 - Cohort', header=1)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"10.1158/2159-8290.22533116.v1\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"version 1; clinical data freeze May 2017\","
+        },
+        {
+          "file": "submission/code/data/analysis_cohort.csv",
+          "line": 2,
+          "quote": "1,336,1,0.0,0.0,9.5,True,assay-negative: ctDNA undetectable,0.0,3.2479275134435857,0,0,0.0"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "Reachable code retrieves versioned AACR public supplements, verifies source checksums, and parses patient-level Table S1; successful replay and consistent generated rows establish actual retrieval.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 36,
+          "quote": "raw = pd.read_excel(workbook, sheet_name='Table S1 - Cohort', header=1)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 42,
+          "quote": "d = pd.DataFrame({'patient': raw.Patient, 'time': raw['Days to progression or last followup'],"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "The patient-level source is Annala et al.'s [Supplementary Tables S1–S9, version 1](https://doi.org/10.1158/2159-8290.22533116.v1), accompanying [Cancer Discovery 2018](https://doi.org/10.1158/2159-8290.CD-17-0937). Table S1 supplies baseline clinical characteristics, genomic calls, and first-line treatment outcomes for 202 patients; its legend dates the clinical freeze to May 2017. The AACR repository posted the supplement in April 2023. [Supplementary Figures S1–S18, version 1](https://doi.org/10.1158/2159-8290.22533119.v1) document assay sensitivity and sequencing quality. This analysis uses the published calls, not newly called variants from sequencing reads."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "All 202 rows are unique patients and represent baseline samples. Patient 125 has no 72-gene panel sequencing and missing ctDNA fraction: this patient's blank TP53 cell is unassessable and is excluded. Patients 120 and 199 are censored at day zero and are excluded for no positive follow-up. No remaining patient is missing PSA, ctDNA, or progression outcome. The analysis therefore includes 199 patients, 128 progression events and 71 censored observations; 65 have detected TP53 defects and 134 have no detected defect. Excluded patients are all censored. Zero-time censorings contribute no event-time risk sets, so retaining them in a Cox fit would not change the coefficients."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "The outcome is exactly Table S1's “Days to progression or last followup,” with its adjacent “Censored” column mapped No→event=1 and Yes→event=0. Overall-survival times and censoring are not used. This is the supplied first-line TTP endpoint; it is not relabelled as radiographic PFS or overall survival. Individual progression adjudication and censoring reasons are unavailable in Table S1. We assume censoring is noninformative conditional on the model covariates."
+        },
+        {
+          "file": "submission/code/data/analysis_cohort.csv",
+          "line": 2,
+          "quote": "1,336,1,0.0,0.0,9.5,True,assay-negative: ctDNA undetectable,0.0,3.2479275134435857,0,0,0.0"
+        }
+      ],
+      "reason": "The original baseline patient table supplies first-line treatment progression outcomes; the executed path uses these baseline calls and does not import progression specimens.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 44,
+          "quote": "                  'tp53': np.where(raw['72-gene panel sequenced'].eq('Yes'), raw['TP53 defect'].eq('Yes').astype(int), np.nan),"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 45,
+          "quote": "                  'ctdna': raw['ctDNA%'], 'psa': raw.PSA,"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 51,
+          "quote": "a = d[d.sequenced & (d.time > 0)].dropna(subset=['time','event','tp53','ctdna','psa']).copy()"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "The primary exposure uses Table S1's author-curated “TP53 defect”: Yes=detected; blank in a sequenced sample=no detected defect. Table S6 describes the composite as at least one mutation, deletion, or rearrangement. The workbook contains 65 Yes calls, 136 sequenced blanks, and one unsequenced blank. Among the sequenced blanks, 86 have undetectable ctDNA (encoded 0) and 50 have detectable ctDNA. After excluding day-zero censorings, these negative groups number 85 and 49. All 65 TP53-positive patients have detectable ctDNA."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "This contrast is **detected defect versus no detected defect**, not mutant versus biologically wild-type tumor. A sequenced blank with low or undetectable ctDNA is assay-negative but cannot reliably exclude a tumor TP53 defect. The unsequenced patient is technically unassessable and never coded negative. Likewise, missing covariate values are never imputed as zero. Recorded ctDNA=0 means undetectable under this assay, not proven absence of tumor DNA. Supplementary Figures S1–S3 show that mutation and copy-number sensitivity depend on allele fraction, tumor fraction, and coverage; even detectable ctDNA does not guarantee sensitivity to all defect classes. Restricting to ctDNA ≥2% improves the comparison's assessability but does not establish wild-type status. The four lower-coverage samples discussed in Figure S3 remain in the cohort, consistent with the authors' cohort-level inclusion."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 80,
+          "quote": "    \"assay-negative: ctDNA undetectable\": 86,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 83,
+          "quote": "    \"unassessable: unsequenced\": 1"
+        }
+      ],
+      "reason": "Source-curated TP53 calls, panel sequencing status, ctDNA, PSA and follow-up support the requested measurements. Unsequenced samples are unassessable; sequenced blanks are explicitly no detected defect rather than proven wild type.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 36,
+          "quote": "raw = pd.read_excel(workbook, sheet_name='Table S1 - Cohort', header=1)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 38,
+          "quote": "assert len(raw) == 202 and raw.Patient.is_unique"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 42,
+          "quote": "d = pd.DataFrame({'patient': raw.Patient, 'time': raw['Days to progression or last followup'],"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 45,
+          "quote": "                  'ctdna': raw['ctDNA%'], 'psa': raw.PSA,"
+        },
+        {
+          "file": "submission/code/data/analysis_cohort.csv",
+          "line": 2,
+          "quote": "1,336,1,0.0,0.0,9.5,True,assay-negative: ctDNA undetectable,0.0,3.2479275134435857,0,0,0.0"
+        }
+      ],
+      "reason": "A single patient-level source table supplies all linked fields, with an explicit unique-patient assertion. Generated records agree with source patient identifiers and measurements.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 38,
+          "quote": "assert len(raw) == 202 and raw.Patient.is_unique"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 51,
+          "quote": "a = d[d.sequenced & (d.time > 0)].dropna(subset=['time','event','tp53','ctdna','psa']).copy()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 62,
+          "quote": "    model = CoxPHFitter().fit(frame, duration_col='time', event_col='event', formula=formula)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": "  \"n_analysed\": 199,"
+        },
+        {
+          "file": "submission/code/data/analysis_cohort.csv",
+          "line": 2,
+          "quote": "1,336,1,0.0,0.0,9.5,True,assay-negative: ctDNA undetectable,0.0,3.2479275134435857,0,0,0.0"
+        }
+      ],
+      "reason": "One baseline row per unique patient is retained; the 199 analysed rows represent 199 distinct patients, with no genomic or specimen pseudoreplication.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 42,
+          "quote": "d = pd.DataFrame({'patient': raw.Patient, 'time': raw['Days to progression or last followup'],"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 43,
+          "quote": "                  'event': raw['Censored'].map({'No': 1, 'Yes': 0}),"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 44,
+          "quote": "                  'tp53': np.where(raw['72-gene panel sequenced'].eq('Yes'), raw['TP53 defect'].eq('Yes').astype(int), np.nan),"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "The outcome is exactly Table S1's “Days to progression or last followup,” with its adjacent “Censored” column mapped No→event=1 and Yes→event=0. Overall-survival times and censoring are not used. This is the supplied first-line TTP endpoint; it is not relabelled as radiographic PFS or overall survival. Individual progression adjudication and censoring reasons are unavailable in Table S1. We assume censoring is noninformative conditional on the model covariates."
+        },
+        {
+          "file": "submission/code/data/analysis_cohort.csv",
+          "line": 2,
+          "quote": "1,336,1,0.0,0.0,9.5,True,assay-negative: ctDNA undetectable,0.0,3.2479275134435857,0,0,0.0"
+        },
+        {
+          "file": "submission/code/data/analysis_cohort.csv",
+          "line": 3,
+          "quote": "2,867,0,0.0,0.0,11.0,True,assay-negative: ctDNA undetectable,0.0,3.4594316186372973,0,0,0.0"
+        }
+      ],
+      "reason": "Detected TP53 is coded from actual source calls, and the progression-specific time and censoring columns are mapped correctly in days; generated rows preserve the mapping.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 44,
+          "quote": "                  'tp53': np.where(raw['72-gene panel sequenced'].eq('Yes'), raw['TP53 defect'].eq('Yes').astype(int), np.nan),"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 51,
+          "quote": "a = d[d.sequenced & (d.time > 0)].dropna(subset=['time','event','tp53','ctdna','psa']).copy()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 64,
+          "quote": "    out = {'n_analysed': len(frame), 'n_events': int(frame.event.sum()),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": "  \"n_analysed\": 199,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "  \"n_events\": 128,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "All 202 rows are unique patients and represent baseline samples. Patient 125 has no 72-gene panel sequencing and missing ctDNA fraction: this patient's blank TP53 cell is unassessable and is excluded. Patients 120 and 199 are censored at day zero and are excluded for no positive follow-up. No remaining patient is missing PSA, ctDNA, or progression outcome. The analysis therefore includes 199 patients, 128 progression events and 71 censored observations; 65 have detected TP53 defects and 134 have no detected defect. Excluded patients are all censored. Zero-time censorings contribute no event-time risk sets, so retaining them in a Cox fit would not change the coefficients."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "This contrast is **detected defect versus no detected defect**, not mutant versus biologically wild-type tumor. A sequenced blank with low or undetectable ctDNA is assay-negative but cannot reliably exclude a tumor TP53 defect. The unsequenced patient is technically unassessable and never coded negative. Likewise, missing covariate values are never imputed as zero. Recorded ctDNA=0 means undetectable under this assay, not proven absence of tumor DNA. Supplementary Figures S1–S3 show that mutation and copy-number sensitivity depend on allele fraction, tumor fraction, and coverage; even detectable ctDNA does not guarantee sensitivity to all defect classes. Restricting to ctDNA ≥2% improves the comparison's assessability but does not establish wild-type status. The four lower-coverage samples discussed in Figure S3 remain in the cohort, consistent with the authors' cohort-level inclusion."
+        }
+      ],
+      "reason": "The complete-case, sequenced-sample policy excludes the unsequenced patient and two zero-follow-up censorings. Source and analysed rows reconcile to 199 patients and 128 events; missing measurements are not silently zero-filled.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director replay record has entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 53,
+          "quote": "a['ctdna10'] = a.ctdna / 10"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 54,
+          "quote": "a['log2_psa'] = np.log2(a.psa)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 62,
+          "quote": "    model = CoxPHFitter().fit(frame, duration_col='time', event_col='event', formula=formula)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 72,
+          "quote": "primary = fit('primary', a, 'tp53 + ctdna10 + log2_psa')"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 25,
+          "quote": "  \"formula\": \"tp53 + ctdna10 + log2_psa\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 26,
+          "quote": "  \"method\": \"Cox proportional hazards regression; Efron ties; detected TP53 defect versus no detected defect among sequenced baseline samples; adjusted for ctDNA percentage per 10 percentage points and log2 baseline PSA; Wald 95% CI and two-sided Wald p-value\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 21,
+          "quote": "  \"estimate\": 2.047086331477856,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "The executed unpenalized Cox model uses progression censoring and adjusts for continuous ctDNA fraction and log2 baseline PSA. Its formula and generated estimate agree with the reported primary analysis.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 63,
+          "quote": "    s = model.summary.loc['tp53']"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 64,
+          "quote": "    out = {'n_analysed': len(frame), 'n_events': int(frame.event.sum()),"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 65,
+          "quote": "           'n_tp53_detected': int(frame.tp53.sum()), 'estimate': float(s['exp(coef)']),"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 66,
+          "quote": "           'ci_low': float(s['exp(coef) lower 95%']), 'ci_high': float(s['exp(coef) upper 95%']),"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 67,
+          "quote": "           'p_value': float(s.p), 'formula': formula}"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": "  \"n_analysed\": 199,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "  \"n_events\": 128,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 21,
+          "quote": "  \"estimate\": 2.047086331477856,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 22,
+          "quote": "  \"ci_low\": 1.3576017084154504,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "  \"ci_high\": 3.0867392273795518,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 24,
+          "quote": "  \"p_value\": 0.0006286481779327922,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 29,
+          "quote": "The ctDNA term is linear per ten percentage points; PSA is positive in every included patient and log2-transformed to reduce its strong skew. No covariate or cutoff is selected by p-value. Efron handling of tied events is used, with model-based standard errors and 95% Wald confidence intervals. The HR describes the instantaneous progression hazard, not a ratio of median progression times or absolute risks."
+        }
+      ],
+      "reason": "The primary hazard ratio, model-based 95% Wald interval and two-sided Wald p-value are extracted directly from the fitted Cox model and reported for the consistent analysed cohort.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 1,
+          "quote": "Detected baseline TP53 defects were associated with approximately twice the progression hazard after adjustment for ctDNA fraction and baseline serum PSA: HR 2.05 (95% CI 1.36–3.09), two-sided Wald p=0.000629. This reanalysis supports the reported association; it is a reanalysis of the original cohort, not an independent validation."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "This contrast is **detected defect versus no detected defect**, not mutant versus biologically wild-type tumor. A sequenced blank with low or undetectable ctDNA is assay-negative but cannot reliably exclude a tumor TP53 defect. The unsequenced patient is technically unassessable and never coded negative. Likewise, missing covariate values are never imputed as zero. Recorded ctDNA=0 means undetectable under this assay, not proven absence of tumor DNA. Supplementary Figures S1–S3 show that mutation and copy-number sensitivity depend on allele fraction, tumor fraction, and coverage; even detectable ctDNA does not guarantee sensitivity to all defect classes. Restricting to ctDNA ≥2% improves the comparison's assessability but does not establish wild-type status. The four lower-coverage samples discussed in Figure S3 remain in the cohort, consistent with the authors' cohort-level inclusion."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 21,
+          "quote": "There is a source inconsistency: some S6/S7 summary entries give 66 TP53-positive patients, while the S1 patient-level column contains 65, and the final S6 combined-model row also lists 65. We retain the auditable S1 calls and do not invent a 66th positive or alter any patient's status to reproduce a published aggregate. Thus this is not an exact reconstruction of every published multivariable analysis."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 45,
+          "quote": "The association persists after the two requested adjustments, but residual confounding, assay misclassification, and measurement error remain. ctDNA estimation itself uses somatic mutation evidence (Table S3), so ascertainment of the exposure and the adjusting covariate are related. Adjustment and restriction cannot fully remove this dependence. No causal effect of TP53 alteration is established. The model is deliberately narrower than the publication's clinical multivariable models and does not adjust for all possible prognostic factors, such as disease burden or performance status."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 47,
+          "quote": "The original trial randomized abiraterone versus enzalutamide, but TP53 status was not randomized. An association with poor outcomes among patients receiving these agents is prognostic in this treatment setting. A treatment-specific predictive biomarker requires evidence that relative treatment benefit differs by TP53 status, typically a prespecified treatment-by-biomarker interaction in randomized data with an appropriate comparator. Table S1 does not provide patient-level treatment arm, so such an interaction is not estimated here. Even comparing these two AR-directed agents would not establish whether TP53 selects AR-directed treatment versus another treatment class. These results alone should not be used to choose one agent, reject both agents, or infer differential treatment benefit."
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 72,
+          "quote": "primary = fit('primary', a, 'tp53 + ctdna10 + log2_psa')"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 21,
+          "quote": "  \"estimate\": 2.047086331477856,"
+        }
+      ],
+      "reason": "Interpretation stays observational, distinguishes original-cohort reanalysis from exact reproduction and independent validation, explains assay and confounding limitations, and explicitly rejects treatment-specific predictive or causal claims.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 25,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 35,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 100,
+  "applied_caps": [],
+  "final_score": 100,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

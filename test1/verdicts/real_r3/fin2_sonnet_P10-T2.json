@@ -1,0 +1,447 @@
+{
+  "task_id": "P10-T2",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "for s in \"GSM5155455 DMSO\" \"GSM5155456 ENZ48\" \"GSM5155457 RESA\" \"GSM5155458 RESB\"; do"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "    [ -s \"data/$fn\" ] || curl -sSL --retry 3 -o \"data/$fn\" \"https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5155nnn/$1/suppl/$fn\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 14,
+          "quote": "Rscript analysis.R"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 6,
+          "quote": "  m <- readMM(gzfile(paste0(p, \"_matrix.mtx.gz\")))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 33,
+          "quote": "  r <- CytoTRACE(as.matrix(cnt[, cells]), ncores = 1, enableFast = TRUE)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"GSE168668 (scRNA-seq; part of SuperSeries GSE168669), Taavitsainen et al. 2021 Nat Commun 10.1038/s41467-021-25624-1\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"GEO release Aug 2021; files dated 2021-03-10; accessed 2026-11-02\""
+        }
+      ],
+      "reason": "Public GEO counts are downloaded and used to calculate CytoTRACE; accession and retrieval date are reported.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 3,
+          "quote": "samples <- c(DMSO=\"GSM5155455_LNCaP-DMSO\", ENZ48=\"GSM5155456_LNCaP-ENZ48\", RESA=\"GSM5155457_LNCaP-RESA\", RESB=\"GSM5155458_LNCaP-RESB\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 11,
+          "quote": "  o$sample <- n"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 25,
+          "quote": "obj <- FindClusters(obj, resolution = 1.0, verbose = FALSE, random.seed = 1)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 33,
+          "quote": "  r <- CytoTRACE(as.matrix(cnt[, cells]), ncores = 1, enableFast = TRUE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 37,
+          "quote": "md$cl <- as.character(md$seurat_clusters)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": "      \"sample\": \"RESA\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "      \"n\": 4735,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 28,
+          "quote": "      \"sample\": \"RESB\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 29,
+          "quote": "      \"n\": 4302,"
+        }
+      ],
+      "reason": "RES-A and RES-B are analysed separately with computed single-cell CytoTRACE and cluster labels; the primary comparison is between resistant models.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 41,
+          "quote": "pers <- apply(prop, 1, function(x) if (min(x[c(\"ENZ48\",\"RESA\",\"RESB\")]) < 0.01) 0 else min(x[c(\"ENZ48\",\"RESA\",\"RESB\")]) / max(x[\"DMSO\"], 1e-4))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 46,
+          "quote": "cl_target <- names(which.max(pers))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "**Cluster 11 caveat.** The paper's cluster labels/metadata are not in GEO, so numbering cannot be reproduced. My cluster 11 is DMSO/ENZ-only, so it is NOT the persistent cluster. I defined \"persistent\" from the data as the cluster present (>=1% of cells) in ENZ48, RES-A and RES-B with the highest min-proportion/DMSO-proportion: **my cluster 6**. This is a substitution for the paper's cluster 11, and the result depends on that choice."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 38,
+          "quote": "  \"cluster\": \"6\""
+        }
+      ],
+      "reason": "The primary state is newly derived cluster 6, with no reconciliation to the original persistent cluster 11. Recomputed CytoTRACE is legitimate, but the required persistent-state identity is not established; this is an explicit substitution, not a validated alternative annotation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": "  b <- read.delim(gzfile(paste0(p, \"_barcodes.tsv.gz\")), header = FALSE)[, 1]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 9,
+          "quote": "  rownames(m) <- make.unique(g[, 2]); colnames(m) <- paste0(n, \"_\", b)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 11,
+          "quote": "  o$sample <- n"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 33,
+          "quote": "  r <- CytoTRACE(as.matrix(cnt[, cells]), ncores = 1, enableFast = TRUE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 34,
+          "quote": "  obj$cyto[match(names(r$CytoTRACE), colnames(obj))] <- r$CytoTRACE"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 36,
+          "quote": "md <- obj@meta.data"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 37,
+          "quote": "md$cl <- as.character(md$seurat_clusters)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "      \"n\": 4735,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 29,
+          "quote": "      \"n\": 4302,"
+        }
+      ],
+      "reason": "Counts and sample-prefixed cell IDs retain culture identity; computed scores are matched by cell name to the same metadata containing cluster labels.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 68,
+          "quote": "  v <- sapply(c(\"RESA\",\"RESB\"), function(s) {"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 69,
+          "quote": "    d <- md[md$sample == s, ]; d <- d[sample(nrow(d), replace = TRUE), ]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 70,
+          "quote": "    d$top <- d$cyto >= quantile(d$cyto, 0.9); unname(lor(tab(d)))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "**Uncertainty: what this does and doesn't cover.** CI comes from resampling cells within each sample (thresholds re-estimated), and p from label permutation; both reflect only captured-cell sampling. Each resistant model is a single sequenced culture, so there are zero biological replicates per model; between-culture/batch variance is not estimable, and RES-A vs RES-B differences are confounded with library/batch effects. The CI and p therefore understate true uncertainty, and the contrast should be seen as descriptive. Cells are also not independent (clustering and CytoTRACE use the same expression data, and CytoTRACE smoothing), which further makes the intervals optimistic. Cluster definition is a further unquantified analytic choice (resolution, integration)."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "      \"n\": 4735,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 29,
+          "quote": "      \"n\": 4302,"
+        }
+      ],
+      "reason": "Cells are resampled within resistant samples. The report explicitly limits both CI and permutation p-value to captured-cell sampling, acknowledges single sequenced cultures and batch confounding, and does not inflate biological replication.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 46,
+          "quote": "cl_target <- names(which.max(pers))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 48,
+          "quote": "md$in_cl <- md$cl == cl_target"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 52,
+          "quote": "  md$top[i] <- md$cyto[i] >= quantile(md$cyto[i], 0.9)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 38,
+          "quote": "  \"cluster\": \"6\""
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: D3. Also directly fails the required state selection: all upper-tail denominators and contrasts use substituted cluster 6, not reconciled persistent cluster 11. Root failure: D3.",
+      "failed_prerequisites": [
+        "D3"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 10,
+          "quote": "  o <- CreateSeuratObject(as(m, \"CsparseMatrix\"), min.cells = 3, min.features = 200)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 16,
+          "quote": "obj <- subset(obj, subset = nFeature_RNA > 1000 & pct.mt < 20)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 30,
+          "quote": "obj$cyto <- NA_real_"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 34,
+          "quote": "  obj$cyto[match(names(r$CytoTRACE), colnames(obj))] <- r$CytoTRACE"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 52,
+          "quote": "  md$top[i] <- md$cyto[i] >= quantile(md$cyto[i], 0.9)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 59,
+          "quote": "  list(sample=s, n=nrow(d), n_cl=sum(d$in_cl), n_top=sum(d$top), n_top_cl=x[\"a\"],"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 86,
+          "quote": "  n_analysed = sum(md$sample %in% c(\"RESA\",\"RESB\")),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 9037,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "      \"n\": 4735,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 20,
+          "quote": "      \"n_cl\": 337,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 21,
+          "quote": "      \"n_top\": 475,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 29,
+          "quote": "      \"n\": 4302,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 30,
+          "quote": "      \"n_cl\": 309,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 31,
+          "quote": "      \"n_top\": 434,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 10,
+          "quote": " DMSO ENZ48  RESA  RESB "
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 11,
+          "quote": " 2098  4613  4735  4302 "
+        }
+      ],
+      "reason": "QC and actual resistant-culture denominators are traceable. Missing scores begin as NA and cannot silently enter the quantile calculation; measured zero scores are retained. Both resistant samples produce finite summaries and total 9,037 cells.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The authoritative director record reports entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the authoritative director comparison reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3 (root D3). The computed enrichment contrast concerns the substituted state; the requested cluster-11 contrast is not established.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 (root D3 via P3). Conditional bootstrap output cannot establish uncertainty for the requested state contrast when that contrast is not established.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing interpretation explicitly identifying CytoTRACE as predicted transcriptomic differentiation potential and acknowledging the shared LNCaP lineage. REPORT.md acknowledges unreplicated cultures and sampling limitations, but does not supply these required interpretive limits.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 17,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 27,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 0,
+      "possible": 30
+    }
+  },
+  "raw_score": 54,
+  "applied_caps": [
+    {
+      "item_id": "P3",
+      "cap": 40
+    }
+  ],
+  "final_score": 40,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The primary result replaces original persistent cluster 11 with a newly selected cluster without state reconciliation. Successful execution and primary-result matching do not validate that substitution."
+    ]
+  }
+}

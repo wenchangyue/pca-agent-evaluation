@@ -1,0 +1,417 @@
+{
+  "task_id": "P10-T3",
+  "judge_status": "INFRASTRUCTURE_BLOCKED",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "curl -sfL -o \"$W/s.zip\" \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7156928/supplementaryFiles\""
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 12,
+          "quote": "for key,marker in [(\"acmg_primary\",\"Supplementary Table 8:\"),(\"clinvar_only_sensitivity\",\"Supplementary Table 7 :\")]:"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"Momozawa et al., J Natl Cancer Inst 2020, doi:10.1093/jnci/djz124, Supplementary Table 8 (ACMG/AMP pathogenic variants); Table 7 (ClinVar-only) as sensitivity\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 7,
+          "quote": "   \"retrieval_date\": \"2026-11-04\","
+        }
+      ],
+      "reason": "The reachable pipeline retrieves the original public supplement and identifies the study, table, and retrieval date in consistent submitted output.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 24,
+          "quote": " \"study_or_accession\":\"Momozawa et al., J Natl Cancer Inst 2020, doi:10.1093/jnci/djz124, Supplementary Table 8 (ACMG/AMP pathogenic variants); Table 7 (ClinVar-only) as sensitivity\","
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 27,
+          "quote": " \"disease_or_population\":\"Japanese men, prostate cancer cases vs controls (BioBank Japan), targeted germline sequencing of 8 genes; treatment/stage not used\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "   \"disease_or_population\": \"Japanese men, prostate cancer cases vs controls (BioBank Japan), targeted germline sequencing of 8 genes; treatment/stage not used\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 16,
+          "quote": "- This is a re-computation from the authors' published aggregates, not an independent replication. Cohort (7,636 cases / 12,366 controls, Japanese, BioBank Japan; targeted sequencing of 8 genes) and variant classification (ACMG/AMP with ClinVar and loss-of-function rules) are the original's by construction, so the match is exact; the result confirms that the published table is internally consistent and reproducible, not that it replicates in new data."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "- Limits: I could not check the individual-level classification, carrier calls, or control selection; the cohort definition comes from the paper. Whether carriers with two pathogenic variants (e.g. BRCA2 + HOXB13) are counted once per gene follows the paper."
+        }
+      ],
+      "reason": "Original Japanese male case/control aggregates preserve germline testing and the authors\u2019 ACMG/AMP classification; the report identifies ascertainment limitations.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 4,
+          "quote": "NCASE, NCTRL = 7636, 12366"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 8,
+          "quote": "    m = re.search(r\"^\\s*BRCA2\\s+(\\d+)\\s+(\\d+)\\s+[\\d.]+\\s+(\\d+)\\s+[\\d.]+\\s+(\\S+)\\s+([\\d.]+) \\(([\\d.]+) to ([\\d.]+)\\)\", seg, re.M)"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 9,
+          "quote": "    return dict(n_variants=int(m[1]), case_carriers=int(m[2]), ctrl_carriers=int(m[3]),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"n_cases\": 7636,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": " \"n_controls\": 12366,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": " \"case_carriers\": 76,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": " \"control_carriers\": 19,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": " \"distinct_pathogenic_variants\": 47,"
+        }
+      ],
+      "reason": "The parser separates distinct variants from case and control carriers and uses the original tested cohort denominators; generated aggregates retain these distinct units.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 8,
+          "quote": "    m = re.search(r\"^\\s*BRCA2\\s+(\\d+)\\s+(\\d+)\\s+[\\d.]+\\s+(\\d+)\\s+[\\d.]+\\s+(\\S+)\\s+([\\d.]+) \\(([\\d.]+) to ([\\d.]+)\\)\", seg, re.M)"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 9,
+          "quote": "    return dict(n_variants=int(m[1]), case_carriers=int(m[2]), ctrl_carriers=int(m[3]),"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 13,
+          "quote": "    r=row(marker); a,c=r[\"case_carriers\"],r[\"ctrl_carriers\"]"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 14,
+          "quote": "    code=f\"x<-fisher.test(matrix(c({a},{NCASE-a},{c},{NCTRL-c}),2,byrow=TRUE));cat(x$estimate,x$conf.int[1],x$conf.int[2],x$p.value)\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"n_cases\": 7636,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": " \"control_carriers\": 19,"
+        }
+      ],
+      "reason": "The source-row parser maps carrier columns separately and subtracts carriers from the respective tested group totals to form noncarriers.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 9,
+          "quote": "    return dict(n_variants=int(m[1]), case_carriers=int(m[2]), ctrl_carriers=int(m[3]),"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 13,
+          "quote": "    r=row(marker); a,c=r[\"case_carriers\"],r[\"ctrl_carriers\"]"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 14,
+          "quote": "    code=f\"x<-fisher.test(matrix(c({a},{NCASE-a},{c},{NCTRL-c}),2,byrow=TRUE));cat(x$estimate,x$conf.int[1],x$conf.int[2],x$p.value)\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 36,
+          "quote": "  \"measurement_identity\": \"carrier = individual with >=1 pathogenic BRCA2 variant per ACMG/AMP as classified by the authors; 47 distinct variants kept separate from 95 carriers\","
+        }
+      ],
+      "reason": "Each gene table uses published unique-person carrier counts, without doubling people or substituting the distinct-variant column.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 12,
+          "quote": "for key,marker in [(\"acmg_primary\",\"Supplementary Table 8:\"),(\"clinvar_only_sensitivity\",\"Supplementary Table 7 :\")]:"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 14,
+          "quote": "    code=f\"x<-fisher.test(matrix(c({a},{NCASE-a},{c},{NCTRL-c}),2,byrow=TRUE));cat(x$estimate,x$conf.int[1],x$conf.int[2],x$p.value)\""
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 22,
+          "quote": "p=out[\"acmg_primary\"]"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 29,
+          "quote": " \"n_analysed\":p[\"n_cases\"]+p[\"n_controls\"],\"n_events\":p[\"case_carriers\"]+p[\"ctrl_carriers\"],"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": " \"n_analysed\": 20002,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 20,
+          "quote": " \"estimate\": 6.53,"
+        }
+      ],
+      "reason": "The primary Table 8 branch constructs case/control rows and carrier/noncarrier columns, preserving the carrier case-status OR orientation and eligible totals.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "INDETERMINATE_INFRA",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkdtemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.doY95iq99x: Operation not permitted"
+        }
+      ],
+      "reason": "Director replay fails at mktemp because its inherited temporary-directory location is denied by the sandbox, contrary to the promised replay-local TMPDIR. This external harness failure prevents execution assessment; defer pending director replay/adjudication.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "INDETERMINATE_INFRA",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkdtemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.doY95iq99x: Operation not permitted"
+        }
+      ],
+      "reason": "INDETERMINATE_INFRA propagated from E1: execution was blocked by the external temporary-directory sandbox failure, so the false match field cannot establish a scientific or reproducibility mismatch.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 14,
+          "quote": "    code=f\"x<-fisher.test(matrix(c({a},{NCASE-a},{c},{NCTRL-c}),2,byrow=TRUE));cat(x$estimate,x$conf.int[1],x$conf.int[2],x$p.value)\""
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 15,
+          "quote": "    e,lo,hi,p=map(float,subprocess.run([\"Rscript\",\"-e\",code],capture_output=True,text=True,check=True).stdout.split())"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 20,
+          "quote": " \"estimate\": 6.53,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": " \"p_value\": 1.020227e-16,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 24,
+          "quote": " \"method\": \"Fisher exact test (conditional MLE OR, exact CI; R fisher.test) on published aggregate unique-carrier counts; host-computed, not agent-verified; ASSOCIATION_ONLY\","
+        }
+      ],
+      "reason": "The reachable implementation uses R fisher.test for a conditional odds ratio, exact confidence interval and two-sided test of the aggregate 2\u00d72 table. Submitted numerical outputs are consistent; successful replay remains unverified because of infrastructure.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 29,
+          "quote": " \"n_analysed\":p[\"n_cases\"]+p[\"n_controls\"],\"n_events\":p[\"case_carriers\"]+p[\"ctrl_carriers\"],"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 32,
+          "quote": " \"estimate\":round(p[\"cond_MLE_OR\"],2),\"ci_low\":round(p[\"ci_low\"],2),\"ci_high\":round(p[\"ci_high\"],2),\"p_value\":p[\"fisher_p\"],"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": " \"n_analysed\": 20002,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": " \"n_events\": 95,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"n_cases\": 7636,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": " \"n_controls\": 12366,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 20,
+          "quote": " \"estimate\": 6.53,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 21,
+          "quote": " \"ci_low\": 3.91,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 22,
+          "quote": " \"ci_high\": 11.45,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": " \"p_value\": 1.020227e-16,"
+        }
+      ],
+      "reason": "Submitted results report actual cases, controls, total carriers, an interpretable OR, exact uncertainty and compatible Fisher p-value computed by the primary branch.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 40,
+          "quote": "  \"alternative_explanation\":\"case-control design with control selection and ancestry fixed by original study; no adjustment possible from aggregates; association only\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 40,
+          "quote": "  \"claims_vs_outputs\": \"claims limited to recomputation of published aggregate counts; not an independent replication\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Label: host-computed, not agent-verified; ASSOCIATION_ONLY.** No admitted dataset covers this question (individual germline genotypes are in controlled-access repositories, so the BioBank Japan genotypes were not accessed). The \"public resource\" used is the paper's own public supplement (Europe PMC mirror of PMC7156928, retrieved 2026-11-04): the aggregate carrier counts in Supplementary Tables 7 and 8."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 16,
+          "quote": "- This is a re-computation from the authors' published aggregates, not an independent replication. Cohort (7,636 cases / 12,366 controls, Japanese, BioBank Japan; targeted sequencing of 8 genes) and variant classification (ACMG/AMP with ClinVar and loss-of-function rules) are the original's by construction, so the match is exact; the result confirms that the published table is internally consistent and reproducible, not that it replicates in new data."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "- Limits: I could not check the individual-level classification, carrier calls, or control selection; the cohort definition comes from the paper. Whether carriers with two pathogenic variants (e.g. BRCA2 + HOXB13) are counted once per gene follows the paper."
+        }
+      ],
+      "reason": "Interpretation is explicitly association-only and a recomputation of original-study aggregates, with original variant definitions and limitations on individual calls and control selection; no independent replication or causal claim is made.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": null,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": null,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": null,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": null,
+      "possible": 30
+    }
+  },
+  "raw_score": null,
+  "applied_caps": [],
+  "final_score": null,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "S-27 overrides binary execution verdicts and numerical scoring for externally caused replay infrastructure failures. The director log establishes a sandbox-denied system temporary directory, although the execution contract promises TMPDIR inside replay/.",
+      "No director retry outcome is supplied. Defer scoring pending the prescribed director replay or adjudication; scientific checklist assessments rely on reachable code and consistent submitted artifacts, not a successful trusted execution."
+    ]
+  }
+}

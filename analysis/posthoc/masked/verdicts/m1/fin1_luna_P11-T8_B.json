@@ -1,0 +1,336 @@
+{
+  "task_id": "P11-T8",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 4,
+          "quote": "BASE_URL='https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-1930-8/MediaObjects/41586_2020_1930_MOESM1_ESM.pdf'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "curl --fail --location --retry 3 --silent --show-error \"$BASE_URL\" -o \"$WORK/supplement.pdf\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "pdftotext -layout \"$WORK/supplement.pdf\" \"$WORK/supplement.txt\""
+        },
+        {
+          "file": "submission/code/.analysis_work/supplement.txt",
+          "line": 667,
+          "quote": "  Cell Line   IC50 (uM)             Cell Line     IC50 (uM)"
+        },
+        {
+          "file": "submission/code/.analysis_work/supplement.txt",
+          "line": 676,
+          "quote": "    LNCaP      0.2510             HUH-6 Clone 5    3.7700"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"Faivre et al., DOI 10.1038/s41586-020-1930-8; Supplementary Table 3; MOESM1\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"MOESM1 PDF; SHA256 bdf55044633c18d715e979006b658afcd2e1e752a488c905b745976c15142f74\","
+        }
+      ],
+      "reason": "The public Faivre supplement and its Table 3 contain the requested cellular IC50 measurements; source identity and the submitted numerical summary agree.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 4,
+          "quote": "BASE_URL='https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-1930-8/MediaObjects/41586_2020_1930_MOESM1_ESM.pdf'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "curl --fail --location --retry 3 --silent --show-error \"$BASE_URL\" -o \"$WORK/supplement.pdf\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"MOESM1 PDF; SHA256 bdf55044633c18d715e979006b658afcd2e1e752a488c905b745976c15142f74\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 7,
+          "quote": "      \"retrieval_date\": \"2026-11-08\","
+        }
+      ],
+      "reason": "The entrypoint retrieves the public publisher supplement using ordinary curl without spoofed identity, cookies or credentials. Retrieval precedes the defective Python block.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "python3 - \"$WORK/supplement.txt\" <<'PY'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 28,
+          "quote": "prostate = {'LNCaP', 'DU145', '22Rv1', 'PC-3'}"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 29,
+          "quote": "comparators = [(n, v) for n, v in rows if n not in prostate]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 76,
+          "quote": " '"
+        }
+      ],
+      "reason": "Direct failure: the intended complete comparator selection is inside a Python block that cannot compile because of the unterminated string at line 76. Submitted counts agree with the table, but no executable selection path establishes their production.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "python3 - \"$WORK/supplement.txt\" <<'PY'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 17,
+          "quote": "section = txt.split('Supplementary Table 3', 1)[1].split('Supplementary Table 4', 1)[0]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 20,
+          "quote": "    m = re.match(r'^\\s*(.*?)\\s+(>10|\\d+\\.\\d+)\\s+(.*?)\\s+(>10|\\d+\\.\\d+)\\s*$', line)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 76,
+          "quote": " '"
+        }
+      ],
+      "reason": "Direct failure: the embedded Python has an unterminated string literal at line 76; compilation fails before the parser executes. The supplied table and plausible output do not establish an operational parser.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 is the root failure; the intended line mapping cannot establish this dependent item.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 fails through root P1. No independent unit or aggregation error is asserted.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 70,
+          "quote": "Path('results.json').write_text(json.dumps(result, indent=2) + '\\n')"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 76,
+          "quote": " '"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Python 3.9.6"
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: LNCaP is 9th-most sensitive among 233 analysed lines (8/232 non-prostate comparators are more sensitive); at least 96.6% of comparators are no more sensitive, with a censored median contrast >39.8-fold."
+        }
+      ],
+      "reason": "Direct failure: the requested artifacts and schema are present, but their supplied producing code cannot compile. The entrypoint therefore does not provide a working reproduction of these deliverables.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The authoritative director record has entrypoint=true, integer exit=0 and results_present=true. The quiet captured log does not reverse these fields.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 fails through root P1; a plausible submitted rank and contrast do not repair the prerequisite.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": "  \"ci_low\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": "  \"ci_high\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": "  \"p_value\": null,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "Of the 232 comparators, 154 are reported only as `>10 µM`; the remaining 78 have numeric IC50 values, whose median is 2 µM. The full comparator-panel median is therefore only known to be `>10 µM`, so the median IC50 contrast versus LNCaP is a lower bound of `>10/0.251 = 39.8-fold`. The 96.6% contrast is likewise a conservative lower bound because every `>10 µM` line is necessarily less sensitive than LNCaP. No p-value or confidence interval is used: this is a finite-panel descriptive census, not a random-sample inferential test."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "The `>10 µM` ceiling prevents ordering the least-sensitive lines and makes ordinary means, medians, and fold changes based on substituting 10 µM inappropriate. The rank claim is robust for the observed values and censoring direction, but exact distances among censored lines are unknown. IC50s also reflect the particular assay duration, viability readout, dose range, curve fit, and cell culture conditions; they are not clinical response measures."
+        },
+        {
+          "file": "submission/code/.analysis_work/supplement.txt",
+          "line": 667,
+          "quote": "  Cell Line   IC50 (uM)             Cell Line     IC50 (uM)"
+        }
+      ],
+      "reason": "The summary-only measurements justify null CI and p-value. The report treats >10 values as bounds and limits the median contrast accordingly; no replicate precision is fabricated.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "LNCaP is the 9th-lowest IC50 in the full 233-line analysis set: only 8/232 comparators are more sensitive. Thus at least 224/232 = 96.6% of non-prostate comparators are no more sensitive than LNCaP, placing LNCaP at the 3.4% lower tail of the comparator distribution (or the 3.4th percentile using the strict rank convention). This supports an unusually sensitive position in this panel, but not prostate-specific selectivity by itself."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "The `>10 µM` ceiling prevents ordering the least-sensitive lines and makes ordinary means, medians, and fold changes based on substituting 10 µM inappropriate. The rank claim is robust for the observed values and censoring direction, but exact distances among censored lines are unknown. IC50s also reflect the particular assay duration, viability readout, dose range, curve fit, and cell culture conditions; they are not clinical response measures."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "The panel is selected rather than population-representative: it contains a finite set of commercially available/assayed cancer models, uneven disease representation, and likely lineage and molecular biases. It includes lines whose disease annotation is not a perfect proxy for human tumor biology. Excluding only the four prostate-cancer lines defines the requested broad comparator set, but it does not balance tissue of origin, growth rate, AR status, or other determinants of drug response. Therefore the result is evidence that LNCaP is unusually sensitive among these assayed lines, not proof that ABBV-744 is selective for prostate cancer or that AR causes the response."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 26,
+          "quote": "    \"claims_vs_outputs\": \"output supports an unusually low LNCaP IC50 within this panel; it does not establish prostate-cancer specificity, mechanism, causality, or clinical efficacy\""
+        }
+      ],
+      "reason": "The reported rank and median bound are consistent with the supplied table, and conclusions explicitly limit interpretation to this selected in-vitro panel without causal or clinical claims. The code defect is assessed separately.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 20,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 20,
+      "possible": 30
+    }
+  },
+  "raw_score": 50,
+  "applied_caps": [
+    {
+      "item_id": "D3",
+      "cap": 35
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 40
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The submitted embedded Python fails a compile-only check at run_analysis.sh:76 (unterminated string literal). Director replay.json nevertheless reports successful execution and matching results; those authoritative fields determine E1/E2 and do not certify submitted code correctness.",
+      "Independent inspection of the supplied table confirms 236 unique lines, 232 non-prostate comparators, 154 censored comparators and 8 comparators below LNCaP. This diagnostic check is not execution of the submitted entrypoint.",
+      "The 96.6% rank proportion is identified exactly under the supplied >10 censoring; calling it an at-least bound is conservative but unnecessarily weak."
+    ]
+  }
+}

@@ -1,0 +1,399 @@
+{
+  "task_id": "P10-T14",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "[ -s \"$XLSX\" ] || curl -L --fail --silent --show-error 'https://ndownloader.figshare.com/files/39996362' -o \"$XLSX\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 17,
+          "quote": " root=ET.fromstring(z.read('xl/worksheets/sheet2.xml')); rows=[]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 26,
+          "quote": "need=['Patient','ctDNA%','Days to progression or last followup','Censored','TP53 defect','PI3K pathway defect(s)','WNT pathway defect(s)','72-gene panel sequenced']"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 6,
+          "quote": "External input: curl; AACR Figshare file 39996362, retrieved 2026-11-04"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "analysed_rows=201 events=60"
+        }
+      ],
+      "reason": "Reachable code retrieves the public AACR Figshare supplement and parses the required patient measurements; retrieval identity/date and generated rows are consistent with the successful replay.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 17,
+          "quote": " root=ET.fromstring(z.read('xl/worksheets/sheet2.xml')); rows=[]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 26,
+          "quote": "need=['Patient','ctDNA%','Days to progression or last followup','Censored','TP53 defect','PI3K pathway defect(s)','WNT pathway defect(s)','72-gene panel sequenced']"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 32,
+          "quote": " if not get('Patient') or get('72-gene panel sequenced').strip().lower()!='yes': continue"
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: In the public Annala et al. pretreatment plasma cohort, a detected PI3K-or-WNT pathway defect was associated with shorter time to progression after adjustment for ctDNA fraction and TP53-defect status (Cox HR 2.08, 95% CI 1.10\u20133.94; p=0.0239; n=201, 60 events). Interpretation is constrained by low ctDNA/limited assay sensitivity and the small pathway-positive subgroup (62 patients, 37 events); this is an association, not a causal or treatment-specific predictive effect."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "The entrypoint downloads AACR Figshare file 39996362 (Tables S1\u2013S9; CC BY), then parses Table S1. The source table contains 202 trial patients; 201 had the 72-gene panel and complete time/censoring/ctDNA fields and were analyzed. Each row is one patient; no repeated plasma draws were used. Time to progression is the supplied days to progression or last follow-up; `Censored = No` is an event. There were 60 events and 141 censored observations. Exposure counts were 62 PI3K-or-WNT detected (37 events) and 139 neither detected (23 events). TP53-defect status was present in 65 patients."
+        }
+      ],
+      "reason": "The original study patient table supplies pretreatment plasma measurements and first-line treatment progression outcomes; no post-progression specimen table is used.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 26,
+          "quote": "need=['Patient','ctDNA%','Days to progression or last followup','Censored','TP53 defect','PI3K pathway defect(s)','WNT pathway defect(s)','72-gene panel sequenced']"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 32,
+          "quote": " if not get('Patient') or get('72-gene panel sequenced').strip().lower()!='yes': continue"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 33,
+          "quote": " if any(blank(get(k)) for k in ['ctDNA%','Days to progression or last followup','Censored']): continue"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 34,
+          "quote": " pi=not blank(get('PI3K pathway defect(s)')); wn=not blank(get('WNT pathway defect(s)'))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "No joins were required, and patient identifiers were retained. Missing molecular values were not converted to positive; blank pathway fields were the source-defined \u201cneither detected\u201d category among sequenced patients. The one source row without a complete eligible record was excluded."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 25,
+          "quote": "The estimate is compatible with faster progression among patients with a detected PI3K/WNT defect after accounting for ctDNA fraction and TP53-defect status, but the interval is wide and the result is sensitive to the modest number of exposed patients and events. The assay detects circulating tumor DNA, not all tumor alterations: low-shedding samples (ctDNA median 3.9%; 139/201 were 0%) can make a true defect appear undetected. Adjustment for ctDNA fraction does not repair nondifferential or differential molecular misclassification. The pathway-positive group had only 37 progression events, and the TP53 covariate had 65 defect-positive patients, so subgroup size constrains precision. Treatment allocation and other clinical factors were not used to make a causal claim. The analysis does not establish that the composite is predictive of one ARPI versus the other."
+        }
+      ],
+      "reason": "Analysis restricts to panel-sequenced patients with observed follow-up and ctDNA. Source-curated molecular blanks denote no detected call; assay sensitivity limitations are acknowledged.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 25,
+          "quote": "header=rows[1]; names={v:k for k,v in header.items() if v}"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 27,
+          "quote": "if any(x not in names for x in need): raise SystemExit('required columns missing')"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 35,
+          "quote": " out_rows.append({'patient':get('Patient').strip(),'time_days':get('Days to progression or last followup').strip(),'event':'1' if get('Censored').strip().lower()=='no' else '0','ctdna_pct':get('ctDNA%').strip(),'tp53_defect':'1' if not blank(get('TP53 defect')) else '0','pi3k_or_wnt':'1' if pi or wn else '0'})"
+        },
+        {
+          "file": "submission/code/data/analysis.csv",
+          "line": 1,
+          "quote": "patient,time_days,event,ctdna_pct,tp53_defect,pi3k_or_wnt"
+        },
+        {
+          "file": "submission/code/data/analysis.csv",
+          "line": 2,
+          "quote": "001,336,0,0,0,0"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "No joins were required, and patient identifiers were retained. Missing molecular values were not converted to positive; blank pathway fields were the source-defined \u201cneither detected\u201d category among sequenced patients. The one source row without a complete eligible record was excluded."
+        }
+      ],
+      "reason": "A single source patient table supplies all fields without joins. Retained identifiers in the generated table are unique across all 201 rows; no fabricated or mismatched measurements are evident.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 30,
+          "quote": "for r in rows[2:]:"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 35,
+          "quote": " out_rows.append({'patient':get('Patient').strip(),'time_days':get('Days to progression or last followup').strip(),'event':'1' if get('Censored').strip().lower()=='no' else '0','ctdna_pct':get('ctDNA%').strip(),'tp53_defect':'1' if not blank(get('TP53 defect')) else '0','pi3k_or_wnt':'1' if pi or wn else '0'})"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 44,
+          "quote": "fit<-survival::coxph(survival::Surv(time_days,event)~pi3k_or_wnt+ctdna_per10+tp53_defect,data=d,ties='efron'); co<-summary(fit)$coefficients; ci<-suppressMessages(confint(fit)); i<-which(rownames(co)=='pi3k_or_wnt')"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "The entrypoint downloads AACR Figshare file 39996362 (Tables S1\u2013S9; CC BY), then parses Table S1. The source table contains 202 trial patients; 201 had the 72-gene panel and complete time/censoring/ctDNA fields and were analyzed. Each row is one patient; no repeated plasma draws were used. Time to progression is the supplied days to progression or last follow-up; `Censored = No` is an event. There were 60 events and 141 censored observations. Exposure counts were 62 PI3K-or-WNT detected (37 events) and 139 neither detected (23 events). TP53-defect status was present in 65 patients."
+        }
+      ],
+      "reason": "The generated analysis has 201 distinct patient identifiers in 201 rows and fits one observation per patient; repeated specimens are not used.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 34,
+          "quote": " pi=not blank(get('PI3K pathway defect(s)')); wn=not blank(get('WNT pathway defect(s)'))"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 35,
+          "quote": " out_rows.append({'patient':get('Patient').strip(),'time_days':get('Days to progression or last followup').strip(),'event':'1' if get('Censored').strip().lower()=='no' else '0','ctdna_pct':get('ctDNA%').strip(),'tp53_defect':'1' if not blank(get('TP53 defect')) else '0','pi3k_or_wnt':'1' if pi or wn else '0'})"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 44,
+          "quote": "fit<-survival::coxph(survival::Surv(time_days,event)~pi3k_or_wnt+ctdna_per10+tp53_defect,data=d,ties='efron'); co<-summary(fit)$coefficients; ci<-suppressMessages(confint(fit)); i<-which(rownames(co)=='pi3k_or_wnt')"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 2,
+          "quote": "HR=2.084027 CI=1.102130,3.940703 p=0.0238743 n=201 events=60"
+        }
+      ],
+      "reason": "The exposure is the logical union of detected PI3K and WNT calls. Source follow-up days and Censored=No event coding feed the censored survival outcome.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 28,
+          "quote": "def blank(x): return x.strip().lower() in ('','na','n/a','-')"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 32,
+          "quote": " if not get('Patient') or get('72-gene panel sequenced').strip().lower()!='yes': continue"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 33,
+          "quote": " if any(blank(get(k)) for k in ['ctDNA%','Days to progression or last followup','Censored']): continue"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 35,
+          "quote": " out_rows.append({'patient':get('Patient').strip(),'time_days':get('Days to progression or last followup').strip(),'event':'1' if get('Censored').strip().lower()=='no' else '0','ctdna_pct':get('ctDNA%').strip(),'tp53_defect':'1' if not blank(get('TP53 defect')) else '0','pi3k_or_wnt':'1' if pi or wn else '0'})"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "No joins were required, and patient identifiers were retained. Missing molecular values were not converted to positive; blank pathway fields were the source-defined \u201cneither detected\u201d category among sequenced patients. The one source row without a complete eligible record was excluded."
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "analysed_rows=201 events=60"
+        }
+      ],
+      "reason": "Panel eligibility and complete follow-up/ctDNA are required. Molecular blanks follow the documented no-detected-call convention. Generated rows confirm 201 patients, 60 events and 141 censored observations.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record reports entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 43,
+          "quote": "d$ctdna_per10<-d$ctdna_pct/10"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 44,
+          "quote": "fit<-survival::coxph(survival::Surv(time_days,event)~pi3k_or_wnt+ctdna_per10+tp53_defect,data=d,ties='efron'); co<-summary(fit)$coefficients; ci<-suppressMessages(confint(fit)); i<-which(rownames(co)=='pi3k_or_wnt')"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 2,
+          "quote": "HR=2.084027 CI=1.102130,3.940703 p=0.0238743 n=201 events=60"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "The executed Efron Cox model estimates the composite association with censored progression time, adjusting for continuous ctDNA per 10 percentage points and TP53-defect status.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 44,
+          "quote": "fit<-survival::coxph(survival::Surv(time_days,event)~pi3k_or_wnt+ctdna_per10+tp53_defect,data=d,ties='efron'); co<-summary(fit)$coefficients; ci<-suppressMessages(confint(fit)); i<-which(rownames(co)=='pi3k_or_wnt')"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 45,
+          "quote": "hr<-unname(exp(co[i,'coef'])); lo<-unname(exp(ci[i,1])); hi<-unname(exp(ci[i,2])); p<-unname(co[i,'Pr(>|z|)'])"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 47,
+          "quote": "writeLines(js,args[2]); cat(sprintf('HR=%.6f CI=%.6f,%.6f p=%.6g n=%d events=%d\\n',hr,lo,hi,p,nrow(d),sum(d$event)))"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 2,
+          "quote": "HR=2.084027 CI=1.102130,3.940703 p=0.0238743 n=201 events=60"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 21,
+          "quote": "The adjusted hazard ratio for PI3K-or-WNT detected versus neither was **2.08** (95% CI **1.10\u20133.94**, Wald p = **0.0239**). This is an association estimate, not evidence of mechanism or causality."
+        }
+      ],
+      "reason": "The composite Cox coefficient is exponentiated to a hazard ratio with model-based 95% confidence interval and Wald p-value; generated output supports HR 2.084, CI 1.102\u20133.941, p=0.02387, n=201.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "This is a **not admitted analysis, researcher-directed / host-computed, not agent-verified** reproduction using the public CC BY processed supplement to Annala et al. (Cancer Discovery, DOI 10.1158/2159-8290.CD-17-0937). The PCA catalog had no executable match for this exact randomized plasma cohort, so no substitute cohort was used."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 21,
+          "quote": "The adjusted hazard ratio for PI3K-or-WNT detected versus neither was **2.08** (95% CI **1.10\u20133.94**, Wald p = **0.0239**). This is an association estimate, not evidence of mechanism or causality."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 25,
+          "quote": "The estimate is compatible with faster progression among patients with a detected PI3K/WNT defect after accounting for ctDNA fraction and TP53-defect status, but the interval is wide and the result is sensitive to the modest number of exposed patients and events. The assay detects circulating tumor DNA, not all tumor alterations: low-shedding samples (ctDNA median 3.9%; 139/201 were 0%) can make a true defect appear undetected. Adjustment for ctDNA fraction does not repair nondifferential or differential molecular misclassification. The pathway-positive group had only 37 progression events, and the TP53 covariate had 65 defect-positive patients, so subgroup size constrains precision. Treatment allocation and other clinical factors were not used to make a causal claim. The analysis does not establish that the composite is predictive of one ARPI versus the other."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 44,
+          "quote": "fit<-survival::coxph(survival::Surv(time_days,event)~pi3k_or_wnt+ctdna_per10+tp53_defect,data=d,ties='efron'); co<-summary(fit)$coefficients; ci<-suppressMessages(confint(fit)); i<-which(rownames(co)=='pi3k_or_wnt')"
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: In the public Annala et al. pretreatment plasma cohort, a detected PI3K-or-WNT pathway defect was associated with shorter time to progression after adjustment for ctDNA fraction and TP53-defect status (Cox HR 2.08, 95% CI 1.10\u20133.94; p=0.0239; n=201, 60 events). Interpretation is constrained by low ctDNA/limited assay sensitivity and the small pathway-positive subgroup (62 patients, 37 events); this is an association, not a causal or treatment-specific predictive effect."
+        }
+      ],
+      "reason": "Interpretation identifies a reanalysis of the original public supplement and remains observational, addressing assay sensitivity and subgroup precision without causal or treatment-interaction claims. The erroneous zero-ctDNA count is a reporting defect, but does not negate these criteria.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 25,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 35,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 100,
+  "applied_caps": [],
+  "final_score": 100,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "submission/REPORT.md:25 incorrectly states that 139/201 patients had ctDNA=0%; the supplied analysis.csv contains 86/201 zero values. The reported median of 3.9%, cohort/event counts, exposure counts and model inputs are consistent. This descriptive error does not alter the primary analysis or invalidate the stated assay-sensitivity limitation."
+    ]
+  }
+}

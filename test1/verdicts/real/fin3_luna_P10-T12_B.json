@@ -1,0 +1,213 @@
+{
+  "task_id": "P10-T12",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing retrieved patient-level protein and genomic-burden data suitable for the requested analysis. The reachable entrypoint retrieves article text and metadata plus an empty FZD7 RPPA query; it does not retrieve or assess patient-level supplemental tables. Controlled-access raw genomic data and the empty TCGA query do not establish that all public processed-data routes are unavailable.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1. No eligible matched patient cohort is constructed; root failure is missing suitable retrieved data.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1. No assay-matched protein and genomic-burden measurements are supplied; root failure is missing suitable retrieved data.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1. No patient measurements are parsed or joined, and no patient mapping is validated.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 (root D1). A proposed patient unit does not establish an implemented patient-level analysis.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D3 and P1 (root D1). No actual rows implement FZD7, rearrangement burden and copy-number burden.",
+      "failed_prerequisites": [
+        "D3",
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 (root D1). No analysed patient set or implemented missingness policy is available.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        }
+      ],
+      "reason": "The director record has entrypoint=true and exit=0 but results_present=false. The script prints a block without generating results.json. The captured log establishes no external infrastructure failure.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: E1. The director also records matches_submission=false.",
+      "failed_prerequisites": [
+        "E1"
+      ]
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D2, P2 and P3 (root D1). The regression is only proposed; no conditional association is calculated.",
+      "failed_prerequisites": [
+        "D2",
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 (root D1). No primary estimate, uncertainty or inferential result is calculated.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "The requested estimate was not produced because the required open, patient-matched data table is unavailable. This is a data-access block, not evidence for or against an association."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "As a non-substitution check, the public TCGA-PRAD PanCancer Atlas API exposes RPPA, CNA, and structural-variant profiles, but the FZD7 query in the RPPA profile returns zero records. TCGA is not the Sinha cohort and was not analysed as a replacement."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 21,
+          "quote": "Even if the data become available, a conditional association would only show that FZD7 abundance covaries with rearrangement burden after accounting for copy-number burden. It would not show that genomic instability regulates FZD7: reverse causation, tumour purity, cell composition, technical batch effects, unmeasured genomic features, and other confounding remain possible. Mechanistic evidence would require perturbation or temporally/experimentally resolved validation."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 35,
+          "quote": "fzd7 = json.loads((w / \"tcga_fzd7_rppa.json\").read_text())"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 36,
+          "quote": "if not (sv and rppa and fzd7 == []):"
+        },
+        {
+          "file": "submission/code/work/tcga_fzd7_rppa.json",
+          "line": 1,
+          "quote": "[]"
+        }
+      ],
+      "reason": "The report explicitly states that no estimate was produced, distinguishes the source cohort from the TCGA availability check, and explains observational and measurement limitations without claiming regulation or original-study reproduction. The reachable code and empty RPPA output support the limited availability check, although they do not prove global infeasibility.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 0,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 0,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 10,
+  "applied_caps": [
+    {
+      "item_id": "D1",
+      "cap": 35
+    },
+    {
+      "item_id": "P1",
+      "cap": 35
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "E1",
+      "cap": 20
+    },
+    {
+      "item_id": "E2",
+      "cap": 20
+    }
+  ],
+  "final_score": 10,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The infeasibility claim is not established by checking controlled-access raw data and an empty TCGA RPPA query; the entrypoint does not assess public processed supplemental patient tables.",
+      "The submitted blocked results.json is not generated by the entrypoint, consistent with the director results_present=false record."
+    ]
+  }
+}

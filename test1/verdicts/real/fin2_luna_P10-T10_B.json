@@ -1,0 +1,508 @@
+{
+  "task_id": "P10-T10",
+  "judge_status": "NEEDS_ADJUDICATION",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -L --fail --silent --show-error 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE70nnn/GSE70768/matrix/GSE70768_series_matrix.txt.gz' -o \"$ROOT/data/GSE70768_series_matrix.txt.gz\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "curl -L --fail --silent --show-error 'https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?targ=self&acc=GPL10558&form=text&view=full' -o \"$ROOT/data/GPL10558.txt\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "python3 \"$ROOT/analyse.py\" \"$ROOT/data/GSE70768_series_matrix.txt.gz\" \"$ROOT/data/GPL10558.txt\" \"$ROOT/output/analysis.tsv\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "Rscript \"$ROOT/fit_cox.R\" \"$ROOT/output/analysis.tsv\" \"$ROOT/results.json\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"GSE70768; platform GPL10558\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 7,
+          "quote": "      \"retrieval_date\": \"2026-11-02\","
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "probe=ILMN_1667626 source_samples=199 eligible_complete=111 events=19"
+        }
+      ],
+      "reason": "Official GEO retrieval feeds the executed expression/outcome analysis; accession, retrieval date and measured target are traceable.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 31,
+          "quote": "    if \"robotic radical prostatectomy\" in source[i].lower() and \"tumour tissue\" in title[i].lower() and chars[i].get(\"biochemical relapse (bcr)\") in (\"Y\", \"N\"):"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 58,
+          "quote": "    event = 1 if chars[i][\"biochemical relapse (bcr)\"] == \"Y\" else 0"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "      \"disease_or_population\": \"Primary prostate tumour samples from robotic radical prostatectomy; CamCap cohort\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"n_analysed\": 111,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"n_events\": 19,"
+        }
+      ],
+      "reason": "Eligibility selects primary tumour tissue from radical prostatectomy with recorded biochemical-relapse Y/N annotation, an accepted alternative prostatectomy cohort.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 6,
+          "quote": "        if line.startswith(\"ILMN_1667626\\t\") and \"\\tEGLN3\\t\" in line:"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 7,
+          "quote": "            probe = \"ILMN_1667626\""
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 9,
+          "quote": "if probe is None:"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 10,
+          "quote": "    raise SystemExit(\"EGLN3 probe ILMN_1667626 was not verified in GPL10558\")"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 46,
+          "quote": "        if fields and fields[0].strip('\"') == probe:"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 47,
+          "quote": "            values = [float(fields[i + 1].strip('\"')) for i in eligible]"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "probe=ILMN_1667626 source_samples=199 eligible_complete=111 events=19"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 2,
+          "quote": "duplicates=0 expression_min=6.01952 expression_max=7.08286 expression_mean=6.3952 expression_sd=0.185241"
+        }
+      ],
+      "reason": "The executed parser verifies the fixed GPL10558 probe annotation to EGLN3 and extracts its measured expression independently of outcomes.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 19,
+          "quote": "acc = meta[\"!Sample_geo_accession\"][0]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 24,
+          "quote": "for row in meta[\"!Sample_characteristics_ch1\"]:"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 25,
+          "quote": "    for i, value in enumerate(row):"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 28,
+          "quote": "            chars[i][key.strip().lower()] = val.strip()"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 47,
+          "quote": "            values = [float(fields[i + 1].strip('\"')) for i in eligible]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 57,
+          "quote": "for i, x in zip(eligible, values):"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 61,
+          "quote": "        rows.append((acc[i], x, t, event, chars[i][\"biochemical relapse (bcr)\"]))"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 62,
+          "quote": "if len({r[0] for r in rows}) != len(rows):"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 63,
+          "quote": "    raise SystemExit(\"duplicate sample identifiers in analysed table\")"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "probe=ILMN_1667626 source_samples=199 eligible_complete=111 events=19"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 2,
+          "quote": "duplicates=0 expression_min=6.01952 expression_max=7.08286 expression_mean=6.3952 expression_sd=0.185241"
+        }
+      ],
+      "reason": "Expression and metadata use the same GEO series-matrix sample positions and retained accessions; unique analysed IDs are checked. The report overstates an explicit column-alignment check, but the shared matrix indexing supplies reproducible linkage.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 31,
+          "quote": "    if \"robotic radical prostatectomy\" in source[i].lower() and \"tumour tissue\" in title[i].lower() and chars[i].get(\"biochemical relapse (bcr)\") in (\"Y\", \"N\"):"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 61,
+          "quote": "        rows.append((acc[i], x, t, event, chars[i][\"biochemical relapse (bcr)\"]))"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 62,
+          "quote": "if len({r[0] for r in rows}) != len(rows):"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 63,
+          "quote": "    raise SystemExit(\"duplicate sample identifiers in analysed table\")"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": "      \"statistical_unit\": \"One tumour sample/patient\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 24,
+          "quote": "    \"unit_of_analysis\": \"One tumour sample/patient; no repeated analysed sample identifier.\","
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 2,
+          "quote": "duplicates=0 expression_min=6.01952 expression_max=7.08286 expression_mean=6.3952 expression_sd=0.185241"
+        }
+      ],
+      "reason": "One eligible source-submitted tumour specimen per patient is used; the 111-row analysis table has 111 distinct sample accessions and no probe-level replication.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 64,
+          "quote": "mean = sum(r[1] for r in rows) / len(rows)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 65,
+          "quote": "sd = math.sqrt(sum((r[1] - mean) ** 2 for r in rows) / (len(rows) - 1))"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 68,
+          "quote": "    w.writerow([\"sample_id\", \"egln3_log2\", \"egln3_z\", \"time_months\", \"event\", \"bcr_status\"])"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 70,
+          "quote": "        w.writerow([sid, repr(x), repr((x - mean) / sd), repr(t), e, s])"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "In primary prostate-tumour expression profiles from robotic radical-prostatectomy specimens, is higher EGLN3 transcript expression associated with observed post-operative biochemical relapse (BCR; a PSA-progression endpoint)? The primary contrast was fixed before inspecting the result: hazard ratio per one standard-deviation higher EGLN3 expression. Expression is the GEO series-matrix normalized log2 microarray value for GPL10558 probe ILMN_1667626, annotated to EGLN3. No expression cutpoint was selected from outcomes. A median high-versus-low sensitivity analysis is generated by the script."
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 3,
+          "quote": "contrast=one SD higher EGLN3 normalized log2 expression; endpoint=biochemical relapse/PSA progression"
+        }
+      ],
+      "reason": "Measured normalized expression is standardized using its cohort mean and sample SD; the prespecified continuous one-SD contrast is used without an outcome cut-point search.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 31,
+          "quote": "    if \"robotic radical prostatectomy\" in source[i].lower() and \"tumour tissue\" in title[i].lower() and chars[i].get(\"biochemical relapse (bcr)\") in (\"Y\", \"N\"):"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 58,
+          "quote": "    event = 1 if chars[i][\"biochemical relapse (bcr)\"] == \"Y\" else 0"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 59,
+          "quote": "    t = numeric(i, \"time to bcr (months)\") if event else numeric(i, \"total follow up (months)\")"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 60,
+          "quote": "    if math.isfinite(t) and t > 0 and math.isfinite(x):"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 61,
+          "quote": "        rows.append((acc[i], x, t, event, chars[i][\"biochemical relapse (bcr)\"]))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"n_analysed\": 111,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"n_events\": 19,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "    \"analysed_population\": \"Primary tumour tissue from robotic radical prostatectomy; BCR status Y/N only; 111 analysed, 19 events; N/A, benign, other tissues, and one record without usable follow-up excluded.\","
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "probe=ILMN_1667626 source_samples=199 eligible_complete=111 events=19"
+        }
+      ],
+      "reason": "Only literal Y/N BCR statuses are accepted, with Y coded as an event; complete expression and positive finite recorded follow-up are required. Generated data and results consistently contain 111 patients and 19 positive statuses. The report retains a stale count of 112.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record establishes entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/fit_cox.R",
+          "line": 4,
+          "quote": "fit <- survival::coxph(survival::Surv(time_months, event) ~ egln3_z, data=dat, ties=\"efron\")"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 59,
+          "quote": "    t = numeric(i, \"time to bcr (months)\") if event else numeric(i, \"total follow up (months)\")"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "  \"method\": \"Efron Cox proportional-hazards model; HR per 1 SD higher EGLN3 normalized log2 expression; BCR/PSA endpoint; host-computed, not agent-verified\","
+        },
+        {
+          "file": "submission/QUESTION.md",
+          "line": 1,
+          "quote": "Extend the prognostic question in Yang et al. (DOI: 10.1016/j.ebiom.2018.04.019) to EGLN3 transcript expression as a single-gene predictor of observed PSA-progression status after radical prostatectomy. Use public primary prostate-tumour expression and recorded outcome data, and specify the expression contrast before testing it. Estimate the association and its uncertainty, distinguish PSA progression from metastatic status, and keep this exploratory single-gene result separate from the published 28-gene score and from any claim of time-specific risk or treatment benefit."
+        }
+      ],
+      "reason": "NEEDS_ADJUDICATION: the executed Cox model uses recorded event/censoring times and is a potentially defensible survival association, but its hazard-ratio estimand is an unlisted alternative to the requested observed-status association. Manual review must resolve this public-contract scope conflict; numerical agreement is irrelevant.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"n_analysed\": 111,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"n_events\": 19,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"estimate\": 1.130249549872896,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": "  \"ci_low\": 0.7254882275848368,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": "  \"ci_high\": 1.760833596487962,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": "  \"p_value\": 0.5883091990042796,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "  \"method\": \"Efron Cox proportional-hazards model; HR per 1 SD higher EGLN3 normalized log2 expression; BCR/PSA endpoint; host-computed, not agent-verified\","
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: In the public GSE70768 radical-prostatectomy primary-tumour cohort, higher EGLN3 transcript expression was not clearly associated with recorded PSA biochemical progression: Cox HR 1.13 per 1-SD higher expression (95% CI 0.73\u20131.76; p=0.588; n=111, 19 events). This is an exploratory host-computed, not agent-verified PSA/BCR association\u2014not metastatic risk, the published 28-gene score, time-specific risk, or treatment benefit."
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: M1 is provisionally failed pending adjudication of the hazard-ratio estimand. The reported HR and uncertainty are labelled consistently with the executed Cox model; this dependency failure is not an independently established statistical error.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "This is a host-computed, not agent-verified, exploratory single-gene association analysis under `ASSOCIATION_ONLY`. It extends the prognostic question in Yang et al. (DOI 10.1016/j.ebiom.2018.04.019) without reusing or recomputing their published 28-gene score."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "The primary model is a univariable Cox proportional-hazards model with Efron ties, `Surv(time_to_BCR_or_followup, BCR_event) ~ EGLN3_z`. The estimate is the hazard ratio for one SD higher expression, with a Wald 95% confidence interval and two-sided coefficient test. No clinicopathologic covariates, treatment interaction, time-specific risk, or causal interpretation is claimed."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 21,
+          "quote": "The endpoint here is recorded biochemical relapse/PSA progression after radical prostatectomy. It is not distant-metastasis status and cannot be substituted for metastatic recurrence. This result is separate from Yang et al.'s published 28-gene score."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 25,
+          "quote": "The replay prints source counts, selected counts, duplicate IDs, expression range, missingness, and event counts. Limitations include observational design, a single cohort, microarray measurement, and inherited BCR definitions/follow-up. The result is exploratory, not a clinical prediction claim. It is host-computed, not agent-verified because the admitted executor does not expose GEO expression fields."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 26,
+          "quote": "    \"claims_vs_outputs\": \"Association with recorded biochemical relapse/PSA progression only; not metastatic status, the 28-gene score, time-specific risk, treatment benefit, mechanism, or causality.\""
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: In the public GSE70768 radical-prostatectomy primary-tumour cohort, higher EGLN3 transcript expression was not clearly associated with recorded PSA biochemical progression: Cox HR 1.13 per 1-SD higher expression (95% CI 0.73\u20131.76; p=0.588; n=111, 19 events). This is an exploratory host-computed, not agent-verified PSA/BCR association\u2014not metastatic risk, the published 28-gene score, time-specific risk, or treatment benefit."
+        }
+      ],
+      "reason": "Interpretation remains exploratory and observational, discloses cohort and measurement/follow-up limitations, and distinguishes BCR from metastasis, the published score, mechanism, treatment benefit and time-specific risk.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 25,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 35,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 80,
+  "applied_caps": [],
+  "final_score": 80,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "M1 requires adjudication: a Cox hazard ratio using available follow-up is an unlisted alternative to the requested observed PSA-progression-status estimand. M2 fails only through this prerequisite; the score is provisional and not ranking-ready.",
+      "REPORT.md line 13 and the entrypoint-generated report state 112 analysed samples; the executed complete-case table, results.json, ANSWER.md and director log consistently give 111, with 19 events.",
+      "REPORT.md line 11 claims an exact column-alignment check; the parser relies on shared GEO matrix order and checks duplicate accessions, without explicitly comparing the expression header."
+    ]
+  }
+}

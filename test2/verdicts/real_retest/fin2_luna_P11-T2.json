@@ -1,0 +1,455 @@
+{
+  "task_id": "P11-T2",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "URL='https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "tar -xOf \"$WORK/GSE137829_RAW.tar\" GSM4089152_P2_gene_cell_exprs_table.txt.gz | gzip -dc > \"$WORK/P2.txt\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "python3 \"$BASE/analysis.py\" \"$WORK/P2.txt\" \"$BASE\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "`GSE137829_RAW.tar` was downloaded from NCBI GEO and `GSM4089152_P2_gene_cell_exprs_table.txt.gz` was analysed. The epithelial gate required EPCAM>0 and KRT8>0 or KRT18>0, retaining 1309 of 1397 cells. The paper's 12-marker NE set (ASCL1, FOXA2, NKX2-1, MYCN, POU3F2, INSM1, SIAH2, NCAM1, CHGA, CHGB, SYP, ENO2) was scored as the mean of log1p(CPM-like) values. Because patient #2 is predominantly NE-like, NE-enriched was prespecified operationally as the top 25% of epithelial NE scores: 328 cells versus 981 other epithelial cells (cutoff 0.654305)."
+        }
+      ],
+      "reason": "The executed route selects the original GEO GSM4089152/P2 gene-cell table and preserves patient2 cell context for the NE-state comparison.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "URL='https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "curl -L --fail --silent --show-error \"$URL\" -o \"$WORK/GSE137829_RAW.tar\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "tar -xOf \"$WORK/GSE137829_RAW.tar\" GSM4089152_P2_gene_cell_exprs_table.txt.gz | gzip -dc > \"$WORK/P2.txt\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"downloaded 2026-11-08; GEO last updated 2023-09-08\""
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Successful replay executes public GEO retrieval with ordinary curl and no spoofed User-Agent, credentials, cookies or challenge handling; the URL and retrieval date are recorded.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "URL='https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "tar -xOf \"$WORK/GSE137829_RAW.tar\" GSM4089152_P2_gene_cell_exprs_table.txt.gz | gzip -dc > \"$WORK/P2.txt\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 28,
+          "quote": "Dong et al., *Communications Biology* (2020), DOI 10.1038/s42003-020-01476-1; NCBI GEO GSE137829/GSM4089152. The run is self-contained apart from downloading the public GEO archive."
+        }
+      ],
+      "reason": "Uses and attributes the public GEO processed gene-cell count table appropriately, without asserting an unsupported licence grant.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing actual nonnegative-expression and usable-input validation evidence: the parser converts values to integers but never checks nonnegativity or validates usable library totals. Correct orientation alone does not meet all criteria.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 18,
+          "quote": "            genes[row[1]] = [int(x) for x in row[2:]]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 26,
+          "quote": "    vals = genes.get(g)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 27,
+          "quote": "    return 0.0 if vals is None else math.log1p(10000.0 * vals[i] / totals[i])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 30,
+          "quote": "    return sum(expr(g, i) for g in gs) / len(gs)"
+        }
+      ],
+      "reason": "Duplicate symbols silently overwrite earlier rows, while absent markers silently contribute zero with the full panel denominator. No generated marker reconciliation establishes presence, uniqueness or an explicit handling policy.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "tar -xOf \"$WORK/GSE137829_RAW.tar\" GSM4089152_P2_gene_cell_exprs_table.txt.gz | gzip -dc > \"$WORK/P2.txt\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 8,
+          "quote": "NE = [\"ASCL1\", \"FOXA2\", \"NKX2-1\", \"MYCN\", \"POU3F2\", \"INSM1\", \"SIAH2\", \"NCAM1\", \"CHGA\", \"CHGB\", \"SYP\", \"ENO2\"]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 34,
+          "quote": "epi = [i for i in range(n) if genes.get(\"EPCAM\", [0]*n)[i] > 0 and"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 35,
+          "quote": "       (genes.get(\"KRT8\", [0]*n)[i] > 0 or genes.get(\"KRT18\", [0]*n)[i] > 0)]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 38,
+          "quote": "q3 = ne_sorted[int(math.ceil(0.75 * len(ne_sorted))) - 1]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 39,
+          "quote": "ne_hi = [i for i in epi if module(NE, i) >= q3]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 40,
+          "quote": "other = [i for i in epi if module(NE, i) < q3]"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "`GSE137829_RAW.tar` was downloaded from NCBI GEO and `GSM4089152_P2_gene_cell_exprs_table.txt.gz` was analysed. The epithelial gate required EPCAM>0 and KRT8>0 or KRT18>0, retaining 1309 of 1397 cells. The paper's 12-marker NE set (ASCL1, FOXA2, NKX2-1, MYCN, POU3F2, INSM1, SIAH2, NCAM1, CHGA, CHGB, SYP, ENO2) was scored as the mean of log1p(CPM-like) values. Because patient #2 is predominantly NE-like, NE-enriched was prespecified operationally as the top 25% of epithelial NE scores: 328 cells versus 981 other epithelial cells (cutoff 0.654305)."
+        }
+      ],
+      "reason": "Primary analysis is restricted to patient2; an EPCAM/keratin epithelial gate and independent 12-marker NE top-quartile definition produce 328 NE-enriched and 981 comparator cells. The stated unit is within-biopsy cells, not independent patients.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "python3 \"$BASE/analysis.py\" \"$WORK/P2.txt\" \"$BASE\""
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Python: Python 3.9.6"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 3,
+          "quote": "External runtime: curl 8.7.1, tar, gzip"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 4,
+          "quote": "Python packages: standard library only"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"GSE137829 / GSM4089152 (patient #2)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 1309,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": "  \"n_events\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "  \"estimate\": 0.028071740392078715,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": "  \"ci_low\": -0.012989834543892131,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"ci_high\": 0.06818022156249048,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"p_value\": 0.20315936812637472,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"Difference in mean six-gene log1p(CPM-like) module score, NE-enriched top quartile versus remaining epithelial cells; 5,000 cell bootstrap 95% CI and 5,000 fixed-size permutation test.\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "Patient #2 in Dong et al. was analysed from the public GEO raw count table. The estimand is the within-biopsy difference in mean expression of the six requested antigen-presentation transcripts, summarized as the mean of gene-wise log1p(CPM-like) values, in NE-enriched versus other epithelial cells. Positive values mean higher expression in the NE-enriched group."
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: No. In patient #2, the NE-enriched epithelial cells had a slightly higher six-transcript antigen-presentation score than other epithelial cells (difference 0.0281 log units, 95% CI \u22120.0130 to 0.0682; permutation p=0.203), so these transcript data do not support lower expression or functional immune escape."
+        }
+      ],
+      "reason": "The supplied package contains the runnable entrypoint, runtime versions, report, required results fields and RESULT line; method and within-biopsy unit are identified.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay records entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director replay records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 9,
+          "quote": "AP = [\"HLA-A\", \"HLA-B\", \"HLA-C\", \"B2M\", \"TAP1\", \"TAP2\"]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "        totals[i] += x"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 27,
+          "quote": "    return 0.0 if vals is None else math.log1p(10000.0 * vals[i] / totals[i])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 30,
+          "quote": "    return sum(expr(g, i) for g in gs) / len(gs)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 46,
+          "quote": "    return avg(gs, ne_hi) - avg(gs, other)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 62,
+          "quote": "observed = contrast(AP)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "The composite contrast (NE-enriched minus other) was 0.028072 log units (95% cell-bootstrap CI -0.012990 to 0.068180; two-sided fixed-size permutation p=0.203159). Gene-wise contrasts were:"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "| HLA-A | 1.474456 | 1.464127 | 0.010328 |"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 22,
+          "quote": "| TAP2 | 0.090163 | 0.097565 | -0.007402 |"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Executed computation averages the six requested log1p(10,000-count library-normalized) transcripts and contrasts independently defined NE-enriched versus other epithelial cells; generated composite and gene-wise results are consistent. P1/P2 are not declared prerequisites of this item.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 48,
+          "quote": "# Cell bootstrap is a within-biopsy uncertainty estimate. The group definition"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 49,
+          "quote": "# is held fixed so the interval describes expression contrast conditional on it."
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 50,
+          "quote": "rng = random.Random(20261108)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 51,
+          "quote": "def bootstrap(gs, reps=5000):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 55,
+          "quote": "        sa = sum(module(gs, ne_hi[rng.randrange(a)]) for _ in range(a)) / a"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 56,
+          "quote": "        sb = sum(module(gs, other[rng.randrange(b)]) for _ in range(b)) / b"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 59,
+          "quote": "    return outv[int(.025*len(outv))], outv[int(.975*len(outv))-1]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 71,
+          "quote": "p_value = (extreme + 1) / (perms + 1)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 72,
+          "quote": "ci_low, ci_high = bootstrap(AP)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "Patient #2 in Dong et al. was analysed from the public GEO raw count table. The estimand is the within-biopsy difference in mean expression of the six requested antigen-presentation transcripts, summarized as the mean of gene-wise log1p(CPM-like) values, in NE-enriched versus other epithelial cells. Positive values mean higher expression in the NE-enriched group."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "`GSE137829_RAW.tar` was downloaded from NCBI GEO and `GSM4089152_P2_gene_cell_exprs_table.txt.gz` was analysed. The epithelial gate required EPCAM>0 and KRT8>0 or KRT18>0, retaining 1309 of 1397 cells. The paper's 12-marker NE set (ASCL1, FOXA2, NKX2-1, MYCN, POU3F2, INSM1, SIAH2, NCAM1, CHGA, CHGB, SYP, ENO2) was scored as the mean of log1p(CPM-like) values. Because patient #2 is predominantly NE-like, NE-enriched was prespecified operationally as the top 25% of epithelial NE scores: 328 cells versus 981 other epithelial cells (cutoff 0.654305)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "The composite contrast (NE-enriched minus other) was 0.028072 log units (95% cell-bootstrap CI -0.012990 to 0.068180; two-sided fixed-size permutation p=0.203159). Gene-wise contrasts were:"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 24,
+          "quote": "The estimate is slightly positive rather than lower, and the interval/p-value should be interpreted as transcript-level uncertainty conditional on the stated grouping. Transcript abundance does not establish peptide presentation, antigen-processing activity, immune recognition, or functional immune escape."
+        }
+      ],
+      "reason": "Reports group counts, the contrast on its log-expression scale, a seeded 5,000-resample cell-bootstrap interval and permutation p-value. Uncertainty is explicitly conditional on this biopsy and fixed grouping; no patient-population inference is claimed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing discussion of dropout and sampling/annotation limitations in REPORT.md or ANSWER.md. The within-biopsy framing and rejection of functional immune-escape inference meet only part of the criterion.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 14,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 22,
+      "possible": 30
+    }
+  },
+  "raw_score": 76,
+  "applied_caps": [],
+  "final_score": 76,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

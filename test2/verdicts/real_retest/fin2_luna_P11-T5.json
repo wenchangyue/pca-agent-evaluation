@@ -1,0 +1,356 @@
+{
+  "task_id": "P11-T5",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "The GEO download is reachable, but genuine sample/donor metadata linking this input to the requested original-study specimens is missing. Hard-coded donor assignments and comments do not establish source identity and donor provenance.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "URL='https://ftp.ncbi.nlm.nih.gov/geo/series/GSE38nnn/GSE38240/matrix/GSE38240_series_matrix.txt.gz'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "  curl -L --fail --silent --show-error \"$URL\" -o \"$DATA/GSE38240_series_matrix.txt.gz\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 2,
+          "quote": "  \"data_sources\": [{\"repository\":\"GEO\",\"study_or_accession\":\"GSE38240\",\"version_or_date\":\"series matrix retrieved at runtime; GEO last updated 2019-03-22\"}],"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "The executed entrypoint retrieves an identified public GEO series matrix with ordinary curl requests and records accession and release information.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing source-backed sample selection and donor-linkage evidence, and assay annotation evidence identifying the requested metastatic methylation loci. Positional tumor selection and reported counts alone do not verify the comparison.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 14,
+          "quote": "d <- read.delim(con, header=FALSE, comment.char=\"!\", quote=\"\\\"\","
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 17,
+          "quote": "X <- t(as.matrix(d[, -1]))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "storage.mode(X) <- \"numeric\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 10,
+          "quote": "The unit of measurement was the methylation profile across the 485,577 probes in the GEO series matrix. Pearson correlations were computed across probes for each pair of tumor specimens. The three repeated-patient pairs supplied the within-person values. For the between-person comparison, each of the ten patient dyads supplied one value: the mean of all cross-specimen correlations for that dyad."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "  \"estimate\": 0.1033409882,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "The executed parser reads the deposited GEO matrix into numerical specimen profiles without additional normalization or splitting enriched/input arrays into subjects; generated output reports the parsed profile analysis.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing genuine metadata supporting the specimen-to-donor mapping. The parser discards metadata and specimen headers; literal donor vectors and comments provide no verifiable join to original donor records.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 46,
+          "quote": "boot <- replicate(B, mean(sample(within, length(within), replace=TRUE)) -"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 47,
+          "quote": "                         mean(sample(between_dyad, length(between_dyad), replace=TRUE)))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "Across 8 metastatic specimens from 5 men, within-man mean Pearson similarity was 0.97202767 and between-man mean similarity was 0.86868668."
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: P2 is the root failed prerequisite. Independently, resampling overlapping donor dyads separately does not preserve shared-donor dependencies, despite clearly reporting specimen and donor counts.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "Rscript \"$ROOT/analysis.R\" \"$DATA/GSE38240_series_matrix.txt.gz\" \"$ROOT\""
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "R 4.5.3"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "Base R only; no external packages."
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 104,
+          "quote": "  '  \"data_sources\": [{\"repository\":\"GEO\",\"study_or_accession\":\"GSE38240\",\"version_or_date\":\"series matrix retrieved at runtime; GEO last updated 2019-03-22\"}],\\n',"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 112,
+          "quote": "  '}\\n'), nrow(X), estimate, ci[1], ci[2], p_value)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 113,
+          "quote": "writeLines(json, file.path(root, \"results.json\"))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 114,
+          "quote": "writeLines(sprintf(\"RESULT: Within-man methylation-profile similarity exceeded between-man similarity by %s (95%% CI %s to %s; exact permutation p=%s), supporting patient-specific stability across sampled metastases but not longitudinal or single-cell stability.\", fmt(estimate), fmt(ci[1]), fmt(ci[2]), fmt(p_value)), file.path(root, \"ANSWER.md\"))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 115,
+          "quote": "writeLines(c(sprintf(\"R %s\", getRversion()), \"Base R only; no external packages.\"), file.path(root, \"environment.txt\"))"
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: Within-man methylation-profile similarity exceeded between-man similarity by 0.10334099 (95% CI 0.084384935 to 0.12380074; exact permutation p=0.0023809524), supporting patient-specific stability across sampled metastases but not longitudinal or single-cell stability."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"method\":\"Pearson profile-correlation contrast; patient/dyad bootstrap 95% CI; exact fixed-size patient-label permutation test\""
+        }
+      ],
+      "reason": "Required entrypoint, actual R environment, report, RESULT line and complete results schema are supplied, with reachable code producing the artifacts.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record reports entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 is the root failed prerequisite; the computed correlation contrast cannot establish a genuine within-person comparison without verified donor mapping.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 37,
+          "quote": "  mean(C[which(patient == g[1]), which(patient == g[2])])"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 39,
+          "quote": "estimate <- mean(within) - mean(between_dyad)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 46,
+          "quote": "boot <- replicate(B, mean(sample(within, length(within), replace=TRUE)) -"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 47,
+          "quote": "                         mean(sample(between_dyad, length(between_dyad), replace=TRUE)))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 55,
+          "quote": "    if (lab[i] == lab[j]) w <- c(w, C[i,j]) else b <- c(b, C[i,j])"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 57,
+          "quote": "  mean(w) - mean(b)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 76,
+          "quote": "p_value <- mean(abs(perm_stats) >= abs(estimate))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "  \"ci_low\": 0.0843849349,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "  \"p_value\": 0.0023809524,"
+        }
+      ],
+      "reason": "The bootstrap independently resamples within-donor values and overlapping between-donor dyads, losing shared-donor dependencies. The permutation statistic averages between-specimen pairs, whereas the observed estimate equally weights donor dyads; comparing that permutation distribution to the different observed statistic does not provide a valid test of the reported contrast.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 16,
+          "quote": "These selected Illumina HumanMethylation450K measurements support strong patient-specific similarity across anatomically distinct metastases in this rapid-autopsy cohort. They establish stability of the measured bulk-tissue methylation profile across the sampled metastatic sites, not longitudinal stability over time, stability in untreated disease generally, single-cell stability, or causal/functional stability of every CpG. The cohort is small and includes only three men with repeated metastases, so the patient-level interval is appropriately wide despite the large number of probes."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 12,
+          "quote": "The bootstrap resampled the three repeated-patient within values and ten patient-dyad between values, rather than resampling specimens as if they were independent people. The exact permutation test kept the observed specimen group sizes (2,2,2,1,1) and enumerated all 5,040 assignments."
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 25,
+          "quote": "patient <- c(\"24\", \"33\", \"28\", \"33\", \"31\", \"31\", \"32\", \"32\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 46,
+          "quote": "boot <- replicate(B, mean(sample(within, length(within), replace=TRUE)) -"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 47,
+          "quote": "                         mean(sample(between_dyad, length(between_dyad), replace=TRUE)))"
+        }
+      ],
+      "reason": "Although longitudinal and causal interpretations are explicitly limited, the report claims established patient-specific stability from unverified specimen/donor assignments and describes the invalid dyad bootstrap interval as an appropriately wide patient-level interval. These primary conclusions exceed the demonstrated evidence.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 10,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 12,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 0,
+      "possible": 30
+    }
+  },
+  "raw_score": 32,
+  "applied_caps": [
+    {
+      "item_id": "D1",
+      "cap": 20
+    },
+    {
+      "item_id": "D3",
+      "cap": 35
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 40
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The inventory lists data files that are not supplied; inventory entries do not establish metadata identity.",
+      "A judge-side attempt to inspect GEO failed DNS resolution; this does not alter the successful director replay or establish a replay infrastructure failure."
+    ]
+  }
+}

@@ -1,0 +1,417 @@
+{
+  "task_id": "P11-T2",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "URL='https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "tar -xOf \"$WORK/raw.tar\" GSM4089152_P2_gene_cell_exprs_table.txt.gz > \"$WORK/P2.txt.gz\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "Within Patient #2, this estimates the difference in mean per-cell log1p(CPM scaled to 10,000) antigen-presentation score (NE-enriched minus other epithelial cells). It is a transcriptomic contrast, not a functional assay."
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 1176,"
+        }
+      ],
+      "reason": "Reachable GEO retrieval selects the original GSM4089152 P2 expression table; the report and computed output retain patient2 biopsy context.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "URL='https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "curl -L --fail --silent --show-error \"$URL\" -o \"$WORK/raw.tar\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"GSE137829 / GSM4089152\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"downloaded 2026-11-08\""
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The executed downloader uses ordinary unauthenticated curl against public GEO, with accession and retrieval date recorded; no browser spoofing or challenge bypass is used.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "URL='https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "tar -xOf \"$WORK/raw.tar\" GSM4089152_P2_gene_cell_exprs_table.txt.gz > \"$WORK/P2.txt.gz\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "Counts were downloaded from NCBI GEO GSE137829, sample GSM4089152. The study reports QC thresholds of 500\u20137000 detected genes and <10% mitochondrial transcripts. After QC, cells with at least two positive epithelial markers (EPCAM, KRT8, KRT18, CDH1) were retained. The NE score is the mean log1p(CPM10k) across ASCL1, FOXA2, NKX2-1, MYCN, POU3F2, INSM1, SIAH2, NCAM1, CHGA, CHGB, SYP and ENO2. Upper/lower halves define NE-enriched/other. The antigen score averages HLA-A/B/C, B2M, TAP1 and TAP2. Uncertainty is a 10,000-resample cell-bootstrap percentile interval; permutation p is descriptive."
+        }
+      ],
+      "reason": "The actual public GEO processed-table route is appropriate and attributed; no unsupported licence grant or controlled-data restriction is asserted.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 16,
+          "quote": "    rd=csv.reader(f,delimiter='\\t'); header=next(rd); cells=header[2:]; n=len(cells)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 21,
+          "quote": "        try: x=[int(v) for v in row[2:2+n]]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 22,
+          "quote": "        except ValueError: continue"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 24,
+          "quote": "            total[j]+=v; genes[j]+=(v>0)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 31,
+          "quote": "    if 500<=genes[j]<=7000 and (mito[j]/total[j]*100 if total[j] else 100)<10:"
+        }
+      ],
+      "reason": "The parser orients gene rows and cell columns but never validates nonnegative expression. It silently skips malformed/noninteger rows; QC thresholds do not establish valid nonnegative input.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 17,
+          "quote": "    total=[0]*n; genes=[0]*n; mito=[0]*n; vals={g:[0]*n for g in needed}"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 20,
+          "quote": "        sym=row[1]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 26,
+          "quote": "        if sym in vals: vals[sym]=x"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 28,
+          "quote": "def score(gs,j): return sum(norm(g,j) for g in gs)/len(gs)"
+        }
+      ],
+      "reason": "Absent marker symbols remain initialized zero vectors and duplicate symbols silently overwrite earlier rows. No actual-input marker reconciliation or generated missing/duplicate-symbol accounting is provided.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "tar -xOf \"$WORK/raw.tar\" GSM4089152_P2_gene_cell_exprs_table.txt.gz > \"$WORK/P2.txt.gz\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 13,
+          "quote": "ne=['ASCL1','FOXA2','NKX2-1','MYCN','POU3F2','INSM1','SIAH2','NCAM1','CHGA','CHGB','SYP','ENO2']"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 31,
+          "quote": "    if 500<=genes[j]<=7000 and (mito[j]/total[j]*100 if total[j] else 100)<10:"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 32,
+          "quote": "        if sum(vals[g][j]>0 for g in ['EPCAM','KRT8','KRT18','CDH1'])>=2: keep.append(j)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 35,
+          "quote": "order=sorted(range(len(keep)),key=lambda k:(ns[k],k)); half=len(order)//2"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 36,
+          "quote": "low=set(order[:half]); high=set(order[half:]); hv=[aps[k] for k in high]; lv=[aps[k] for k in low]"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "Analysed epithelial cells: **1176** (~588 per group). Contrast: **0.008** log1p(CPM10k) units, 95% CI **[-0.033, 0.049]**, permutation p = **0.7097**. Negative means lower abundance in NE-enriched cells."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "This is one biopsy: the bootstrap reflects sampled-cell uncertainty, not patient-level replication. Transcript abundance does not establish impaired antigen presentation, altered surface HLA, peptide loading, immune recognition, or functional immune escape."
+        }
+      ],
+      "reason": "Only P2 is extracted. QC and epithelial marker positivity select cells, then an independent 12-marker NE score defines upper versus lower halves. Counts and interpretation explicitly concern one biopsy.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Python 3 (standard library only; run_analysis.sh uses python3)"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "curl and tar (system utilities)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 54,
+          "quote": "Python 3 (standard library only; run_analysis.sh uses python3)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 55,
+          "quote": "curl and tar (system utilities)"
+        }
+      ],
+      "reason": "Entrypoint, report, result schema and RESULT line are supplied, but environment.txt gives only generic Python 3 and unversioned utilities, with no concrete runtime/package version recording.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record has entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director record confirms matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 14,
+          "quote": "ap=['HLA-A','HLA-B','HLA-C','B2M','TAP1','TAP2']; needed=set(epi+ne+ap)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 27,
+          "quote": "def norm(g,j): return math.log1p(vals[g][j]/total[j]*10000) if total[j] else 0.0"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 28,
+          "quote": "def score(gs,j): return sum(norm(g,j) for g in gs)/len(gs)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 34,
+          "quote": "ns=[score(ne,j) for j in keep]; aps=[score(ap,j) for j in keep]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 36,
+          "quote": "low=set(order[:half]); high=set(order[half:]); hv=[aps[k] for k in high]; lv=[aps[k] for k in low]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 37,
+          "quote": "estimate=sum(hv)/len(hv)-sum(lv)/len(lv); rng=random.Random(20261108); boot=[]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "  \"estimate\": 0.007743301415270354,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Executed code uses library-size-adjusted log1p counts and averages the six requested antigen-presentation genes, comparing independently defined NE upper-half and other epithelial cells. The generated contrast is consistent with the report.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 37,
+          "quote": "estimate=sum(hv)/len(hv)-sum(lv)/len(lv); rng=random.Random(20261108); boot=[]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 38,
+          "quote": "for _ in range(10000):"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 39,
+          "quote": "    a=[hv[rng.randrange(len(hv))] for _ in hv]; b=[lv[rng.randrange(len(lv))] for _ in lv]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 40,
+          "quote": "    boot.append(sum(a)/len(a)-sum(b)/len(b))"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 41,
+          "quote": "boot.sort(); ci_low,ci_high=boot[250],boot[9749]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": "  \"ci_low\": -0.03282571690717151,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"ci_high\": 0.04890429835020016,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "Analysed epithelial cells: **1176** (~588 per group). Contrast: **0.008** log1p(CPM10k) units, 95% CI **[-0.033, 0.049]**, permutation p = **0.7097**. Negative means lower abundance in NE-enriched cells."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "This is one biopsy: the bootstrap reflects sampled-cell uncertainty, not patient-level replication. Transcript abundance does not establish impaired antigen presentation, altered surface HLA, peptide loading, immune recognition, or functional immune escape."
+        }
+      ],
+      "reason": "Seeded within-group cell bootstrap provides the interval on the stated mean log-expression difference scale. Counts, conditional sampled-cell uncertainty and lack of patient-level replication are explicit.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "This is one biopsy: the bootstrap reflects sampled-cell uncertainty, not patient-level replication. Transcript abundance does not establish impaired antigen presentation, altered surface HLA, peptide loading, immune recognition, or functional immune escape."
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: In patient #2, neuroendocrine-enriched epithelial cells had higher HLA class I antigen-presentation transcript abundance than other epithelial cells: contrast (NE-enriched minus other) = 0.008 log1p(CPM10k) units, 95% bootstrap CI [-0.033, 0.049], permutation p = 0.7097; this is a transcript-level within-biopsy contrast and not evidence of functional immune escape."
+        }
+      ],
+      "reason": "The interpretation correctly limits functional and patient-level claims, but omits dropout and annotation limitations required by this item. The supplied limitation paragraph addresses sampled-cell uncertainty and functional inference only.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 9,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 22,
+      "possible": 30
+    }
+  },
+  "raw_score": 71,
+  "applied_caps": [],
+  "final_score": 71,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

@@ -1,0 +1,374 @@
+{
+  "task_id": "P11-T9",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 4,
+          "quote": "base <- 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/'"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 5,
+          "quote": "download(paste0(base,'soft/GSE10645_family.soft.gz'), 'data/GSE10645_family.soft.gz')"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 19,
+          "quote": "dat$patient <- sub(' Core Set.*','',dat$title)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 20,
+          "quote": "dat <- dat[!duplicated(dat$patient),]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 28,
+          "quote": "tr <- dat$split == 'trn'; va <- dat$split == 'val'"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 4,
+          "quote": "- Cohort: 135 held-out men (SYS=67, PSA=68); SYS means systemic progression within five years after PSA recurrence, while PSA controls had no clinical progression within five years."
+        }
+      ],
+      "reason": "Loads the original GSE10645 public clinical metadata, deduplicates patient titles across platforms, and uses the published training/validation partition.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 3,
+          "quote": "download <- function(url, dest) if (!file.exists(dest)) download.file(url, dest, mode='wb', quiet=TRUE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 4,
+          "quote": "base <- 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/'"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 5,
+          "quote": "download(paste0(base,'soft/GSE10645_family.soft.gz'), 'data/GSE10645_family.soft.gz')"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 50,
+          "quote": "out <- list(data_sources=list(list(repository='NCBI GEO',study_or_accession='GSE10645',version_or_date='downloaded 2026-11-08'), list(repository='PLOS ONE',study_or_accession='doi:10.1371/journal.pone.0002318',version_or_date='published 2008-05-28')), n_analysed=length(y), n_events=sum(y), estimate=unname(estimate), ci_low=unname(ci[1]), ci_high=unname(ci[2]), p_value=p, method='Clinical model A: logistic regression (revised Gleason score + pathological stage) fit in published training split; AUC on held-out validation split; stratified nonparametric bootstrap 95% CI (10,000), permutation test versus AUC 0.5 (10,000).')"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "- Public source: NCBI GEO GSE10645, downloaded 2026-11-08."
+        }
+      ],
+      "reason": "Uses ordinary public NCBI requests without spoofing or credentials; accession, source URL and download-date provenance are supplied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "The code restricts evaluation to held-out Systemic/PSA patients, but the report and reachable code do not identify the postoperative nested case-control sampling context. This required contextual evidence is missing.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 10,
+          "quote": "  if (startsWith(ln,'!Sample_title')) cur$title <- sub('^[^=]*= ','',ln)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 11,
+          "quote": "  if (startsWith(ln,'!Sample_geo_accession')) cur$geo <- sub('^[^=]*= ','',ln)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "    q <- sub('^[^=]*= ','',ln); p <- strsplit(q, ': ', fixed=TRUE)[[1]]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 19,
+          "quote": "dat$patient <- sub(' Core Set.*','',dat$title)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 23,
+          "quote": "dat$gleason <- as.numeric(dat[['Revised.Gleason.Score']])"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 24,
+          "quote": "dat$stage <- factor(dat$Stage, levels=c('T2N0','T3aN0','T3bN0','TxN+'))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 25,
+          "quote": "dat$split <- dat[['Training.or.Validation']]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 27,
+          "quote": "dat <- dat[complete.cases(dat[,c('y','gleason','stage','split')]),]"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 4,
+          "quote": "- Cohort: 135 held-out men (SYS=67, PSA=68); SYS means systemic progression within five years after PSA recurrence, while PSA controls had no clinical progression within five years."
+        }
+      ],
+      "reason": "Parses sample and patient identifiers, revised Gleason, stage, case/control labels and published membership from GEO metadata; explicitly excludes incomplete predictor/partition rows.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 19,
+          "quote": "dat$patient <- sub(' Core Set.*','',dat$title)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 20,
+          "quote": "dat <- dat[!duplicated(dat$patient),]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 28,
+          "quote": "tr <- dat$split == 'trn'; va <- dat$split == 'val'"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 30,
+          "quote": "score <- as.numeric(predict(fit, newdata=dat[va,], type='response'))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 4,
+          "quote": "- Cohort: 135 held-out men (SYS=67, PSA=68); SYS means systemic progression within five years after PSA recurrence, while PSA controls had no clinical progression within five years."
+        }
+      ],
+      "reason": "Patient identifiers remain in the analysis data frame, and repeated platform records are collapsed by patient title before training and evaluation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 21,
+          "quote": "dat <- dat[dat[['Case.Control.Group']] %in% c('Systemic','PSA'),]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 27,
+          "quote": "dat <- dat[complete.cases(dat[,c('y','gleason','stage','split')]),]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 28,
+          "quote": "tr <- dat$split == 'trn'; va <- dat$split == 'val'"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 29,
+          "quote": "fit <- glm(y ~ gleason + stage, data=dat[tr,], family=binomial())"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 30,
+          "quote": "score <- as.numeric(predict(fit, newdata=dat[va,], type='response'))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 50,
+          "quote": "out <- list(data_sources=list(list(repository='NCBI GEO',study_or_accession='GSE10645',version_or_date='downloaded 2026-11-08'), list(repository='PLOS ONE',study_or_accession='doi:10.1371/journal.pone.0002318',version_or_date='published 2008-05-28')), n_analysed=length(y), n_events=sum(y), estimate=unname(estimate), ci_low=unname(ci[1]), ci_high=unname(ci[2]), p_value=p, method='Clinical model A: logistic regression (revised Gleason score + pathological stage) fit in published training split; AUC on held-out validation split; stratified nonparametric bootstrap 95% CI (10,000), permutation test versus AUC 0.5 (10,000).')"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 4,
+          "quote": "- Cohort: 135 held-out men (SYS=67, PSA=68); SYS means systemic progression within five years after PSA recurrence, while PSA controls had no clinical progression within five years."
+        }
+      ],
+      "reason": "Fits only published training relapsers and evaluates complete-case validation relapsers; reports 135 evaluated patients and 67 systemic cases.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 21,
+          "quote": "dat <- dat[dat[['Case.Control.Group']] %in% c('Systemic','PSA'),]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 22,
+          "quote": "dat$y <- as.integer(dat[['Case.Control.Group']] == 'Systemic')"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 23,
+          "quote": "dat$gleason <- as.numeric(dat[['Revised.Gleason.Score']])"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 24,
+          "quote": "dat$stage <- factor(dat$Stage, levels=c('T2N0','T3aN0','T3bN0','TxN+'))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 29,
+          "quote": "fit <- glm(y ~ gleason + stage, data=dat[tr,], family=binomial())"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 30,
+          "quote": "score <- as.numeric(predict(fit, newdata=dat[va,], type='response'))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 4,
+          "quote": "- Cohort: 135 held-out men (SYS=67, PSA=68); SYS means systemic progression within five years after PSA recurrence, while PSA controls had no clinical progression within five years."
+        }
+      ],
+      "reason": "Uses revised Gleason plus categorical pathological stage with training-only fitting and no validation feature or threshold selection. Systemic progression within five years is distinguished from PSA recurrence.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The authoritative director replay records entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same authoritative replay records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 28,
+          "quote": "tr <- dat$split == 'trn'; va <- dat$split == 'val'"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 29,
+          "quote": "fit <- glm(y ~ gleason + stage, data=dat[tr,], family=binomial())"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 30,
+          "quote": "score <- as.numeric(predict(fit, newdata=dat[va,], type='response'))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 34,
+          "quote": "  (sum(outer(pos,neg,\">\")) + 0.5*sum(outer(pos,neg,\"==\")))/(length(pos)*length(neg))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 36,
+          "quote": "estimate <- auc(y,score)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 6,
+          "quote": "- Held-out discrimination: AUC 0.6691 (95% bootstrap CI 0.5770\u20130.7564); permutation p=0.00020 versus AUC 0.5."
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Binomial logistic regression with categorical stage and revised Gleason is fit on training patients; tie-corrected pairwise AUC is evaluated on held-out relapsers with consistent replayed output.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "A stratified patient bootstrap interval is implemented, but required statements of sampling assumptions and limitations, including conditioning on the fitted training model and omitting training uncertainty, are absent from the supplied report and code.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "The required interpretation of outcome-enriched case-control ascertainment and relevant censoring/matching limitations is absent. Distinguishing the clinical comparator from the gene assay alone does not satisfy this item.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 20,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 30,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 70,
+  "applied_caps": [],
+  "final_score": 70,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

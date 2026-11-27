@@ -1,0 +1,472 @@
+{
+  "task_id": "P11-T9",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "B=https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/matrix"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "[ -s data/GSE10645-GPL5858_series_matrix.txt.gz ] || curl -fsSL -o data/GSE10645-GPL5858_series_matrix.txt.gz $B/GSE10645-GPL5858_series_matrix.txt.gz"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 6,
+          "quote": "F='data/GSE10645-GPL5858_series_matrix.txt.gz'"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 13,
+          "quote": "d=pd.DataFrame(rows); d['pid']=d.title.str.extract(r'Patient (\\d+)')[0]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 28,
+          "quote": "tr=r[r.set=='trn']; va=r[r.set=='val']"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Data**: NCBI GEO GSE10645 (Nakagawa et al. 2008) sample metadata (series-matrix, 596 patients; expression values not used). Each patient carries the authors' training/validation (trn/val) label, revised Gleason score, pathological stage, and time from PSA recurrence to systemic disease."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": " \"n_analysed\": 135,"
+        }
+      ],
+      "reason": "Loads original GSE10645 patient clinical metadata from one platform and preserves the published training/validation partition; no platform pooling.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "B=https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/matrix"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "[ -s data/GSE10645-GPL5858_series_matrix.txt.gz ] || curl -fsSL -o data/GSE10645-GPL5858_series_matrix.txt.gz $B/GSE10645-GPL5858_series_matrix.txt.gz"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 4,
+          "quote": "   \"repository\": \"NCBI GEO\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"GSE10645 (Nakagawa et al. 2008, PLoS ONE; GPL5858/GPL5873 series matrices, sample metadata only)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"series matrix files retrieved 2026-11-08\""
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "Reachable ordinary public NCBI HTTPS download uses no browser spoofing, credentials or cookies; source accession and retrieval date are supplied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 18,
+          "quote": "d['t_rec']=num('Time (yrs) from RRP to second rising PSA')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 20,
+          "quote": "d['grp']=d['Case-Control Group']; d['set']=d['Training or Validation']"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 22,
+          "quote": "r=d[d.grp.isin(['Systemic','PSA'])].copy()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 28,
+          "quote": "tr=r[r.set=='trn']; va=r[r.set=='val']"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "**Cohort**: men with PSA recurrence only (groups \"Systemic\" + \"PSA\"; NED men excluded). Training n=266; held-out validation n=135."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "**Caveats**: this is a case-control-enriched sample (about 50% events), so AUC is valid but absolute risks are not. The Gleason cap, one-hot stage coding and unpenalised logistic form are my choices, because the paper's exact model specification was not recoverable from the metadata. The CI is wide (n=135)."
+        }
+      ],
+      "reason": "Evaluates held-out Systemic/PSA relapsers, excludes NED, and identifies the postoperative, outcome-enriched case-control context without claiming external or population validation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 13,
+          "quote": "d=pd.DataFrame(rows); d['pid']=d.title.str.extract(r'Patient (\\d+)')[0]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 15,
+          "quote": "num=lambda c:pd.to_numeric(d[c],errors='coerce')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 16,
+          "quote": "d['gleason']=num('Revised Gleason Score')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 20,
+          "quote": "d['grp']=d['Case-Control Group']; d['set']=d['Training or Validation']"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "r['event']=((r.tsys<=5)).astype(int)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 27,
+          "quote": "X=lambda x:pd.concat([x.gleason.clip(upper=9).rename('g'),pd.get_dummies(x.Stage).reindex(columns=['T3aN0','T3bN0','TxN+'],fill_value=0).astype(float)],axis=1)"
+        }
+      ],
+      "reason": "Identifiers and clinical fields are parsed, but missing-value handling is incomplete: numerical coercion has no subsequent exclusion or completeness assertion, missing systemic times become non-events, and missing or unrecognized stages silently receive the reference-stage encoding. No explicit missingness audit or policy establishes the required handling.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 6,
+          "quote": "F='data/GSE10645-GPL5858_series_matrix.txt.gz'"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 13,
+          "quote": "d=pd.DataFrame(rows); d['pid']=d.title.str.extract(r'Patient (\\d+)')[0]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 14,
+          "quote": "assert d.pid.is_unique"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 22,
+          "quote": "r=d[d.grp.isin(['Systemic','PSA'])].copy()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 28,
+          "quote": "tr=r[r.set=='trn']; va=r[r.set=='val']"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": " \"n_analysed\": 135,"
+        }
+      ],
+      "reason": "Uses one platform with an asserted unique patient identifier, retaining patient rows through cohort selection and held-out evaluation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 28,
+          "quote": "tr=r[r.set=='trn']; va=r[r.set=='val']"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 29,
+          "quote": "def fit(x,y): return LogisticRegression(C=1e6,max_iter=1000).fit(X(x),y)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 30,
+          "quote": "m=fit(tr,tr.event); s=m.decision_function(X(va)); y=va.event.values"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 55,
+          "quote": "\"n_analysed\":int(len(va)),\"n_events\":int(y.sum()),\"estimate\":round(auc,4),\"ci_low\":round(lo,4),\"ci_high\":round(hi,4),\"p_value\":float(p),"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 7,
+          "quote": "trn PSA       133    0"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 8,
+          "quote": "    Systemic    2  131"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 9,
+          "quote": "val PSA        68    0"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 10,
+          "quote": "    Systemic    0   67"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 13,
+          "quote": "train apparent AUC 0.7306474413344644 266"
+        }
+      ],
+      "reason": "Fits only published training relapsers and evaluates the separate published validation relapsers; successful fitting and generated outputs establish 266 training men and 135 validation men, with 67 validation events.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 22,
+          "quote": "r=d[d.grp.isin(['Systemic','PSA'])].copy()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "r['event']=((r.tsys<=5)).astype(int)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 27,
+          "quote": "X=lambda x:pd.concat([x.gleason.clip(upper=9).rename('g'),pd.get_dummies(x.Stage).reindex(columns=['T3aN0','T3bN0','TxN+'],fill_value=0).astype(float)],axis=1)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 28,
+          "quote": "tr=r[r.set=='trn']; va=r[r.set=='val']"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 30,
+          "quote": "m=fit(tr,tr.event); s=m.decision_function(X(va)); y=va.event.values"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "**Outcome**: systemic progression within 5 years of PSA recurrence. Biochemical recurrence is the entry condition, not the outcome. 67/135 validation men had events (all 67 within 4.9 y). The 6 validation \"PSA\"-group men whose systemic disease appeared after 5.2\u20138.5 y are counted as non-events at 5 y (as are 2 training-set men)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "**Model**: clinical model A = logistic regression on revised Gleason (capped at 9) + stage (T2N0, T3aN0, T3bN0, TxN+), fitted on the training men only, then applied once to the validation men."
+        }
+      ],
+      "reason": "Uses prespecified revised Gleason and pathological-stage predictors with training-only fitting. The endpoint is systemic progression within five years after PSA recurrence; recurrence itself defines eligibility.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay records entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 27,
+          "quote": "X=lambda x:pd.concat([x.gleason.clip(upper=9).rename('g'),pd.get_dummies(x.Stage).reindex(columns=['T3aN0','T3bN0','TxN+'],fill_value=0).astype(float)],axis=1)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 29,
+          "quote": "def fit(x,y): return LogisticRegression(C=1e6,max_iter=1000).fit(X(x),y)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 30,
+          "quote": "m=fit(tr,tr.event); s=m.decision_function(X(va)); y=va.event.values"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 31,
+          "quote": "auc=roc_auc_score(y,s)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "**Model**: clinical model A = logistic regression on revised Gleason (capped at 9) + stage (T2N0, T3aN0, T3bN0, TxN+), fitted on the training men only, then applied once to the validation men."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "**Caveats**: this is a case-control-enriched sample (about 50% events), so AUC is valid but absolute risks are not. The Gleason cap, one-hot stage coding and unpenalised logistic form are my choices, because the paper's exact model specification was not recoverable from the metadata. The CI is wide (n=135)."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": " \"estimate\": 0.6715,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 11,
+          "quote": "{'auc': 0.6715320456540824, 'se': np.float64(0.0456444970442176), 'delong': (np.float64(0.582068831447416), np.float64(0.7609952598607489)), 'boot': (np.float64(0.5805527777777777), np.float64(0.7570422535211268)), 'p': np.float64(0.00017127649512796209), 'n': 135, 'ev': 67}"
+        }
+      ],
+      "reason": "Documented clinical comparator uses revised Gleason capped at nine and categorical stage in effectively unpenalized logistic regression, fitted only in training subjects; held-out ROC AUC is calculated from validation scores. Numerical proximity to the reference is not scored.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 38,
+          "quote": "    var=np.var(v10,ddof=1)/len(p)+np.var(v01,ddof=1)/len(n)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 40,
+          "quote": "a,se=delong(y,s); assert abs(a-auc)<1e-9"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 41,
+          "quote": "z=(auc-.5)/se; p=2*stats.norm.sf(abs(z))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 42,
+          "quote": "lo,hi=auc-1.96*se,auc+1.96*se"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 45,
+          "quote": "    i=rng.integers(0,len(va),len(va))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 47,
+          "quote": "    bs.append(roc_auc_score(y[i],s[i]))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "**Caveats**: this is a case-control-enriched sample (about 50% events), so AUC is valid but absolute risks are not. The Gleason cap, one-hot stage coding and unpenalised logistic form are my choices, because the paper's exact model specification was not recoverable from the metadata. The CI is wide (n=135)."
+        }
+      ],
+      "reason": "DeLong and patient-bootstrap intervals are computed for fixed held-out predictions, but the report does not state their conditional-on-training nature or omission of model-training uncertainty. The required uncertainty assumptions and limitations are incomplete.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "**Sensitivity**: dropping 3 validation non-events with under 5 y observed follow-up after PSA recurrence gives AUC 0.660 (n=132). The cut-off for \"PSA recurrence\" is taken as the second rising PSA date; this is an assumption, and the first rising PSA date would give slightly different follow-up."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "**Caveats**: this is a case-control-enriched sample (about 50% events), so AUC is valid but absolute risks are not. The Gleason cap, one-hot stage coding and unpenalised logistic form are my choices, because the paper's exact model specification was not recoverable from the metadata. The CI is wide (n=135)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "**Not the 17-gene assay**: this is the clinical comparator only. No gene or probe data were used. The paper's 17-gene/probe assay is a separate expression-based model, and no claim is made here about it or about any added value over model A."
+        }
+      ],
+      "reason": "Acknowledges outcome enrichment, investigates short follow-up, rejects absolute-risk interpretation and distinguishes the gene assay. However, it does not discuss matching-related limitations of discrimination in this selected case-control sample; the blanket statement that AUC is valid does not supply that qualification.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 22,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 72,
+  "applied_caps": [],
+  "final_score": 72,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

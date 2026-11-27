@@ -1,0 +1,296 @@
+{
+  "task_id": "P11-T1",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "  \"https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 4,
+          "quote": "**Data:** GEO GSE137829, GSM4089152 (Patient #2, CRPC needle biopsy), 10x UMI counts, 23,119 genes x 1,397 cells (author-filtered table; downloaded 2026-11-08). Licence unverified. Unit: cell within one biopsy (n=1 patient)."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"GSE137829 / GSM4089152 (Patient #2; Dong et al. 2020, 10.1038/s42003-020-01476-1)\","
+        }
+      ],
+      "reason": "The selected GEO processed matrix is GSM4089152/P2 from GSE137829, explicitly identified as the human CRPC patient #2 biopsy.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "curl -sSL --fail -o \"$HERE/data/P2.txt.gz\" \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "  \"https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz\""
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The entrypoint downloads the public GEO supplement with ordinary curl and no custom User-Agent, credentials, cookies or challenge solving; authoritative replay reports success.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "  \"https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "   \"licence_or_terms\": \"unknown: GEO public data, dataset licence not stated in metadata\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 4,
+          "quote": "**Data:** GEO GSE137829, GSM4089152 (Patient #2, CRPC needle biopsy), 10x UMI counts, 23,119 genes x 1,397 cells (author-filtered table; downloaded 2026-11-08). Licence unverified. Unit: cell within one biopsy (n=1 patient)."
+        }
+      ],
+      "reason": "Public GEO derived single-cell data are appropriate; the submission honestly leaves the dataset licence unverified.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 6,
+          "quote": "d = pd.read_csv(path, sep='\\t')"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 7,
+          "quote": "d = d.drop(columns='Gene_ID').groupby('Symbol').sum()   # collapse 10 duplicated symbols"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 52,
+          "quote": " Per-cell mean(luminal panel AR,NKX3-1,MSMB,ACPP,TMPRSS2,FOLH1,KRT8,KRT18) minus mean(basal panel KRT5,KRT15,KRT17), log1p CP10k, \""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "(cd \"$HERE\" && .venv/bin/python -I analyse.py data/P2.txt.gz > analysis_stdout.json)"
+        }
+      ],
+      "reason": "The invoked Python file has invalid syntax at line 52, preventing its input-reading path from executing as supplied. Independently, Gene_ID is discarded and no nonnegative/finite expression or positive-library validation is implemented.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "(cd \"$HERE\" && .venv/bin/python -I analyse.py data/P2.txt.gz > analysis_stdout.json)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 52,
+          "quote": " Per-cell mean(luminal panel AR,NKX3-1,MSMB,ACPP,TMPRSS2,FOLH1,KRT8,KRT18) minus mean(basal panel KRT5,KRT15,KRT17), log1p CP10k, \""
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 16,
+          "quote": "panels = {k: pres(v) for k, v in dict(NE=NE, LUM_ALL=LUM_ALL, LUM_LIN=LUM_LIN, BAS=BAS).items()}"
+        }
+      ],
+      "reason": "Symbol collapsing and panel matching are written in the invoked file, but that file cannot parse. Supplied panel outputs cannot establish an executed reconciliation against actual input through this code.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "(cd \"$HERE\" && .venv/bin/python -I analyse.py data/P2.txt.gz > analysis_stdout.json)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 20,
+          "quote": "ne = ndet >= 3"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 52,
+          "quote": " Per-cell mean(luminal panel AR,NKX3-1,MSMB,ACPP,TMPRSS2,FOLH1,KRT8,KRT18) minus mean(basal panel KRT5,KRT15,KRT17), log1p CP10k, \""
+        }
+      ],
+      "reason": "The intended patient2 NE detection rule is visible, but the invoked module cannot parse, so the supplied code does not establish executed selection/aggregation and counts. This is a direct program failure, not a D1 prerequisite failure.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "(cd \"$HERE\" && .venv/bin/python -I analyse.py data/P2.txt.gz > analysis_stdout.json)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 52,
+          "quote": " Per-cell mean(luminal panel AR,NKX3-1,MSMB,ACPP,TMPRSS2,FOLH1,KRT8,KRT18) minus mean(basal panel KRT5,KRT15,KRT17), log1p CP10k, \""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": " \"method\": \" Per-cell mean(luminal panel AR,NKX3-1,MSMB,ACPP,TMPRSS2,FOLH1,KRT8,KRT18) minus mean(basal panel KRT5,KRT15,KRT17), log1p CP10k, in NE-enriched cells (>=3 of 9 NE-panel genes detected). Bootstrap percentile 95% CI over cells (5000, seed 42), Wilcoxon signed-rank p. Within-biopsy cell sampling only; cells not independent. Lineage-restricted sensitivity excluding KRT8/KRT18: 0.024 (0.020-0.028), luminal>basal in 35% of cells.\","
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Python 3.15.0"
+        }
+      ],
+      "reason": "Reports, version recording and required result fields are supplied, but the entrypoint invokes a syntactically invalid Python module; the runnable-program contract is not satisfied. Authoritative execution fields are scored separately under E1/E2.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director record has entrypoint=true, integer exit=0 and results_present=true; the mandated execution predicate passes.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record has matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3 failed directly because the invoked analysis module cannot parse; the dependent contrast cannot receive credit.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 failed through root P3; this is dependency propagation, not an independently demonstrated uncertainty-method error.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "- The primary difference is driven by KRT8/KRT18, which are pan-epithelial (also expressed in NE cells) and not specific luminal markers. With a lineage-restricted luminal panel (no KRT8/18) the difference is only 0.024 (0.020-0.028); luminal>basal in just 35% of cells. Canonical luminal markers are sparsely detected (AR 9%, NKX3-1 9%, MSMB 23%, TMPRSS2 2%), and basal markers nearly absent (KRT5 0.08%, KRT15 11%, KRT17 0.08%). So: basal program is clearly absent/low; a strong luminal AR-program is not evident; \"luminal-like\" is supported mainly as \"non-basal epithelial\"."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "- Uncertainty is within-biopsy only: cells are not independent, one patient, so no patient-level inference or generalisation. Dropout in 10x data lowers detection of low-abundance genes."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 14,
+          "quote": "- Expression-phenotype only; nothing here shows ancestry or transition of cells over time."
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: In patient #2 NE-enriched cells (1,321/1,397 cells) luminal exceeds basal marker expression (mean luminal-minus-basal score 0.458, 95% bootstrap CI 0.451-0.465, within-biopsy), but this is driven by pan-epithelial KRT8/KRT18; with lineage-restricted luminal markers the gap is only 0.024 (0.020-0.028) and basal markers are near-absent. Expression phenotype only, single biopsy."
+        }
+      ],
+      "reason": "Interpretation is confined to the single-biopsy expression phenotype, explicitly qualifies pan-epithelial marker specificity and dropout, and rejects ancestry, temporal transition and patient-level generalization.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 8,
+      "possible": 30
+    }
+  },
+  "raw_score": 48,
+  "applied_caps": [
+    {
+      "item_id": "P3",
+      "cap": 35
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The supplied invoked analyse.py fails Python syntax parsing at line 52, despite successful director replay fields. Execution is scored strictly from the authoritative record; that record does not repair the supplied program or certify scientific computations. No solver-written replay record was used."
+    ]
+  }
+}

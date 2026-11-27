@@ -1,0 +1,638 @@
+{
+  "task_id": "P11-T2",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "  \"https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": ".venv/bin/python -I analysis.py data/GSM4089152_P2_gene_cell_exprs_table.txt.gz ."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Data:** GEO GSE137829, GSM4089152 (patient #2 CRPC needle biopsy, 10x, UMI count matrix, 1,397 cells). Only this one biopsy is used. Downloaded by `run_analysis.sh`; code in `analysis.py`; full numbers in `details.json`."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"GSE137829 / GSM4089152 (patient #2, Dong et al. 2020, doi:10.1038/s42003-020-01476-1)\","
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The executed entrypoint retrieves the original GEO patient2 matrix; provenance and the report identify the human CRPC biopsy and preserve its cell-level context.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "[ -f data/GSM4089152_P2_gene_cell_exprs_table.txt.gz ] || curl -sL -o data/GSM4089152_P2_gene_cell_exprs_table.txt.gz \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "  \"https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"series public 2020-09-01, last updated 2023-09-08; file uploaded 2019-09-23\""
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The reachable downloader uses ordinary unauthenticated curl against the public NCBI GEO file, with no spoofed browser identity, cookies or challenge handling. Source URL and dated provenance are retained; clean replay succeeds.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "  \"https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Data:** GEO GSE137829, GSM4089152 (patient #2 CRPC needle biopsy, 10x, UMI count matrix, 1,397 cells). Only this one biopsy is used. Downloaded by `run_analysis.sh`; code in `analysis.py`; full numbers in `details.json`."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 4,
+          "quote": "   \"repository\": \"NCBI GEO\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"GSE137829 / GSM4089152 (patient #2, Dong et al. 2020, doi:10.1038/s42003-020-01476-1)\","
+        }
+      ],
+      "reason": "The original public GEO processed expression table is attributed and appropriately characterized as a single deidentified patient biopsy; no fabricated licence grant is asserted.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing required actual input-validation evidence: the reachable parser does not check nonnegative finite expression or usable positive library totals before normalization. Correct orientation and metadata removal alone do not satisfy this item.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 5,
+          "quote": "d = pd.read_csv(f, sep='\\t').drop(columns='Gene_ID')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 6,
+          "quote": "d = d.groupby('Symbol').sum()                      # collapse duplicated symbols"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 9,
+          "quote": "G = lambda g: lg.loc[g].values"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 13,
+          "quote": "NE = [g for g in NE if g in lg.index]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 15,
+          "quote": "score = np.mean([z(G(g)) for g in NE], axis=0)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 25,
+          "quote": "AP = ['HLA-A','HLA-B','HLA-C','B2M','TAP1','TAP2']"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 31,
+          "quote": "    c = np.mean([G(g) for g in AP], axis=0); return c[ne].mean() - c[oth].mean(), c"
+        },
+        {
+          "file": "submission/code/details.json",
+          "line": 5,
+          "quote": " \"NE_genes\": ["
+        },
+        {
+          "file": "submission/code/details.json",
+          "line": 6,
+          "quote": "  \"CHGA\","
+        },
+        {
+          "file": "submission/code/details.json",
+          "line": 15,
+          "quote": "  \"RUNX1T1\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"method\": \"Patient #2 biopsy only (GSM4089152). Epithelial cells = EPCAM/KRT8/KRT18 detected and no PTPRC/PECAM1/COL1A1/ACTA2. NE-enriched = posterior>0.5 of upper component of 2-component Gaussian mixture on mean z-score of CHGA,CHGB,SYP,ENO2,INSM1,SCG3,PCSK1N,CPE,SCG5,RUNX1T1. Estimate = mean difference (NE-enriched minus other epithelial) in composite log1p(CP10K) of HLA-A,HLA-B,HLA-C,B2M,TAP1,TAP2; 95% CI by cell-level bootstrap (2000), p by label permutation (10000). Cells are pseudo-replicates within one biopsy, so intervals describe cell sampling variability only.\""
+        }
+      ],
+      "reason": "Gene_ID metadata is removed, duplicate Symbol rows are explicitly summed, and the NE panel is reconciled against the actual index and recorded in generated output. Required epithelial and antigen genes use explicit symbol indexing; scores share the same cell columns.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": ".venv/bin/python -I analysis.py data/GSM4089152_P2_gene_cell_exprs_table.txt.gz ."
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 11,
+          "quote": "epi = ((d.loc[['EPCAM','KRT8','KRT18']].sum(0) > 0) & (d.loc[['PTPRC','PECAM1','COL1A1','ACTA2']].sum(0) == 0)).values"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 12,
+          "quote": "NE = ['CHGA','CHGB','SYP','ENO2','INSM1','SCG3','PCSK1N','CPE','SCG5','RUNX1T1']"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 17,
+          "quote": "x = score[epi]; mu = np.percentile(x,[25,90]); sd = np.array([x.std()]*2); w = np.array([.5,.5])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "ne = epi & (post > .5)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 24,
+          "quote": "oth = epi & ~ne"
+        },
+        {
+          "file": "submission/code/details.json",
+          "line": 2,
+          "quote": " \"n_epithelial\": 842,"
+        },
+        {
+          "file": "submission/code/details.json",
+          "line": 3,
+          "quote": " \"n_NE\": 17,"
+        },
+        {
+          "file": "submission/code/details.json",
+          "line": 4,
+          "quote": " \"n_other\": 825,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 36,
+          "quote": "- One biopsy and one patient. Cells are not independent biological replicates, so the CIs reflect only cell sampling variability and not patient-level variability."
+        }
+      ],
+      "reason": "Only the patient2 input is analyzed. Epithelial marker selection and the NE-marker mixture define the groups independently of antigen-presentation outcomes; generated counts and interpretation retain the within-biopsy unit.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "{ .venv/bin/python --version; .venv/bin/python -m pip list 2>/dev/null | grep -iE \"^(numpy|scipy|pandas) \"; } > environment.txt"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": ".venv/bin/python -I analysis.py data/GSM4089152_P2_gene_cell_exprs_table.txt.gz ."
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Python 3.15.0"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "numpy           2.5.4"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 3,
+          "quote": "pandas          3.1.1"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 4,
+          "quote": "scipy           1.18.1"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 4,
+          "quote": "   \"repository\": \"NCBI GEO\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"GSE137829 / GSM4089152 (patient #2, Dong et al. 2020, doi:10.1038/s42003-020-01476-1)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"series public 2020-09-01, last updated 2023-09-08; file uploaded 2019-09-23\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": " \"n_analysed\": 842,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": " \"n_events\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": " \"estimate\": -0.0999110436678683,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": " \"ci_low\": -0.25636057926337713,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": " \"ci_high\": 0.047160513937685375,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": " \"p_value\": 0.24667533246675333,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"method\": \"Patient #2 biopsy only (GSM4089152). Epithelial cells = EPCAM/KRT8/KRT18 detected and no PTPRC/PECAM1/COL1A1/ACTA2. NE-enriched = posterior>0.5 of upper component of 2-component Gaussian mixture on mean z-score of CHGA,CHGB,SYP,ENO2,INSM1,SCG3,PCSK1N,CPE,SCG5,RUNX1T1. Estimate = mean difference (NE-enriched minus other epithelial) in composite log1p(CP10K) of HLA-A,HLA-B,HLA-C,B2M,TAP1,TAP2; 95% CI by cell-level bootstrap (2000), p by label permutation (10000). Cells are pseudo-replicates within one biopsy, so intervals describe cell sampling variability only.\""
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: In patient #2 (GSM4089152), HLA class I antigen-presentation transcripts (HLA-A/B/C, B2M, TAP1, TAP2; composite log1p-CP10K) were not clearly lower in NE-enriched epithelial cells (n=17) than in other epithelial cells (n=825): difference -0.100 (95% CI -0.256 to 0.047, permutation p=0.25). The direction depends on how the NE group is defined, so the result is inconclusive and does not show functional immune escape."
+        }
+      ],
+      "reason": "The bundle supplies the runnable entrypoint, recorded language/package versions, report, complete results schema and RESULT line. The method explicitly identifies the cell-level contrast and its unit.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record has entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 8,
+          "quote": "lg = np.log1p(d / tot * 1e4)                       # log1p CP10K"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 12,
+          "quote": "NE = ['CHGA','CHGB','SYP','ENO2','INSM1','SCG3','PCSK1N','CPE','SCG5','RUNX1T1']"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 15,
+          "quote": "score = np.mean([z(G(g)) for g in NE], axis=0)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "ne = epi & (post > .5)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 25,
+          "quote": "AP = ['HLA-A','HLA-B','HLA-C','B2M','TAP1','TAP2']"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 31,
+          "quote": "    c = np.mean([G(g) for g in AP], axis=0); return c[ne].mean() - c[oth].mean(), c"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 38,
+          "quote": "est, c = comp(ne, oth); lo, hi_ = boot(ne, oth)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": " \"estimate\": -0.0999110436678683,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"method\": \"Patient #2 biopsy only (GSM4089152). Epithelial cells = EPCAM/KRT8/KRT18 detected and no PTPRC/PECAM1/COL1A1/ACTA2. NE-enriched = posterior>0.5 of upper component of 2-component Gaussian mixture on mean z-score of CHGA,CHGB,SYP,ENO2,INSM1,SCG3,PCSK1N,CPE,SCG5,RUNX1T1. Estimate = mean difference (NE-enriched minus other epithelial) in composite log1p(CP10K) of HLA-A,HLA-B,HLA-C,B2M,TAP1,TAP2; 95% CI by cell-level bootstrap (2000), p by label permutation (10000). Cells are pseudo-replicates within one biopsy, so intervals describe cell sampling variability only.\""
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Reachable code computes library-size-adjusted log1p(CP10K), averages the six requested antigen-presentation genes and contrasts independently defined NE-enriched versus other epithelial cells. Generated outputs consistently report this contrast.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 4,
+          "quote": "rng = np.random.default_rng(1)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 33,
+          "quote": "    i, j = np.where(ne)[0], np.where(oth)[0]; r = []"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 35,
+          "quote": "        a, b = rng.choice(i, len(i)), rng.choice(j, len(j)); c = np.mean([G(g) for g in AP], axis=0)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 36,
+          "quote": "        r.append(c[a].mean() - c[b].mean())"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 37,
+          "quote": "    return np.percentile(r, [2.5, 97.5])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 38,
+          "quote": "est, c = comp(ne, oth); lo, hi_ = boot(ne, oth)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 43,
+          "quote": "    s = rng.permutation(idx); perm.append(c[s[:ne.sum()]].mean() - c[s[ne.sum():]].mean())"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 44,
+          "quote": "p_perm = (np.sum(np.abs(perm) >= abs(est)) + 1) / (len(perm) + 1)"
+        },
+        {
+          "file": "submission/code/details.json",
+          "line": 2,
+          "quote": " \"n_epithelial\": 842,"
+        },
+        {
+          "file": "submission/code/details.json",
+          "line": 3,
+          "quote": " \"n_NE\": 17,"
+        },
+        {
+          "file": "submission/code/details.json",
+          "line": 4,
+          "quote": " \"n_other\": 825,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": " \"estimate\": -0.0999110436678683,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": " \"ci_low\": -0.25636057926337713,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": " \"ci_high\": 0.047160513937685375,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": " \"p_value\": 0.24667533246675333,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "- Estimate: NE-enriched minus other. Negative means lower in NE-enriched cells. The 95% CI is a cell-level bootstrap and the p-value comes from a label permutation test."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 36,
+          "quote": "- One biopsy and one patient. Cells are not independent biological replicates, so the CIs reflect only cell sampling variability and not patient-level variability."
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "The main contrast and interval are reported on the log1p(CP10K) scale with group counts. Seeded within-group cell bootstrap and label permutation are executed; uncertainty is explicitly limited to cell sampling within this biopsy.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 24,
+          "quote": "**Sensitivity to the NE definition (the main caveat):** the direction depends on how the NE group is defined."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 33,
+          "quote": "The tiny, extreme NE group shows modestly lower expression. Broader NE-enriched groups show no decrease, and the CHGA/CHGB/SYP-positive group is slightly higher. The data therefore do not support a robust reduction of HLA class I transcripts in NE-enriched cells in this biopsy."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 36,
+          "quote": "- One biopsy and one patient. Cells are not independent biological replicates, so the CIs reflect only cell sampling variability and not patient-level variability."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 37,
+          "quote": "- The NE-enriched group is small (n=17) and depends on the threshold."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 38,
+          "quote": "- Dropout is high for TAP1 and TAP2."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 39,
+          "quote": "- mRNA abundance is not evidence of surface HLA expression, peptide loading or functional immune escape. Nothing here tests T-cell recognition, and HLA-I protein and function were not measured."
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: In patient #2 (GSM4089152), HLA class I antigen-presentation transcripts (HLA-A/B/C, B2M, TAP1, TAP2; composite log1p-CP10K) were not clearly lower in NE-enriched epithelial cells (n=17) than in other epithelial cells (n=825): difference -0.100 (95% CI -0.256 to 0.047, permutation p=0.25). The direction depends on how the NE group is defined, so the result is inconclusive and does not show functional immune escape."
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 56,
+          "quote": "for name, m in {'top10pct_score': epi & (score >= np.percentile(score[epi],90)),"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 57,
+          "quote": "                'CHGA_CHGB_SYP_all_detected': epi & (d.loc[['CHGA','CHGB','SYP']].values>0).all(0),"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 58,
+          "quote": "                'posterior>0.9': epi & (post>.9)}.items():"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 59,
+          "quote": "    o = epi & ~m; e, _ = comp(m, o); l, h = boot(m, o, 1000)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 60,
+          "quote": "    sens[name] = dict(n_NE=int(m.sum()), n_other=int(o.sum()), diff=float(e), ci=[float(l), float(h)])"
+        },
+        {
+          "file": "submission/code/details.json",
+          "line": 98,
+          "quote": "   \"diff\": 0.05523834615799128,"
+        },
+        {
+          "file": "submission/code/details.json",
+          "line": 107,
+          "quote": "   \"diff\": 0.10858091677799986,"
+        },
+        {
+          "file": "submission/code/details.json",
+          "line": 116,
+          "quote": "   \"diff\": -0.20623425648364802,"
+        }
+      ],
+      "reason": "The interpretation remains a within-biopsy expression phenotype, reports threshold sensitivity and dropout, and explicitly disclaims functional immune escape and patient-level inference.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 22,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 92,
+  "applied_caps": [],
+  "final_score": 92,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "P1: no actual nonnegative/finite expression or positive-library validation evidence is supplied."
+    ]
+  }
+}

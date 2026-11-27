@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/appraisal_dossier_manifest.schema.json",
+  "title": "Appraisal Dossier Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "capability_id",
+    "capability_version",
+    "dossier_id",
+    "workflow_id",
+    "task_id",
+    "claim_id",
+    "target_claim",
+    "source_method_material_workflow_id",
+    "source_method_material_resolution_id",
+    "status",
+    "record_count",
+    "complete_target_count",
+    "blocked_record_count",
+    "records",
+    "source_artifacts",
+    "stage_artifacts",
+    "artifact_index_relative_path",
+    "run_event_log_relative_path",
+    "reviewed_at_utc",
+    "researcher_decided_at_utc",
+    "researcher_target_decision_recorded",
+    "assessment_target_confirmed",
+    "risk_of_bias_assessed",
+    "applicability_assessed",
+    "grade_certainty_assessed",
+    "body_of_evidence_synthesized",
+    "human_domain_adjudication_completed",
+    "can_proceed_to_method_specific_assessment",
+    "can_enter_claim_ledger",
+    "warnings"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "capability_id": {"const": "pca.evidence.appraisal_target_dossier"},
+    "capability_version": {"const": "0.1.0"},
+    "dossier_id": {
+      "type": "string",
+      "pattern": "^dossier_result_[0-9a-f]{16}$"
+    },
+    "workflow_id": {"type": "string", "pattern": "^dossier_[0-9a-f]{16}$"},
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "claim_id": {"type": "string", "pattern": "^claim_[0-9a-f]{16}$"},
+    "target_claim": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "source_method_material_workflow_id": {
+      "type": "string",
+      "pattern": "^method_material_[0-9a-f]{16}$"
+    },
+    "source_method_material_resolution_id": {
+      "type": "string",
+      "pattern": "^method_material_result_[0-9a-f]{16}$"
+    },
+    "status": {"enum": ["APPROVED", "BLOCKED"]},
+    "record_count": {"type": "integer", "minimum": 1, "maximum": 20},
+    "complete_target_count": {"type": "integer", "minimum": 0, "maximum": 20},
+    "blocked_record_count": {"type": "integer", "minimum": 0, "maximum": 20},
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {"type": "object"}
+    },
+    "source_artifacts": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 22,
+      "items": {"$ref": "#/$defs/artifact"}
+    },
+    "stage_artifacts": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 6,
+      "items": {"$ref": "#/$defs/artifact"}
+    },
+    "artifact_index_relative_path": {"type": "string", "minLength": 1},
+    "run_event_log_relative_path": {"type": "string", "minLength": 1},
+    "reviewed_at_utc": {"type": "string", "format": "date-time"},
+    "researcher_decided_at_utc": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "researcher_target_decision_recorded": {"type": "boolean"},
+    "assessment_target_confirmed": {"type": "boolean"},
+    "risk_of_bias_assessed": {"const": false},
+    "applicability_assessed": {"const": false},
+    "grade_certainty_assessed": {"const": false},
+    "body_of_evidence_synthesized": {"const": false},
+    "human_domain_adjudication_completed": {"const": false},
+    "can_proceed_to_method_specific_assessment": {"type": "boolean"},
+    "can_enter_claim_ledger": {"const": false},
+    "warnings": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1, "maxLength": 3000}
+    }
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_type",
+        "relative_path",
+        "sha256",
+        "byte_size",
+        "media_type"
+      ],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"status": {"const": "APPROVED"}},
+        "required": ["status"]
+      },
+      "then": {
+        "properties": {
+          "blocked_record_count": {"const": 0},
+          "researcher_decided_at_utc": {"type": "string"},
+          "researcher_target_decision_recorded": {"const": true},
+          "assessment_target_confirmed": {"const": true},
+          "can_proceed_to_method_specific_assessment": {"const": true},
+          "stage_artifacts": {"minItems": 6, "maxItems": 6}
+        }
+      },
+      "else": {
+        "properties": {
+          "assessment_target_confirmed": {"const": false},
+          "can_proceed_to_method_specific_assessment": {"const": false}
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/domain_appraisal_manifest.schema.json",
+  "title": "ROBINS-E Domain Appraisal Draft Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "capability_id",
+    "capability_version",
+    "draft_bundle_id",
+    "workflow_id",
+    "task_id",
+    "claim_id",
+    "target_claim",
+    "source_dossier_workflow_id",
+    "source_dossier_id",
+    "status",
+    "record_count",
+    "completed_record_count",
+    "blocked_record_count",
+    "agreement_count",
+    "difference_count",
+    "records",
+    "source_artifacts",
+    "method_context_receipts",
+    "stage_artifacts",
+    "artifact_index_relative_path",
+    "run_event_log_relative_path",
+    "assessor_two_submitted_at_utc",
+    "domain_drafts_completed",
+    "two_independent_assessors_completed",
+    "runtime_algorithm_verified",
+    "human_domain_adjudication_completed",
+    "risk_of_bias_assessed",
+    "overall_judgement_generated",
+    "applicability_assessed",
+    "grade_certainty_assessed",
+    "body_of_evidence_synthesized",
+    "can_proceed_to_domain_adjudication",
+    "can_enter_claim_ledger",
+    "warnings"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "capability_id": {
+      "const": "pca.evidence.robins_e_domain_appraisal_draft"
+    },
+    "capability_version": {"const": "0.1.0"},
+    "draft_bundle_id": {
+      "type": "string",
+      "pattern": "^domain_result_[0-9a-f]{16}$"
+    },
+    "workflow_id": {"type": "string", "pattern": "^domain_[0-9a-f]{16}$"},
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "claim_id": {"type": "string", "pattern": "^claim_[0-9a-f]{16}$"},
+    "target_claim": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "source_dossier_workflow_id": {
+      "type": "string",
+      "pattern": "^dossier_[0-9a-f]{16}$"
+    },
+    "source_dossier_id": {
+      "type": "string",
+      "pattern": "^dossier_result_[0-9a-f]{16}$"
+    },
+    "status": {"enum": ["READY_FOR_ADJUDICATION", "BLOCKED"]},
+    "record_count": {"type": "integer", "minimum": 1, "maximum": 20},
+    "completed_record_count": {"type": "integer", "minimum": 0, "maximum": 20},
+    "blocked_record_count": {"type": "integer", "minimum": 0, "maximum": 20},
+    "agreement_count": {"type": "integer", "minimum": 0},
+    "difference_count": {"type": "integer", "minimum": 0},
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {"type": "object"}
+    },
+    "source_artifacts": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 23,
+      "items": {"$ref": "#/$defs/artifact"}
+    },
+    "method_context_receipts": {
+      "type": "array",
+      "maxItems": 14,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/artifact"}
+    },
+    "stage_artifacts": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {"$ref": "#/$defs/artifact"}
+    },
+    "artifact_index_relative_path": {"type": "string", "minLength": 1},
+    "run_event_log_relative_path": {"type": "string", "minLength": 1},
+    "assessor_two_submitted_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "domain_drafts_completed": {"type": "boolean"},
+    "two_independent_assessors_completed": {"type": "boolean"},
+    "runtime_algorithm_verified": {"const": false},
+    "human_domain_adjudication_completed": {"const": false},
+    "risk_of_bias_assessed": {"const": false},
+    "overall_judgement_generated": {"const": false},
+    "applicability_assessed": {"const": false},
+    "grade_certainty_assessed": {"const": false},
+    "body_of_evidence_synthesized": {"const": false},
+    "can_proceed_to_domain_adjudication": {"type": "boolean"},
+    "can_enter_claim_ledger": {"const": false},
+    "warnings": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1, "maxLength": 3000}
+    }
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_type",
+        "relative_path",
+        "sha256",
+        "byte_size",
+        "media_type"
+      ],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"status": {"const": "READY_FOR_ADJUDICATION"}},
+        "required": ["status"]
+      },
+      "then": {
+        "properties": {
+          "blocked_record_count": {"const": 0},
+          "domain_drafts_completed": {"const": true},
+          "two_independent_assessors_completed": {"const": true},
+          "method_context_receipts": {"minItems": 14, "maxItems": 14},
+          "can_proceed_to_domain_adjudication": {"const": true}
+        }
+      },
+      "else": {
+        "properties": {
+          "domain_drafts_completed": {"const": false},
+          "can_proceed_to_domain_adjudication": {"const": false}
+        }
+      }
+    }
+  ]
+}

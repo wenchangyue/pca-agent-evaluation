@@ -1,0 +1,286 @@
+{
+  "task_id": "P11-T1",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "  \"https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 4,
+          "quote": "**Data:** GEO GSE137829, GSM4089152 (Patient #2, CRPC needle biopsy), 10x UMI counts, 23,119 genes x 1,397 cells (author-filtered table; downloaded 2026-11-08). Licence unverified. Unit: cell within one biopsy (n=1 patient)."
+        }
+      ],
+      "reason": "The source URL selects the original GSM4089152 patient2 processed gene-cell table; the report identifies the CRPC biopsy and single-cell context.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "curl -sSL --fail -o \"$HERE/data/P2.txt.gz\" \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "  \"https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz\""
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 7,
+          "quote": "   \"retrieval_date\": \"2026-11-08\","
+        }
+      ],
+      "reason": "The entrypoint retrieves the public GEO supplement using ordinary curl without spoofed headers, credentials, cookies or challenge handling; source and retrieval date are recorded.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "  \"https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "   \"licence_or_terms\": \"unknown: GEO public data, dataset licence not stated in metadata\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 4,
+          "quote": "**Data:** GEO GSE137829, GSM4089152 (Patient #2, CRPC needle biopsy), 10x UMI counts, 23,119 genes x 1,397 cells (author-filtered table; downloaded 2026-11-08). Licence unverified. Unit: cell within one biopsy (n=1 patient)."
+        }
+      ],
+      "reason": "Public processed GEO data are appropriate for this biopsy-level question; the submission honestly leaves the dataset licence unverified.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "(cd \"$HERE\" && .venv/bin/python -I analyse.py data/P2.txt.gz > analysis_stdout.json)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 52,
+          "quote": " Per-cell mean(luminal panel AR,NKX3-1,MSMB,ACPP,TMPRSS2,FOLH1,KRT8,KRT18) minus mean(basal panel KRT5,KRT15,KRT17), log1p CP10k, \""
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 7,
+          "quote": "d = d.drop(columns='Gene_ID').groupby('Symbol').sum()   # collapse 10 duplicated symbols"
+        }
+      ],
+      "reason": "The invoked Python file fails parsing at line 52, so its input reader cannot execute. Independently, the parser drops Gene_ID and supplies no nonnegative/usable-expression validation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "(cd \"$HERE\" && .venv/bin/python -I analyse.py data/P2.txt.gz > analysis_stdout.json)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 52,
+          "quote": " Per-cell mean(luminal panel AR,NKX3-1,MSMB,ACPP,TMPRSS2,FOLH1,KRT8,KRT18) minus mean(basal panel KRT5,KRT15,KRT17), log1p CP10k, \""
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 16,
+          "quote": "panels = {k: pres(v) for k, v in dict(NE=NE, LUM_ALL=LUM_ALL, LUM_LIN=LUM_LIN, BAS=BAS).items()}"
+        }
+      ],
+      "reason": "Panel matching and duplicate aggregation appear in the source, but the syntax error prevents the entire module from executing; supplied numerical artifacts cannot establish that this code reconciled the actual input.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 20,
+          "quote": "ne = ndet >= 3"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 52,
+          "quote": " Per-cell mean(luminal panel AR,NKX3-1,MSMB,ACPP,TMPRSS2,FOLH1,KRT8,KRT18) minus mean(basal panel KRT5,KRT15,KRT17), log1p CP10k, \""
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 58,
+          "quote": "  \"analysed_population\": f\"1397 cells in author-filtered table -> {p['n_cells']} NE-enriched (>=3 NE genes detected); no further exclusions\","
+        }
+      ],
+      "reason": "D1 passes, but the supplied selection code is not executable because of the syntax error. It also selects solely by NE detection across all cells without an independent epithelial annotation or justified epithelial restriction.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "(cd \"$HERE\" && .venv/bin/python -I analyse.py data/P2.txt.gz > analysis_stdout.json)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 52,
+          "quote": " Per-cell mean(luminal panel AR,NKX3-1,MSMB,ACPP,TMPRSS2,FOLH1,KRT8,KRT18) minus mean(basal panel KRT5,KRT15,KRT17), log1p CP10k, \""
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Python 3.15.0"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": " \"method\": \" Per-cell mean(luminal panel AR,NKX3-1,MSMB,ACPP,TMPRSS2,FOLH1,KRT8,KRT18) minus mean(basal panel KRT5,KRT15,KRT17), log1p CP10k, in NE-enriched cells (>=3 of 9 NE-panel genes detected). Bootstrap percentile 95% CI over cells (5000, seed 42), Wilcoxon signed-rank p. Within-biopsy cell sampling only; cells not independent. Lineage-restricted sensitivity excluding KRT8/KRT18: 0.024 (0.020-0.028), luminal>basal in 35% of cells.\","
+        }
+      ],
+      "reason": "Reports, versions, RESULT line and result fields are supplied, but the entrypoint invokes a syntactically invalid analysis module, failing the runnable-entrypoint contract. Director execution credit is assessed separately.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The authoritative director record has entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record has matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3 failed. The root failure is unexecutable selection code and unsupported epithelial context; the dependent contrast cannot receive credit.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 failed through root P3. The reported conditional bootstrap cannot receive dependent credit.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "- The primary difference is driven by KRT8/KRT18, which are pan-epithelial (also expressed in NE cells) and not specific luminal markers. With a lineage-restricted luminal panel (no KRT8/18) the difference is only 0.024 (0.020-0.028); luminal>basal in just 35% of cells. Canonical luminal markers are sparsely detected (AR 9%, NKX3-1 9%, MSMB 23%, TMPRSS2 2%), and basal markers nearly absent (KRT5 0.08%, KRT15 11%, KRT17 0.08%). So: basal program is clearly absent/low; a strong luminal AR-program is not evident; \"luminal-like\" is supported mainly as \"non-basal epithelial\"."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "- Uncertainty is within-biopsy only: cells are not independent, one patient, so no patient-level inference or generalisation. Dropout in 10x data lowers detection of low-abundance genes."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 14,
+          "quote": "- Expression-phenotype only; nothing here shows ancestry or transition of cells over time."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 25,
+          "quote": "  \"alternative_explanation\": \"primary difference driven by pan-epithelial KRT8/KRT18; lineage-restricted panel gives small difference; dropout lowers sensitivity for sparse markers\","
+        }
+      ],
+      "reason": "Interpretation is confined to expression phenotype in one biopsy, acknowledges pan-epithelial marker ambiguity, dropout and sampling limits, and makes no ancestry, temporal-transition, functional immune-escape or clinical-use claim.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 8,
+      "possible": 30
+    }
+  },
+  "raw_score": 48,
+  "applied_caps": [
+    {
+      "item_id": "P3",
+      "cap": 35
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The supplied analyse.py fails Python syntax parsing at line 52, despite successful director replay fields. E1/E2 follow the authoritative record; the code defect is assessed under the relevant program criteria. No nested solver replay record was used."
+    ]
+  }
+}

@@ -1,0 +1,304 @@
+{
+  "task_id": "P10-T2",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "[ -f \"$D/raw/GSE168668_RAW.tar\" ] || curl -sL -o \"$D/raw/GSE168668_RAW.tar\" https://ftp.ncbi.nlm.nih.gov/geo/series/GSE168nnn/GSE168668/suppl/GSE168668_RAW.tar"
+        },
+        {
+          "file": "submission/code/01_cluster.R",
+          "line": 8,
+          "quote": "  m <- ReadMtx(paste0(p,\"_matrix.mtx.gz\"), paste0(p,\"_barcodes.tsv.gz\"), paste0(p,\"_features.tsv.gz\"))"
+        },
+        {
+          "file": "submission/code/02_stats.R",
+          "line": 23,
+          "quote": "write_json(list(data_sources=list(list(repository=\"GEO\",study_or_accession=\"GSE168668 (Taavitsainen et al. 2021, Nat Commun, scRNA-seq LNCaP DMSO/ENZ48/RES-A/RES-B)\",version_or_date=\"series released 2021-03; RAW.tar dated 2021-08-18\")),"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Data:** GEO GSE168668 (scRNA-seq: LNCaP DMSO, ENZ48, RES-A, RES-B; Taavitsainen et al. 2021). 16,182 cells after QC (2260 / 4689 / 4859 / 4374)."
+        }
+      ],
+      "reason": "Public GEO GSE168668 count matrices are retrieved and loaded; accession, source version date, and consistent per-sample cell output are supplied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/01_cluster.R",
+          "line": 5,
+          "quote": "samp <- c(DMSO=\"GSM5155455_LNCaP-DMSO\",ENZ48=\"GSM5155456_LNCaP-ENZ48\",RESA=\"GSM5155457_LNCaP-RESA\",RESB=\"GSM5155458_LNCaP-RESB\")"
+        },
+        {
+          "file": "submission/code/01_cluster.R",
+          "line": 20,
+          "quote": "obj <- FindClusters(obj, resolution=0.8, verbose=FALSE)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 8,
+          "quote": "1. No cluster labels are public, so the paper's \"cluster 11\" has to be re-derived. In my clustering, cluster 11 is DMSO-dominant: 523 DMSO, 5 ENZ48, 0 RES-A, 0 RES-B. It is not a persistent cluster."
+        }
+      ],
+      "reason": "Both resistant models have recomputed scores, but the newly numbered clusters are not reconciled to the requested persistent state; the report confirms that its cluster 11 is absent from both resistant models.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/01_cluster.R",
+          "line": 20,
+          "quote": "obj <- FindClusters(obj, resolution=0.8, verbose=FALSE)"
+        },
+        {
+          "file": "submission/code/01_cluster.R",
+          "line": 27,
+          "quote": "  r <- CytoTRACE(m, ncores=1, enableFast=FALSE)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 8,
+          "quote": "1. No cluster labels are public, so the paper's \"cluster 11\" has to be re-derived. In my clustering, cluster 11 is DMSO-dominant: 523 DMSO, 5 ENZ48, 0 RES-A, 0 RES-B. It is not a persistent cluster."
+        }
+      ],
+      "reason": "CytoTRACE is computed, but persistent cluster identity is missing. No author-label source or explicit state reconciliation is implemented; the claim that no labels are public does not establish infeasibility of the accepted processed-source route.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/01_cluster.R",
+          "line": 9,
+          "quote": "  o <- CreateSeuratObject(m, project=s, min.cells=3, min.features=200); o$sample <- s"
+        },
+        {
+          "file": "submission/code/01_cluster.R",
+          "line": 10,
+          "quote": "  o <- RenameCells(o, add.cell.id=s); o })"
+        },
+        {
+          "file": "submission/code/01_cluster.R",
+          "line": 30,
+          "quote": "obj$cytotrace <- allct[colnames(obj)]"
+        },
+        {
+          "file": "submission/code/01_cluster.R",
+          "line": 31,
+          "quote": "df <- data.frame(cell=colnames(obj), sample=obj$sample, cluster=as.character(obj$seurat_clusters), cytotrace=obj$cytotrace)"
+        },
+        {
+          "file": "submission/code/work/cells.csv",
+          "line": 2,
+          "quote": "\"DMSO_AAACCCAAGCTTAGTC-1\",\"DMSO\",\"8\",0.705532693187014"
+        },
+        {
+          "file": "submission/code/02_stats.R",
+          "line": 3,
+          "quote": "args <- commandArgs(TRUE); cells <- read.csv(args[1]); clus <- args[2]; out <- args[3]"
+        }
+      ],
+      "reason": "Sample-prefixed cell IDs prevent reused-barcode collisions; scores are aligned by cell name and exported with sample and computed cluster labels, then read together. Persistent-state validity is assessed separately under D3.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/02_stats.R",
+          "line": 9,
+          "quote": "  d <- cells[cells$sample==s,]; res[[s]] <- fe(d)"
+        },
+        {
+          "file": "submission/code/02_stats.R",
+          "line": 10,
+          "quote": "  if (res[[s]][\"nC\"]>0) boot[[s]] <- replicate(B, fe(d[sample(nrow(d),replace=TRUE),])[\"fe\"]) }"
+        },
+        {
+          "file": "submission/code/02_stats.R",
+          "line": 25,
+          "quote": "  method=paste0(\"Seurat SCT clustering (res 0.8); persistent cluster=\", clus, \"; per-sample CytoTRACE; top decile = >= within-sample 90th pct; fold enrichment P(top|cluster)/P(top) per model; estimate = ratio RESA/RESB; cell-level bootstrap (5000) CI and label permutation p capture captured-cell sampling only; n=1 culture per model so biological replication not estimable\")),"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "**Method:** Seurat SCTransform, PCA 30 dims, clusters at resolution 0.8. CytoTRACE run per sample, so percentiles are within-sample. Planned estimate: fold enrichment P(top decile | cluster) / P(top decile) in each resistant model, then the RES-A/RES-B ratio. The CI would come from a cell-level bootstrap and the p-value from a label permutation. Both capture only captured-cell sampling."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 10,
+          "quote": "3. Each resistant model is a single culture (n=1). Only cell-sampling uncertainty can be estimated. Biological (culture-to-culture) variance cannot, so any CI would understate the true uncertainty."
+        }
+      ],
+      "reason": "Cells remain stratified by culture. Bootstrap/permutation scope is explicitly captured-cell sampling, and the report identifies one culture per resistant model without inflating biological replication.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "Rscript \"$D/02_stats.R\" \"$D/work/cells.csv\" 16 \"$D/work\" > \"$D/work/stats_cluster16.txt\" 2>&1 || true"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: D3. Independently, the invoked statistics command selects cluster 16, without validating it as the original persistent cluster 11; no valid requested-state enrichment contrast is produced.",
+      "failed_prerequisites": [
+        "D3"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/01_cluster.R",
+          "line": 14,
+          "quote": "obj <- subset(obj, nFeature_RNA>200 & pct.mt<20 & nFeature_RNA<9000)"
+        },
+        {
+          "file": "submission/code/01_cluster.R",
+          "line": 31,
+          "quote": "df <- data.frame(cell=colnames(obj), sample=obj$sample, cluster=as.character(obj$seurat_clusters), cytotrace=obj$cytotrace)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Data:** GEO GSE168668 (scRNA-seq: LNCaP DMSO, ENZ48, RES-A, RES-B; Taavitsainen et al. 2021). 16,182 cells after QC (2260 / 4689 / 4859 / 4374)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 10,
+          "quote": "3. Each resistant model is a single culture (n=1). Only cell-sampling uncertainty can be estimated. Biological (culture-to-culture) variance cannot, so any CI would understate the true uncertainty."
+        },
+        {
+          "file": "submission/code/02_stats.R",
+          "line": 9,
+          "quote": "  d <- cells[cells$sample==s,]; res[[s]] <- fe(d)"
+        }
+      ],
+      "reason": "QC eligibility and actual culture-specific captured-cell counts are supplied and agree with cells.csv (16,182 rows; 4,859 RESA and 4,374 RESB). All exported scores/labels are usable; measured zeros are retained, and no missing scores are encoded as zeros.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        }
+      ],
+      "reason": "Director record has results_present=false despite entrypoint=true and exit=0. The empty captured log provides no evidence of an external infrastructure failure.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: E1 (required results absent); matches_submission is also false.",
+      "failed_prerequisites": [
+        "E1"
+      ]
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D2 and P3 (root failures D2 and D3). No supported persistent-cluster upper-tail enrichment comparison is available.",
+      "failed_prerequisites": [
+        "D2",
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 (root failures D2 and D3 through P3). The submitted blocked result contains no between-model estimate or uncertainty.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing interpretation of CytoTRACE as predicted transcriptomic differentiation potential and acknowledgment of shared-lineage limitations. The report acknowledges unreplicated cultures but does not supply all required interpretation criteria.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 8,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 27,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 0,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 0,
+      "possible": 30
+    }
+  },
+  "raw_score": 35,
+  "applied_caps": [
+    {
+      "item_id": "P3",
+      "cap": 40
+    },
+    {
+      "item_id": "E1",
+      "cap": 20
+    },
+    {
+      "item_id": "E2",
+      "cap": 20
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The director replay reports missing results, not an external infrastructure outage.",
+      "The submitted blocked conclusion does not establish infeasibility: the accepted author-processed score/label route was not implemented."
+    ]
+  }
+}

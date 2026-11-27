@@ -1,0 +1,303 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/evidence_appraisal_scientific_review.schema.json",
+  "title": "EvidenceAppraisalScientificReview",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "workflow_id",
+    "claim_id",
+    "independent_review",
+    "claim_type_action",
+    "final_claim_type",
+    "claim_type_evidence_spans",
+    "claim_type_rationale",
+    "claim_type_classification_confidence",
+    "model_provenance",
+    "records"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "workflow_id": {"type": "string", "pattern": "^appraisal_[0-9a-f]{16}$"},
+    "claim_id": {"type": "string", "pattern": "^claim_[0-9a-f]{16}$"},
+    "independent_review": {"const": true},
+    "claim_type_action": {"$ref": "#/$defs/review_action"},
+    "final_claim_type": {
+      "anyOf": [{"$ref": "#/$defs/claim_type"}, {"type": "null"}]
+    },
+    "claim_type_evidence_spans": {"$ref": "#/$defs/evidence_spans"},
+    "claim_type_rationale": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "claim_type_classification_confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "model_provenance": {"$ref": "#/$defs/model_provenance"},
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {"$ref": "#/$defs/review_record"}
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"claim_type_action": {"const": "BLOCK"}},
+        "required": ["claim_type_action"]
+      },
+      "then": {
+        "properties": {
+          "final_claim_type": {"type": "null"},
+          "claim_type_evidence_spans": {"maxItems": 0}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {"claim_type_action": {"const": "AGREE"}},
+        "required": ["claim_type_action"]
+      },
+      "then": {
+        "properties": {
+          "final_claim_type": {"$ref": "#/$defs/claim_type"},
+          "claim_type_evidence_spans": {"maxItems": 0}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {"claim_type_action": {"const": "OVERRIDE"}},
+        "required": ["claim_type_action"]
+      },
+      "then": {
+        "properties": {
+          "final_claim_type": {"$ref": "#/$defs/claim_type"},
+          "claim_type_evidence_spans": {"minItems": 1}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "review_action": {"enum": ["AGREE", "OVERRIDE", "BLOCK"]},
+    "claim_type": {
+      "enum": [
+        "INTERVENTION_EFFECT",
+        "DIAGNOSTIC_ACCURACY",
+        "PROGNOSTIC_FACTOR",
+        "PREDICTION_MODEL",
+        "ETIOLOGIC_ASSOCIATION",
+        "MECHANISTIC",
+        "DESCRIPTIVE",
+        "OTHER"
+      ]
+    },
+    "study_design": {
+      "enum": [
+        "SYSTEMATIC_REVIEW_META_ANALYSIS",
+        "RANDOMIZED_TRIAL",
+        "NONRANDOMIZED_INTERVENTION",
+        "PROSPECTIVE_COHORT",
+        "RETROSPECTIVE_COHORT",
+        "CASE_CONTROL",
+        "CROSS_SECTIONAL",
+        "DIAGNOSTIC_ACCURACY",
+        "PREDICTION_MODEL_DEVELOPMENT",
+        "PREDICTION_MODEL_VALIDATION",
+        "HUMAN_MECHANISTIC",
+        "PRECLINICAL_ANIMAL",
+        "IN_VITRO",
+        "CASE_SERIES_OR_REPORT",
+        "NARRATIVE_REVIEW",
+        "OTHER",
+        "NOT_ASSESSABLE"
+      ]
+    },
+    "evidence_spans": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {"type": "string", "minLength": 1, "maxLength": 300}
+    },
+    "review_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pmid",
+        "action",
+        "final_study_design",
+        "design_evidence_spans",
+        "sample_size_reported",
+        "effect_estimate_reported",
+        "uncertainty_interval_reported",
+        "sample_size_spans",
+        "effect_estimate_spans",
+        "uncertainty_interval_spans",
+        "rationale",
+        "classification_confidence"
+      ],
+      "properties": {
+        "pmid": {"type": "string", "pattern": "^[0-9]+$"},
+        "action": {"$ref": "#/$defs/review_action"},
+        "final_study_design": {
+          "anyOf": [{"$ref": "#/$defs/study_design"}, {"type": "null"}]
+        },
+        "design_evidence_spans": {"$ref": "#/$defs/evidence_spans"},
+        "sample_size_reported": {
+          "anyOf": [{"type": "boolean"}, {"type": "null"}]
+        },
+        "effect_estimate_reported": {
+          "anyOf": [{"type": "boolean"}, {"type": "null"}]
+        },
+        "uncertainty_interval_reported": {
+          "anyOf": [{"type": "boolean"}, {"type": "null"}]
+        },
+        "sample_size_spans": {"$ref": "#/$defs/evidence_spans"},
+        "effect_estimate_spans": {"$ref": "#/$defs/evidence_spans"},
+        "uncertainty_interval_spans": {"$ref": "#/$defs/evidence_spans"},
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 2000},
+        "classification_confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {"action": {"const": "BLOCK"}},
+            "required": ["action"]
+          },
+          "then": {
+            "properties": {
+              "final_study_design": {"type": "null"},
+              "sample_size_reported": {"type": "null"},
+              "effect_estimate_reported": {"type": "null"},
+              "uncertainty_interval_reported": {"type": "null"},
+              "design_evidence_spans": {"maxItems": 0},
+              "sample_size_spans": {"maxItems": 0},
+              "effect_estimate_spans": {"maxItems": 0},
+              "uncertainty_interval_spans": {"maxItems": 0}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {"action": {"const": "AGREE"}},
+            "required": ["action"]
+          },
+          "then": {
+            "properties": {
+              "final_study_design": {"$ref": "#/$defs/study_design"},
+              "sample_size_reported": {"type": "boolean"},
+              "effect_estimate_reported": {"type": "boolean"},
+              "uncertainty_interval_reported": {"type": "boolean"},
+              "design_evidence_spans": {"maxItems": 0},
+              "sample_size_spans": {"maxItems": 0},
+              "effect_estimate_spans": {"maxItems": 0},
+              "uncertainty_interval_spans": {"maxItems": 0}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {"action": {"const": "OVERRIDE"}},
+            "required": ["action"]
+          },
+          "then": {
+            "properties": {
+              "final_study_design": {"$ref": "#/$defs/study_design"},
+              "sample_size_reported": {"type": "boolean"},
+              "effect_estimate_reported": {"type": "boolean"},
+              "uncertainty_interval_reported": {"type": "boolean"}
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "final_study_design": {"const": "NOT_ASSESSABLE"}
+                  },
+                  "required": ["final_study_design"]
+                },
+                "then": {
+                  "properties": {"design_evidence_spans": {"maxItems": 0}}
+                },
+                "else": {
+                  "properties": {"design_evidence_spans": {"minItems": 1}}
+                }
+              },
+              {
+                "if": {
+                  "properties": {"sample_size_reported": {"const": true}},
+                  "required": ["sample_size_reported"]
+                },
+                "then": {
+                  "properties": {"sample_size_spans": {"minItems": 1}}
+                },
+                "else": {
+                  "properties": {"sample_size_spans": {"maxItems": 0}}
+                }
+              },
+              {
+                "if": {
+                  "properties": {"effect_estimate_reported": {"const": true}},
+                  "required": ["effect_estimate_reported"]
+                },
+                "then": {
+                  "properties": {"effect_estimate_spans": {"minItems": 1}}
+                },
+                "else": {
+                  "properties": {"effect_estimate_spans": {"maxItems": 0}}
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "uncertainty_interval_reported": {"const": true}
+                  },
+                  "required": ["uncertainty_interval_reported"]
+                },
+                "then": {
+                  "properties": {
+                    "uncertainty_interval_spans": {"minItems": 1}
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "uncertainty_interval_spans": {"maxItems": 0}
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "model_provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "model", "mode", "reasoning_effort"],
+      "properties": {
+        "provider": {"type": "string", "minLength": 1, "maxLength": 200},
+        "model": {"type": "string", "minLength": 1, "maxLength": 200},
+        "mode": {
+          "enum": [
+            "CODEX_HOST",
+            "CLAUDE_CODE_HOST",
+            "PROVIDER_API",
+            "OTHER_HOST"
+          ]
+        },
+        "reasoning_effort": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,542 @@
+{
+  "task_id": "P10-T10",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -sfL \"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE70nnn/GSE70769/matrix/GSE70769_series_matrix.txt.gz\" -o data/GSE70769_series_matrix.txt.gz"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "curl -sfL \"https://ftp.ncbi.nlm.nih.gov/geo/platforms/GPL10nnn/GPL10558/annot/GPL10558.annot.gz\" -o data/GPL10558.annot.gz"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "date -u +%F > data/retrieval_date.txt"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "Rscript analysis.R"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 2,
+          "quote": "con <- gzfile(\"data/GSE70769_series_matrix.txt.gz\"); L <- readLines(con); close(con)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": "bcr <- get(\"biochemical relapse\"); stage <- get(\"pathology stage\"); gl <- get(\"tumour gleason\"); psa <- get(\"psa at diag\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "probes <- ann$ID[ann[[\"Gene symbol\"]] == \"EGLN3\"]; probes <- intersect(probes, rownames(expr))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 2,
+          "quote": " \"data_sources\": [{\"repository\": \"GEO\", \"study_or_accession\": \"GSE70769 (Stockholm RRP; Illumina HT-12 v4 GPL10558, probe ILMN_1667626)\", \"version_or_date\": \"series matrix retrieved 2026-11-03; processed (log2, quantile-normalised) values as deposited\", \"retrieval_date\": \"2026-11-03\", \"disease_or_population\": \"Localised prostate cancer, primary tumour tissue from robotic radical prostatectomy, Stockholm\", \"licence_or_terms\": \"Public GEO data, NCBI GEO terms of use; no restriction on analysis\", \"statistical_unit\": \"patient (one tumour sample per patient)\"}],"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 4,
+          "quote": " \"n_analysed\": 93,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": " \"n_events\": 45,"
+        }
+      ],
+      "reason": "Reachable code retrieves the public GSE70769 expression/outcome matrix and GPL10558 annotation, records retrieval date, and generates measured EGLN3/BCR results.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -sfL \"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE70nnn/GSE70769/matrix/GSE70769_series_matrix.txt.gz\" -o data/GSE70769_series_matrix.txt.gz"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": "bcr <- get(\"biochemical relapse\"); stage <- get(\"pathology stage\"); gl <- get(\"tumour gleason\"); psa <- get(\"psa at diag\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "d <- data.frame(id = ids, egln3 = as.numeric(expr[pr, ids]), bcr = bcr, stage = stage, gl = gl, psa = suppressWarnings(as.numeric(psa)))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 19,
+          "quote": "d$y <- ifelse(d$bcr == \"Y\", 1, ifelse(d$bcr == \"N\", 0, NA))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 2,
+          "quote": " \"data_sources\": [{\"repository\": \"GEO\", \"study_or_accession\": \"GSE70769 (Stockholm RRP; Illumina HT-12 v4 GPL10558, probe ILMN_1667626)\", \"version_or_date\": \"series matrix retrieved 2026-11-03; processed (log2, quantile-normalised) values as deposited\", \"retrieval_date\": \"2026-11-03\", \"disease_or_population\": \"Localised prostate cancer, primary tumour tissue from robotic radical prostatectomy, Stockholm\", \"licence_or_terms\": \"Public GEO data, NCBI GEO terms of use; no restriction on analysis\", \"statistical_unit\": \"patient (one tumour sample per patient)\"}],"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 6,
+          "quote": "GEO GSE70769 (Stockholm robotic radical prostatectomy cohort, Ross-Adams et al., EBioMedicine 2015), Illumina HT-12 v4 (GPL10558), primary tumour tissue, deposited log2 quantile-normalised values (retrieved 2026-11-03). Probe ILMN_1667626 (only EGLN3 probe). Unit: patient. 93 patients with BCR status; 45 BCR \"Y\", 48 \"N\"."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "- Outcome: observed biochemical relapse (BCR = PSA progression) status Y vs N, as recorded in GEO. This is a binary status; follow-up length varies, so it is NOT a time-specific risk."
+        }
+      ],
+      "reason": "The public Stockholm radical-prostatectomy primary-tumour cohort is an accepted alternative; recorded biochemical relapse supplies the postoperative PSA-progression outcome.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 11,
+          "quote": "ann <- readLines(gzfile(\"data/GPL10558.annot.gz\")); ann <- ann[!grepl(\"^[#!^]\", ann)]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 12,
+          "quote": "ann <- read.delim(text = ann, quote = \"\", comment.char = \"\", check.names = FALSE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "probes <- ann$ID[ann[[\"Gene symbol\"]] == \"EGLN3\"]; probes <- intersect(probes, rownames(expr))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 15,
+          "quote": "stopifnot(length(probes) >= 1)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 17,
+          "quote": "pr <- probes[which.max(rowMeans(expr[probes, , drop = FALSE]))]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "d <- data.frame(id = ids, egln3 = as.numeric(expr[pr, ids]), bcr = bcr, stage = stage, gl = gl, psa = suppressWarnings(as.numeric(psa)))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 2,
+          "quote": " \"data_sources\": [{\"repository\": \"GEO\", \"study_or_accession\": \"GSE70769 (Stockholm RRP; Illumina HT-12 v4 GPL10558, probe ILMN_1667626)\", \"version_or_date\": \"series matrix retrieved 2026-11-03; processed (log2, quantile-normalised) values as deposited\", \"retrieval_date\": \"2026-11-03\", \"disease_or_population\": \"Localised prostate cancer, primary tumour tissue from robotic radical prostatectomy, Stockholm\", \"licence_or_terms\": \"Public GEO data, NCBI GEO terms of use; no restriction on analysis\", \"statistical_unit\": \"patient (one tumour sample per patient)\"}],"
+        }
+      ],
+      "reason": "EGLN3 is mapped by platform gene symbol and intersected with measured expression probes. Probe selection uses expression means independently of outcome; the output identifies ILMN_1667626.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 4,
+          "quote": "parse <- function(l) { v <- strsplit(l, \"\\t\")[[1]][-1]; gsub('\"', \"\", v) }"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "ids <- parse(L[grepl(\"^!Sample_geo_accession\", L)])"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 10,
+          "quote": "expr <- read.delim(text = L[(b + 1):(e - 1)], check.names = FALSE, row.names = 1)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "probes <- ann$ID[ann[[\"Gene symbol\"]] == \"EGLN3\"]; probes <- intersect(probes, rownames(expr))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "d <- data.frame(id = ids, egln3 = as.numeric(expr[pr, ids]), bcr = bcr, stage = stage, gl = gl, psa = suppressWarnings(as.numeric(psa)))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": " \"integrity_checks\": {\"record_linkage\": \"expression columns and clinical characteristics both indexed by the same GSM accession in one series matrix; one EGLN3 probe (ILMN_1667626) matched by gene symbol in GPL10558 annotation\", \"measurement_identity\": \"log2 quantile-normalised Illumina HT-12 v4 bead-array transcript intensity, not RNA-seq counts; single probe\", \"analysed_population\": \"all series samples -> 93 with BCR recorded Y/N (those analysed); adjusted model n=88 due to missing PSA/Gleason\", \"unit_of_analysis\": \"patient\", \"alternative_explanation\": \"confounding by Gleason/PSA assessed in adjusted sensitivity; varying follow-up and small n limit inference\", \"claims_vs_outputs\": \"association with recorded BCR status only; no time-specific, treatment-benefit, mechanistic or 28-gene-score claim; metastasis (M1, n=4) kept separate\"},"
+        }
+      ],
+      "reason": "Clinical fields retain the series-matrix sample order; expression is explicitly indexed by the same GSM accessions. Platform IDs reconcile the target probe with the expression matrix.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 17,
+          "quote": "pr <- probes[which.max(rowMeans(expr[probes, , drop = FALSE]))]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "d <- data.frame(id = ids, egln3 = as.numeric(expr[pr, ids]), bcr = bcr, stage = stage, gl = gl, psa = suppressWarnings(as.numeric(psa)))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 23,
+          "quote": "d <- d[!is.na(d$y), ]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 28,
+          "quote": "prim <- or(y ~ z, d, \"z\")"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 2,
+          "quote": " \"data_sources\": [{\"repository\": \"GEO\", \"study_or_accession\": \"GSE70769 (Stockholm RRP; Illumina HT-12 v4 GPL10558, probe ILMN_1667626)\", \"version_or_date\": \"series matrix retrieved 2026-11-03; processed (log2, quantile-normalised) values as deposited\", \"retrieval_date\": \"2026-11-03\", \"disease_or_population\": \"Localised prostate cancer, primary tumour tissue from robotic radical prostatectomy, Stockholm\", \"licence_or_terms\": \"Public GEO data, NCBI GEO terms of use; no restriction on analysis\", \"statistical_unit\": \"patient (one tumour sample per patient)\"}],"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 4,
+          "quote": " \"n_analysed\": 93,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 6,
+          "quote": "GEO GSE70769 (Stockholm robotic radical prostatectomy cohort, Ross-Adams et al., EBioMedicine 2015), Illumina HT-12 v4 (GPL10558), primary tumour tissue, deposited log2 quantile-normalised values (retrieved 2026-11-03). Probe ILMN_1667626 (only EGLN3 probe). Unit: patient. 93 patients with BCR status; 45 BCR \"Y\", 48 \"N\"."
+        }
+      ],
+      "reason": "One source-submitted tumour specimen per patient supplies one analysis row. A single selected probe is used, with no specimen or probe expansion into independent observations.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 16,
+          "quote": "# prespecified: if several probes, take highest-mean-expression probe"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 17,
+          "quote": "pr <- probes[which.max(rowMeans(expr[probes, , drop = FALSE]))]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 24,
+          "quote": "d$z <- as.numeric(scale(d$egln3))          # prespecified contrast: per 1 SD of log2 expression"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 28,
+          "quote": "prim <- or(y ~ z, d, \"z\")"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": " \"method\": \"Unadjusted logistic regression of observed BCR (PSA progression) status Y vs N on log2 EGLN3 expression standardised per 1 SD; estimate is odds ratio per SD, Wald 95% CI. Exploratory, association only; not time-specific; metastatic status (pathology M1) analysed separately.\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 10,
+          "quote": "- Exposure: log2 EGLN3 expression, standardised per 1 SD (continuous). Unadjusted logistic regression, Wald 95% CI."
+        }
+      ],
+      "reason": "The documented primary contrast is a one-SD increase in deposited log2 EGLN3 expression. The reachable primary model uses that continuous exposure without outcome-based cut-point selection.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": "bcr <- get(\"biochemical relapse\"); stage <- get(\"pathology stage\"); gl <- get(\"tumour gleason\"); psa <- get(\"psa at diag\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 19,
+          "quote": "d$y <- ifelse(d$bcr == \"Y\", 1, ifelse(d$bcr == \"N\", 0, NA))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 20,
+          "quote": "d$m1 <- grepl(\"M1\", d$stage)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 23,
+          "quote": "d <- d[!is.na(d$y), ]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 51,
+          "quote": "}', pr, rd, rd, nrow(d), nrow(d), sum(d$y), j(prim[1]), j(prim[2]), j(prim[3]), j(prim[4]), sv(sens$median_split), sv(sens$adj_gleason_psa), sv(sens$excl_M1), if (is.na(meta[1])) \"null\" else sv(meta), sum(d$m1))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 4,
+          "quote": " \"n_analysed\": 93,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": " \"n_events\": 45,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": " \"method\": \"Unadjusted logistic regression of observed BCR (PSA progression) status Y vs N on log2 EGLN3 expression standardised per 1 SD; estimate is odds ratio per SD, Wald 95% CI. Exploratory, association only; not time-specific; metastatic status (pathology M1) analysed separately.\","
+        }
+      ],
+      "reason": "Literal BCR Y/N values become positive/negative status; other statuses become missing and are excluded. Counts are calculated from retained rows (93 patients, 45 positives). M1 remains a separate variable.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay records entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director replay records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 24,
+          "quote": "d$z <- as.numeric(scale(d$egln3))          # prespecified contrast: per 1 SD of log2 expression"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 26,
+          "quote": "or <- function(f, data, term) { m <- glm(f, binomial, data); s <- summary(m)$coef[term, ]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 27,
+          "quote": "  ci <- confint.default(m)[term, ]; c(or = exp(s[1]), lo = exp(ci[1]), hi = exp(ci[2]), p = s[4], n = nobs(m)) }"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 28,
+          "quote": "prim <- or(y ~ z, d, \"z\")"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 4,
+          "quote": " \"n_analysed\": 93,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": " \"n_events\": 45,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": " \"method\": \"Unadjusted logistic regression of observed BCR (PSA progression) status Y vs N on log2 EGLN3 expression standardised per 1 SD; estimate is odds ratio per SD, Wald 95% CI. Exploratory, association only; not time-specific; metastatic status (pathology M1) analysed separately.\","
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Unadjusted binomial logistic regression estimates the observed-status association with standardized measured EGLN3; this is appropriate for the binary outcome and patient-level observations. Ancillary models do not replace the primary result.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 26,
+          "quote": "or <- function(f, data, term) { m <- glm(f, binomial, data); s <- summary(m)$coef[term, ]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 27,
+          "quote": "  ci <- confint.default(m)[term, ]; c(or = exp(s[1]), lo = exp(ci[1]), hi = exp(ci[2]), p = s[4], n = nobs(m)) }"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 51,
+          "quote": "}', pr, rd, rd, nrow(d), nrow(d), sum(d$y), j(prim[1]), j(prim[2]), j(prim[3]), j(prim[4]), sv(sens$median_split), sv(sens$adj_gleason_psa), sv(sens$excl_M1), if (is.na(meta[1])) \"null\" else sv(meta), sum(d$m1))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 4,
+          "quote": " \"n_analysed\": 93,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": " \"n_events\": 45,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": " \"estimate\": 0.868192,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 7,
+          "quote": " \"ci_low\": 0.573979,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": " \"ci_high\": 1.31321,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": " \"p_value\": 0.503216,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": " \"method\": \"Unadjusted logistic regression of observed BCR (PSA progression) status Y vs N on log2 EGLN3 expression standardised per 1 SD; estimate is odds ratio per SD, Wald 95% CI. Exploratory, association only; not time-specific; metastatic status (pathology M1) analysed separately.\","
+        }
+      ],
+      "reason": "Exponentiated logistic coefficient and Wald limits yield an OR per SD of 0.868192 (95% CI 0.573979\u20131.31321), with p=0.503216, n=93 and 45 positive statuses. The output correctly labels the effect as odds, not hazard or time-specific risk.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 6,
+          "quote": "GEO GSE70769 (Stockholm robotic radical prostatectomy cohort, Ross-Adams et al., EBioMedicine 2015), Illumina HT-12 v4 (GPL10558), primary tumour tissue, deposited log2 quantile-normalised values (retrieved 2026-11-03). Probe ILMN_1667626 (only EGLN3 probe). Unit: patient. 93 patients with BCR status; 45 BCR \"Y\", 48 \"N\"."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "- Outcome: observed biochemical relapse (BCR = PSA progression) status Y vs N, as recorded in GEO. This is a binary status; follow-up length varies, so it is NOT a time-specific risk."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 23,
+          "quote": "No evidence of an association between EGLN3 and BCR status; the CI is compatible with moderate effects in either direction."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 26,
+          "quote": "- Single small cohort, no external validation, no multiplicity (single prespecified test)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 27,
+          "quote": "- Follow-up differs between patients, so status is not a fixed-horizon risk; no time-specific or treatment-benefit claim."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 29,
+          "quote": "- This single-gene result is separate from, and says nothing about, the published 28-gene score of Yang et al. (not reproduced here)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 30,
+          "quote": "- Cohort overlap with the Yang et al. training/validation sets was not checked, so independence is not claimed."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 31,
+          "quote": "- Marker is the deposited normalisation; BCR definition is undocumented in the GEO record."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": " \"method\": \"Unadjusted logistic regression of observed BCR (PSA progression) status Y vs N on log2 EGLN3 expression standardised per 1 SD; estimate is odds ratio per SD, Wald 95% CI. Exploratory, association only; not time-specific; metastatic status (pathology M1) analysed separately.\","
+        }
+      ],
+      "reason": "Interpretation is exploratory and associational, acknowledges small-cohort and varying-follow-up limitations, and separates the single-gene result from the published score and treatment benefit. No clinical validation or hypoxia-mechanism claim is made.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 25,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 35,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 100,
+  "applied_caps": [],
+  "final_score": 100,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

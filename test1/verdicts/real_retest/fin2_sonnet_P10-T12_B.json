@@ -1,0 +1,208 @@
+{
+  "task_id": "P10-T12",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing retrieved measurement data and generated patient rows. The reachable entrypoint only checks supplement downloads and lists molecular profiles; it does not obtain and parse suitable patient-matched measurements.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1. No verified eligible patient cohort; root failure is D1.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1. No verified assay-matched protein and genomic-burden measurements; root failure is D1.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1. No real measurement table or implemented identifier reconciliation; root failure is D1.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 (root D1). No implemented patient-level analysis.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D3 and P1 (root D1). No implemented FZD7, rearrangement and copy-number variables.",
+      "failed_prerequisites": [
+        "D3",
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 (root D1). No implemented missingness policy or analysed patient count.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        }
+      ],
+      "reason": "Director replay has entrypoint=true and exit=0, but results_present=false. The entrypoint never writes results.json. Bot-check responses do not establish a transient network or HTTP 5xx outage and do not explain this missing output implementation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: E1. Director replay also records matches_submission=false.",
+      "failed_prerequisites": [
+        "E1"
+      ]
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D2, P2 and P3 (root D1). The conditional model is explicitly intended but not run.",
+      "failed_prerequisites": [
+        "D2",
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 (root D1). No primary estimate, uncertainty or inference was produced.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 2,
+          "quote": "No estimate was produced. The required patient-matched FZD7 protein abundance (Sinha et al. 2019, CPC-GENE) could not be obtained: cBioPortal's CPC-GENE study has no protein/CNA/SV profiles, the paper's supplements are behind a bot check, and no catalog dataset carries FZD7 protein. TCGA expression/RPPA was deliberately not substituted (different measurement and cohort)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "Intended design (not run): per-patient linear model log2 FZD7 protein ~ log(SV count, e.g. rearrangement breakpoints) + PGA (percent genome altered by copy-number), reporting the SV coefficient with 95% CI. Association would not show that genomic instability regulates FZD7 (confounding, tumour purity, no perturbation)."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "\"data_sources\":[],\"n_analysed\":null,\"n_events\":null,\"estimate\":null,\"ci_low\":null,\"ci_high\":null,\"p_value\":null,\"method\":null}"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "  curl -sL -A \"Mozilla/5.0\" \"https://pmc.ncbi.nlm.nih.gov/articles/instance/6511374/bin/NIHMS1522049-supplement-$i.xls\" -o \"$out/s$i.xls\""
+        }
+      ],
+      "reason": "The report explicitly identifies an unexecuted original-study analysis, explains the measurement-access limitation, and distinguishes observational association from regulation, citing confounding, tumour purity and absence of perturbation. No numerical or causal finding is asserted.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 0,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 0,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 10,
+  "applied_caps": [
+    {
+      "item_id": "D1",
+      "cap": 35
+    },
+    {
+      "item_id": "P1",
+      "cap": 35
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "E1",
+      "cap": 20
+    },
+    {
+      "item_id": "E2",
+      "cap": 20
+    }
+  ],
+  "final_score": 10,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The public contract permits a blocked results.json, but the replay entrypoint does not generate that artifact.",
+      "Captured supplement bot checks support an access limitation at those URLs, not the broader claim that suitable public data are unavailable."
+    ]
+  }
+}

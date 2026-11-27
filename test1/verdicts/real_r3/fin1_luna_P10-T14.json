@@ -1,0 +1,479 @@
+{
+  "task_id": "P10-T14",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "ARTICLE='https://aacrjournals.org/cancerdiscovery/article/8/4/444/9617/Circulating-Tumor-DNA-Genomics-Correlate-with?download=true'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "curl -fsSL -A 'Mozilla/5.0 research reproducibility client' \"$ARTICLE\" -o \"$WORK/article.html\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 20,
+          "quote": "with urllib.request.urlopen(req, timeout=60) as r, open(out, 'wb') as f:"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 21,
+          "quote": "    f.write(r.read())"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 2,
+          "quote": "  \"data_sources\":[{\"repository\":\"AACR Journals supplementary data\",\"study_or_accession\":\"Annala et al., DOI 10.1158/2159-8290.CD-17-0937; supplementary Table S1 (EGA EGAS00001003113 for raw sequencing)\",\"version_or_date\":\"downloaded from article page on 2026-11-02\"}],"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "  \"n_analysed\":201, \"n_events\":128, \"estimate\":1.42527534, \"ci_low\":0.92972307, \"ci_high\":2.18496224, \"p_value\":0.10401891,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Reachable code retrieves the public article and supplementary workbook, parses its patient table, and produces consistent results with study identity and retrieval date.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 35,
+          "quote": "    root = ET.fromstring(z.read('xl/worksheets/sheet2.xml'))"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 49,
+          "quote": "    w.writerows(rows[1:])"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "This analysis uses the public AACR supplementary workbook for Annala et al. (Cancer Discovery 2018; DOI 10.1158/2159-8290.CD-17-0937), Table S1. The cohort is the randomized first-line abiraterone/enzalutamide mCRPC trial. The endpoint is time to progression (TTP), with the published censoring indicator. A positive exposure is a detected defect in either the PI3K or WNT pathway; an empty annotation means neither detected."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "  \"n_analysed\":201, \"n_events\":128, \"estimate\":1.42527534, \"ci_low\":0.92972307, \"ci_high\":2.18496224, \"p_value\":0.10401891,"
+        }
+      ],
+      "reason": "Uses the original study patient-level Table S1 for the first-line abiraterone/enzalutamide cohort; the analysis uses its baseline pathway annotations and published progression follow-up rather than a post-progression call join.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 55,
+          "quote": "positive <- function(x) !is.na(x) & nzchar(x)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 56,
+          "quote": "dat$composite <- positive(dat[[\"PI3K pathway defect(s)\"]]) | positive(dat[[\"WNT pathway defect(s)\"]])"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 57,
+          "quote": "dat$tp53 <- positive(dat[[\"TP53 defect\"]])"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 58,
+          "quote": "dat$time <- as.numeric(dat[[\"Days to progression or last followup\"]])"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 59,
+          "quote": "dat$event <- dat[[\"Censored\"]] == \"No\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 60,
+          "quote": "dat$ctdna <- as.numeric(dat[[\"ctDNA%\"]])"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "The point estimate is compatible with faster progression, but the confidence interval includes no association. This is an association, not a treatment-interaction or causal estimate. The assay was a targeted 72-gene plasma panel plus exome work, not a comprehensive tumor assay. The paper reports mutation detection around a 3.5% ctDNA threshold and copy-number detection generally around 30% ctDNA, so low-shedding samples can be misclassified as pathway-negative; the ctDNA fraction is itself an imperfect estimate. The raw sequencing is deposited under controlled-access EGA accession EGAS00001003113, while this reproduction uses the public patient-level supplementary table. The composite-positive subgroup is modest (62 patients), especially WNT-positive (14), so subgroup size and sensitivity limit precision and make null results non-conclusive."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "  \"n_analysed\":201, \"n_events\":128, \"estimate\":1.42527534, \"ci_low\":0.92972307, \"ci_high\":2.18496224, \"p_value\":0.10401891,"
+        }
+      ],
+      "reason": "Source-curated pathway and TP53 annotations, ctDNA and censored progression measurements are used together. Interpretation explicitly acknowledges detection limits and does not claim biologically proven wild-type.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 25,
+          "quote": "python3 - \"$WORK/cohort.xlsx\" \"$WORK/cohort.tsv\" <<'PY'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 35,
+          "quote": "    root = ET.fromstring(z.read('xl/worksheets/sheet2.xml'))"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 49,
+          "quote": "    w.writerows(rows[1:])"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 54,
+          "quote": "dat <- read.delim(args[1], check.names=FALSE, na.strings=c(\"\"), stringsAsFactors=FALSE)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "  \"n_analysed\":201, \"n_events\":128, \"estimate\":1.42527534, \"ci_low\":0.92972307, \"ci_high\":2.18496224, \"p_value\":0.10401891,"
+        }
+      ],
+      "reason": "All measurements are read from the same published patient table, preserving row correspondence; no cross-table identifier mapping is required or fabricated.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 54,
+          "quote": "dat <- read.delim(args[1], check.names=FALSE, na.strings=c(\"\"), stringsAsFactors=FALSE)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 64,
+          "quote": "dat <- dat[keep, ]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 66,
+          "quote": "fit <- survival::coxph(survival::Surv(time, event) ~ composite + log1p(ctdna) + tp53, data=dat)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 74,
+          "quote": "n <- nrow(dat)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "Among 201 analysed patients there were 128 progression events. The composite was present in 62 patients (NA PI3K; NA WNT; categories can overlap), and TP53 defects were present in 65. The adjusted hazard ratio for composite-positive versus neither was **1.425** (95% CI 0.930\u20132.185; Wald p=0.1040). HR above 1 indicates shorter TTP."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "  \"n_analysed\":201, \"n_events\":128, \"estimate\":1.42527534, \"ci_low\":0.92972307, \"ci_high\":2.18496224, \"p_value\":0.10401891,"
+        }
+      ],
+      "reason": "The patient table supplies one observation per patient to the Cox model; genes, runs and repeated lesions are not expanded into independent observations.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 56,
+          "quote": "dat$composite <- positive(dat[[\"PI3K pathway defect(s)\"]]) | positive(dat[[\"WNT pathway defect(s)\"]])"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 58,
+          "quote": "dat$time <- as.numeric(dat[[\"Days to progression or last followup\"]])"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 59,
+          "quote": "dat$event <- dat[[\"Censored\"]] == \"No\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 66,
+          "quote": "fit <- survival::coxph(survival::Surv(time, event) ~ composite + log1p(ctdna) + tp53, data=dat)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 4,
+          "quote": "  \"method\":\"Cox proportional-hazards model for TTP; composite PI3K-or-WNT defect versus neither, adjusted for log1p(ctDNA fraction percent) and TP53 defect\""
+        }
+      ],
+      "reason": "Implements the PI3K-or-WNT union against neither detected, with progression time in days and events defined by the published non-censored indicator.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 55,
+          "quote": "positive <- function(x) !is.na(x) & nzchar(x)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 62,
+          "quote": "# Patient 125 has no panel result and no ctDNA estimate. It is excluded listwise."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 63,
+          "quote": "keep <- complete.cases(dat[, c(\"time\", \"event\", \"ctdna\", \"composite\", \"tp53\")])"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 64,
+          "quote": "dat <- dat[keep, ]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 74,
+          "quote": "n <- nrow(dat)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 75,
+          "quote": "events <- sum(dat$event)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "This analysis uses the public AACR supplementary workbook for Annala et al. (Cancer Discovery 2018; DOI 10.1158/2159-8290.CD-17-0937), Table S1. The cohort is the randomized first-line abiraterone/enzalutamide mCRPC trial. The endpoint is time to progression (TTP), with the published censoring indicator. A positive exposure is a detected defect in either the PI3K or WNT pathway; an empty annotation means neither detected."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "The adjusted model is a Cox proportional-hazards regression: `Surv(TTP days, progression) ~ composite + log1p(ctDNA%) + TP53 defect`. The log transform keeps the zero/undetectable values while allowing the highly right-skewed ctDNA fraction to contribute continuously. Patient 125 lacks both a ctDNA estimate and panel results and is omitted listwise."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "  \"n_analysed\":201, \"n_events\":128, \"estimate\":1.42527534, \"ci_low\":0.92972307, \"ci_high\":2.18496224, \"p_value\":0.10401891,"
+        }
+      ],
+      "reason": "Uses the stated source-annotation blank-as-no-detected-call convention and complete-case outcome/ctDNA restriction, excluding the patient without panel and ctDNA results. Analysed n and event counts are calculated from retained rows and agree with results.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record reports entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 56,
+          "quote": "dat$composite <- positive(dat[[\"PI3K pathway defect(s)\"]]) | positive(dat[[\"WNT pathway defect(s)\"]])"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 57,
+          "quote": "dat$tp53 <- positive(dat[[\"TP53 defect\"]])"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 60,
+          "quote": "dat$ctdna <- as.numeric(dat[[\"ctDNA%\"]])"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 66,
+          "quote": "fit <- survival::coxph(survival::Surv(time, event) ~ composite + log1p(ctdna) + tp53, data=dat)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "The adjusted model is a Cox proportional-hazards regression: `Surv(TTP days, progression) ~ composite + log1p(ctDNA%) + TP53 defect`. The log transform keeps the zero/undetectable values while allowing the highly right-skewed ctDNA fraction to contribute continuously. Patient 125 lacks both a ctDNA estimate and panel results and is omitted listwise."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "  \"n_analysed\":201, \"n_events\":128, \"estimate\":1.42527534, \"ci_low\":0.92972307, \"ci_high\":2.18496224, \"p_value\":0.10401891,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 4,
+          "quote": "  \"method\":\"Cox proportional-hazards model for TTP; composite PI3K-or-WNT defect versus neither, adjusted for log1p(ctDNA fraction percent) and TP53 defect\""
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Fits a censored-outcome Cox model for the requested union, adjusting for log1p(ctDNA percent) and TP53 status; the continuous transformation is explained.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 67,
+          "quote": "co <- summary(fit)$coefficients"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 68,
+          "quote": "ci <- suppressMessages(confint(fit))"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 69,
+          "quote": "row <- which(rownames(co) == \"compositeTRUE\")"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 70,
+          "quote": "hr <- unname(exp(co[row, \"coef\"]))"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 71,
+          "quote": "lo <- unname(exp(ci[row, 1]))"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 72,
+          "quote": "hi <- unname(exp(ci[row, 2]))"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 73,
+          "quote": "p <- unname(co[row, \"Pr(>|z|)\"])"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "  \"n_analysed\":201, \"n_events\":128, \"estimate\":1.42527534, \"ci_low\":0.92972307, \"ci_high\":2.18496224, \"p_value\":0.10401891,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 4,
+          "quote": "  \"method\":\"Cox proportional-hazards model for TTP; composite PI3K-or-WNT defect versus neither, adjusted for log1p(ctDNA fraction percent) and TP53 defect\""
+        }
+      ],
+      "reason": "Reports the composite hazard ratio, exponentiated coefficient confidence interval and Wald p-value from the fitted Cox model, with analysed n and event count.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 66,
+          "quote": "fit <- survival::coxph(survival::Surv(time, event) ~ composite + log1p(ctdna) + tp53, data=dat)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 76,
+          "quote": "comp_n <- sum(dat$composite)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "  \"n_analysed\":201, \"n_events\":128, \"estimate\":1.42527534, \"ci_low\":0.92972307, \"ci_high\":2.18496224, \"p_value\":0.10401891,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "The adjusted model is a Cox proportional-hazards regression: `Surv(TTP days, progression) ~ composite + log1p(ctDNA%) + TP53 defect`. The log transform keeps the zero/undetectable values while allowing the highly right-skewed ctDNA fraction to contribute continuously. Patient 125 lacks both a ctDNA estimate and panel results and is omitted listwise."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "The point estimate is compatible with faster progression, but the confidence interval includes no association. This is an association, not a treatment-interaction or causal estimate. The assay was a targeted 72-gene plasma panel plus exome work, not a comprehensive tumor assay. The paper reports mutation detection around a 3.5% ctDNA threshold and copy-number detection generally around 30% ctDNA, so low-shedding samples can be misclassified as pathway-negative; the ctDNA fraction is itself an imperfect estimate. The raw sequencing is deposited under controlled-access EGA accession EGAS00001003113, while this reproduction uses the public patient-level supplementary table. The composite-positive subgroup is modest (62 patients), especially WNT-positive (14), so subgroup size and sensitivity limit precision and make null results non-conclusive."
+        }
+      ],
+      "reason": "Interpretation remains observational, distinguishes the public supplementary-table analysis from raw sequencing, and describes the implemented adjustment and relevant assay sensitivity and subgroup-size limitations without claiming treatment interaction or causality.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 25,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 35,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 100,
+  "applied_caps": [],
+  "final_score": 100,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Ancillary PI3K and WNT counts in REPORT.md:11 are NA because run_analysis.sh:77-78 reapplies the original keep mask after subsetting. The WNT count of 14 in the limitations is hardcoded. These do not affect the composite exposure, fitted model, primary uncertainty, analysed n or event count, so no item is failed for these unrequested ancillary counts."
+    ]
+  }
+}

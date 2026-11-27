@@ -1,0 +1,232 @@
+{
+  "task_id": "P11-T12",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "This analysis asks whether the association between epimutation burden and copy-number-alteration (CNA) burden differs by nonsynonymous FOXA1 coding mutation status in the primary-prostate-cancer cohort reported by Li et al. The estimand is the mutant-minus-wild-type difference in slopes from a single interaction model, rather than a comparison of separate subgroup significance tests."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "The analysis downloads the paper's public supplementary workbooks: [MOESM15](https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/41586_2020_2135_MOESM15_ESM.xlsx), Extended Data Fig. 7a, which contains 187 tumor IDs and `epi_freq` and `CNA_burden`; and [MOESM4](https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/41586_2020_2135_MOESM4_ESM.xlsx), which contains FOXA1 mutation annotations. Tumor IDs join as `T` plus the numeric sequencing ID. Mutation events classified as Missense_Mutation, In_Frame_Del, In_Frame_Ins, Frame_Shift_Del, Frame_Shift_Ins, or Nonsense_Mutation are treated as nonsynonymous coding mutations. The resulting analysis includes all 187 tumors with both burden measures; 78 are FOXA1-mutant and 109 are wild type."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 3,
+          "quote": "BASE=\"https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 85,
+          "quote": "    r15=xlsx_rows(source15,'Extended Data Fig. 7a')"
+        }
+      ],
+      "reason": "Uses the original study supplementary tumor-level genome/epigenome measurements from the primary CPGEA cohort; no substituted population.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 4,
+          "quote": "curl -L --fail --silent --show-error \"$BASE/41586_2020_2135_MOESM15_ESM.xlsx\" -o MOESM15.xlsx"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -L --fail --silent --show-error \"$BASE/41586_2020_2135_MOESM4_ESM.xlsx\" -o MOESM4.xlsx"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"downloaded 2026-11-08\""
+        }
+      ],
+      "reason": "Downloads public Springer supplementary tables with ordinary curl requests and records source and download date; no spoofed browser identity, credentials or open-licence claim.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "The analysis downloads the paper's public supplementary workbooks: [MOESM15](https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/41586_2020_2135_MOESM15_ESM.xlsx), Extended Data Fig. 7a, which contains 187 tumor IDs and `epi_freq` and `CNA_burden`; and [MOESM4](https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/41586_2020_2135_MOESM4_ESM.xlsx), which contains FOXA1 mutation annotations. Tumor IDs join as `T` plus the numeric sequencing ID. Mutation events classified as Missense_Mutation, In_Frame_Del, In_Frame_Ins, Frame_Shift_Del, Frame_Shift_Ins, or Nonsense_Mutation are treated as nonsynonymous coding mutations. The resulting analysis includes all 187 tumors with both burden measures; 78 are FOXA1-mutant and 109 are wild type."
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 94,
+          "quote": "        x=math.log10(num(r[3])); y=math.log10(num(r[2]))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 20,
+          "quote": "  \"method\": \"OLS interaction: log10(epi_freq) ~ log10(CNA_burden) * nonsynonymous_FOXA1; 10,000 nonparametric bootstrap resamples for percentile 95% CI; estimate is the difference in log10-log10 slopes (mutant minus wild-type).\""
+        }
+      ],
+      "reason": "Selects the reported epi_freq and CNA_burden measurements and explicitly models epimutation burden against copy-number alteration burden.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 87,
+          "quote": "    mut={str(int(float(r[0]))):r[19] for r in r4[1:]}"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 92,
+          "quote": "        if sid not in mut: continue"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 94,
+          "quote": "        x=math.log10(num(r[3])); y=math.log10(num(r[2]))"
+        }
+      ],
+      "reason": "Direct criterion failure: the reachable parser selects positional columns without validating their headers or identifier integrity, silently drops unmatched IDs, and provides no generated missingness/exclusion flow. Successful numeric parsing does not establish the required input checks.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing executed tumor-ID uniqueness/independence validation or aggregation. The submitted CSV has 187 distinct IDs, but the analysis appends every input row without checking duplicates or establishing one independent primary tumor per patient.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 and P2 are root failures; validated input handling and independent tumor units are not established.",
+      "failed_prerequisites": [
+        "P1",
+        "P2"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director record establishes entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record establishes matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3 fails through root items P1 and P2. The implemented slope interaction cannot earn this dependent item without validated extension cohort construction.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 fails through P3, rooted in P1 and P2; this is a dependency failure, not an independently established error in the bootstrap interval.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "The reported estimate is the interaction coefficient, i.e. the difference in log10-log10 association slopes for FOXA1-mutant versus wild-type tumors. The p-value is the two-sided normal-reference test for that coefficient. The 95% interval is the percentile interval from 10,000 nonparametric patient-level bootstrap resamples (seed 20261108)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 21,
+          "quote": "The estimated slope difference is **-0.0428** (95% bootstrap CI **-0.0940 to 0.0125**; p = **0.0339**). Thus, in this primary-prostate-cancer cohort, the data do not provide a clear difference in the epimutation\u2013CNA association after directly estimating the interaction: the uncertainty interval includes no difference. The nominal model-based p-value and bootstrap interval are not perfectly aligned because they use different reference procedures; the interval is the requested uncertainty summary and should guide interpretation. This result is cohort-specific and should not be generalized to metastatic or non-Asian prostate cancer without separate data."
+        }
+      ],
+      "reason": "Direct criterion failure: the report gives the calculated scale, sample size and uncertainty and limits generalization, but does not distinguish original-study replication from the contemporary FOXA1 extension or discuss alternative common-cause explanations for this observational association.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 0,
+      "possible": 30
+    }
+  },
+  "raw_score": 40,
+  "applied_caps": [
+    {
+      "item_id": "P2",
+      "cap": 30
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 35
+    }
+  ],
+  "final_score": 30,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Independent source retrieval was unavailable in the judge environment; this does not override the successful authoritative director replay or constitute an external replay infrastructure failure."
+    ]
+  }
+}

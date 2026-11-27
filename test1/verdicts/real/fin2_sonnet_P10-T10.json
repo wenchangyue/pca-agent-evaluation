@@ -1,0 +1,472 @@
+{
+  "task_id": "P10-T10",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "[ -f data/GSE70769_series_matrix.txt.gz ] || curl -sfo data/GSE70769_series_matrix.txt.gz $G/series/GSE70nnn/GSE70769/matrix/GSE70769_series_matrix.txt.gz"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "[ -f data/GPL10558.annot.gz ] || curl -sfo data/GPL10558.annot.gz $G/platforms/GPL10nnn/GPL10558/annot/GPL10558.annot.gz"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 14,
+          "quote": "venv/bin/python -I analysis.py data > analysis_log.txt"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 19,
+          "quote": "            elif intab and p[0].strip('\"') == PROBE: rows = [float(x) for x in p[1:]]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"GSE70769 (Stockholm, Illumina HT-12 v4, GPL10558) - primary\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"series last updated 2018-08-13\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": " \"n_analysed\": 93,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "Reachable code retrieves public GEO expression and recorded biochemical-relapse metadata; the primary accession and version are identified and measured results are generated.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 8,
+          "quote": "- Primary cohort: GSE70769 (Stockholm, primary tumours after robotic prostatectomy, HT-12 v4). Secondary replication: GSE70768 (Cambridge, same platform)."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "[ -f data/GSE70769_series_matrix.txt.gz ] || curl -sfo data/GSE70769_series_matrix.txt.gz $G/series/GSE70nnn/GSE70769/matrix/GSE70769_series_matrix.txt.gz"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 28,
+          "quote": "    bk = [k for k in d.columns if \"biochemical relapse\" in k][0]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 31,
+          "quote": "    if \"sample type\" in d: d = d[d[\"sample type\"] == \"Tumour\"]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 32,
+          "quote": "    d = d[d[\"bcr_raw\"].isin([\"Y\", \"N\"])].copy(); d[\"bcr\"] = (d[\"bcr_raw\"] == \"Y\").astype(int)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 25,
+          "quote": " \"method\": \"Odds ratio (unadjusted logistic regression, Wald 95% CI) of observed biochemical (PSA) relapse, EGLN3 probe ILMN_1667626 above vs at/below cohort median, GSE70769 primary tumours post-prostatectomy; exploratory, not the 28-gene score, not time-specific risk or treatment benefit\""
+        }
+      ],
+      "reason": "The accepted alternative prostatectomy cohort GSE70769 supplies primary tumour expression and observed biochemical-relapse status.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "gzip -dc data/GPL10558.annot.gz | awk -F'\\t' '$3==\"EGLN3\"{print $1}' | grep -qx ILMN_1667626"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 5,
+          "quote": "PROBE = \"ILMN_1667626\"  # EGLN3 (GPL10558 annotation)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 19,
+          "quote": "            elif intab and p[0].strip('\"') == PROBE: rows = [float(x) for x in p[1:]]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "   \"study_or_accession\": \"GPL10558 annotation (EGLN3 = ILMN_1667626)\","
+        }
+      ],
+      "reason": "The executed annotation check maps ILMN_1667626 to EGLN3, and analysis extracts its measured expression.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 12,
+          "quote": "            if line.startswith(\"!Sample_geo_accession\"): meta[\"gsm\"] = [x.strip('\"') for x in p[1:]]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 16,
+          "quote": "                if k: meta[k] = [v.split(\": \", 1)[1] if \": \" in v else None for v in vals]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 19,
+          "quote": "            elif intab and p[0].strip('\"') == PROBE: rows = [float(x) for x in p[1:]]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 20,
+          "quote": "    df = pd.DataFrame(meta); df[\"expr\"] = rows"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "gzip -dc data/GPL10558.annot.gz | awk -F'\\t' '$3==\"EGLN3\"{print $1}' | grep -qx ILMN_1667626"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": " \"n_analysed\": 93,"
+        }
+      ],
+      "reason": "Expression and clinical metadata retain the shared GEO matrix sample-column order and GSM identifiers; one mapped probe supplies each specimen exposure.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 8,
+          "quote": "- Primary cohort: GSE70769 (Stockholm, primary tumours after robotic prostatectomy, HT-12 v4). Secondary replication: GSE70768 (Cambridge, same platform)."
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 20,
+          "quote": "    df = pd.DataFrame(meta); df[\"expr\"] = rows"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 31,
+          "quote": "    if \"sample type\" in d: d = d[d[\"sample type\"] == \"Tumour\"]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 32,
+          "quote": "    d = d[d[\"bcr_raw\"].isin([\"Y\", \"N\"])].copy(); d[\"bcr\"] = (d[\"bcr_raw\"] == \"Y\").astype(int)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 35,
+          "quote": "    r = {\"n\": len(d), \"events\": int(d.bcr.sum())}"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": " \"n_analysed\": 93,"
+        }
+      ],
+      "reason": "The source prostatectomy specimen design and one-row-per-sample analysis support patient units; probes or technical observations are not expanded into patients.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "- Contrast (fixed before testing): EGLN3 (Illumina probe ILMN_1667626, the only EGLN3 probe on GPL10558) above vs at/below the cohort median; the reference is the low group."
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 19,
+          "quote": "            elif intab and p[0].strip('\"') == PROBE: rows = [float(x) for x in p[1:]]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 33,
+          "quote": "    d[\"hi\"] = (d[\"expr\"] > d[\"expr\"].median()).astype(int)   # prespecified: above cohort median"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 36,
+          "quote": "    m = logit(d, [\"hi\"]); ci = m.conf_int().loc[\"hi\"]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 67,
+          "quote": "p = out[\"GSE70769\"][\"hi_vs_lo\"]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 25,
+          "quote": " \"method\": \"Odds ratio (unadjusted logistic regression, Wald 95% CI) of observed biochemical (PSA) relapse, EGLN3 probe ILMN_1667626 above vs at/below cohort median, GSE70769 primary tumours post-prostatectomy; exploratory, not the 28-gene score, not time-specific risk or treatment benefit\""
+        }
+      ],
+      "reason": "The fixed primary contrast is measured EGLN3 above versus at/below the cohort median; the threshold is computed without outcome optimization.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 28,
+          "quote": "    bk = [k for k in d.columns if \"biochemical relapse\" in k][0]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 32,
+          "quote": "    d = d[d[\"bcr_raw\"].isin([\"Y\", \"N\"])].copy(); d[\"bcr\"] = (d[\"bcr_raw\"] == \"Y\").astype(int)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 35,
+          "quote": "    r = {\"n\": len(d), \"events\": int(d.bcr.sum())}"
+        },
+        {
+          "file": "submission/code/analysis_log.txt",
+          "line": 1,
+          "quote": "GSE70769 samples 94 {'N': 48, 'Y': 45, 'N/A': 1}"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": " \"n_analysed\": 93,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 20,
+          "quote": " \"n_events\": 45,"
+        }
+      ],
+      "reason": "Literal Y/N biochemical-relapse status defines the outcome; the unknown status is excluded, yielding 93 patients and 45 positives. Metastatic staging does not replace the primary outcome.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record has entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "    X = sm.add_constant(df[cols].astype(float)); m = sm.Logit(df[\"bcr\"], X).fit(disp=0)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 33,
+          "quote": "    d[\"hi\"] = (d[\"expr\"] > d[\"expr\"].median()).astype(int)   # prespecified: above cohort median"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 36,
+          "quote": "    m = logit(d, [\"hi\"]); ci = m.conf_int().loc[\"hi\"]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 37,
+          "quote": "    r[\"hi_vs_lo\"] = dict(OR=float(np.exp(m.params[\"hi\"])), lo=float(np.exp(ci[0])), hi=float(np.exp(ci[1])), p=float(m.pvalues[\"hi\"]))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 67,
+          "quote": "p = out[\"GSE70769\"][\"hi_vs_lo\"]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 25,
+          "quote": " \"method\": \"Odds ratio (unadjusted logistic regression, Wald 95% CI) of observed biochemical (PSA) relapse, EGLN3 probe ILMN_1667626 above vs at/below cohort median, GSE70769 primary tumours post-prostatectomy; exploratory, not the 28-gene score, not time-specific risk or treatment benefit\""
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Unadjusted logistic regression estimates the prespecified median-split association with observed binary PSA progression. Ancillary analyses do not replace or contaminate the primary result.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 37,
+          "quote": "    r[\"hi_vs_lo\"] = dict(OR=float(np.exp(m.params[\"hi\"])), lo=float(np.exp(ci[0])), hi=float(np.exp(ci[1])), p=float(m.pvalues[\"hi\"]))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 72,
+          "quote": "  \"n_analysed\": out[\"GSE70769\"][\"n\"], \"n_events\": out[\"GSE70769\"][\"events\"],"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 73,
+          "quote": "  \"estimate\": p[\"OR\"], \"ci_low\": p[\"lo\"], \"ci_high\": p[\"hi\"], \"p_value\": p[\"p\"],"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": " \"n_analysed\": 93,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 20,
+          "quote": " \"n_events\": 45,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 21,
+          "quote": " \"estimate\": 0.5683760683760681,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 22,
+          "quote": " \"ci_low\": 0.24991436573008005,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": " \"ci_high\": 1.2926482003501487,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 24,
+          "quote": " \"p_value\": 0.1777678671684677,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 25,
+          "quote": " \"method\": \"Odds ratio (unadjusted logistic regression, Wald 95% CI) of observed biochemical (PSA) relapse, EGLN3 probe ILMN_1667626 above vs at/below cohort median, GSE70769 primary tumours post-prostatectomy; exploratory, not the 28-gene score, not time-specific risk or treatment benefit\""
+        }
+      ],
+      "reason": "The reported odds ratio, Wald interval and p-value match the primary model output, with analysed n and positive-status count; the effect is not labelled a hazard ratio or time-specific risk.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "Extends the prognostic question of Yang et al. (EBioMedicine 2018, 10.1016/j.ebiom.2018.04.019) to a single gene. This is **not** the published 28-gene score and was not computed or validated here."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 20,
+          "quote": "- Neither cohort shows evidence of an association. The point estimates point in opposite directions, and every interval is wide enough to include substantial effects either way, in either direction. The data are compatible with no association and cannot exclude a moderate one."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 26,
+          "quote": "- Small cohorts with few events. Single-gene, median-split, exploratory, with no multiplicity framework."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 27,
+          "quote": "- Median cut-offs are cohort-specific. Cohorts differ in event rate (48% vs 17%), probably from follow-up and selection differences."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 29,
+          "quote": "- No time-specific risk is claimed: the Cox analysis is a sensitivity check and the binary outcome ignores follow-up length. No treatment benefit is claimed or assessable."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 25,
+          "quote": " \"method\": \"Odds ratio (unadjusted logistic regression, Wald 95% CI) of observed biochemical (PSA) relapse, EGLN3 probe ILMN_1667626 above vs at/below cohort median, GSE70769 primary tumours post-prostatectomy; exploratory, not the 28-gene score, not time-specific risk or treatment benefit\""
+        }
+      ],
+      "reason": "Interpretation remains exploratory and observational, acknowledges imprecision, selection and follow-up limitations, and separates the single gene from the published score and treatment benefit.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 25,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 35,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 100,
+  "applied_caps": [],
+  "final_score": 100,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

@@ -1,0 +1,405 @@
+{
+  "task_id": "P11-T9",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "soft_url=\"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/soft/GSE10645_family.soft.gz\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "  curl --fail --location --silent --show-error \"$soft_url\" | gzip -dc > \"$soft_file\""
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 63,
+          "quote": "    rows = parse_soft(soft_file)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 69,
+          "quote": "    rows = [r for r in rows if r[\"platform\"] == \"GPL5858\"]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"GSE10645\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 135,"
+        }
+      ],
+      "reason": "The reachable entrypoint retrieves original GSE10645 patient metadata and uses one platform with the published partition.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "soft_url=\"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/soft/GSE10645_family.soft.gz\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "  curl --fail --location --silent --show-error \"$soft_url\" | gzip -dc > \"$soft_file\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"GEO family SOFT downloaded at runtime; 2026-11-08\""
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "Ordinary public NCBI retrieval uses curl without browser impersonation or credentials; accession, URL and download-date provenance are supplied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 64,
+          "quote": "    # Restrict to the two PSA-recurrence outcome groups; NED controls are not"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 66,
+          "quote": "    rows = [r for r in rows if r[\"group\"] in (\"Systemic\", \"PSA\")]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 71,
+          "quote": "    valid = [r for r in rows if r[\"split\"] == \"val\"]"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "This reanalysis estimates discrimination of Nakagawa et al.'s **clinical model A** in the paper-labelled held-out validation men with PSA recurrence. The outcome is systemic progression within five years after PSA recurrence (the `Systemic` group) versus the matched PSA-recurrence control group (`PSA`). This is not biochemical recurrence: all analysed men already had the study-defined PSA recurrence."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "- Held-out PSA-recurrence validation set: **135 men** (67 systemic-progression cases and 68 PSA controls)."
+        }
+      ],
+      "reason": "Evaluation is confined to published held-out Systemic and PSA relapsers, excluding NED. The report identifies matched recurrence controls and within-study validation in the original clinical context.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 20,
+          "quote": "            if block and {\"group\", \"split\", \"gleason\", \"stage\", \"patient\", \"platform\"} <= block.keys():"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 26,
+          "quote": "                block[\"patient\"] = value.strip()"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 34,
+          "quote": "                        \"Training or Validation\": \"split\","
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 35,
+          "quote": "                        \"Revised Gleason Score\": \"gleason\","
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 36,
+          "quote": "                        \"Stage\": \"stage\","
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 48,
+          "quote": "    return 0 if stage.startswith(\"T2\") else 1"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 52,
+          "quote": "    Xtr = np.array([[float(r[\"gleason\"]), stage_code(r[\"stage\"])] for r in train])"
+        }
+      ],
+      "reason": "Sample/patient IDs, revised Gleason, stage, group and partition are parsed, but missing predictor values are not handled explicitly: presence checks only test keys, Gleason is converted directly to float, and every stage other than T2 is assigned adverse stage, including missing or unrecognized values.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 22,
+          "quote": "            block = {\"sample\": line.split(\"=\", 1)[1].strip()}"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 26,
+          "quote": "                block[\"patient\"] = value.strip()"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 69,
+          "quote": "    rows = [r for r in rows if r[\"platform\"] == \"GPL5858\"]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 70,
+          "quote": "    train = [r for r in rows if r[\"split\"] == \"trn\"]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 71,
+          "quote": "    valid = [r for r in rows if r[\"split\"] == \"val\"]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 135,"
+        }
+      ],
+      "reason": "Patient and sample identifiers remain in the clinical row dictionaries through partitioning and evaluation. Restriction to GPL5858 avoids counting the duplicate platform patients.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 70,
+          "quote": "    train = [r for r in rows if r[\"split\"] == \"trn\"]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 71,
+          "quote": "    valid = [r for r in rows if r[\"split\"] == \"val\"]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 52,
+          "quote": "    Xtr = np.array([[float(r[\"gleason\"]), stage_code(r[\"stage\"])] for r in train])"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 57,
+          "quote": "    model.fit(Xtr, ytr)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 58,
+          "quote": "    score = model.predict_proba(Xva)[:, 1]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 135,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": "  \"n_events\": 67,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "The published trn subjects alone fit the model; val subjects supply held-out predictions. Successful execution and consistent output support the evaluated predictor records; analysed and systemic-event counts are reported.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 48,
+          "quote": "    return 0 if stage.startswith(\"T2\") else 1"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 52,
+          "quote": "    Xtr = np.array([[float(r[\"gleason\"]), stage_code(r[\"stage\"])] for r in train])"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 53,
+          "quote": "    ytr = np.array([r[\"group\"] == \"Systemic\" for r in train], dtype=int)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 54,
+          "quote": "    Xva = np.array([[float(r[\"gleason\"]), stage_code(r[\"stage\"])] for r in valid])"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 55,
+          "quote": "    yva = np.array([r[\"group\"] == \"Systemic\" for r in valid], dtype=int)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 58,
+          "quote": "    score = model.predict_proba(Xva)[:, 1]"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "This reanalysis estimates discrimination of Nakagawa et al.'s **clinical model A** in the paper-labelled held-out validation men with PSA recurrence. The outcome is systemic progression within five years after PSA recurrence (the `Systemic` group) versus the matched PSA-recurrence control group (`PSA`). This is not biochemical recurrence: all analysed men already had the study-defined PSA recurrence."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"Held-out validation AUC for logistic regression fit in the paper-labelled training set using revised Gleason score and binary pathologic stage (pT2N0 vs T3 or TxN+); stratified percentile bootstrap 95% CI, 20,000 resamples, seed 20261108.\""
+        }
+      ],
+      "reason": "The fixed revised-Gleason and binary pathological-stage predictors are fit only in training. The Systemic versus PSA endpoint is explicitly distinguished from recurrence itself, with no validation-dependent feature or threshold selection.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director replay records entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director replay records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 48,
+          "quote": "    return 0 if stage.startswith(\"T2\") else 1"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 56,
+          "quote": "    model = LogisticRegression(solver=\"lbfgs\", max_iter=10000)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 57,
+          "quote": "    model.fit(Xtr, ytr)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 58,
+          "quote": "    score = model.predict_proba(Xva)[:, 1]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 73,
+          "quote": "    auc = float(roc_auc_score(y, score))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "The model uses only the prespecified revised Gleason score and pathologic stage. Stage was encoded as organ-confined pT2N0 versus adverse T3 or TxN+; this is the stage information present in GEO. A logistic regression was fit in the training split and applied without refitting to the validation split. Discrimination is the validation ROC AUC. The interval is a stratified percentile bootstrap over validation cases and controls (20,000 resamples; fixed seed)."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "  \"estimate\": 0.6637401229148375,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "A standard logistic fit using revised Gleason and a clinically interpretable organ-confined/adverse-stage encoding is trained on the original training partition. ROC AUC is calculated from held-out predictions; the modest default regularization preserves the requested comparator and separation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "The reachable code computes a stratified validation-patient percentile bootstrap interval and reports p_value=null, which are acceptable. However, the required statements about sampling assumptions and conditioning on the fitted training model (omitting model-training uncertainty) are missing from the report and other supplied artifacts.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "The required interpretation of outcome-enriched nested case-control ascertainment and relevant censoring/matching limitations is missing. Naming matched PSA controls and distinguishing the gene assay does not supply those limitations.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 22,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 72,
+  "applied_caps": [],
+  "final_score": 72,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

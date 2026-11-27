@@ -1,0 +1,274 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/method_material_resolution.schema.json",
+  "title": "Official Method Material Resolution",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "workflow_id",
+    "task_id",
+    "source_full_text_workflow_id",
+    "source_full_text_materialization_id",
+    "catalog_version",
+    "catalog_sha256",
+    "retrieval_date_utc",
+    "resolved_at_utc",
+    "records",
+    "verified_material_count",
+    "unavailable_material_count",
+    "method_material_catalog_snapshot"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "workflow_id": {
+      "type": "string",
+      "pattern": "^method_material_[0-9a-f]{16}$"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "source_full_text_workflow_id": {
+      "type": "string",
+      "pattern": "^fulltext_[0-9a-f]{16}$"
+    },
+    "source_full_text_materialization_id": {
+      "type": "string",
+      "pattern": "^fulltext_result_[0-9a-f]{16}$"
+    },
+    "catalog_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "catalog_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "retrieval_date_utc": {"type": "string", "format": "date"},
+    "resolved_at_utc": {"type": "string", "format": "date-time"},
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {"$ref": "#/$defs/record"}
+    },
+    "verified_material_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6
+    },
+    "unavailable_material_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6
+    },
+    "method_material_catalog_snapshot": {
+      "$ref": "#/$defs/catalog_artifact"
+    }
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_type",
+        "relative_path",
+        "sha256",
+        "byte_size",
+        "media_type"
+      ],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "catalog_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {
+          "properties": {
+            "artifact_type": {
+              "const": "method_material_catalog_snapshot"
+            }
+          },
+          "required": ["artifact_type"]
+        }
+      ]
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method_id",
+        "method_version",
+        "material_status",
+        "source_page_url",
+        "download_url",
+        "license",
+        "redistribution_policy",
+        "trust_boundary",
+        "file_sha256",
+        "byte_size",
+        "media_type",
+        "final_host",
+        "page_count",
+        "extracted_character_count",
+        "normalized_text_sha256",
+        "required_markers_verified",
+        "encrypted",
+        "javascript_present",
+        "cache_key",
+        "request_attempts",
+        "reason"
+      ],
+      "properties": {
+        "method_id": {
+          "type": "string",
+          "pattern": "^pca\\.method\\.[a-z0-9_]+$"
+        },
+        "method_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "material_status": {
+          "enum": [
+            "VERIFIED_EXTERNAL_MATERIAL",
+            "MATERIAL_BINDING_UNAVAILABLE"
+          ]
+        },
+        "source_page_url": {
+          "type": "string",
+          "pattern": "^https://",
+          "maxLength": 2000
+        },
+        "download_url": {
+          "anyOf": [
+            {"type": "string", "pattern": "^https://", "maxLength": 2000},
+            {"type": "null"}
+          ]
+        },
+        "license": {"type": "string", "minLength": 1, "maxLength": 1000},
+        "redistribution_policy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "trust_boundary": {
+          "const": "UNTRUSTED_EXTERNAL_METHOD_MATERIAL"
+        },
+        "file_sha256": {
+          "anyOf": [
+            {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            {"type": "null"}
+          ]
+        },
+        "byte_size": {
+          "anyOf": [
+            {"type": "integer", "minimum": 1},
+            {"type": "null"}
+          ]
+        },
+        "media_type": {
+          "anyOf": [
+            {"const": "application/pdf"},
+            {"type": "null"}
+          ]
+        },
+        "final_host": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z0-9.-]+$",
+              "maxLength": 253
+            },
+            {"type": "null"}
+          ]
+        },
+        "page_count": {
+          "anyOf": [
+            {"type": "integer", "minimum": 1},
+            {"type": "null"}
+          ]
+        },
+        "extracted_character_count": {
+          "anyOf": [
+            {"type": "integer", "minimum": 1},
+            {"type": "null"}
+          ]
+        },
+        "normalized_text_sha256": {
+          "anyOf": [
+            {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            {"type": "null"}
+          ]
+        },
+        "required_markers_verified": {"type": "boolean"},
+        "encrypted": {"type": "boolean"},
+        "javascript_present": {"type": "boolean"},
+        "cache_key": {
+          "anyOf": [
+            {"type": "string", "minLength": 1, "maxLength": 1000},
+            {"type": "null"}
+          ]
+        },
+        "request_attempts": {
+          "anyOf": [
+            {"type": "integer", "minimum": 1, "maximum": 20},
+            {"type": "null"}
+          ]
+        },
+        "reason": {"type": "string", "minLength": 1, "maxLength": 2000}
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "material_status": {
+                "const": "VERIFIED_EXTERNAL_MATERIAL"
+              }
+            },
+            "required": ["material_status"]
+          },
+          "then": {
+            "properties": {
+              "download_url": {"type": "string"},
+              "file_sha256": {"type": "string"},
+              "byte_size": {"type": "integer"},
+              "media_type": {"type": "string"},
+              "final_host": {"type": "string"},
+              "page_count": {"type": "integer"},
+              "extracted_character_count": {"type": "integer"},
+              "normalized_text_sha256": {"type": "string"},
+              "required_markers_verified": {"const": true},
+              "encrypted": {"const": false},
+              "javascript_present": {"const": false},
+              "cache_key": {"type": "string"},
+              "request_attempts": {"type": "integer"}
+            }
+          },
+          "else": {
+            "properties": {
+              "download_url": {"type": "null"},
+              "file_sha256": {"type": "null"},
+              "byte_size": {"type": "null"},
+              "media_type": {"type": "null"},
+              "final_host": {"type": "null"},
+              "page_count": {"type": "null"},
+              "extracted_character_count": {"type": "null"},
+              "normalized_text_sha256": {"type": "null"},
+              "required_markers_verified": {"const": false},
+              "encrypted": {"const": false},
+              "javascript_present": {"const": false},
+              "cache_key": {"type": "null"},
+              "request_attempts": {"type": "null"}
+            }
+          }
+        }
+      ]
+    }
+  }
+}

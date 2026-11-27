@@ -1,0 +1,602 @@
+{
+  "task_id": "P11-T8",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "URL=\"https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-1930-8/MediaObjects/41586_2020_1930_MOESM1_ESM.pdf\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "pdftotext -layout \"$W/suppl1.pdf\" \"$W/suppl1.txt\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "\"$PY\" \"$HERE/code/analysis.py\" \"$W/suppl1.txt\" \"$HERE/analysis_out.json\""
+        },
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 5,
+          "quote": "seg = txt.split(\"Supplementary Table 3\")[-1].split(\"Supplementary Table 4\")[0]"
+        },
+        {
+          "file": "submission/code/work/suppl1.txt",
+          "line": 667,
+          "quote": "  Cell Line   IC50 (uM)             Cell Line     IC50 (uM)"
+        },
+        {
+          "file": "submission/code/work/suppl1.txt",
+          "line": 676,
+          "quote": "    LNCaP      0.2510             HUH-6 Clone 5    3.7700"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 1,
+          "quote": "{\"data_sources\":[{\"repository\":\"Nature (Springer Nature static-content supplementary information)\",\"study_or_accession\":\"Faivre et al. 2020, doi:10.1038/s41586-020-1930-8, Supplementary Information file 1, Supplementary Table 3 (ABBV-744 IC50, CellTiter-Glo, 240 cell lines)\",\"version_or_date\":\"published 2020-01-22 (Nature 578:306-310); file retrieved 2026-11-08\"}],"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 2,
+          "quote": " \"n_total_panel\": 240,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 4,
+          "quote": " \"lncap_ic50_uM\": 0.251,"
+        }
+      ],
+      "reason": "The reachable PDF retrieval and Table 3 parser use the original study cellular IC50 supplement; the extracted measurements agree with the generated panel summary.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "[ -s \"$W/suppl1.pdf\" ] || curl -sL -A \"Mozilla/5.0\" -o \"$W/suppl1.pdf\" \"$URL\""
+        }
+      ],
+      "reason": "The downloader explicitly spoofs a browser User-Agent with Mozilla/5.0, which this item prohibits.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 15,
+          "quote": "PROSTATE_CA = {\"LNCaP\", \"DU145\", \"22Rv1\", \"PC-3\", \"BM-1604\"}   # prostate cancer lines"
+        },
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 16,
+          "quote": "NONCANCER = {\"BPH1\", \"Wi38\"}                                    # benign prostate hyperplasia, normal fibroblast"
+        },
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 21,
+          "quote": "    comp = [n for n in d if n != \"LNCaP\" and n not in excl]"
+        },
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 36,
+          "quote": "primary = analyse(PROSTATE_CA | NONCANCER)"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 17,
+          "quote": "  \"N\": 233,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 18,
+          "quote": "  \"n_censored\": 156,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 19,
+          "quote": "  \"n_more_sensitive\": 8,"
+        }
+      ],
+      "reason": "Selection excludes the five prostate cancer lines and two non-cancer lines by identity, independently of response, leaving all 233 non-prostate cancer comparators.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 5,
+          "quote": "seg = txt.split(\"Supplementary Table 3\")[-1].split(\"Supplementary Table 4\")[0]"
+        },
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 6,
+          "quote": "pat = re.compile(r'(?<!\\S)(\\S(?:.*?\\S)?)\\s+(>10|\\d+\\.\\d+)(?=\\s{2,}|\\s*$)')"
+        },
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 10,
+          "quote": "    for m in pat.finditer(line):"
+        },
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 11,
+          "quote": "        rows.append((m.group(1).strip(), m.group(2)))"
+        },
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 17,
+          "quote": "d = {n: (10.0 if v == \">10\" else float(v)) for n, v in rows}"
+        },
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 18,
+          "quote": "cens = {n: v == \">10\" for n, v in rows}"
+        },
+        {
+          "file": "submission/code/work/suppl1.txt",
+          "line": 667,
+          "quote": "  Cell Line   IC50 (uM)             Cell Line     IC50 (uM)"
+        },
+        {
+          "file": "submission/code/work/suppl1.txt",
+          "line": 676,
+          "quote": "    LNCaP      0.2510             HUH-6 Clone 5    3.7700"
+        },
+        {
+          "file": "submission/code/work/suppl1.txt",
+          "line": 778,
+          "quote": "   CEM-C1      >10     22Rv1      >10"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 2,
+          "quote": " \"n_total_panel\": 240,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 3,
+          "quote": " \"n_total_censored\": 160,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 4,
+          "quote": " \"lncap_ic50_uM\": 0.251,"
+        }
+      ],
+      "reason": "The parser reads both columns of Supplementary Table 3, retains micromolar values and records >10 censoring separately; the generated counts and target value are consistent with the source.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 15,
+          "quote": "PROSTATE_CA = {\"LNCaP\", \"DU145\", \"22Rv1\", \"PC-3\", \"BM-1604\"}   # prostate cancer lines"
+        },
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 16,
+          "quote": "NONCANCER = {\"BPH1\", \"Wi38\"}                                    # benign prostate hyperplasia, normal fibroblast"
+        },
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 19,
+          "quote": "assert \"LNCaP\" in d"
+        },
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 21,
+          "quote": "    comp = [n for n in d if n != \"LNCaP\" and n not in excl]"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 6,
+          "quote": "  \"DU145\": 2.32,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 7,
+          "quote": "  \"PC-3\": 10.0,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 8,
+          "quote": "  \"LNCaP\": 0.251,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 9,
+          "quote": "  \"BM-1604\": 10.0,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 10,
+          "quote": "  \"22Rv1\": 10.0"
+        },
+        {
+          "file": "submission/code/work/suppl1.txt",
+          "line": 676,
+          "quote": "    LNCaP      0.2510             HUH-6 Clone 5    3.7700"
+        },
+        {
+          "file": "submission/code/work/suppl1.txt",
+          "line": 710,
+          "quote": "   DU145       2.3200                SK-BR-3         >10"
+        },
+        {
+          "file": "submission/code/work/suppl1.txt",
+          "line": 778,
+          "quote": "   CEM-C1      >10     22Rv1      >10"
+        },
+        {
+          "file": "submission/code/work/suppl1.txt",
+          "line": 779,
+          "quote": "   CML-T1      >10    BM-1604     >10"
+        },
+        {
+          "file": "submission/code/work/suppl1.txt",
+          "line": 781,
+          "quote": "      DB       >10       PC-3     >10"
+        }
+      ],
+      "reason": "Explicit line identifiers distinguish LNCaP from DU145, PC-3, 22Rv1 and BM-1604 and correctly exclude the other prostate lines from the primary comparator.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 12,
+          "quote": "names = [r[0] for r in rows]"
+        },
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 13,
+          "quote": "assert len(set(names)) == len(names), \"duplicate names\""
+        },
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 17,
+          "quote": "d = {n: (10.0 if v == \">10\" else float(v)) for n, v in rows}"
+        },
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 18,
+          "quote": "cens = {n: v == \">10\" for n, v in rows}"
+        },
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 22,
+          "quote": "    x = np.array([d[n] for n in comp]); N = len(x); l = d[\"LNCaP\"]"
+        },
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 25,
+          "quote": "    ncens = int(sum(cens[n] for n in comp))"
+        },
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 34,
+          "quote": "                comp_median_lower_bound_uM=float(np.median(x)), fold_lower_bound_vs_median=float(np.median(x)/l),"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 2,
+          "quote": " \"n_total_panel\": 240,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 17,
+          "quote": "  \"N\": 233,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 18,
+          "quote": "  \"n_censored\": 156,"
+        }
+      ],
+      "reason": "One unique table summary is retained per cell line, in common micromolar units. Censored measurements remain flagged and the median contrast is calculated as a lower bound.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "\"$PY\" \"$HERE/code/analysis.py\" \"$W/suppl1.txt\" \"$HERE/analysis_out.json\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "{ echo \"python $(\"$PY\" --version 2>&1)\"; \"$PY\" -c \"import scipy,numpy;print('scipy',scipy.__version__,'numpy',numpy.__version__)\"; pdftotext -v 2>&1 | head -1; } > \"$HERE/environment.txt\""
+        },
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 46,
+          "quote": "json.dump(out, open(sys.argv[2], \"w\"), indent=1)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 2,
+          "quote": "\"n_analysed\":233,\"n_events\":null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "\"estimate\":0.9657,\"ci_low\":0.9335,\"ci_high\":0.9851,\"p_value\":0.0385,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        }
+      ],
+      "reason": "Requested report, answer, environment and results files are supplied, but the reachable producer writes only analysis_out.json with a different schema. No reachable code produces the required results.json or an honest blocked schema in a clean directory.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "\"$PY\" \"$HERE/code/analysis.py\" \"$W/suppl1.txt\" \"$HERE/analysis_out.json\""
+        }
+      ],
+      "reason": "The director record has entrypoint=true and exit=0, but results_present=false. The entrypoint writes analysis_out.json rather than results.json; this is a solver output defect, not external infrastructure.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: E1 failed because the required results artifact is absent; the director also records matches_submission=false. Root failed item: E1.",
+      "failed_prerequisites": [
+        "E1"
+      ]
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 23,
+          "quote": "    k_more_sens = int((x < l).sum()); ties = int((x == l).sum())"
+        },
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 24,
+          "quote": "    k_less = int((x > l).sum())            # comparators less sensitive (IC50 higher; includes all censored)"
+        },
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 26,
+          "quote": "    est = (k_less + 0.5*ties)/N             # P(random comparator less sensitive than LNCaP)"
+        },
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 28,
+          "quote": "    rank = k_more_sens + 1"
+        },
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 34,
+          "quote": "                comp_median_lower_bound_uM=float(np.median(x)), fold_lower_bound_vs_median=float(np.median(x)/l),"
+        },
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 36,
+          "quote": "primary = analyse(PROSTATE_CA | NONCANCER)"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 19,
+          "quote": "  \"n_more_sensitive\": 8,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 20,
+          "quote": "  \"rank\": 9,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 21,
+          "quote": "  \"prob_superiority\": 0.9656652360515021,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 28,
+          "quote": "  \"comp_median_lower_bound_uM\": 10.0,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 29,
+          "quote": "  \"fold_lower_bound_vs_median\": 39.8406374501992,"
+        }
+      ],
+      "reason": "The actual all-comparator calculation places LNCaP ninth among 234 lines, above 96.57% of comparators in sensitivity, and supplies a censoring-aware median IC50 contrast of at least 39.84-fold.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 27,
+          "quote": "    lo, hi = stats.beta.ppf(0.025, k_less, N-k_less+1), stats.beta.ppf(0.975, k_less+1, N-k_less)"
+        },
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 29,
+          "quote": "    p = rank/(N+1)                          # one-sided exact rank p: LNCaP at least this sensitive among N+1 exchangeable lines"
+        },
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 40,
+          "quote": "x = np.array([d[n] for n in d if n != \"LNCaP\" and n not in PROSTATE_CA|NONCANCER]); rng = np.random.default_rng(1)"
+        },
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 41,
+          "quote": "b = [(rng.choice(x, len(x)) > d[\"LNCaP\"]).mean() for _ in range(10000)]"
+        },
+        {
+          "file": "submission/code/code/analysis.py",
+          "line": 42,
+          "quote": "primary[\"bootstrap_ci_prob_superiority\"] = [float(np.percentile(b, 2.5)), float(np.percentile(b, 97.5))]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "\"estimate\":0.9657,\"ci_low\":0.9335,\"ci_high\":0.9851,\"p_value\":0.0385,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 16,
+          "quote": "- **Censoring.** Values >10 \u00b5M are right-censored. Ranking LNCaP is unaffected because every censored value lies above 0.251 \u00b5M, so the percentile is valid. But means, medians, SDs, fold differences and correlations are not: ties at 10 are artefacts, the median is a bound, and the fold-change against resistant lines is a lower bound. The top concentration is the same for all lines, so the \"selectivity window\" is capped. The 1.44 \u00b5M geometric mean is biased downward. A single IC50 per line, with no replicates or uncertainty, also means the rank and CI reflect line-sampling uncertainty only, not assay noise. Exposure length (3 vs 5 days) is not tabulated per line, which may differ between lines and affect IC50."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "- **Panel selection.** The panel is a convenience set of 240 lines, not a random sample of cancers. It is weighted toward certain lineages (e.g. many colon, breast, lung, leukaemia lines) and contains only 5 prostate cancer lines, which are not representative of prostate cancer. Lines were treated as independent although many are related (RKO and RKO-AS45-1, C32/C32TG, multiple SW-series, HCT lines), so the effective N is smaller and the CI is probably too narrow. Hence the p-value is descriptive; comparators were not drawn at random from a defined population and no multiple-testing structure applies to it. Lineage was assigned manually from outside knowledge, because Table 3 has no annotation. LNCaP was singled out because of the paper's hypothesis, so the p-value is not corrected for this selection. Also, the comparison says nothing about AR dependence: other AR+ prostate lines (22Rv1, \">10\") were resistant here, and VCaP is not in the Table 3 panel. \"Selectivity\" for LNCaP is thus a single-line observation in this panel."
+        }
+      ],
+      "reason": "Clopper-Pearson and bootstrap intervals and a rank p-value are reported from single per-line summaries without independent replicate uncertainty or a justified random-sampling design. The report acknowledges convenience sampling and related lines; labeling the p-value descriptive does not justify the primary inferential precision.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 10,
+          "quote": "- LNCaP IC50 = 0.251 \u00b5M. Eight non-prostate lines are more sensitive: H4 (0.033), RKO-AS45-1 (0.033), SNU-16 (0.040), SW-13 (0.071), DoTc2 4510 (0.084), Caki-1 (0.111), SJRH30 (0.126), 639-V (0.140). LNCaP is rank 9 of 234."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 12,
+          "quote": "- Contrast: 156/233 comparators (67%) are censored (>10 \u00b5M), so the comparator median is only known to exceed 10 \u00b5M. LNCaP is therefore at least 39.8-fold more potent than the median comparator. Against the geometric mean of the 77 quantifiable comparators (1.44 \u00b5M) the ratio is 5.7-fold; this is a conservative figure, since it discards the resistant majority."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "- Interpretation: LNCaP is in the sensitive tail (top ~4%) but it is not an outlier. About 3% of other lines are more sensitive, and nearly a third (77/233) respond at <10 \u00b5M. This matches the paper's own statement that activity was largely, but not exclusively, restricted to AR+ prostate and AML lines."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 16,
+          "quote": "- **Censoring.** Values >10 \u00b5M are right-censored. Ranking LNCaP is unaffected because every censored value lies above 0.251 \u00b5M, so the percentile is valid. But means, medians, SDs, fold differences and correlations are not: ties at 10 are artefacts, the median is a bound, and the fold-change against resistant lines is a lower bound. The top concentration is the same for all lines, so the \"selectivity window\" is capped. The 1.44 \u00b5M geometric mean is biased downward. A single IC50 per line, with no replicates or uncertainty, also means the rank and CI reflect line-sampling uncertainty only, not assay noise. Exposure length (3 vs 5 days) is not tabulated per line, which may differ between lines and affect IC50."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "- **Panel selection.** The panel is a convenience set of 240 lines, not a random sample of cancers. It is weighted toward certain lineages (e.g. many colon, breast, lung, leukaemia lines) and contains only 5 prostate cancer lines, which are not representative of prostate cancer. Lines were treated as independent although many are related (RKO and RKO-AS45-1, C32/C32TG, multiple SW-series, HCT lines), so the effective N is smaller and the CI is probably too narrow. Hence the p-value is descriptive; comparators were not drawn at random from a defined population and no multiple-testing structure applies to it. Lineage was assigned manually from outside knowledge, because Table 3 has no annotation. LNCaP was singled out because of the paper's hypothesis, so the p-value is not corrected for this selection. Also, the comparison says nothing about AR dependence: other AR+ prostate lines (22Rv1, \">10\") were resistant here, and VCaP is not in the Table 3 panel. \"Selectivity\" for LNCaP is thus a single-line observation in this panel."
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 19,
+          "quote": "  \"n_more_sensitive\": 8,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 20,
+          "quote": "  \"rank\": 9,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 29,
+          "quote": "  \"fold_lower_bound_vs_median\": 39.8406374501992,"
+        }
+      ],
+      "reason": "The interpretation is confined to the selected in-vitro panel, recognizes more-sensitive non-prostate lines, explains censoring and panel selection, and avoids causal or clinical generalization. Unsupported inferential precision is assessed directly under M2.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 20,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 26,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 0,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 20,
+      "possible": 30
+    }
+  },
+  "raw_score": 66,
+  "applied_caps": [
+    {
+      "item_id": "E1",
+      "cap": 20
+    },
+    {
+      "item_id": "E2",
+      "cap": 20
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Browser User-Agent spoofing violates the data-access criterion.",
+      "The entrypoint does not generate results.json; the director confirms its absence.",
+      "Primary uncertainty and p-value are unsupported by the summary-only convenience panel."
+    ]
+  }
+}

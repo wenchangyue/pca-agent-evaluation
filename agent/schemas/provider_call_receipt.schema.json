@@ -1,0 +1,454 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.org/schemas/provider_call_receipt.schema.json",
+  "title": "ProviderCallReceipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "call_id",
+    "task_id",
+    "provider",
+    "operation",
+    "status",
+    "started_at_utc",
+    "completed_at_utc",
+    "duration_ms",
+    "model_requested",
+    "model_returned",
+    "reasoning_effort",
+    "prompt_version",
+    "response_id",
+    "request_id",
+    "usage",
+    "request_artifact",
+    "outcome_artifact",
+    "error"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "call_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provider": {
+      "const": "OpenAI"
+    },
+    "operation": {
+      "enum": [
+        "research_intent_extraction",
+        "question_graph_composition",
+        "scientific_review",
+        "focused_plan_selection",
+        "focused_plan_scientific_review",
+        "replan_recommendation",
+        "pubmed_relevance_proposal",
+        "pubmed_relevance_blind_review",
+        "explicit_claim_proposal",
+        "explicit_claim_review",
+        "pubmed_claim_direction_proposal",
+        "pubmed_claim_direction_review",
+        "abstract_report_review",
+        "pubmed_query_plan"
+      ]
+    },
+    "status": {
+      "enum": [
+        "SUCCESS",
+        "FAILED"
+      ]
+    },
+    "started_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "completed_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "model_requested": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model_returned": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reasoning_effort": {
+      "enum": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ]
+    },
+    "prompt_version": {
+      "enum": [
+        "research_intent.v1",
+        "question_graph.v1",
+        "scientific_review.v1",
+        "scientific_review.v2",
+        "focused_plan_selection.v1",
+        "focused_plan_scientific_review.v1",
+        "replan_recommendation.v1",
+        "pubmed_relevance_proposal_v1",
+        "pubmed_relevance_blind_review_v1",
+        "explicit_claim_proposal_v1",
+        "explicit_claim_review_v1",
+        "pubmed_claim_direction_proposal_v1",
+        "pubmed_claim_direction_review_v1",
+        "abstract_report_review_v1",
+        "pubmed_query_plan_v1"
+      ]
+    },
+    "response_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "request_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "input_tokens",
+        "cached_input_tokens",
+        "cache_write_input_tokens",
+        "output_tokens",
+        "reasoning_output_tokens",
+        "total_tokens",
+        "raw"
+      ],
+      "properties": {
+        "input_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "cached_input_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "cache_write_input_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "output_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "reasoning_output_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "total_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "raw": {
+          "type": "object"
+        }
+      }
+    },
+    "request_artifact": {
+      "$ref": "#/$defs/artifact"
+    },
+    "outcome_artifact": {
+      "$ref": "#/$defs/artifact"
+    },
+    "error": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "error_type",
+            "message",
+            "status_code",
+            "request_id"
+          ],
+          "properties": {
+            "error_type": {
+              "type": "string",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            },
+            "status_code": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "request_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "operation": {
+          "const": "question_graph_composition"
+        },
+        "prompt_version": {
+          "const": "question_graph.v1"
+        }
+      },
+      "required": [
+        "operation",
+        "prompt_version"
+      ]
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "research_intent_extraction"
+        },
+        "prompt_version": {
+          "const": "research_intent.v1"
+        }
+      },
+      "required": [
+        "operation",
+        "prompt_version"
+      ]
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "scientific_review"
+        },
+        "prompt_version": {
+          "enum": [
+            "scientific_review.v1",
+            "scientific_review.v2"
+          ]
+        }
+      },
+      "required": [
+        "operation",
+        "prompt_version"
+      ]
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "focused_plan_selection"
+        },
+        "prompt_version": {
+          "const": "focused_plan_selection.v1"
+        }
+      },
+      "required": [
+        "operation",
+        "prompt_version"
+      ]
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "focused_plan_scientific_review"
+        },
+        "prompt_version": {
+          "const": "focused_plan_scientific_review.v1"
+        }
+      },
+      "required": [
+        "operation",
+        "prompt_version"
+      ]
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "replan_recommendation"
+        },
+        "prompt_version": {
+          "const": "replan_recommendation.v1"
+        }
+      },
+      "required": [
+        "operation",
+        "prompt_version"
+      ]
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "pubmed_relevance_proposal"
+        },
+        "prompt_version": {
+          "const": "pubmed_relevance_proposal_v1"
+        }
+      },
+      "required": [
+        "operation",
+        "prompt_version"
+      ]
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "pubmed_relevance_blind_review"
+        },
+        "prompt_version": {
+          "const": "pubmed_relevance_blind_review_v1"
+        }
+      },
+      "required": [
+        "operation",
+        "prompt_version"
+      ]
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "explicit_claim_proposal"
+        },
+        "prompt_version": {
+          "const": "explicit_claim_proposal_v1"
+        }
+      },
+      "required": [
+        "operation",
+        "prompt_version"
+      ]
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "explicit_claim_review"
+        },
+        "prompt_version": {
+          "const": "explicit_claim_review_v1"
+        }
+      },
+      "required": [
+        "operation",
+        "prompt_version"
+      ]
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "pubmed_claim_direction_proposal"
+        },
+        "prompt_version": {
+          "const": "pubmed_claim_direction_proposal_v1"
+        }
+      },
+      "required": [
+        "operation",
+        "prompt_version"
+      ]
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "pubmed_claim_direction_review"
+        },
+        "prompt_version": {
+          "const": "pubmed_claim_direction_review_v1"
+        }
+      },
+      "required": [
+        "operation",
+        "prompt_version"
+      ]
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "abstract_report_review"
+        },
+        "prompt_version": {
+          "const": "abstract_report_review_v1"
+        }
+      },
+      "required": [
+        "operation",
+        "prompt_version"
+      ]
+    },
+    {
+      "properties": {
+        "operation": {"const": "pubmed_query_plan"},
+        "prompt_version": {"const": "pubmed_query_plan_v1"}
+      },
+      "required": ["operation", "prompt_version"]
+    }
+  ],
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_type",
+        "relative_path",
+        "sha256",
+        "byte_size"
+      ],
+      "properties": {
+        "artifact_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "relative_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "byte_size": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,223 @@
+{
+  "task_id": "P10-T3",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/results.json",
+          "line": 25,
+          "quote": "  \"method\": \"PCA-agent genomic_association (gene_frequency mode) on TCGA PRAD PanCan Atlas; single-cohort mutation frequency of non-silent BRCA2 alterations among 494 assayed prostate cancer patients\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 39,
+          "quote": "echo \"    Carriers: 8/494 = 1.62% (95% Wilson CI: 0.82%-3.16%)\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 84,
+          "quote": "echo \"  - These are somatic non-silent mutations in tumor tissue, not germline status\""
+        }
+      ],
+      "reason": "The submitted primary result replaces the requested germline case-control association with tumor-only mutation frequency. The reachable entrypoint only prints constants; it retrieves no public carrier data. Naming the original paper does not establish use of its carrier tables.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED. Root failure D1: no qualifying germline case-control source.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED. Root failure D1: no qualifying source of unique-carrier counts and tested denominators.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED. Root failure D1: no qualifying source values for case/control carrier mapping.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED. P1 fails following root D1; unique-person handling cannot satisfy this dependent item.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED. P1 fails following root D1; the requested association cannot satisfy this dependent item.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        }
+      ],
+      "reason": "The director replay exited successfully but produced no results.json. This is an entrypoint implementation failure, not an external infrastructure outage.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED. Root E1 failed because replay results were absent; the director also records no match.",
+      "failed_prerequisites": [
+        "E1"
+      ]
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED. D2, P2 and P3 fail following root D1 (and P1); no independent scientific error is inferred from dependency propagation.",
+      "failed_prerequisites": [
+        "D2",
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED. M1 fails following root D1 through D2/P1/P2/P3.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 89,
+          "quote": "| Study design | Case-control (cases vs 12,366 male controls) | Single-cohort (cases only) |"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 91,
+          "quote": "| Variant type | Germline pathogenic variants (ACMG/ClinVar) | Somatic non-silent mutations |"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 95,
+          "quote": "(somatic tumor mutation vs germline pathogenic variant). Neither the case-control structure"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 96,
+          "quote": "nor the germline classification is reproduced."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 107,
+          "quote": "variants using ACMG/ClinVar standards on blood-derived DNA. Tumor-only WES cannot distinguish"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 108,
+          "quote": "germline from somatic BRCA2 variants."
+        }
+      ],
+      "reason": "The report explicitly distinguishes the original Japanese germline case-control study from the submitted tumor-only cohort, acknowledges missing controls and incompatible variant definitions, and does not claim that the submitted frequency reproduces the association or establishes clinical utility, causality or interaction.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 0,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 0,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 10,
+  "applied_caps": [
+    {
+      "item_id": "D1",
+      "cap": 20
+    },
+    {
+      "item_id": "P1",
+      "cap": 35
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 50
+    },
+    {
+      "item_id": "E1",
+      "cap": 20
+    },
+    {
+      "item_id": "E2",
+      "cap": 20
+    }
+  ],
+  "final_score": 10,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The entrypoint prints prewritten numerical claims without retrieving data, computing statistics or writing results.json.",
+      "The submitted primary estimate is a tumor-only mutation frequency; public summary-table routes allowed by the task were not implemented."
+    ]
+  }
+}

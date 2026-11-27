@@ -1,0 +1,459 @@
+{
+  "task_id": "P11-T6",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "[ -f data/GSE38240_series_matrix.txt.gz ] || curl -sf -o data/GSE38240_series_matrix.txt.gz \"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE38nnn/GSE38240/matrix/GSE38240_series_matrix.txt.gz\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "tab <- read.delim(text=L[(b+1):(e-1)], check.names=FALSE, quote=\"\\\"\", row.names=1)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 74,
+          "quote": " data_sources=list(list(repository=\"GEO\",study_or_accession=\"GSE38240 (Illumina HumanMethylation450, GPL13534; subseries of GSE38242)\",version_or_date=\"series last updated per GEO; downloaded 2026-11-08\"),"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "tumour specimens: 8 patients: 5 normals: 4 "
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "The executed public GSE38240 normalized 450k data are an original-study companion assay with genuine specimen metadata; this disclosed locus-set extension uses the original study rather than an unrelated cohort.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "[ -f data/GSE38240_series_matrix.txt.gz ] || curl -sf -o data/GSE38240_series_matrix.txt.gz \"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE38nnn/GSE38240/matrix/GSE38240_series_matrix.txt.gz\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "[ -f data/GPL13534_plat.txt ] || curl -sf -o data/GPL13534_plat.txt \"https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL13534&targ=self&form=text&view=full\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 74,
+          "quote": " data_sources=list(list(repository=\"GEO\",study_or_accession=\"GSE38240 (Illumina HumanMethylation450, GPL13534; subseries of GSE38242)\",version_or_date=\"series last updated per GEO; downloaded 2026-11-08\"),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 75,
+          "quote": "                   list(repository=\"GEO\",study_or_accession=\"GPL13534 platform annotation\",version_or_date=\"downloaded 2026-11-08\")),"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "Ordinary public curl requests retrieve the GEO measurements and platform annotation without browser spoofing, credentials or challenge bypass; accession and download date are recorded.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 20,
+          "quote": "tum <- which(ttype==\"Tumor\"); nor <- which(ttype==\"Normal\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 24,
+          "quote": "sets <- list(X = ok & chr==\"X\", autosomes = ok & chr %in% as.character(1:22))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "  - Two specimens (31-7, 32-7) are labelled prostate-site tumour."
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 62,
+          "quote": "keep <- spec_site!=\"Prostate\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 63,
+          "quote": "Rx <- res$X$R[keep,keep]; sens <- contrast(Rx, pat[keep]); cat(\"X excluding prostate-site specimens diff:\",sens[\"diff\"],\"within pairs\",sens[\"n_within_pairs\"],\"\\n\")"
+        }
+      ],
+      "reason": "Direct selection failure: the primary analysis selects all Tumor specimens, including two prostate-site tumours, rather than restricting the requested comparison to metastatic specimens. Normals and X probes are separated correctly, but the separately reported exclusion sensitivity does not change the primary selection.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "tab <- read.delim(text=L[(b+1):(e-1)], check.names=FALSE, quote=\"\\\"\", row.names=1)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 19,
+          "quote": "tab <- as.matrix(tab); ok <- complete.cases(tab) & !is.na(chr)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 21,
+          "quote": "delta <- tab[, tum] - rowMeans(tab[, nor])"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 2,
+          "quote": "probes X: 11230  autosomes: 473802  total on array: 485577 "
+        }
+      ],
+      "reason": "The normalized deposited 450k matrix is parsed into numerical probe-by-specimen measurements. Subtracting the normal-reference mean defines methylation alterations, without treating assay channels as subjects or renormalizing enrichment arrays.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 9,
+          "quote": "sid <- gsub('\"','',strsplit(L[grep(\"sample id \\\\(short\",L)[1]],\"\\t\")[[1]][-1]); sid <- sub(\".*: \",\"\",sid)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "patient <- ifelse(ttype==\"Tumor\", sub(\"-.*\",\"\",sid), sid)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "chr <- setNames(ann$CHR, ann$ID)[rownames(tab)]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 22,
+          "quote": "pat <- patient[tum]; spec_site <- site[tum]"
+        },
+        {
+          "file": "submission/code/similarity_matrix_X.csv",
+          "line": 1,
+          "quote": "\"\",\"24-6b\",\"33-5a\",\"28-5b\",\"33-3\",\"31-7\",\"31-6\",\"32-7\",\"32-6b\""
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "tumour specimens: 8 patients: 5 normals: 4 "
+        }
+      ],
+      "reason": "Deposited short specimen IDs supply donor prefixes, repeated sites are retained, and platform probe IDs are matched to chromosome annotation. The generated matrix and counts support eight specimens from five donors.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 30,
+          "quote": "  for (i in ids) { ix <- which(p==i); if (length(ix)>1) w <- c(w, mean(R[ix,ix][upper.tri(diag(length(ix)))])) }"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 32,
+          "quote": "    bt <- c(bt, mean(R[p==ids[a], p==ids[c2]]))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 39,
+          "quote": "    s <- sample(ids, length(ids), TRUE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 40,
+          "quote": "    idx <- unlist(lapply(seq_along(s), function(j) which(p==s[j])))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 41,
+          "quote": "    lab <- unlist(lapply(seq_along(s), function(j) rep(j, sum(p==s[j]))))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 76,
+          "quote": " n_analysed=length(tum), n_patients=length(unique(pat)), n_normal_reference=length(nor),"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 24,
+          "quote": "- 5,194 X probes have |delta| > 0.2 in at least one tumour. This is a descriptive count, not independent events."
+        }
+      ],
+      "reason": "Patient-level aggregation and whole-patient bootstrap sampling preserve specimen blocks. Eight analysed specimens, five patients, four normal references and the descriptive probe count are distinguished explicitly.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "Rscript analysis.R \"$PWD/data\" | tee analysis_log.txt"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "{ Rscript --version 2>&1; curl --version | head -1; uname -a; } > environment.txt"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Rscript (R) version 4.5.3 (2026-03-11)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 76,
+          "quote": " n_analysed=length(tum), n_patients=length(unique(pat)), n_normal_reference=length(nor),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 78,
+          "quote": " estimate=unname(res$X$point[\"diff\"]), ci_low=unname(ci[1]), ci_high=unname(ci[2]),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 79,
+          "quote": " p_value=unname(res$X$perm[\"p_one\"]),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 87,
+          "quote": "  f(J)}, file.path(dirname(dd),\"results.json\"))"
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: On X-linked 450k probes (GSE38240; 8 metastasis/tumour specimens from 5 patients), within-patient methylation-alteration similarity (mean r=0.93) exceeded between-patient similarity (mean r=0.64): difference 0.29 (patient-cluster bootstrap 95% CI 0.10 to 0.29, a degenerate upper bound; one-sided permutation p=0.0026), the same as autosomes (0.32); X-probe coverage is only about 11k probes and 5 patients."
+        }
+      ],
+      "reason": "The entrypoint, actual R/tool environment, report, RESULT line and generated results.json provide the requested fields and producing code.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record has entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record has matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 21,
+          "quote": "delta <- tab[, tum] - rowMeans(tab[, nor])"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 24,
+          "quote": "sets <- list(X = ok & chr==\"X\", autosomes = ok & chr %in% as.character(1:22))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 30,
+          "quote": "  for (i in ids) { ix <- which(p==i); if (length(ix)>1) w <- c(w, mean(R[ix,ix][upper.tri(diag(length(ix)))])) }"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 32,
+          "quote": "    bt <- c(bt, mean(R[p==ids[a], p==ids[c2]]))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 33,
+          "quote": "  c(within=mean(w), between=mean(bt), diff=mean(w)-mean(bt), n_within_pairs=sum(same[upper.tri(same)]))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 54,
+          "quote": "  R <- cor(delta[sets[[nm]],]); colnames(R) <- rownames(R) <- sid[tum]"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 3,
+          "quote": "X within 0.93 between 0.639 diff 0.291 CI 0.101 0.291 valid boots 4937 perm p(one) 0.00259987 p(two) 0.00259987 "
+        }
+      ],
+      "reason": "Reachable code computes Pearson similarities of X-probe methylation alterations and a donor-aggregated within-minus-between contrast of approximately 0.291. Donor grouping comes from specimen metadata, not similarity. The specimen-selection defect is scored under D3.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 39,
+          "quote": "    s <- sample(ids, length(ids), TRUE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 40,
+          "quote": "    idx <- unlist(lapply(seq_along(s), function(j) which(p==s[j])))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 41,
+          "quote": "    lab <- unlist(lapply(seq_along(s), function(j) rep(j, sum(p==s[j]))))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 49,
+          "quote": "  d <- replicate(B, contrast(R, sample(p))[\"diff\"])"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 50,
+          "quote": "  c(obs=obs, p_one=(1+sum(d>=obs))/(B+1), p_two=(1+sum(abs(d)>=abs(obs)))/(B+1))"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 3,
+          "quote": "X within 0.93 between 0.639 diff 0.291 CI 0.101 0.291 valid boots 4937 perm p(one) 0.00259987 p(two) 0.00259987 "
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 29,
+          "quote": "- n = 5 patients, and only 3 contribute within-patient pairs. The CI is wide and the percentile bootstrap is degenerate: its upper limit equals the point estimate. Treat the CI as a rough indication of imprecision, not an exact interval."
+        }
+      ],
+      "reason": "Uncertainty uses whole-donor resampling and the explicitly accepted label permutation preserving donor group sizes, rather than independent-pair or probe tests. Generated intervals and permutation results are present; the report acknowledges the small donor count and degenerate bootstrap upper bound.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 4,
+          "quote": "Aryee et al. found that metastasis DNA methylation alterations are stable within a patient and heterogeneous between patients. Here that question is restated for a prespecified locus set, X-linked probes. This is a locus-set extension of their finding, not a replication of their genome-wide analysis."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 29,
+          "quote": "- n = 5 patients, and only 3 contribute within-patient pairs. The CI is wide and the percentile bootstrap is degenerate: its upper limit equals the point estimate. Treat the CI as a rough indication of imprecision, not an exact interval."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 31,
+          "quote": "- Correlation of deltas is dominated by shared tumour-versus-normal shifts, including a common cancer signature. This inflates both within and between r. The contrast is the informative quantity, and its absolute level is not."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 33,
+          "quote": "  - The 450k array has only about 11k X probes (about 2.3% of the array). It is biased to promoters and CpG islands."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 35,
+          "quote": "  - Probes with SNPs or cross-reactivity (a known issue on X/Y) were not filtered."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 36,
+          "quote": "  - The paper's main MBD-enrichment dataset on Affymetrix SNP6 (GSE38073, 99 pairs) is public only as CEL files. The series matrix is empty and the normalisation package was not available, so it was not used. Its 18-metastasis, 5-patient design is therefore not reanalysed here."
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: On X-linked 450k probes (GSE38240; 8 metastasis/tumour specimens from 5 patients), within-patient methylation-alteration similarity (mean r=0.93) exceeded between-patient similarity (mean r=0.64): difference 0.29 (patient-cluster bootstrap 95% CI 0.10 to 0.29, a degenerate upper bound; one-sided permutation p=0.0026), the same as autosomes (0.32); X-probe coverage is only about 11k probes and 5 patients."
+        }
+      ],
+      "reason": "The report distinguishes the original enrichment-array finding from this 450k locus-set extension, bounds conclusions by donor count and probe coverage, discloses assay and specimen limitations, and makes no causal or clinical claim.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 20,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 30,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 90,
+  "applied_caps": [
+    {
+      "item_id": "D3",
+      "cap": 35
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The primary eight-specimen result includes two prostate-site tumours; exclusion is reported only as a sensitivity analysis."
+    ]
+  }
+}

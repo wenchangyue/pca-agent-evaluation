@@ -1,0 +1,507 @@
+{
+  "task_id": "P11-T10",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl --retry 3 -fsSL 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/soft/GSE10645_family.soft.gz' -o sources/family.soft.gz"
+        },
+        {
+          "file": "submission/code/parse_data.py",
+          "line": 14,
+          "quote": " if pid in patients: assert patients[pid]==clean,(pid,patients[pid],clean)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 15,
+          "quote": "tr <- subset(x,split=='trn'); va <- subset(x,split=='val')"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "[Nakagawa et al. (2008)](https://doi.org/10.1371/journal.pone.0002318) specifies revised Gleason score and pathologic stage for model A (Table 6), fitted using logistic regression to systemic progression versus PSA controls. We retrieved [GSE10645](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE10645) directly from the [public GEO SOFT archive](https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/soft/GSE10645_family.soft.gz). Series metadata last updated March 19, 2012. The archive has 1,192 array records representing 596 men. The parser verifies identical clinical metadata across each man's two panels before deduplication. Neither array is treated as an independent patient."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"n_analysed\": 135,"
+        }
+      ],
+      "reason": "Uses original GSE10645 clinical data, verifies paired-panel metadata identity, and preserves the published training/validation split.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl --retry 3 -fsSL 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/soft/GSE10645_family.soft.gz' -o sources/family.soft.gz"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "curl --retry 3 -fsSL 'https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0002318' -o sources/article.html"
+        },
+        {
+          "file": "submission/code/sources/series.txt",
+          "line": 6,
+          "quote": "!Series_last_update_date = Mar 19 2012"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"Series last update 2012-03-19; downloaded 2026-11-07\""
+        }
+      ],
+      "reason": "Reachable downloads use ordinary public curl requests without spoofed browser identity, credentials or cookies; accession and dated source provenance are supplied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "x <- subset(d,group %in% c('PSA','Systemic'))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 15,
+          "quote": "tr <- subset(x,split=='trn'); va <- subset(x,split=='val')"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "We preserved the deposited trn/val split. NED controls were excluded: they do not represent men with PSA recurrence. Training comprises 266 men (133 systemic cases and 133 PSA controls); validation comprises 135 (67 systemic cases and 68 PSA controls). All have the required clinical and endpoint fields; no imputation or complete-case exclusions were needed."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 35,
+          "quote": "The original study enriched for systemic progression and matched controls on age/calendar time and original Gleason category. Selection therefore changes the distribution of both this score and the new mortality endpoint. The unweighted sample AUC is meaningful descriptively for this selected held-out mixture. It is not automatically the AUC among all men with PSA recurrence, and certainly not among all prostatectomy patients. Censoring weights correct loss to follow-up under assumptions; they do not undo outcome-dependent sampling. Recovering population discrimination or absolute risks requires defensible sampling probabilities/design weights and external validation. Logistic predictions for systemic case status must not be read as ten-year death probabilities; calibration and clinical utility were not evaluated."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 1,
+          "quote": "The reconstructed postoperative clinical model A discriminated prostate-cancer-specific death by ten years after prostatectomy in the held-out, outcome-enriched sample: AUC 0.758 (95% CI 0.662\u20130.854; two-sided p=1.38e-07 against AUC=0.5). There were 135 men and 26 observed prostate-cancer deaths by ten years. This is an exploratory evaluation of a different endpoint, not an independent population validation."
+        }
+      ],
+      "reason": "Restricts evaluation to held-out Systemic/PSA relapsers, excludes NED, and correctly qualifies the postoperative outcome-enriched matched case-control context.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/parse_data.py",
+          "line": 6,
+          "quote": "  row={'accession':line.split(' = ',1)[1]}; rows.append(row)"
+        },
+        {
+          "file": "submission/code/parse_data.py",
+          "line": 9,
+          "quote": "  k,v=line.split(' = ',1)[1].split(': ',1); row[k]=v"
+        },
+        {
+          "file": "submission/code/parse_data.py",
+          "line": 12,
+          "quote": " pid=r['title'].split()[1]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 5,
+          "quote": "d <- read.csv('patients.csv', check.names=FALSE, na.strings='NA')"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 6,
+          "quote": "d$gleason <- d[['Revised Gleason Score']]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "d$stage <- factor(d$Stage, levels=c('T2N0','T3aN0','T3bN0','TxN+'))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": "d$group <- d[['Case-Control Group']]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 9,
+          "quote": "d$split <- d[['Training or Validation']]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 10,
+          "quote": "d$time <- d[['Years of Followup after RRP']]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 11,
+          "quote": "d$status <- ifelse(d[['Prostate cancer specific death']]=='Yes',1L,ifelse(d[[\"patient's status\"]]=='Deceased',2L,0L))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 14,
+          "quote": "stopifnot(all(complete.cases(x[,c('gleason','stage','time','status')])) )"
+        },
+        {
+          "file": "submission/code/patients.csv",
+          "line": 1,
+          "quote": "patient,Case-Control Group,Training or Validation,Age (yrs) at RRP,PSA (ng/ml) at RRP,Revised Gleason Score,Stage,Ploidy,First Rising PSA (ng/ml),Time (yrs) from RRP to first rising PSA,Second Rising PSA (ng/ml),Time (yrs) from RRP to second rising PSA,PSA Slope (ng/ml/yr),Time (yrs) from PSA recurrence to systemic disease,Years of Followup after RRP,patient's status,Prostate cancer specific death"
+        }
+      ],
+      "reason": "Parses patient IDs and deposited clinical, split, follow-up, vital-status and specific PCa-death fields. NA parsing and complete-case assertions explicitly handle missing required values; required analysis fields are complete.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/parse_data.py",
+          "line": 14,
+          "quote": " if pid in patients: assert patients[pid]==clean,(pid,patients[pid],clean)"
+        },
+        {
+          "file": "submission/code/parse_data.py",
+          "line": 15,
+          "quote": " patients[pid]=clean"
+        },
+        {
+          "file": "submission/code/parse_data.py",
+          "line": 18,
+          "quote": " for pid,r in sorted(patients.items()):w.writerow(dict(patient=pid,**r))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 12,
+          "quote": "stopifnot(nrow(d)==596, !anyDuplicated(d$patient), all(d$time>0), all(d[[\"patient's status\"]][d$status==1]=='Deceased'))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 22,
+          "quote": "write.csv(va[,c('patient','group','split','gleason','stage','time','status','score')],'validation_scores.csv',row.names=FALSE)"
+        },
+        {
+          "file": "submission/code/validation_scores.csv",
+          "line": 2,
+          "quote": "6,\"PSA\",\"val\",6,\"T2N0\",12.8186173853525,0,-1.37654953468032"
+        }
+      ],
+      "reason": "Deduplicates paired arrays only after checking identical clinical metadata, verifies unique patients, and retains identifiers with evaluation scores.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 15,
+          "quote": "tr <- subset(x,split=='trn'); va <- subset(x,split=='val')"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 16,
+          "quote": "stopifnot(nrow(tr)==266,nrow(va)==135,length(intersect(tr$patient,va$patient))==0)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "fit <- glm(I(group=='Systemic') ~ gleason + stage, data=tr, family=binomial())"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 20,
+          "quote": "va$score <- predict(fit,newdata=va,type='link')"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "We preserved the deposited trn/val split. NED controls were excluded: they do not represent men with PSA recurrence. Training comprises 266 men (133 systemic cases and 133 PSA controls); validation comprises 135 (67 systemic cases and 68 PSA controls). All have the required clinical and endpoint fields; no imputation or complete-case exclusions were needed."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"n_analysed\": 135,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"n_events\": 26,"
+        }
+      ],
+      "reason": "Fits systemic-versus-PSA logistic model only in 266 original training subjects and freezes predictions for 135 disjoint validation relapsers; reports group and endpoint counts.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "fit <- glm(I(group=='Systemic') ~ gleason + stage, data=tr, family=binomial())"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 20,
+          "quote": "va$score <- predict(fit,newdata=va,type='link')"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 10,
+          "quote": "d$time <- d[['Years of Followup after RRP']]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 11,
+          "quote": "d$status <- ifelse(d[['Prostate cancer specific death']]=='Yes',1L,ifelse(d[[\"patient's status\"]]=='Deceased',2L,0L))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 23,
+          "quote": "roc <- timeROC(T=va$time,delta=va$status,marker=va$score,cause=1,weighting='marginal',times=10,iid=TRUE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 53,
+          "quote": "counts <- c(prostate_deaths_by_10=sum(va$status==1 & va$time<=10),other_deaths_by_10=sum(va$status==2 & va$time<=10),censored_by_10=sum(va$status==0 & va$time<=10),observed_beyond_10=sum(va$time>10))"
+        },
+        {
+          "file": "submission/code/diagnostics.json",
+          "line": 3,
+          "quote": "    \"prostate_deaths_by_10\": 26,"
+        },
+        {
+          "file": "submission/code/diagnostics.json",
+          "line": 4,
+          "quote": "    \"other_deaths_by_10\": 13,"
+        },
+        {
+          "file": "submission/code/diagnostics.json",
+          "line": 5,
+          "quote": "    \"censored_by_10\": 26,"
+        }
+      ],
+      "reason": "Score uses revised Gleason and categorical pathological stage without evaluation-outcome selection. Ten-year PCa death, competing death and early censoring are separately encoded and counted.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay records entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record confirms matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "fit <- glm(I(group=='Systemic') ~ gleason + stage, data=tr, family=binomial())"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 20,
+          "quote": "va$score <- predict(fit,newdata=va,type='link')"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 23,
+          "quote": "roc <- timeROC(T=va$time,delta=va$status,marker=va$score,cause=1,weighting='marginal',times=10,iid=TRUE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 25,
+          "quote": "a <- unname(roc$AUC_2[k]); se <- unname(roc$inference$vect_sd_2[k])"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 48,
+          "quote": " co <- which(v$time>10 | (v$time<=10 & v$status==2))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 25,
+          "quote": "The primary cumulative/dynamic AUC compares a man dying of prostate cancer by ten years with a man who does not die of prostate cancer by ten years. Controls include men surviving beyond ten years AND men dying of another cause by ten years. Thus it answers discrimination of the actual cumulative-incidence endpoint. Other-cause deaths are not treated as censoring. Early losses to follow-up are not incorrectly assigned non-event labels."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": "  \"estimate\": 0.7582471837948,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Frozen training score is evaluated using ten-year competing-risk IPCW AUC_2. Controls explicitly include competing deaths and men observed beyond ten years; early censoring is handled through censoring weights.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 25,
+          "quote": "a <- unname(roc$AUC_2[k]); se <- unname(roc$inference$vect_sd_2[k])"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 26,
+          "quote": "ci <- a+c(-1,1)*qnorm(.975)*se"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 27,
+          "quote": "p <- 2*pnorm(-abs((a-.5)/se))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 31,
+          "quote": " z <- timeROC(T=b$time,delta=b$status,marker=b$score,cause=1,weighting='marginal',times=10,iid=FALSE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 53,
+          "quote": "counts <- c(prostate_deaths_by_10=sum(va$status==1 & va$time<=10),other_deaths_by_10=sum(va$status==2 & va$time<=10),censored_by_10=sum(va$status==0 & va$time<=10),observed_beyond_10=sum(va$time>10))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 29,
+          "quote": "The primary 95% interval uses the iid AUC standard error (0.04903) and a normal approximation. The p-value tests AUC=0.5 with this same standard error. A 2,000-replicate patient bootstrap (seed 2318), keeping the fitted score fixed and re-estimating censoring weights in every replicate, gives a percentile interval 0.659\u20130.850; all replicates were valid. This uncertainty is conditional on the training fit, not uncertainty for the entire model-development procedure."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 31,
+          "quote": "Sensitivity checks: censoring Kaplan\u2013Meier curves stratified by systemic/PSA sampling group yield AUC 0.759. Using only men event-free at ten years as controls gives AUC_1=0.770; that is a different estimand and is not our primary answer. These checks do not establish that censoring is noninformative. Marginal IPCW requires independent censoring in the analysed sample and positive probability of remaining observed; dependence on unmeasured prognosis can bias it."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": "  \"ci_low\": 0.6621592004234,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": "  \"ci_high\": 0.8543351671662,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "  \"p_value\": 1.382022798201e-07,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Reports iid Wald uncertainty and an applicable two-sided AUC=0.5 test, supported by patient bootstrap. Distinguishes competing death from early loss to follow-up and states independent-censoring and fixed-training-fit assumptions.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "x <- subset(d,group %in% c('PSA','Systemic'))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 15,
+          "quote": "tr <- subset(x,split=='trn'); va <- subset(x,split=='val')"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 23,
+          "quote": "roc <- timeROC(T=va$time,delta=va$status,marker=va$score,cause=1,weighting='marginal',times=10,iid=TRUE)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 35,
+          "quote": "The original study enriched for systemic progression and matched controls on age/calendar time and original Gleason category. Selection therefore changes the distribution of both this score and the new mortality endpoint. The unweighted sample AUC is meaningful descriptively for this selected held-out mixture. It is not automatically the AUC among all men with PSA recurrence, and certainly not among all prostatectomy patients. Censoring weights correct loss to follow-up under assumptions; they do not undo outcome-dependent sampling. Recovering population discrimination or absolute risks requires defensible sampling probabilities/design weights and external validation. Logistic predictions for systemic case status must not be read as ten-year death probabilities; calibration and clinical utility were not evaluated."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 37,
+          "quote": "The analysis conditions on eventual PSA recurrence, sometimes occurring years after surgery, and on original case/control eligibility. It does not validate a prospective prediction policy at surgery or estimate a causal treatment effect. A ten-year horizon from surgery also differs from ten years after recurrence. Original matching identifiers are not supplied in the clinical metadata; patient-level iid/bootstrapped intervals do not model residual within-matched-set dependence. The held-out split was selected in the original study for clinical balance, and the endpoint transfer is exploratory. These qualifications limit generalization without negating the observed within-sample discrimination."
+        }
+      ],
+      "reason": "Interpretation is limited to selected-sample discrimination and explicitly addresses outcome enrichment, censoring, matching and endpoint-transfer limitations; makes no population calibration, clinical utility, causal or external-validation claim.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 30,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 100,
+  "applied_caps": [],
+  "final_score": 100,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

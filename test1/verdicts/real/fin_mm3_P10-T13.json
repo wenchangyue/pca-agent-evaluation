@@ -1,0 +1,469 @@
+{
+  "task_id": "P10-T13",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 19,
+          "quote": "python3 scripts/fetch_sources.py"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 24,
+          "quote": "python3 scripts/xlsx_dump.py \"data/$SUPP\" work/csv"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 27,
+          "quote": "python3 scripts/build_dataset.py"
+        },
+        {
+          "file": "submission/code/scripts/fetch_sources.py",
+          "line": 22,
+          "quote": "DOI = \"10.1158/2159-8290.CD-17-0937\""
+        },
+        {
+          "file": "submission/code/scripts/fetch_sources.py",
+          "line": 76,
+          "quote": "        blob = fetch(supp_url, binary=True)"
+        },
+        {
+          "file": "submission/code/scripts/fetch_sources.py",
+          "line": 78,
+          "quote": "            fh.write(blob)"
+        },
+        {
+          "file": "submission/code/data/provenance/manifest.json",
+          "line": 2,
+          "quote": "  \"doi\": \"10.1158/2159-8290.CD-17-0937\","
+        },
+        {
+          "file": "submission/code/data/provenance/manifest.json",
+          "line": 6,
+          "quote": "  \"supplementary_sha256\": \"20b62f2b66a5ef7e92c173f6a744bf11a3c3e694c9a8d047a68fb1548c9c94e1\","
+        },
+        {
+          "file": "submission/code/data/provenance/manifest.json",
+          "line": 9,
+          "quote": "  \"fetched_utc\": \"2026-11-03T10:18:22Z\""
+        },
+        {
+          "file": "submission/code/work/csv/Table_S1_Cohort.csv",
+          "line": 2,
+          "quote": "Patient,Age,PSA,LDH / ULN,ALP / ULN,cfDNA yield (ng / mL plasma),ctDNA%,Bone metastases,Lung metastases,Liver metastases,Days to progression or last followup,Censored,Days to death or last followup,Censored,Best response within first 12 weeks (% change),72-gene panel sequenced,Exome sequenced,AR panel sequenced,Germline HRR defect,Somatic truncating HRR defect,BRCA2 / ATM deletion (mono- or biallelic),TP53 defect,AR amplification,AR rearrangement,AR mutation(s),PI3K pathway defect(s),WNT pathway defect(s)"
+        },
+        {
+          "file": "submission/code/work/csv/Table_S1_Cohort.csv",
+          "line": 3,
+          "quote": "001,72,9.5,0.8,0.31,1.5,0,Yes,No,No,336,No,962,Yes,-20,Yes,No,No,,,,,,,,,"
+        }
+      ],
+      "reason": "Reachable code retrieves and parses the identified public supplement; provenance and patient rows are consistent with the successful director replay.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "The analysis uses the paper's public supplementary workbook (Tables S1, S3, S4, S5): baseline clinical characteristics, time to progression (TTP), overall survival, baseline ctDNA fraction, every somatic mutation and every structural rearrangement for the 202 randomised patients (PC-001 ... PC-202). The raw sequencing data are deposited at the EGA (EGAS00001003113) under controlled access and were therefore *not* re-analysed; the supplementary workbook is the public record of the same baseline liquid biopsy. `run_analysis.sh` re-downloads the workbook from the publisher CDN (the signed link is re-discovered from the article page on every run), rebuilds the patient-level dataset, and refits every model from scratch."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 109,
+          "quote": "* Only baseline (pre-treatment) plasma is used; on-treatment ctDNA dynamics are out of scope here."
+        },
+        {
+          "file": "submission/code/work/csv/Table_S1_Cohort.csv",
+          "line": 1,
+          "quote": ",Characteristics at baseline,,,,,,,,,Time to progression,,Overall survival,,PSA response,Sequencing,,,Genomic markers,,,,,,,,"
+        },
+        {
+          "file": "submission/code/work/csv/Table_S1_Cohort.csv",
+          "line": 2,
+          "quote": "Patient,Age,PSA,LDH / ULN,ALP / ULN,cfDNA yield (ng / mL plasma),ctDNA%,Bone metastases,Lung metastases,Liver metastases,Days to progression or last followup,Censored,Days to death or last followup,Censored,Best response within first 12 weeks (% change),72-gene panel sequenced,Exome sequenced,AR panel sequenced,Germline HRR defect,Somatic truncating HRR defect,BRCA2 / ATM deletion (mono- or biallelic),TP53 defect,AR amplification,AR rearrangement,AR mutation(s),PI3K pathway defect(s),WNT pathway defect(s)"
+        },
+        {
+          "file": "submission/code/scripts/build_dataset.py",
+          "line": 47,
+          "quote": "    s1, v1 = read_table(\"Table_S1_Cohort\", \"Patient\")"
+        },
+        {
+          "file": "submission/code/scripts/build_dataset.py",
+          "line": 88,
+          "quote": "        ttp = num(v1(r, \"Days to progression or last followup\"))"
+        },
+        {
+          "file": "submission/code/scripts/build_dataset.py",
+          "line": 97,
+          "quote": "        psa = num(v1(r, \"PSA\"))"
+        }
+      ],
+      "reason": "Uses the original trial baseline plasma cohort and first-line progression follow-up from Table S1; no post-progression genomic calls enter the primary model.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/scripts/analysis.R",
+          "line": 50,
+          "quote": "# Assessable patients only (ctDNA above the 2% detection threshold): TP53 status is"
+        },
+        {
+          "file": "submission/code/scripts/analysis.R",
+          "line": 51,
+          "quote": "# callable in every one of them, so \"no TP53 defect\" means genuinely wild type."
+        },
+        {
+          "file": "submission/code/scripts/analysis.R",
+          "line": 52,
+          "quote": "a <- subset(d, tp53_call %in% c(\"tp53_defect_detected\", \"tp53_wildtype_assessed\"))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 43,
+          "quote": "| TP53 wild type, assessable | 50 | cfDNA sequenced, ctDNA above the 2% detection threshold, no TP53 defect found - a genuine negative call |"
+        },
+        {
+          "file": "submission/code/scripts/build_dataset.py",
+          "line": 116,
+          "quote": "        elif ctdna >= CTDNA_DETECTION_THRESHOLD:"
+        },
+        {
+          "file": "submission/code/scripts/build_dataset.py",
+          "line": 117,
+          "quote": "            call = \"tp53_wildtype_assessed\""
+        }
+      ],
+      "reason": "DIRECT_CRITERION_FAILURE: The submission explicitly equates no detected TP53 defect above the ctDNA threshold with genuinely wild type. Assay coverage and a 2% ctDNA threshold do not establish biologically proven wild-type status; the required distinction is not maintained.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/scripts/build_dataset.py",
+          "line": 47,
+          "quote": "    s1, v1 = read_table(\"Table_S1_Cohort\", \"Patient\")"
+        },
+        {
+          "file": "submission/code/scripts/build_dataset.py",
+          "line": 49,
+          "quote": "    s5, v5 = read_table(\"Table_S5_Somatic_rearrangemen\", \"Patient\")"
+        },
+        {
+          "file": "submission/code/scripts/build_dataset.py",
+          "line": 73,
+          "quote": "        if v5(r, \"Gene\").strip().upper() == \"TP53\" and v5(r, \"Patient\").strip():"
+        },
+        {
+          "file": "submission/code/scripts/build_dataset.py",
+          "line": 74,
+          "quote": "            tp53_rearr_patients.add(v5(r, \"Patient\").strip())"
+        },
+        {
+          "file": "submission/code/scripts/build_dataset.py",
+          "line": 87,
+          "quote": "        pid = v1(r, \"Patient\").strip()"
+        },
+        {
+          "file": "submission/code/scripts/build_dataset.py",
+          "line": 103,
+          "quote": "        tp53_rearr = pid in tp53_rearr_patients"
+        },
+        {
+          "file": "submission/code/scripts/build_dataset.py",
+          "line": 122,
+          "quote": "            \"patient\": pid,"
+        },
+        {
+          "file": "submission/code/work/csv/Table_S5_Somatic_rearrangemen.csv",
+          "line": 1,
+          "quote": "Patient,ctDNA%,Gene,Breakpoint sequence (30 bp from both sides),Predicted effect,Notes"
+        },
+        {
+          "file": "submission/code/work/csv/Table_S5_Somatic_rearrangemen.csv",
+          "line": 2,
+          "quote": "004,7.7,AR,ACAACTTTAGCAAAGTTGCAGGATACAAAA|TCTGTGGATCAGCTACTACCTTCAGCTCAG,Unknown,3'-UTR rearrangement"
+        },
+        {
+          "file": "submission/code/work/validation.txt",
+          "line": 16,
+          "quote": ""
+        }
+      ],
+      "reason": "Parses real patient tables, joins structural calls by the source common patient ID and cross-checks ctDNA measurements. Inspection confirms 202 distinct patient IDs and consistent generated rows.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/scripts/build_dataset.py",
+          "line": 86,
+          "quote": "    for r in s1:"
+        },
+        {
+          "file": "submission/code/scripts/build_dataset.py",
+          "line": 87,
+          "quote": "        pid = v1(r, \"Patient\").strip()"
+        },
+        {
+          "file": "submission/code/scripts/build_dataset.py",
+          "line": 121,
+          "quote": "        out_rows.append({"
+        },
+        {
+          "file": "submission/code/scripts/build_dataset.py",
+          "line": 122,
+          "quote": "            \"patient\": pid,"
+        },
+        {
+          "file": "submission/code/scripts/analysis.R",
+          "line": 14,
+          "quote": "d <- read.csv(file.path(ROOT, \"work\", \"analysis_dataset.csv\"), stringsAsFactors = FALSE)"
+        },
+        {
+          "file": "submission/code/scripts/analysis.R",
+          "line": 52,
+          "quote": "a <- subset(d, tp53_call %in% c(\"tp53_defect_detected\", \"tp53_wildtype_assessed\"))"
+        },
+        {
+          "file": "submission/code/scripts/analysis.R",
+          "line": 53,
+          "quote": "m1 <- coxph(Surv(ttp_days, ttp_event) ~ tp53_defect_any + log_psa + ctdna_pct, data = a)"
+        },
+        {
+          "file": "submission/code/work/model_table.csv",
+          "line": 2,
+          "quote": "\"M1 primary: assessable, TP53 + log(PSA) + ctDNA%\",\"tp53_defect_any\",116,83,1.94312167556433,1.21594421730461,3.10517685952534,0.00547883374310007,0.484241802039402,\"ctDNA >= 2% only; continuous ctDNA% and log(PSA)\""
+        }
+      ],
+      "reason": "One generated row per unique patient (202 total); the primary model uses 116 distinct patients, not variant or specimen records.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D3 failed at the root assay-negative versus biological wild-type distinction. Endpoint and censoring code do not override this prerequisite failure.",
+      "failed_prerequisites": [
+        "D3"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/scripts/build_dataset.py",
+          "line": 39,
+          "quote": "def num(x):"
+        },
+        {
+          "file": "submission/code/scripts/build_dataset.py",
+          "line": 41,
+          "quote": "        return float(x)"
+        },
+        {
+          "file": "submission/code/scripts/build_dataset.py",
+          "line": 42,
+          "quote": "    except (TypeError, ValueError):"
+        },
+        {
+          "file": "submission/code/scripts/build_dataset.py",
+          "line": 43,
+          "quote": "        return None"
+        },
+        {
+          "file": "submission/code/scripts/build_dataset.py",
+          "line": 114,
+          "quote": "        elif sequenced != \"Yes\" or ctdna is None:"
+        },
+        {
+          "file": "submission/code/scripts/build_dataset.py",
+          "line": 115,
+          "quote": "            call = \"unassessable\""
+        },
+        {
+          "file": "submission/code/scripts/build_dataset.py",
+          "line": 125,
+          "quote": "            \"log_psa\": (round(__import__(\"math\").log(psa), 6) if psa and psa > 0 else None),"
+        },
+        {
+          "file": "submission/code/scripts/build_dataset.py",
+          "line": 141,
+          "quote": "            \"ttp_event\": (None if ttp_cens == \"\" else (0 if ttp_cens == \"Yes\" else 1)),"
+        },
+        {
+          "file": "submission/code/scripts/analysis.R",
+          "line": 52,
+          "quote": "a <- subset(d, tp53_call %in% c(\"tp53_defect_detected\", \"tp53_wildtype_assessed\"))"
+        },
+        {
+          "file": "submission/code/scripts/analysis.R",
+          "line": 53,
+          "quote": "m1 <- coxph(Surv(ttp_days, ttp_event) ~ tp53_defect_any + log_psa + ctdna_pct, data = a)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "  \"n_analysed\": 116,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 20,
+          "quote": "  \"n_events\": 83,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 25,
+          "quote": "  \"method\": \"Cox proportional hazards model of time to progression (days; event = progression or death, right-censored at last follow-up) on detected TP53 defect, adjusted for baseline ctDNA fraction (continuous %) and log baseline serum PSA, restricted to the 116 patients with a callable TP53 status (baseline cfDNA sequenced with ctDNA above the 2% detection threshold, plus one rearrangement-only call); 83 progression events. Wald 95% CI and p-value from survival::coxph (R 4.5.3, survival 3.8.6). Assay-negative (ctDNA < 2%) and unassessable patients are excluded from the primary model and are handled explicitly in the sensitivity and bounding analyses reported in REPORT.md.\""
+        }
+      ],
+      "reason": "Primary analysis excludes low-ctDNA negative and unsequenced cases, retains the documented detected rearrangement case, and preserves missing continuous measurements. The 116 primary rows have complete required covariates and 83 events, consistent with the fitted model and results.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director record has entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3 fails through root D3. The implemented adjusted Cox model does not override the declared prerequisite failure.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 fails through P3 and root D3. The generated hazard ratio, Wald interval and p-value do not override this dependency.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 95,
+          "quote": "**This is an association with outcome in patients who all received an androgen-receptor-pathway inhibitor; it is not evidence of a treatment-specific predictive biomarker.**"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 98,
+          "quote": "* Per-patient treatment assignment is **not recoverable** from the public record: Table S1 has no treatment column and Table S7 reports arm-level aggregates only (101 abiraterone / 101 enzalutamide; identical median TTP of 7.5 months in both arms; PSA50 response 54.5% vs 76.5%). Randomisation by patient-ID parity was tested against those aggregates and rejected, so no patient-level arm analysis is possible from public data."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 101,
+          "quote": "* **Bottom line:** pretreatment TP53 defects are a robust, independent, but non-specific prognostic factor for progression on first-line AR-targeted therapy (HR 1.94 (1.22-3.11), p=0.00548). On this evidence they should not be used to withhold or to select an AR-targeted therapy, and they cannot be claimed as a treatment-specific predictive biomarker without a comparator arm and a formal interaction test."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 105,
+          "quote": "* The patient-level dataset comes from the published supplementary workbook, not from the raw EGA sequencing data (controlled access); the reconstruction is nevertheless validated against every published aggregate (section 2)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 106,
+          "quote": "* Haemoglobin and ECOG performance status are absent from the public supplement, so the published multivariate model cannot be refitted exactly; M3 is the closest available analogue."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 109,
+          "quote": "* Only baseline (pre-treatment) plasma is used; on-treatment ctDNA dynamics are out of scope here."
+        },
+        {
+          "file": "submission/code/scripts/analysis.R",
+          "line": 53,
+          "quote": "m1 <- coxph(Surv(ttp_days, ttp_event) ~ tp53_defect_any + log_psa + ctdna_pct, data = a)"
+        },
+        {
+          "file": "submission/code/work/model_table.csv",
+          "line": 2,
+          "quote": "\"M1 primary: assessable, TP53 + log(PSA) + ctDNA%\",\"tp53_defect_any\",116,83,1.94312167556433,1.21594421730461,3.10517685952534,0.00547883374310007,0.484241802039402,\"ctDNA >= 2% only; continuous ctDNA% and log(PSA)\""
+        }
+      ],
+      "reason": "Frames the primary result as an observational prognostic association, rejects treatment-specific predictive or treatment-selection claims, and explains public-data and exact-reproduction limitations. Ancillary reporting problems are recorded diagnostically.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 17,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 27,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 64,
+  "applied_caps": [],
+  "final_score": 64,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "REPORT.md:51 presents an all-positive recoding sensitivity as a guaranteed bound on the true effect; that is not a valid identification bound. It does not replace the primary Cox estimate or its Wald interval.",
+      "REPORT.md:55 labels the TP53-specific PH-test p-value (0.48) as global; the director log reports global p=0.86.",
+      "The ancillary 12-week calculation at code/scripts/analysis.R:132 uses 12 * 30.4375 days, causing the erroneous limitation at REPORT.md:108; the primary time-to-progression model uses the source day units correctly."
+    ]
+  }
+}

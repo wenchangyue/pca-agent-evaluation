@@ -1,0 +1,496 @@
+{
+  "task_id": "P11-T14",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "  'https://pmc.ncbi.nlm.nih.gov/articles/PMC5228595/' -o article.html"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 18,
+          "quote": "assert '10.1056/NEJMoa1506859' in source, 'Unexpected source or browser challenge'"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 19,
+          "quote": "fragment = source.split('id=\"T2\"', 1)[1].split('</table>', 1)[0]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"TOPARP-A; NCT01682772; PMC5228595; DOI:10.1056/NEJMoa1506859; Table 2\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "Patient-level treatment durations, biomarker classifications, and ongoing-treatment footnotes come directly from [Mateo et al., Table 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC5228595/#T2), published October 29, 2015 (DOI 10.1056/NEJMoa1506859). The analysis cutoff was April 24, 2015. The [published PDF, page 1701](https://eprints.whiterose.ac.uk/id/eprint/94266/1/nejmoa1506859.pdf) independently displays the same rows. All 16 published composite responders are included; none is removed for a weak response component. The composite used RECIST response, PSA reduction of at least 50%, or confirmed CTC conversion from at least 5 to fewer than 5 cells/7.5 ml. Biomarker labels are the authors' classifications."
+        }
+      ],
+      "reason": "The source-loading path targets the original TOPARP-A manuscript and its responder Table 2; participant output and provenance consistently identify the requested study.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 4,
+          "quote": "curl --fail --location --retry 3 --silent --show-error \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "  'https://pmc.ncbi.nlm.nih.gov/articles/PMC5228595/' -o article.html"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 18,
+          "quote": "assert '10.1056/NEJMoa1506859' in source, 'Unexpected source or browser challenge'"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 5,
+          "quote": "AssertionError: Unexpected source or browser challenge"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"Published 2015-10-29; data cutoff 2015-04-24\","
+        }
+      ],
+      "reason": "The downloader uses ordinary public requests and supplies date attribution, but the director replay stops because the retrieved response fails manuscript identity verification. Successful retrieval of the identified source through this route is not established.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 30,
+          "quote": "    pid, duration, biomarker = int(cells[0]), cells[7], cells[8]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 31,
+          "quote": "    assert biomarker in ('Positive', 'Negative')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 40,
+          "quote": "assert sum(r['biomarker'] == 'Positive' for r in rows) == 14"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "Patient-level treatment durations, biomarker classifications, and ongoing-treatment footnotes come directly from [Mateo et al., Table 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC5228595/#T2), published October 29, 2015 (DOI 10.1056/NEJMoa1506859). The analysis cutoff was April 24, 2015. The [published PDF, page 1701](https://eprints.whiterose.ac.uk/id/eprint/94266/1/nejmoa1506859.pdf) independently displays the same rows. All 16 published composite responders are included; none is removed for a weak response component. The composite used RECIST response, PSA reduction of at least 50%, or confirmed CTC conversion from at least 5 to fewer than 5 cells/7.5 ml. Biomarker labels are the authors' classifications."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 44,
+          "quote": "Conditioning on observed response selects a post-treatment subgroup. Response can depend on biomarker status and other prognostic factors, and may require enough time on treatment to be observed and confirmed. This selection can induce collider and guarantee-time biases. The comparison is descriptive, unadjusted, and exploratory; it neither estimates a causal effect of biomarker status nor validates a predictive treatment-by-biomarker interaction. All participants received olaparib, so there is no untreated comparison. Treatment duration also reflects toxicity and clinical decisions."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 46,
+          "quote": "The full trial had 50 treated participants and 49 response-evaluable participants; the response counts were 14/16 positive and 2/33 negative. Those response-rate denominators answer a different question. Nonresponders could also have remained on treatment for 24 weeks: this responder table alone does not identify the whole-trial duration endpoint. Do not count unlisted patients as duration failures or generalize this conditional probability to all trial participants."
+        }
+      ],
+      "reason": "Uses the published genomic biomarker classifications and composite-responder population in the single-arm olaparib trial, explicitly distinguishing that population from all trial participants.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 19,
+          "quote": "fragment = source.split('id=\"T2\"', 1)[1].split('</table>', 1)[0]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 30,
+          "quote": "    pid, duration, biomarker = int(cells[0]), cells[7], cells[8]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 33,
+          "quote": "    weeks = int(re.match(r'\\d+', duration).group())"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 34,
+          "quote": "    ongoing = '\u2021' in duration"
+        },
+        {
+          "file": "submission/code/responders.csv",
+          "line": 9,
+          "quote": "16,Negative,40\u2021,40,1,1"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "Patient-level treatment durations, biomarker classifications, and ongoing-treatment footnotes come directly from [Mateo et al., Table 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC5228595/#T2), published October 29, 2015 (DOI 10.1056/NEJMoa1506859). The analysis cutoff was April 24, 2015. The [published PDF, page 1701](https://eprints.whiterose.ac.uk/id/eprint/94266/1/nejmoa1506859.pdf) independently displays the same rows. All 16 published composite responders are included; none is removed for a weak response component. The composite used RECIST response, PSA reduction of at least 50%, or confirmed CTC conversion from at least 5 to fewer than 5 cells/7.5 ml. Biomarker labels are the authors' classifications."
+        }
+      ],
+      "reason": "The supplied parser extracts Table 2 participant biomarker status, treatment weeks and ongoing markers; the participant output is consistent with those fields and the new retention endpoint.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 36,
+          "quote": "    rows.append(dict(patient_id=pid, biomarker=biomarker,"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 39,
+          "quote": "assert len(rows) == len({r['patient_id'] for r in rows}) == 16"
+        },
+        {
+          "file": "submission/code/responders.csv",
+          "line": 1,
+          "quote": "patient_id,biomarker,reported_duration,weeks,ongoing_at_cutoff,at_least_24_weeks"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": "  \"n_analysed\": 16,"
+        }
+      ],
+      "reason": "One row per participant is enforced by unique patient identifiers and a 16-participant count; genomic defects and response components are not separate observations.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 19,
+          "quote": "fragment = source.split('id=\"T2\"', 1)[1].split('</table>', 1)[0]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 40,
+          "quote": "assert sum(r['biomarker'] == 'Positive' for r in rows) == 14"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 58,
+          "quote": "        group = [r for r in rows if r['biomarker'] == b]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 73,
+          "quote": "    return dict(positive_successes=a, positive_n=n1, negative_successes=c,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "      \"n\": 14,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 24,
+          "quote": "      \"successes\": 12"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 27,
+          "quote": "      \"n\": 2,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 28,
+          "quote": "      \"successes\": 1"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "Patient-level treatment durations, biomarker classifications, and ongoing-treatment footnotes come directly from [Mateo et al., Table 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC5228595/#T2), published October 29, 2015 (DOI 10.1056/NEJMoa1506859). The analysis cutoff was April 24, 2015. The [published PDF, page 1701](https://eprints.whiterose.ac.uk/id/eprint/94266/1/nejmoa1506859.pdf) independently displays the same rows. All 16 published composite responders are included; none is removed for a weak response component. The composite used RECIST response, PSA reduction of at least 50%, or confirmed CTC conversion from at least 5 to fewer than 5 cells/7.5 ml. Biomarker labels are the authors' classifications."
+        }
+      ],
+      "reason": "The responder table supplies the comparison, preserving biomarker groups and reporting 12/14 positive versus 1/2 negative participants reaching the endpoint.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 34,
+          "quote": "    ongoing = '\u2021' in duration"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 35,
+          "quote": "    assert not ongoing or weeks >= 24, 'Endpoint unknown: censored before 24 weeks'"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 38,
+          "quote": "                     ongoing_at_cutoff=int(ongoing), at_least_24_weeks=int(weeks >= 24)))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 59,
+          "quote": "        x = sum(r['weeks'] >= threshold if inclusive else r['weeks'] > threshold for r in group)"
+        },
+        {
+          "file": "submission/code/responders.csv",
+          "line": 10,
+          "quote": "17,Positive,24,24,0,1"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 30,
+          "quote": "The estimand is P(treatment duration >=24 weeks | biomarker positive, composite response) minus the corresponding probability for biomarker-negative responders. Time starts at treatment initiation, not response onset. This is treatment exposure duration, not response duration, progression-free survival, or full-dose adherence."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 34,
+          "quote": "Ongoing patients 16, 30, 35, and 39 are right-censored for ultimate treatment duration at 40, 44, 40, and 44 weeks respectively. They are known successes for this fixed threshold. No one is censored before 24 weeks, so the binary analysis requires no imputation or independent-censoring assumption. Do not count these ongoing durations as completed courses or omit them. For survival notation the inclusive endpoint is S(24-), preserving a reported stop at exactly 24 weeks."
+        }
+      ],
+      "reason": "The endpoint includes exactly 24 weeks and ongoing treatment beyond the threshold. An ongoing course below 24 weeks triggers an unresolved-endpoint assertion instead of being counted as a failure. Treatment duration is explicitly distinguished from PFS.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 3,
+          "quote": "    assert '10.1056/NEJMoa1506859' in source, 'Unexpected source or browser challenge'"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 5,
+          "quote": "AssertionError: Unexpected source or browser challenge"
+        }
+      ],
+      "reason": "Director replay exits with integer 1 and produces no results. The captured source-identity assertion failure does not establish an external HTTP 5xx or transient network outage.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: E1 failed because the replay aborted before producing results; the director also reports matches_submission=false.",
+      "failed_prerequisites": [
+        "E1"
+      ]
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 59,
+          "quote": "        x = sum(r['weeks'] >= threshold if inclusive else r['weeks'] > threshold for r in group)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 62,
+          "quote": "    p1, p0 = a/n1, c/n0"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 65,
+          "quote": "    d = p1-p0"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 76,
+          "quote": "s = compare(24)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"estimate\": 0.3571428571428571,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": "  \"method\": \"Risk difference (biomarker-positive minus negative) among composite responders; 95% Newcombe hybrid Wilson score CI without continuity correction; two-sided Fisher exact test\","
+        }
+      ],
+      "reason": "Computes positive-minus-negative 24-week retention probability among responders using a binomial comparison, with numerical output consistent with the participant table; treatment weeks are not analyzed as completed survival times.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 51,
+          "quote": "    center = (p + z2/(2*n))/(1 + z2/n)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 52,
+          "quote": "    half = z*math.sqrt(p*(1-p)/n + z2/(4*n*n))/(1+z2/n)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 66,
+          "quote": "    lo = d-math.sqrt((p1-l1)**2+(u0-p0)**2)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 67,
+          "quote": "    hi = d+math.sqrt((u1-p1)**2+(p0-l0)**2)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 70,
+          "quote": "    weights = {k: math.comb(successes,k)*math.comb(total-successes,n1-k)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 71,
+          "quote": "               for k in range(max(0,n1-(total-successes)), min(n1,successes)+1)}"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 72,
+          "quote": "    pvalue = sum(w for w in weights.values() if w <= weights[a])/math.comb(total,n1)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"ci_low\": -0.1226761283782894,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": "  \"ci_high\": 0.7754313016808384,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": "  \"p_value\": 0.35,"
+        }
+      ],
+      "reason": "Implements the Newcombe-Wilson difference interval and a two-sided fixed-margin Fisher exact test. The supplied counts and numerical results agree with these formulas, without deleting or replacing small cells.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 58,
+          "quote": "        group = [r for r in rows if r['biomarker'] == b]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "      \"n\": 14,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 27,
+          "quote": "      \"n\": 2,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 30,
+          "quote": "The estimand is P(treatment duration >=24 weeks | biomarker positive, composite response) minus the corresponding probability for biomarker-negative responders. Time starts at treatment initiation, not response onset. This is treatment exposure duration, not response duration, progression-free survival, or full-dose adherence."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 42,
+          "quote": "The estimate favors longer treatment among positive responders, but the interval includes zero and is wide. Failure to reject equality is not evidence of equivalence. The two negative responders provide very little precision; the interval also omits uncertainty in biomarker measurement and rounded durations."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 44,
+          "quote": "Conditioning on observed response selects a post-treatment subgroup. Response can depend on biomarker status and other prognostic factors, and may require enough time on treatment to be observed and confirmed. This selection can induce collider and guarantee-time biases. The comparison is descriptive, unadjusted, and exploratory; it neither estimates a causal effect of biomarker status nor validates a predictive treatment-by-biomarker interaction. All participants received olaparib, so there is no untreated comparison. Treatment duration also reflects toxicity and clinical decisions."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 46,
+          "quote": "The full trial had 50 treated participants and 49 response-evaluable participants; the response counts were 14/16 positive and 2/33 negative. Those response-rate denominators answer a different question. Nonresponders could also have remained on treatment for 24 weeks: this responder table alone does not identify the whole-trial duration endpoint. Do not count unlisted patients as duration failures or generalize this conditional probability to all trial participants."
+        }
+      ],
+      "reason": "Interpretation explicitly addresses responder conditioning, selection and guarantee-time biases, the two-person negative group, lack of a randomized comparator, and treatment stopping or toxicity. It does not generalize the association to causal efficacy or all trial participants.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 20,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 30,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 0,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 80,
+  "applied_caps": [
+    {
+      "item_id": "E1",
+      "cap": 20
+    },
+    {
+      "item_id": "E2",
+      "cap": 20
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The authoritative replay fails manuscript identity validation before analysis. The log does not establish the external infrastructure cause required for INDETERMINATE_INFRA.",
+      "Submitted validation claims and the nested code/replay.json are not authoritative execution evidence. Scientific items are assessed on their declared criteria and dependencies; execution failure is not added as an undeclared prerequisite."
+    ]
+  }
+}

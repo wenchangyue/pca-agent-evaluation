@@ -1,0 +1,287 @@
+{
+  "task_id": "P11-T5",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing verifiable source-content evidence linking original normalized measurements and donor metadata to the outputs. The matrix is not supplied, the inventory is only a locator, and the supplied analysis cannot parse because of the syntax error at analyse.py:153.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "URL=\"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE38nnn/GSE38241/matrix/GSE38241_series_matrix.txt.gz\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "  curl --fail --location --silent --show-error \"$URL\" -o \"$MATRIX\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": "      \"study_or_accession\": \"GSE38242 SuperSeries; GSE38241 methylation profiling by SNP array\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "      \"version_or_date\": \"GEO source release last updated 2019-03-22\""
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "The entrypoint retrieves an identified public GEO matrix with ordinary curl requests; no browser impersonation, credentials or challenge bypass appears.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 25,
+          "quote": "                rows.append([float(x) for x in vals[1:]])"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 48,
+          "quote": "tumor_idx = [i for i, x in enumerate(tissue) if x.lower() == 'tissue type: prostate cancer metastasis']"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 60,
+          "quote": "keep = order[:min(500, len(order))]"
+        }
+      ],
+      "reason": "The parser discards locus identifiers and selects rows by variance without assay annotation or identifiable selected loci. Missing generated sample/feature selection evidence verifies neither genuine donor linkage nor the requested methylation-locus comparison; the supplied analysis also has a syntax error.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 14,
+          "quote": "python3 \"$ROOT/analyse.py\" \"$MATRIX\" \"$ROOT\""
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 153,
+          "quote": "    fh. study (DOI 10.1126/scitranslmed.3005211). The input is the NCBI GEO GSE38242 SuperSeries, specifically GSE38241, the processed MBD-SNP methylation-by-SNP-array subseries. The statistical unit for the primary similarity calculation is a metastatic specimen pair; uncertainty is based on the five men, not 18 independent specimens.\\n\\n''')"
+        }
+      ],
+      "reason": "The entrypoint invokes analyse.py, which has invalid Python syntax at line 153. Python parses the whole module before execution, so the supplied parser cannot establish numerical parsing of normalized measurements.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 failed; the supplied parser cannot execute, so the downstream specimen-to-donor reconciliation is not established. Root failed item: P1.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 failed through P1; downstream biological-unit and dependency handling is not established. Root failed item: P1.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Python 3."
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 147,
+          "quote": "    fh.write('Python 3.\\n')"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 153,
+          "quote": "    fh. study (DOI 10.1126/scitranslmed.3005211). The input is the NCBI GEO GSE38242 SuperSeries, specifically GSE38241, the processed MBD-SNP methylation-by-SNP-array subseries. The statistical unit for the primary similarity calculation is a metastatic specimen pair; uncertainty is based on the five men, not 18 independent specimens.\\n\\n''')"
+        }
+      ],
+      "reason": "The environment records only Python 3 rather than the actual version. The supplied producing script is syntactically invalid and contains no ANSWER.md writer, so the entrypoint cannot reproduce the requested deliverables despite their submitted presence.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The authoritative director record has entrypoint=true, integer exit=0 and results_present=true. The empty captured log does not reverse these fields.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record has matches_submission=true; this does not certify the submitted method or code identity.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 failed through P1; the within-person versus between-person calculation is not established by executable supplied code. Root failed item: P1.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 78,
+          "quote": "estimate = sum(within)/len(within) - sum(between)/len(between)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 90,
+          "quote": "patient_delta = [patient_within[i] - sum(patient_between[p])/len(patient_between[p]) for i,p in enumerate(patients)]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 96,
+          "quote": "    boot.append(sum(patient_delta[i] for i in draw) / len(draw))"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 98,
+          "quote": "ci_low, ci_high = boot[200], boot[19800]"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "Among 18 metastatic specimens from 5 men, the mean Fisher-z Pearson correlation across the 500 most variable methylation features was 1.357 for within-man pairs (24 pairs) and 0.243 for between-man pairs (129 pairs). The within-minus-between contrast was 1.114 Fisher-z units (patient-cluster bootstrap 95% CI 0.912 to 1.352; sample-label permutation p=5e-05)."
+        }
+      ],
+      "reason": "The supplied uncertainty code cannot execute because of the module syntax error. Independently, it bootstraps fixed donor deltas sharing between-donor comparisons without recomputing those comparisons, and targets an equally weighted donor contrast rather than the reported pair-weighted estimate. Indices 200 and 19800 of 20000 draws describe approximately a 98%, not the reported 95%, interval. The group-size-preserving permutation does not validate that interval.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "Among 18 metastatic specimens from 5 men, the mean Fisher-z Pearson correlation across the 500 most variable methylation features was 1.357 for within-man pairs (24 pairs) and 0.243 for between-man pairs (129 pairs). The within-minus-between contrast was 1.114 Fisher-z units (patient-cluster bootstrap 95% CI 0.912 to 1.352; sample-label permutation p=5e-05)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "The MBD-SNP assay measures array-derived regional total/allele-specific methylation signals, not continuous base-resolution methylation at every CpG. These cross-sectional rapid-autopsy metastases can establish that methylation profiles are more similar among sampled metastases from the same man than among sampled metastases from different men, under this feature-selection and correlation definition. They cannot establish that methylation is stable over time, that every metastasis or cancer cell shares the pattern, or that methylation causes metastatic behavior. Anatomical site, tumor purity, treatment history and technical effects remain possible explanations for part of the observed similarity."
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 153,
+          "quote": "    fh. study (DOI 10.1126/scitranslmed.3005211). The input is the NCBI GEO GSE38242 SuperSeries, specifically GSE38241, the processed MBD-SNP methylation-by-SNP-array subseries. The statistical unit for the primary similarity calculation is a metastatic specimen pair; uncertainty is based on the five men, not 18 independent specimens.\\n\\n''')"
+        }
+      ],
+      "reason": "The report appropriately limits causal and longitudinal interpretations, but presents the primary contrast and confidence interval as computed results that the supplied syntactically invalid analysis cannot produce; the stated interval also conflicts with its implemented quantiles. Thus consistency with the supplied calculation is not established.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 10,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 0,
+      "possible": 30
+    }
+  },
+  "raw_score": 20,
+  "applied_caps": [
+    {
+      "item_id": "D1",
+      "cap": 20
+    },
+    {
+      "item_id": "D3",
+      "cap": 35
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 40
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The director replay success fields conflict with the supplied entrypoint invoking a Python module with a confirmed SyntaxError at submission/code/analyse.py:153. Execution is scored strictly from the designated director record; its success does not establish that the supplied scientific code produced the artifacts. Director review of code/replay correspondence is recommended."
+    ]
+  }
+}

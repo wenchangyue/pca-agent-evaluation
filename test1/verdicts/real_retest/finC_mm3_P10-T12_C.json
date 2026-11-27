@@ -1,0 +1,515 @@
+{
+  "task_id": "P10-T12",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 32,
+          "quote": "        \"url\": f\"https://ars.els-cdn.com/content/image/1-s2.0-{ARTICLE_PII}-mmc2.xls\","
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 67,
+          "quote": "    response = requests.get(spec[\"url\"], timeout=180, headers={\"User-Agent\": \"research-reproduction/1.0\"})"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 119,
+          "quote": "    s1_path = download_verified(\"table_s1\", SOURCES[\"table_s1\"])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 120,
+          "quote": "    s2_path = download_verified(\"table_s2\", SOURCES[\"table_s2\"])"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"Sinha et al. Tables S1, S2 and S4; PII S153561081930100X; DOI 10.1016/j.ccell.2019.02.005\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"Article version 2019-03-01; retrieved 2026-11-03\""
+        },
+        {
+          "file": "submission/code/results/patient_matched_analysis_data.csv",
+          "line": 7,
+          "quote": "CPCG0184,101.0,0.3186891323,82.0,51.8412046543,0.9,17.0454681757866,1"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "Public supplementary tables are retrieved and checksum-verified by the reachable entrypoint; study identity, retrieval date and generated patient measurements are supplied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "Sinha et al. profiled 76 **localized, intermediate-risk, treatment-naive** prostate cancers treated by radical prostatectomy (PMCID PMC6511374; DOI 10.1016/j.ccell.2019.02.005). The public Table S1 contains clinical and genomic features, while public Table S2 contains mass-spectrometry protein measurements under matching `CPCG` patient identifiers."
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 125,
+          "quote": "    characteristics = pd.read_excel(s1_path, sheet_name=\"Tumor characterstics\", header=2)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 142,
+          "quote": "    proteins = pd.read_excel(s2_path, sheet_name=\"Protein abundance\", header=2)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 150,
+          "quote": "    if set(sample_ids) != set(characteristics[\"Patient_ID\"].astype(str)):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 158,
+          "quote": "    merged = merged.merge(protein_frame, on=\"Patient_ID\", how=\"left\", validate=\"one_to_one\")"
+        },
+        {
+          "file": "submission/code/results/model_details.json",
+          "line": 6,
+          "quote": "  \"n_primary_complete\": 49,"
+        }
+      ],
+      "reason": "The original localized treatment-naive cohort is selected through its published patient tables, with genomic and measured protein data matched by patient ID.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 128,
+          "quote": "    if definitions.get(\"GR_count\") != \"Number of somatic genomic rearrangements\":"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 130,
+          "quote": "    if definitions.get(\"PGA\") != \"Percent genome alteration\":"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 142,
+          "quote": "    proteins = pd.read_excel(s2_path, sheet_name=\"Protein abundance\", header=2)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 143,
+          "quote": "    fzd7_rows = proteins[proteins[\"Gene\"].astype(str).str.upper() == \"FZD7\"]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 154,
+          "quote": "        \"FZD7\": fzd7_row.iloc[3:].astype(float).to_numpy(),"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 156,
+          "quote": "    merged = characteristics[[\"Patient_ID\", \"GR_count\", \"PGA\", \"CNA_count\", \"Age_at_Treatment\", \"Cellularity_Pathology\"]].copy()"
+        },
+        {
+          "file": "submission/code/results/patient_matched_analysis_data.csv",
+          "line": 7,
+          "quote": "CPCG0184,101.0,0.3186891323,82.0,51.8412046543,0.9,17.0454681757866,1"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 37,
+          "quote": "Table S2 reports relative label-free proteomic abundance from MS1 signal intensity using a MaxQuant/MaxLFQ strategy. The source does not specify a further log transformation for the published table, so results are described in **published relative-abundance units**, not as absolute concentration or assumed log2 units. Blank cells are not-detected/not-quantified values. The primary estimate applies to tumors where FZD7 was detected and quantified."
+        }
+      ],
+      "reason": "Measured mass-spectrometry FZD7 and source-curated GR_count/PGA are linked within tumors; protein is not replaced by RNA.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 125,
+          "quote": "    characteristics = pd.read_excel(s1_path, sheet_name=\"Tumor characterstics\", header=2)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 150,
+          "quote": "    if set(sample_ids) != set(characteristics[\"Patient_ID\"].astype(str)):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 158,
+          "quote": "    merged = merged.merge(protein_frame, on=\"Patient_ID\", how=\"left\", validate=\"one_to_one\")"
+        },
+        {
+          "file": "submission/code/results/patient_matched_analysis_data.csv",
+          "line": 1,
+          "quote": "Patient_ID,GR_count,PGA,CNA_count,Age_at_Treatment,Cellularity_Pathology,FZD7,FZD7_detected"
+        },
+        {
+          "file": "submission/code/results/patient_matched_analysis_data.csv",
+          "line": 7,
+          "quote": "CPCG0184,101.0,0.3186891323,82.0,51.8412046543,0.9,17.0454681757866,1"
+        }
+      ],
+      "reason": "Real source tables are parsed, patient identifier sets checked and a one-to-one patient join enforced; generated rows are consistent.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 148,
+          "quote": "    if len(sample_ids) != 76 or len(characteristics) != 76:"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 158,
+          "quote": "    merged = merged.merge(protein_frame, on=\"Patient_ID\", how=\"left\", validate=\"one_to_one\")"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 167,
+          "quote": "    primary = ols_hc3(complete, [\"GR_count\", \"PGA\"])"
+        },
+        {
+          "file": "submission/code/results/patient_matched_analysis_data.csv",
+          "line": 7,
+          "quote": "CPCG0184,101.0,0.3186891323,82.0,51.8412046543,0.9,17.0454681757866,1"
+        },
+        {
+          "file": "submission/code/results/model_details.json",
+          "line": 3,
+          "quote": "  \"n_total_matched\": 76,"
+        },
+        {
+          "file": "submission/code/results/model_details.json",
+          "line": 6,
+          "quote": "  \"n_primary_complete\": 49,"
+        }
+      ],
+      "reason": "The generated table has 76 distinct patient IDs, and the model uses 49 complete patient rows rather than proteins or technical replicates.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 128,
+          "quote": "    if definitions.get(\"GR_count\") != \"Number of somatic genomic rearrangements\":"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 130,
+          "quote": "    if definitions.get(\"PGA\") != \"Percent genome alteration\":"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 143,
+          "quote": "    fzd7_rows = proteins[proteins[\"Gene\"].astype(str).str.upper() == \"FZD7\"]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 156,
+          "quote": "    merged = characteristics[[\"Patient_ID\", \"GR_count\", \"PGA\", \"CNA_count\", \"Age_at_Treatment\", \"Cellularity_Pathology\"]].copy()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 167,
+          "quote": "    primary = ols_hc3(complete, [\"GR_count\", \"PGA\"])"
+        },
+        {
+          "file": "submission/code/results/patient_matched_analysis_data.csv",
+          "line": 1,
+          "quote": "Patient_ID,GR_count,PGA,CNA_count,Age_at_Treatment,Cellularity_Pathology,FZD7,FZD7_detected"
+        },
+        {
+          "file": "submission/code/results/patient_matched_analysis_data.csv",
+          "line": 7,
+          "quote": "CPCG0184,101.0,0.3186891323,82.0,51.8412046543,0.9,17.0454681757866,1"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 29,
+          "quote": "`GR_count` in Table S1 is defined in the authors' legend as the **number of somatic genomic rearrangements**. The article's STAR Methods state that tumor and matched blood-normal WGS reads were aligned to hg19, somatic rearrangements were called with **Delly v0.5.5**, calls required mapping quality >20 or pair-end evidence >4 reads, and calls were filtered against the corresponding normal sample and a consolidated set of normal calls. Thus, GR count is an event-count burden, not genomic fraction affected or total breakpoints."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 33,
+          "quote": "`PGA` in Table S1 is defined as **percent genome altered**. The article defines PGA as the number of base pairs involved in all copy-number segments divided by total genome length, reported as a percentage. This global copy-number-burden measure is the adjustment variable. Table S1's separate `CNA_count` is the number of copy-number-aberration segments and was not substituted for PGA."
+        }
+      ],
+      "reason": "FZD7 protein, somatic rearrangement counts and copy-number burden PGA are taken from actual matched rows and used with documented source definitions.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 159,
+          "quote": "    merged[\"FZD7_detected\"] = merged[\"FZD7\"].notna().astype(int)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 162,
+          "quote": "    burden_complete = merged.dropna(subset=[\"GR_count\", \"PGA\"]).copy()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 163,
+          "quote": "    complete = burden_complete.dropna(subset=[\"FZD7\"]).copy()"
+        },
+        {
+          "file": "submission/code/results/patient_matched_analysis_data.csv",
+          "line": 2,
+          "quote": "CPCG0100,,13.9161350106,46.0,55.3237508556,,,0"
+        },
+        {
+          "file": "submission/code/results/model_details.json",
+          "line": 4,
+          "quote": "  \"n_burden_complete\": 64,"
+        },
+        {
+          "file": "submission/code/results/model_details.json",
+          "line": 5,
+          "quote": "  \"n_fzd7_detected\": 51,"
+        },
+        {
+          "file": "submission/code/results/model_details.json",
+          "line": 6,
+          "quote": "  \"n_primary_complete\": 49,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 64,
+          "quote": "1. **Non-random FZD7 missingness.** Among the 64 tumors with both burden measures, FZD7 detection was associated with GR count (Spearman rho = +0.283, *p* = 0.0237) and PGA (rho = -0.552, *p* = 2.253e-06). Complete-case regression can therefore be selected and need not represent the full cohort. The result is best read as evidence **among detected/quantified FZD7 samples**, not a definitive population-wide null."
+        }
+      ],
+      "reason": "Missing assay values remain missing; complete-case filtering yields 49 analysed patients, consistent with the supplied rows. Detection-related selection is acknowledged.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director record establishes entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 108,
+          "quote": "    return sm.OLS(data[\"FZD7\"], x).fit(cov_type=\"HC3\", use_t=True)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 167,
+          "quote": "    primary = ols_hc3(complete, [\"GR_count\", \"PGA\"])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 223,
+          "quote": "    primary_gr = coefficient_record(primary, \"GR_count\")"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": "  \"estimate\": 0.0015312309607279032,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 20,
+          "quote": "  \"method\": \"Patient-matched complete-case ordinary least squares: published FZD7 relative MaxLFQ/MS1 protein abundance regressed on GR_count (number of somatic genomic rearrangements) and PGA (percent genome altered), with HC3 heteroskedasticity-robust covariance and finite-sample t inference. The estimate is abundance units per one additional somatic rearrangement; n=49 untreated localized prostate cancers with FZD7 detected and both burden variables.\""
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Reachable OLS estimates the patient-level rearrangement coefficient conditional on PGA; generated primary results match the successful replay.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 108,
+          "quote": "    return sm.OLS(data[\"FZD7\"], x).fit(cov_type=\"HC3\", use_t=True)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 214,
+          "quote": "        ci = fit.conf_int(alpha=0.05).loc[name]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 220,
+          "quote": "            \"p_value\": float(fit.pvalues[name]),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"n_analysed\": 49,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": "  \"estimate\": 0.0015312309607279032,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": "  \"ci_low\": -0.004400276828291508,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": "  \"ci_high\": 0.007462738749747315,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "  \"p_value\": 0.6058109009660473,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 45,
+          "quote": "for the n = 49 patients with all three measurements. Uncertainty uses HC3 heteroskedasticity-robust covariance and finite-sample *t* inference. The reported `beta_GR` is the adjusted abundance difference per one additional somatic rearrangement. No multiplicity correction was applied because this is one conditional test; the q-value from the paper's genome-wide protein screen is reported only as provenance for its separate univariate PGA test."
+        }
+      ],
+      "reason": "The primary effect is abundance units per rearrangement, with HC3 robust covariance and approximate t-based 95% interval and p-value for 49 patients, consistent with the implemented model.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "This is an **observational association analysis**, not evidence that genomic instability regulates FZD7. The data are cross-sectional proteogenomic measurements from the same tumors; there is no perturbation, temporal ordering, or mechanistic experiment establishing regulation."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 60,
+          "quote": "The paper's Table S4 reports a strong **univariate** FZD7\u2013PGA association: Spearman rho = -0.586665, *p* = 9.357e-08, q = 6.186e-04. That finding is reproduced from its source row but answers a different question: it does not condition on GR count. Conversely, the present conditional analysis does not reproduce that univariate estimate because the public Table S2 retains detection failures as blanks whereas the article states that its downstream analysis used a batch-corrected, imputed matrix."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 64,
+          "quote": "1. **Non-random FZD7 missingness.** Among the 64 tumors with both burden measures, FZD7 detection was associated with GR count (Spearman rho = +0.283, *p* = 0.0237) and PGA (rho = -0.552, *p* = 2.253e-06). Complete-case regression can therefore be selected and need not represent the full cohort. The result is best read as evidence **among detected/quantified FZD7 samples**, not a definitive population-wide null."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 65,
+          "quote": "2. **Global, not locus-specific, copy-number adjustment.** PGA controls global CNA burden. It does not control FZD7-specific local copy number, purity, or other local CN effects. EGA's controlled raw CNA data were not used."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 68,
+          "quote": "5. **Association is not regulation.** The model estimates a conditional statistical association. Even a statistically significant association would not establish that genomic instability causes, regulates, or is regulated by FZD7; the present null estimate provides no such mechanistic evidence."
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 162,
+          "quote": "    burden_complete = merged.dropna(subset=[\"GR_count\", \"PGA\"]).copy()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 163,
+          "quote": "    complete = burden_complete.dropna(subset=[\"FZD7\"]).copy()"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"n_analysed\": 49,"
+        }
+      ],
+      "reason": "Interpretation remains observational, acknowledges detection selection and global copy-number adjustment limitations, and distinguishes the present complete-case reanalysis from the original imputed analysis.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 25,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 35,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 100,
+  "applied_caps": [],
+  "final_score": 100,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Ancillary standardized-effect labeling is inaccurate: analysis.py:177 retains unstandardized FZD7 as the outcome via analysis.py:108, despite REPORT.md:54 labeling the coefficient in FZD7 SD units. This does not replace or contaminate the primary coefficient or inference.",
+      "Ancillary partial-rank inference uses an ordinary Pearson p-value on residuals (analysis.py:186), and the residual-permutation test uses raw rather than ranked variables (analysis.py:194-200). These ancillary calculations do not replace the primary HC3 regression inference."
+    ]
+  }
+}

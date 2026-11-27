@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/appraisal_dossier_context.schema.json",
+  "title": "Appraisal Dossier Context",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "workflow_id",
+    "task_id",
+    "claim_id",
+    "target_claim",
+    "trust_boundary",
+    "source_section_index",
+    "section_selection_model_provenance",
+    "selected_character_count",
+    "records"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "workflow_id": {"type": "string", "pattern": "^dossier_[0-9a-f]{16}$"},
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "claim_id": {"type": "string", "pattern": "^claim_[0-9a-f]{16}$"},
+    "target_claim": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "trust_boundary": {"const": "UNTRUSTED_EXTERNAL_DATA"},
+    "source_section_index": {"$ref": "#/$defs/artifact"},
+    "section_selection_model_provenance": {"$ref": "#/$defs/provenance"},
+    "selected_character_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 500000
+    },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {"$ref": "#/$defs/record"}
+    }
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_type",
+        "relative_path",
+        "sha256",
+        "byte_size",
+        "media_type"
+      ],
+      "properties": {
+        "artifact_type": {"const": "appraisal_section_index"},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "model", "mode", "reasoning_effort"],
+      "properties": {
+        "provider": {"type": "string", "minLength": 1, "maxLength": 200},
+        "model": {"type": "string", "minLength": 1, "maxLength": 200},
+        "mode": {"enum": ["CODEX_HOST", "PROVIDER_API", "LOCAL_FALLBACK"]},
+        "reasoning_effort": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "section_id",
+        "path",
+        "title",
+        "text",
+        "text_sha256",
+        "character_count"
+      ],
+      "properties": {
+        "section_id": {
+          "type": "string",
+          "pattern": "^section_[0-9a-f]{16}$"
+        },
+        "path": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1, "maxLength": 20000}
+        },
+        "title": {"type": "string", "minLength": 1, "maxLength": 20000},
+        "text": {"type": "string", "minLength": 1, "maxLength": 5000000},
+        "text_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "character_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5000000
+        }
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pmid",
+        "pmcid",
+        "article_title",
+        "method_id",
+        "method_version",
+        "target_contract_id",
+        "target_contract_version",
+        "selection_rationale",
+        "selected_character_count",
+        "selected_sections"
+      ],
+      "properties": {
+        "pmid": {"type": "string", "pattern": "^[0-9]+$"},
+        "pmcid": {
+          "anyOf": [
+            {"type": "string", "pattern": "^PMC[0-9]+$"},
+            {"type": "null"}
+          ]
+        },
+        "article_title": {"type": "string", "minLength": 1, "maxLength": 20000},
+        "method_id": {"type": "string", "minLength": 1},
+        "method_version": {"type": "string", "minLength": 1},
+        "target_contract_id": {"type": "string", "minLength": 1},
+        "target_contract_version": {"type": "string", "minLength": 1},
+        "selection_rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "selected_character_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120000
+        },
+        "selected_sections": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {"$ref": "#/$defs/section"}
+        }
+      }
+    }
+  }
+}

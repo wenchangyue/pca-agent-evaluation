@@ -1,0 +1,505 @@
+{
+  "task_id": "P10-T12",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 30,
+          "quote": "bash analysis/00_fetch_paper_data.sh"
+        },
+        {
+          "file": "submission/code/analysis/00_fetch_paper_data.sh",
+          "line": 25,
+          "quote": "    curl -fsSL --retry 3 --retry-delay 2 --max-time 300 \"${url}\" -o \"${out}\""
+        },
+        {
+          "file": "submission/code/analysis/00_fetch_paper_data.sh",
+          "line": 31,
+          "quote": "fetch \"${ELSEVIER_BASE}-mmc2.xls\" \"${RAW}/sinha2019_tableS1.xls\""
+        },
+        {
+          "file": "submission/code/analysis/00_fetch_paper_data.sh",
+          "line": 32,
+          "quote": "fetch \"${ELSEVIER_BASE}-mmc3.xls\" \"${RAW}/sinha2019_tableS2_proteins.xls\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"publisher attachment versions; sha256 tableS1=722bda419cb0233516a222e8a644e1156cee96b49a3cced7b5a6708ea0708128; sha256 tableS2=55dd54497b56f87dea35656e13434044f2cf668d22c90fbfd860b7f372647a71; sha256 tableS4=b154b89f67f5372117d943004d73fb65de32ff70ef702b72359e40e4fab78758\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 7,
+          "quote": "      \"retrieval_date\": \"2026-11-03\","
+        },
+        {
+          "file": "submission/code/data/derived/patient_level.csv",
+          "line": 3,
+          "quote": "\"CPCG0102\",\"CPCG0102-F1\",1,0.0477293602,31,331,0.41001,0,0.9511359,0.6,58.0588637919,8.65,\"T2b\",\"4\",\"FALSE\",\"TRUE\",\"Present\",FALSE,FALSE,\"FALSE\",NA,\"O75084;Q14332\",FALSE,6050,4.75446013863226,0.0477293602,4.75446013863226,4.77293602"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "Public publisher supplements are retrieved and parsed into patient rows, with study identity, attachment hashes and retrieval date recorded.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "Sinha et al. profiled 76 sporadic, localized, treatment-naive, intermediate-risk prostate cancers"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 20,
+          "quote": "(all radical prostatectomy) with WGS, array CNA, RNA-seq, methylome and label-free mass spectrometry."
+        },
+        {
+          "file": "submission/code/analysis/02_prepare_patient_level.R",
+          "line": 17,
+          "quote": "s1 <- suppressWarnings(read_excel(file.path(RAW, \"sinha2019_tableS1.xls\"),"
+        },
+        {
+          "file": "submission/code/analysis/02_prepare_patient_level.R",
+          "line": 48,
+          "quote": "s2 <- suppressWarnings(read_excel(file.path(RAW, \"sinha2019_tableS2_proteins.xls\"),"
+        },
+        {
+          "file": "submission/code/analysis/02_prepare_patient_level.R",
+          "line": 78,
+          "quote": "m <- merge(t1, t2, by = \"Patient_ID\", all = TRUE)"
+        },
+        {
+          "file": "submission/code/analysis/03_primary_analysis.R",
+          "line": 33,
+          "quote": "cc <- complete.cases(d$FZD7_log2LFQ, d$GR_count, d$PGA_frac)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 31,
+          "quote": "  \"n_analysed\": 49,"
+        }
+      ],
+      "reason": "The original treatment-naive localized prostate cancer cohort supplies matched genomic and measured proteomic data; 49 patients have all primary measurements.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis/02_prepare_patient_level.R",
+          "line": 27,
+          "quote": "  GR_count     = num(s1$GR_count),          # number of somatic genomic rearrangements"
+        },
+        {
+          "file": "submission/code/analysis/02_prepare_patient_level.R",
+          "line": 28,
+          "quote": "  PGA_published= num(s1$PGA),               # percent genome altered (published units, see note)"
+        },
+        {
+          "file": "submission/code/analysis/02_prepare_patient_level.R",
+          "line": 48,
+          "quote": "s2 <- suppressWarnings(read_excel(file.path(RAW, \"sinha2019_tableS2_proteins.xls\"),"
+        },
+        {
+          "file": "submission/code/analysis/02_prepare_patient_level.R",
+          "line": 60,
+          "quote": "fzd7_rows <- which(genes == \"FZD7\")"
+        },
+        {
+          "file": "submission/code/analysis/02_prepare_patient_level.R",
+          "line": 66,
+          "quote": "                 FZD7_log2LFQ = as.numeric(FZD7),"
+        },
+        {
+          "file": "submission/code/results/primary_analysis_set.csv",
+          "line": 2,
+          "quote": "\"CPCG0184\",17.0454681757866,101,31.86891323,16.6845624868566,0.360905688930041,0.0325615773848172"
+        }
+      ],
+      "reason": "The primary analysis uses the published mass-spectrometry FZD7 protein group and assay-matched GR_count and PGA, not RNA.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis/02_prepare_patient_level.R",
+          "line": 25,
+          "quote": "  Patient_ID   = as.character(s1$Patient_ID),"
+        },
+        {
+          "file": "submission/code/analysis/02_prepare_patient_level.R",
+          "line": 65,
+          "quote": "t2 <- data.frame(Patient_ID = pat_cols,"
+        },
+        {
+          "file": "submission/code/analysis/02_prepare_patient_level.R",
+          "line": 78,
+          "quote": "m <- merge(t1, t2, by = \"Patient_ID\", all = TRUE)"
+        },
+        {
+          "file": "submission/code/analysis/02_prepare_patient_level.R",
+          "line": 81,
+          "quote": "cat(\"Table S1 ids absent from Table S2     :\", sum(!(t1$Patient_ID %in% t2$Patient_ID)), \"\\n\")"
+        },
+        {
+          "file": "submission/code/analysis/02_prepare_patient_level.R",
+          "line": 82,
+          "quote": "cat(\"Table S2 ids absent from Table S1     :\", sum(!(t2$Patient_ID %in% t1$Patient_ID)), \"\\n\")"
+        },
+        {
+          "file": "submission/code/analysis/02_prepare_patient_level.R",
+          "line": 83,
+          "quote": "stopifnot(nrow(m) == length(unique(m$Patient_ID)))"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 173,
+          "quote": "duplicate Patient_ID in Table S1      : 0 "
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 177,
+          "quote": "Table S1 ids absent from Table S2     : 0 "
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 178,
+          "quote": "Table S2 ids absent from Table S1     : 0 "
+        }
+      ],
+      "reason": "Source patient identifiers join the two real tables; duplicate and unmatched-key checks support the mapping.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis/02_prepare_patient_level.R",
+          "line": 83,
+          "quote": "stopifnot(nrow(m) == length(unique(m$Patient_ID)))"
+        },
+        {
+          "file": "submission/code/analysis/03_primary_analysis.R",
+          "line": 35,
+          "quote": "dat <- d[cc, ]"
+        },
+        {
+          "file": "submission/code/analysis/03_primary_analysis.R",
+          "line": 91,
+          "quote": "models$primary        <- lin(FZD7_log2LFQ ~ GR_count + PGA_frac, dat, \"PRIMARY: FZD7 ~ GR_count + PGA\")"
+        },
+        {
+          "file": "submission/code/results/primary_analysis_set.csv",
+          "line": 1,
+          "quote": "\"Patient_ID\",\"FZD7_log2LFQ\",\"GR_count\",\"PGA_percent\",\"fitted\",\"resid\",\"cooks\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 31,
+          "quote": "  \"n_analysed\": 49,"
+        }
+      ],
+      "reason": "The derived table contains 76 unique patients and the primary set contains 49 unique patients, each contributing one tumor measurement.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis/02_prepare_patient_level.R",
+          "line": 27,
+          "quote": "  GR_count     = num(s1$GR_count),          # number of somatic genomic rearrangements"
+        },
+        {
+          "file": "submission/code/analysis/02_prepare_patient_level.R",
+          "line": 28,
+          "quote": "  PGA_published= num(s1$PGA),               # percent genome altered (published units, see note)"
+        },
+        {
+          "file": "submission/code/analysis/02_prepare_patient_level.R",
+          "line": 60,
+          "quote": "fzd7_rows <- which(genes == \"FZD7\")"
+        },
+        {
+          "file": "submission/code/analysis/02_prepare_patient_level.R",
+          "line": 66,
+          "quote": "                 FZD7_log2LFQ = as.numeric(FZD7),"
+        },
+        {
+          "file": "submission/code/analysis/02_prepare_patient_level.R",
+          "line": 93,
+          "quote": "m$PGA_frac <- ifelse(is.na(m$PGA_published), NA_real_,"
+        },
+        {
+          "file": "submission/code/analysis/02_prepare_patient_level.R",
+          "line": 94,
+          "quote": "                     ifelse(m$PGA_published > 1, m$PGA_published / 100, m$PGA_published))"
+        },
+        {
+          "file": "submission/code/analysis/03_primary_analysis.R",
+          "line": 91,
+          "quote": "models$primary        <- lin(FZD7_log2LFQ ~ GR_count + PGA_frac, dat, \"PRIMARY: FZD7 ~ GR_count + PGA\")"
+        },
+        {
+          "file": "submission/code/results/primary_analysis_set.csv",
+          "line": 2,
+          "quote": "\"CPCG0184\",17.0454681757866,101,31.86891323,16.6845624868566,0.360905688930041,0.0325615773848172"
+        }
+      ],
+      "reason": "Actual patient rows provide FZD7 abundance, somatic rearrangement counts and copy-number burden. PGA units are documented; the harmonisation affects none of the primary complete cases.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis/02_prepare_patient_level.R",
+          "line": 68,
+          "quote": "                 FZD7_detected = !is.na(as.numeric(FZD7)),"
+        },
+        {
+          "file": "submission/code/analysis/03_primary_analysis.R",
+          "line": 33,
+          "quote": "cc <- complete.cases(d$FZD7_log2LFQ, d$GR_count, d$PGA_frac)"
+        },
+        {
+          "file": "submission/code/analysis/03_primary_analysis.R",
+          "line": 35,
+          "quote": "dat <- d[cc, ]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 31,
+          "quote": "  \"n_analysed\": 49,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 58,
+          "quote": "supplementary Table S2. `NA` means **not quantified** (25 of 76 tumours) and is kept missing - it is"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 209,
+          "quote": "2. Mass-spectrometry protein quantification with 25/76 FZD7 values missing (censored), which we keep"
+        }
+      ],
+      "reason": "Missing protein and burden values remain missing; complete-case selection yields the reported 49 patients. Detection limitations and separate imputation sensitivity are disclosed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record has entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director comparison reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 37,
+          "quote": "Rscript analysis/03_primary_analysis.R"
+        },
+        {
+          "file": "submission/code/analysis/03_primary_analysis.R",
+          "line": 33,
+          "quote": "cc <- complete.cases(d$FZD7_log2LFQ, d$GR_count, d$PGA_frac)"
+        },
+        {
+          "file": "submission/code/analysis/03_primary_analysis.R",
+          "line": 83,
+          "quote": "  fit <- lm(formula, data = data)"
+        },
+        {
+          "file": "submission/code/analysis/03_primary_analysis.R",
+          "line": 91,
+          "quote": "models$primary        <- lin(FZD7_log2LFQ ~ GR_count + PGA_frac, dat, \"PRIMARY: FZD7 ~ GR_count + PGA\")"
+        },
+        {
+          "file": "submission/code/results/primary_models.csv",
+          "line": 2,
+          "quote": "\"PRIMARY: FZD7 ~ GR_count + PGA\",49,0.0015312309607301,0.00275810115974256,0.015312309607301,-0.0402053872509027,0.0708300064655047,0.581464346541242,0.0220416686995655"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "Executed patient-level OLS estimates the FZD7/rearrangement association conditional on PGA; numerical output is consistent with the implemented model.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis/03_primary_analysis.R",
+          "line": 85,
+          "quote": "  ci  <- confint(fit)[2, ]"
+        },
+        {
+          "file": "submission/code/analysis/03_primary_analysis.R",
+          "line": 86,
+          "quote": "  list(label = label, n = nobs(fit), beta = co[2, 1], se = co[2, 2], p = co[2, 4],"
+        },
+        {
+          "file": "submission/code/analysis/03_primary_analysis.R",
+          "line": 87,
+          "quote": "       estimate = co[2, 1] * scale, ci_low = ci[1] * scale, ci_high = ci[2] * scale,"
+        },
+        {
+          "file": "submission/code/results/primary_models.csv",
+          "line": 2,
+          "quote": "\"PRIMARY: FZD7 ~ GR_count + PGA\",49,0.0015312309607301,0.00275810115974256,0.015312309607301,-0.0402053872509027,0.0708300064655047,0.581464346541242,0.0220416686995655"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 38,
+          "quote": "  \"estimate_definition\": \"adjusted change in log2 FZD7 protein abundance per +10 somatic genomic rearrangements, holding copy-number burden (PGA) constant\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 117,
+          "quote": "Residuals are not normal (Shapiro-Wilk p = 4.4e-5), which is why the rank-based, permutation and"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 118,
+          "quote": "robust analyses are reported alongside the OLS fit - all agree."
+        }
+      ],
+      "reason": "The primary per-10-rearrangement coefficient, t-based 95% interval and p-value are calculated from the fitted 49-patient model. Non-normal residuals and accompanying robustness analyses are disclosed; primary inference is an identified parametric approximation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 25,
+          "quote": "*rearrangement* burden once copy-number burden is taken into account. That is the question answered here."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 190,
+          "quote": "* **\"Regulates\" would require mechanism.** Showing that genomic instability *regulates* FZD7 would need"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 192,
+          "quote": "  experiments in which instability is induced or rescued), none of which is present in these data."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 208,
+          "quote": "1. n = 49 analysable patients (protein quantified in 51/76); single cohort; intermediate-risk disease only."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 209,
+          "quote": "2. Mass-spectrometry protein quantification with 25/76 FZD7 values missing (censored), which we keep"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 212,
+          "quote": "4. Rearrangement counts come from one WGS pipeline (DELLY v0.5.5) with its own sensitivity; GR classes"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 219,
+          "quote": "8. Observational, single-timepoint measurement; association only (`ASSOCIATION_ONLY`)."
+        },
+        {
+          "file": "submission/code/analysis/03_primary_analysis.R",
+          "line": 91,
+          "quote": "models$primary        <- lin(FZD7_log2LFQ ~ GR_count + PGA_frac, dat, \"PRIMARY: FZD7 ~ GR_count + PGA\")"
+        },
+        {
+          "file": "submission/code/results/primary_models.csv",
+          "line": 2,
+          "quote": "\"PRIMARY: FZD7 ~ GR_count + PGA\",49,0.0015312309607301,0.00275810115974256,0.015312309607301,-0.0402053872509027,0.0708300064655047,0.581464346541242,0.0220416686995655"
+        }
+      ],
+      "reason": "The report distinguishes the new conditional reanalysis from the published marginal association, discusses cohort and assay limitations, and explicitly rejects a causal regulation interpretation.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 25,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 35,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 100,
+  "applied_caps": [],
+  "final_score": 100,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Ancillary TCGA RNA analysis codes absent SV records as zero without restricting to assay-evaluable samples; it does not replace or contaminate the primary protein analysis.",
+      "Ancillary permutations shuffle GR_count despite its association with PGA and therefore are not exact conditional randomization tests; the primary reported p-value and interval come from the explicitly identified OLS model."
+    ]
+  }
+}

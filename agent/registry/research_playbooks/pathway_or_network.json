@@ -1,0 +1,132 @@
+{
+  "id": "pca.pathway_or_network",
+  "version": "0.1.0",
+  "status": "EXPERIMENTAL",
+  "title": "Pathway, network, or biological process",
+  "applies_to": {
+    "subject_types": ["pathway"],
+    "question_types": ["characteristics", "mechanism", "treatment_resistance", "analysis", "evidence_landscape", "open_research_question"]
+  },
+  "triggers": ["The research subject is a pathway, regulatory network, or biological process."],
+  "exclusions": ["The pathway name cannot be mapped to a defined concept or gene set."],
+  "axes": [
+    {
+      "id": "pathway_definition",
+      "dedupe_key": "subject_identity",
+      "question_templates": {
+        "zh": "如何界定 {subject} 的边界、成员、方向和版本，并区分同名数据库定义？",
+        "en": "How should the boundaries, members, direction, and version of {subject} be defined across databases?"
+      },
+      "why_templates": {
+        "zh": "不同数据库的同名通路可能包含不同成员和层级。",
+        "en": "Pathways with the same name can contain different members and hierarchy across databases."
+      },
+      "priority": 100,
+      "question_types": ["characteristics", "mechanism", "analysis", "evidence_landscape"],
+      "evidence_needs": ["pathway_definitions", "gene_set_versions", "ontology_records"],
+      "candidate_capability_classes": ["entity_resolution", "pathway_resolution"],
+      "pca_context_requirements": ["species_model"],
+      "dependencies": [],
+      "ambiguity_gates": ["Multiple incompatible pathway definitions change the analysis."],
+      "skip_conditions": [],
+      "stop_conditions": ["A versioned pathway definition and alternatives are documented."],
+      "allowed_claim_level": "IDENTITY_ONLY"
+    },
+    {
+      "id": "activity_measurement",
+      "dedupe_key": "pathway_activity",
+      "question_templates": {
+        "zh": "{subject} 的活性应由哪些成员、方向和数据模态评价，哪些方法只反映富集而非真实活性？",
+        "en": "Which members, directions, and modalities should measure {subject}, and which methods reflect enrichment rather than true activity?"
+      },
+      "why_templates": {
+        "zh": "基因集富集、蛋白活性和功能实验不是同一种通路活性证据。",
+        "en": "Gene-set enrichment, protein activity, and functional assays are not equivalent pathway-activity evidence."
+      },
+      "priority": 90,
+      "question_types": ["analysis", "mechanism", "characteristics"],
+      "evidence_needs": ["expression_data", "protein_or_phospho_data", "functional_evidence"],
+      "candidate_capability_classes": ["pathway_scoring", "enrichment_analysis", "proteomic_analysis"],
+      "pca_context_requirements": ["data_modality", "disease_stage"],
+      "dependencies": ["pathway_definition"],
+      "ambiguity_gates": [],
+      "skip_conditions": ["No suitable activity-resolving modality exists."],
+      "stop_conditions": ["Activity proxy, direction, input domain, and claim boundary are explicit."],
+      "allowed_claim_level": "PATHWAY_PROXY_UNLESS_FUNCTIONALLY_VALIDATED"
+    },
+    {
+      "id": "regulatory_network",
+      "dedupe_key": "regulation_interactions_mechanism",
+      "question_templates": {
+        "zh": "{subject} 的上游驱动、下游效应和旁路网络中，哪些在前列腺癌语境中有直接证据？",
+        "en": "Which upstream drivers, downstream effects, and bypass networks of {subject} have direct evidence in prostate cancer?"
+      },
+      "why_templates": {
+        "zh": "通用网络关系不能自动解释前列腺癌中的具体机制。",
+        "en": "General network relationships do not automatically establish a prostate-cancer mechanism."
+      },
+      "priority": 84,
+      "question_types": ["mechanism", "treatment_resistance", "open_research_question"],
+      "evidence_needs": ["interaction_records", "perturbation_data", "functional_literature"],
+      "candidate_capability_classes": ["network_analysis", "evidence_synthesis"],
+      "pca_context_requirements": ["disease_stage", "treatment_context", "species_model"],
+      "dependencies": ["pathway_definition"],
+      "ambiguity_gates": [],
+      "skip_conditions": [],
+      "stop_conditions": ["Generic, observational, perturbational, and causal network evidence are separated."],
+      "allowed_claim_level": "NETWORK_HYPOTHESIS_UNLESS_FUNCTIONALLY_VALIDATED"
+    },
+    {
+      "id": "disease_treatment_context",
+      "dedupe_key": "disease_distribution",
+      "question_templates": {
+        "zh": "{subject} 在不同疾病阶段、亚型、治疗和转移部位中是否一致变化？",
+        "en": "Does {subject} change consistently across disease stages, subtypes, treatments, and metastatic sites?"
+      },
+      "why_templates": {
+        "zh": "阶段和治疗背景不同可能产生相反的通路表现。",
+        "en": "Different stages and treatment contexts can produce opposite pathway behavior."
+      },
+      "priority": 80,
+      "question_types": ["characteristics", "treatment_resistance", "analysis"],
+      "evidence_needs": ["stage_annotated_cohorts", "treatment_annotated_cohorts", "multiomics_data"],
+      "candidate_capability_classes": ["dataset_discovery", "pathway_scoring", "cross_cohort_validation"],
+      "pca_context_requirements": ["disease_stage", "subtype", "treatment_context", "specimen_site"],
+      "dependencies": ["pathway_definition", "activity_measurement"],
+      "ambiguity_gates": [],
+      "skip_conditions": ["No eligible context-specific cohorts exist."],
+      "stop_conditions": ["Context-specific findings and cross-cohort limitations are explicit."],
+      "allowed_claim_level": "CONTEXT_SPECIFIC_ASSOCIATION"
+    },
+    {
+      "id": "cellular_spatial_context",
+      "dedupe_key": "cellular_source_state",
+      "question_templates": {
+        "zh": "{subject} 在哪些细胞类型、细胞状态和空间区域中活跃？",
+        "en": "In which cell types, cell states, and spatial regions is {subject} active?"
+      },
+      "why_templates": {
+        "zh": "bulk 通路分数不能确定信号来自肿瘤细胞还是微环境。",
+        "en": "A bulk pathway score cannot determine whether signal comes from tumor cells or the microenvironment."
+      },
+      "priority": 72,
+      "question_types": ["cell_state", "mechanism", "analysis", "characteristics"],
+      "evidence_needs": ["single_cell_data", "spatial_data", "cell_identity_evidence"],
+      "candidate_capability_classes": ["single_cell_analysis", "spatial_analysis", "pathway_scoring"],
+      "pca_context_requirements": ["biological_compartment", "analysis_unit", "specimen_site"],
+      "dependencies": ["pathway_definition"],
+      "ambiguity_gates": [],
+      "skip_conditions": ["No cell-resolved or spatial evidence exists."],
+      "stop_conditions": ["Cell source, spatial support, patient replication, and limits are reported."],
+      "allowed_claim_level": "CELLULAR_PATHWAY_ASSOCIATION_ONLY"
+    }
+  ],
+  "global_skip_conditions": [
+    "The axis is unrelated to the stated pathway question.",
+    "The pathway definition or required modality is unavailable."
+  ],
+  "global_stop_conditions": [
+    "The subquestion meets its declared acceptance criteria.",
+    "Further work requires functional or spatial validation."
+  ]
+}

@@ -1,0 +1,271 @@
+{
+  "task_id": "P11-T8",
+  "judge_status": "INFRASTRUCTURE_BLOCKED",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing original input content or parsed per-line data linking the publisher table to the submitted outputs. A source URL and aggregate assertions do not establish measurement identity.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing evidence of executed public retrieval: the director replay stops at temporary-directory creation, before curl; the source document is not supplied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 35,
+          "quote": "prostate_derived = {\"LNCaP\", \"DU145\", \"22Rv1\", \"PC-3\", \"BPH1\"}"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 38,
+          "quote": "comparators = [(n, v) for n, v in rows if n not in prostate_derived]"
+        },
+        {
+          "file": "submission/code/panel_counts.json",
+          "line": 10,
+          "quote": "  \"non_prostate_comparators\": 235,"
+        },
+        {
+          "file": "submission/code/panel_counts.json",
+          "line": 11,
+          "quote": "  \"lncap_ic50_uM\": 0.251,"
+        }
+      ],
+      "reason": "The reachable selection excludes a fixed prostate-derived set independently of response, and supplied generated counts identify 235 remaining comparators and the LNCaP target.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing the actual source table or generated parsed per-line data needed to verify faithful parsing, drug identity, units and bounds. Aggregate counts cannot establish parser fidelity.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 fails because source/parsed measurement evidence is missing; identity reconciliation is not independently established.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 fails, rooted in missing source/parsed measurement evidence under P1.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/environment.txt",
+          "line": 3,
+          "quote": "Python: 3.9.6 (standard library only)"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 5,
+          "quote": "pdftotext: poppler 25.06.0"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 54,
+          "quote": "results = {"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 81,
+          "quote": "json.dump(results, open(os.path.join(outdir, \"results.json\"), \"w\"), indent=2)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"n_analysed\": 235,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "  \"method\": \"Prespecified lineage-exclusion comparison; descriptive proportion of non-prostate lines with ABBV-744 IC50 greater than LNCaP, counting >10 uM as greater; Wilson 95% CI. IC50 >10 uM is right-censored.\","
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: Yes. LNCaP remains unusually sensitive within this assayed panel: its 0.251 µM IC50 is 9th lowest among 235 prespecified non-prostate comparators; only 8 are lower, while 227/235 (96.6%, Wilson 95% CI 93.4%–98.3%) are higher. This is a within-panel descriptive contrast, not a population or mechanistic claim; 157/235 comparator values are right-censored at >10 µM, and the selected cell-line panel limits generalization."
+        }
+      ],
+      "reason": "Required entrypoint, environment, report, RESULT line and schema fields are supplied, with code producing the analysis artifacts.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "INDETERMINATE_INFRA",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkdtemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.yNLtQ9Tt0e: Operation not permitted"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "tmpdir=\"$(mktemp -d)\""
+        }
+      ],
+      "reason": "Replay fails in ordinary mktemp before retrieval because the sandbox denies its temporary-directory path outside replay. This conflicts with the promised harness TMPDIR inside replay and establishes a harness environment failure. Under the final S-27 rule, defer execution scoring; no director re-replay evidence is supplied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "INDETERMINATE_INFRA",
+      "evidence": [
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkdtemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.yNLtQ9Tt0e: Operation not permitted"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        }
+      ],
+      "reason": "E1 infrastructure indeterminacy propagates to E2; false matches_submission following the blocked replay cannot establish an independent numerical mismatch.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 fails, rooted in P1 missing source/parsed measurement evidence. The implemented rank contrast does not remedy that evidence gap.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 47,
+          "quote": "# Wilson 95% interval for the descriptive exceedance proportion."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 51,
+          "quote": "half = z * math.sqrt(p*(1-p)/n + z*z/(4*n*n))/den"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": "  \"ci_low\": 0.9342751779953062,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": "  \"ci_high\": 0.9826510586862836,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "The comparator set was defined before inspecting sensitivity values by excluding the five prostate-derived entries in the table (LNCaP, DU145, 22Rv1, PC-3 and BPH1). The summary contrast is the proportion of all remaining lines whose IC50 exceeded LNCaP; it is not a selected “resistant-line” contrast. No hypothesis-test p-value is reported because this is a descriptive ranking/contrast, not a prespecified population inference."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "The panel is a selected commercial OncoPanel of 240 cancer cell lines, not a prevalence-weighted sample of human cancers. Cell-line identity, culture conditions, passage history, genotype/lineage composition and the small number of prostate-derived models limit generalization. “Non-prostate” here means the table's remaining cell-line identities, not a random or clinically representative control population; the result supports an unusual position within this panel, not universal prostate-cancer selectivity or mechanism."
+        }
+      ],
+      "reason": "Wilson binomial confidence limits treat selected cell-line summaries as an inferential sample without a justified sampling model or independent replicate data. Calling the contrast descriptive does not support this precision; null CI would be appropriate for the fixed-panel summary.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "The table reports `>10 µM` for 157 of the 235 comparators. Those values are right-censored, not measurements equal to 10; the analysis only uses them as certainly greater than 0.251 µM. A comparator median is therefore not identified on the reported scale (the censored mass exceeds one half), and the contrast should not be read as a precise fold-change. The assay is a three/five-day CellTiter-Glo proliferation assay with an upper reporting limit, so exposure duration, growth kinetics, viability-vs-proliferation effects and thresholding can affect apparent sensitivity."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "The panel is a selected commercial OncoPanel of 240 cancer cell lines, not a prevalence-weighted sample of human cancers. Cell-line identity, culture conditions, passage history, genotype/lineage composition and the small number of prostate-derived models limit generalization. “Non-prostate” here means the table's remaining cell-line identities, not a random or clinically representative control population; the result supports an unusual position within this panel, not universal prostate-cancer selectivity or mechanism."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 40,
+          "quote": "higher = [(n, v) for n, v in comparators if v == \">10\" or float(v) > lncap]"
+        },
+        {
+          "file": "submission/code/panel_counts.json",
+          "line": 14,
+          "quote": "  \"comparators_censored_at_gt10_uM\": 157,"
+        }
+      ],
+      "reason": "Interpretation confines the extension to the assayed panel, preserves right-censoring as bounds, and avoids clinical or mechanistic conclusions. The separate unsupported interval is assessed under M2.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 10,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 4,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": null,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": null,
+  "applied_caps": [],
+  "final_score": null,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Scoring deferred under the final S-27 infrastructure rule. The director log records a sandbox-denied temporary directory inconsistent with the promised replay-local TMPDIR; provide the director re-replay after correcting the harness environment.",
+      "No infra_scoring_protocol.md or evidence of the required director re-replay is supplied. The final JUDGE.md instruction requires deferred scoring rather than a numerical rescaling.",
+      "Scientific checklist findings are provisional evidence assessments, not failures propagated from execution. No whole-task caps are applied while scoring is deferred."
+    ]
+  }
+}

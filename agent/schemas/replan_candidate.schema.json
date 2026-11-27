@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/replan_candidate.schema.json",
+  "title": "ReplanCandidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "replan_candidate_id",
+    "task_id",
+    "authored_by",
+    "authoring_source",
+    "proposal_reason",
+    "replan_authoring_readiness_id",
+    "readiness_packet_artifact",
+    "readiness_artifact_index_artifact",
+    "recommendation_call_id",
+    "recommendation_receipt_artifact",
+    "replan_snapshot_id",
+    "source_plan_id",
+    "source_plan_version",
+    "source_plan_sha256",
+    "source_plan_artifact",
+    "source_last_event_id",
+    "source_work_node_id",
+    "trigger",
+    "reason",
+    "source_focused_plan_compilation_id",
+    "source_focused_plan_compilation_artifact",
+    "source_decomposition_bundle_id",
+    "source_decomposition_bundle_artifact",
+    "source_decomposition_graph_id",
+    "source_decomposition_review_id",
+    "source_decomposition_retrieval_id",
+    "source_plan_graph_id",
+    "source_plan_review_id",
+    "source_plan_retrieval_id",
+    "registry_version",
+    "selection_policy_registry_sha256",
+    "playbook_registry_sha256",
+    "supported_change_domain",
+    "selection_decisions",
+    "fresh_candidate_plan",
+    "fresh_candidate_plan_sha256",
+    "change_summary",
+    "requested_experimental_approvals",
+    "authority_constraints",
+    "status",
+    "next_stage"
+  ],
+  "properties": {
+    "schema_version": {"enum": ["1.0.0", "1.1.0"]},
+    "replan_candidate_id": {"type": "string", "pattern": "^replan_candidate_[0-9a-f]{20}$"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "authored_by": {"$ref": "#/$defs/nonEmptyString"},
+    "authoring_source": {"const": "CODEX_HOST"},
+    "proposal_reason": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "replan_authoring_readiness_id": {"type": "string", "pattern": "^replan_authoring_[0-9a-f]{20}$"},
+    "readiness_packet_artifact": {"$ref": "#/$defs/artifact"},
+    "readiness_artifact_index_artifact": {"$ref": "#/$defs/artifact"},
+    "recommendation_call_id": {"type": "string", "pattern": "^provider_call_[A-Za-z0-9._-]{1,114}$"},
+    "recommendation_receipt_artifact": {"$ref": "#/$defs/artifact"},
+    "replan_snapshot_id": {"type": "string", "pattern": "^replan_snapshot_[0-9a-f]{20}$"},
+    "source_plan_id": {"type": "string", "pattern": "^plan_[0-9a-f]{16}$"},
+    "source_plan_version": {"const": 1},
+    "source_plan_sha256": {"$ref": "#/$defs/sha256"},
+    "source_plan_artifact": {"$ref": "#/$defs/artifact"},
+    "source_last_event_id": {"type": ["string", "null"], "pattern": "^plan_event_[0-9a-f]{16}$"},
+    "source_work_node_id": {"type": ["string", "null"], "minLength": 1},
+    "trigger": {"enum": ["USER_CHANGE", "WORK_NODE_FAILURE", "SCIENTIFIC_REVIEW_REVISION", "CAPABILITY_SUBSTITUTION", "NEW_EVIDENCE"]},
+    "reason": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "source_focused_plan_compilation_id": {"type": "string", "pattern": "^focused_compilation_[0-9a-f]{16}$"},
+    "source_focused_plan_compilation_artifact": {"$ref": "#/$defs/artifact"},
+    "source_decomposition_bundle_id": {"type": "string", "pattern": "^decomposition_[0-9a-f]{16}$"},
+    "source_decomposition_bundle_artifact": {"$ref": "#/$defs/artifact"},
+    "source_decomposition_graph_id": {"type": "string", "pattern": "^rqg_[0-9a-f]{16}$"},
+    "source_decomposition_review_id": {"$ref": "#/$defs/nonEmptyString"},
+    "source_decomposition_retrieval_id": {"type": "string", "pattern": "^capret_[0-9a-f]{16}$"},
+    "source_plan_graph_id": {"type": "string", "pattern": "^rqg_[0-9a-f]{16}$"},
+    "source_plan_review_id": {"$ref": "#/$defs/nonEmptyString"},
+    "source_plan_retrieval_id": {"type": "string", "pattern": "^capret_[0-9a-f]{16}$"},
+    "registry_version": {"$ref": "#/$defs/nonEmptyString"},
+    "selection_policy_registry_sha256": {"$ref": "#/$defs/sha256"},
+    "playbook_registry_sha256": {"$ref": "#/$defs/sha256"},
+    "supported_change_domain": {"const": "CAPABILITY_RESELECTION_ONLY"},
+    "selection_decisions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/selectionDecision"}
+    },
+    "fresh_candidate_plan": {"type": "object"},
+    "fresh_candidate_plan_sha256": {"$ref": "#/$defs/sha256"},
+    "change_summary": {"$ref": "#/$defs/changeSummary"},
+    "requested_experimental_approvals": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "authority_constraints": {"$ref": "#/$defs/authority"},
+    "status": {"const": "INDEPENDENT_REPLAN_REVIEW_REQUIRED"},
+    "next_stage": {"enum": ["REPLAN_INDEPENDENT_REVIEW_NOT_IMPLEMENTED", "REPLAN_INDEPENDENT_REVIEW"]}
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "schema_version": {"const": "1.0.0"},
+        "next_stage": {"const": "REPLAN_INDEPENDENT_REVIEW_NOT_IMPLEMENTED"}
+      }
+    },
+    {
+      "properties": {
+        "schema_version": {"const": "1.1.0"},
+        "next_stage": {"const": "REPLAN_INDEPENDENT_REVIEW"}
+      }
+    }
+  ],
+  "$defs": {
+    "nonEmptyString": {"type": "string", "minLength": 1},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "stringArray": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1, "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "selectionDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node_id",
+        "capability_class",
+        "source_capability_id",
+        "source_version",
+        "selected_capability_id",
+        "selected_version",
+        "selected_maturity",
+        "selected_requires_approval",
+        "selection_reason",
+        "changed"
+      ],
+      "properties": {
+        "node_id": {"$ref": "#/$defs/nonEmptyString"},
+        "capability_class": {"$ref": "#/$defs/nonEmptyString"},
+        "source_capability_id": {"$ref": "#/$defs/nonEmptyString"},
+        "source_version": {"$ref": "#/$defs/nonEmptyString"},
+        "selected_capability_id": {"$ref": "#/$defs/nonEmptyString"},
+        "selected_version": {"$ref": "#/$defs/nonEmptyString"},
+        "selected_maturity": {"enum": ["AVAILABLE", "EXPERIMENTAL"]},
+        "selected_requires_approval": {"type": "boolean"},
+        "selection_reason": {"type": "string", "minLength": 1, "maxLength": 2000},
+        "changed": {"type": "boolean"}
+      }
+    },
+    "changeSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["added_work_node_ids", "removed_work_node_ids", "modified_work_node_ids", "retained_work_node_ids"],
+      "properties": {
+        "added_work_node_ids": {"$ref": "#/$defs/stringArray"},
+        "removed_work_node_ids": {"$ref": "#/$defs/stringArray"},
+        "modified_work_node_ids": {"$ref": "#/$defs/stringArray"},
+        "retained_work_node_ids": {"$ref": "#/$defs/stringArray"}
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["can_author_plan", "can_create_successor", "can_approve_capability_substitution", "can_change_delivery_scope", "can_execute", "can_complete_task"],
+      "properties": {
+        "can_author_plan": {"const": false},
+        "can_create_successor": {"const": false},
+        "can_approve_capability_substitution": {"const": false},
+        "can_change_delivery_scope": {"const": false},
+        "can_execute": {"const": false},
+        "can_complete_task": {"const": false}
+      }
+    }
+  }
+}

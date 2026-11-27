@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/evidence_plan_researcher_decision.schema.json",
+  "title": "Evidence Plan Researcher Decision",
+  "type": "object", "additionalProperties": false,
+  "required": [
+    "schema_version", "evidence_plan_researcher_decision_id", "decision_identity_sha256",
+    "task_id", "evidence_aware_plan_candidate_id", "candidate_sha256",
+    "evidence_plan_scientific_review_id", "scientific_review_artifact_sha256",
+    "evidence_plan_researcher_approval_check_id", "approval_check_artifact_sha256",
+    "action", "researcher_id", "researcher_role", "researcher_identity_assurance",
+    "decision_source", "automated_decision", "decision_reason",
+    "approved_experimental_capabilities", "reviewed_exact_candidate_and_scientific_review",
+    "reviewed_all_five_work_nodes", "reviewed_all_experimental_capabilities",
+    "confirms_current_state_revalidation_required", "confirms_claim_truth_and_full_text_risk_of_bias_not_assessed",
+    "confirms_no_plan_persistence_or_execution_authority", "current_state_revalidated",
+    "researcher_decision_status", "status", "next_stage", "authority"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "evidence_plan_researcher_decision_id": {"type": "string", "pattern": "^evidence_plan_researcher_decision_[0-9a-f]{20}$"},
+    "decision_identity_sha256": {"$ref": "#/$defs/sha256"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "evidence_aware_plan_candidate_id": {"type": "string", "pattern": "^evidence_plan_candidate_[0-9a-f]{16}$"},
+    "candidate_sha256": {"$ref": "#/$defs/sha256"},
+    "evidence_plan_scientific_review_id": {"type": "string", "pattern": "^evidence_plan_scientific_review_[0-9a-f]{20}$"},
+    "scientific_review_artifact_sha256": {"$ref": "#/$defs/sha256"},
+    "evidence_plan_researcher_approval_check_id": {"type": "string", "pattern": "^evidence_plan_researcher_approval_check_[0-9a-f]{20}$"},
+    "approval_check_artifact_sha256": {"$ref": "#/$defs/sha256"},
+    "action": {"enum": ["APPROVE_FOR_PLAN_PERSISTENCE_VALIDATION", "REQUEST_PLAN_CANDIDATE_REVISION", "REJECT_PLAN_CANDIDATE"]},
+    "researcher_id": {"$ref": "#/$defs/text"},
+    "researcher_role": {"const": "RESEARCHER_DECISION_MAKER"},
+    "researcher_identity_assurance": {"const": "SELF_DECLARED_UNVERIFIED"},
+    "decision_source": {"const": "EXPLICIT_RESEARCHER_INPUT"},
+    "automated_decision": {"const": false},
+    "decision_reason": {"$ref": "#/$defs/text"},
+    "approved_experimental_capabilities": {"type": "array", "maxItems": 5, "uniqueItems": true, "items": {"type": "string", "pattern": "^pca\\.[a-z0-9_.-]+@[0-9]+\\.[0-9]+\\.[0-9]+$"}},
+    "reviewed_exact_candidate_and_scientific_review": {"const": true},
+    "reviewed_all_five_work_nodes": {"const": true},
+    "reviewed_all_experimental_capabilities": {"const": true},
+    "confirms_current_state_revalidation_required": {"const": true},
+    "confirms_claim_truth_and_full_text_risk_of_bias_not_assessed": {"const": true},
+    "confirms_no_plan_persistence_or_execution_authority": {"const": true},
+    "current_state_revalidated": {"const": true},
+    "researcher_decision_status": {"enum": ["APPROVED", "REVISION_REQUESTED", "REJECTED"]},
+    "status": {"enum": ["RESEARCHER_APPROVED_FOR_PLAN_PERSISTENCE_VALIDATION", "RESEARCHER_REQUESTED_PLAN_CANDIDATE_REVISION", "RESEARCHER_REJECTED_PLAN_CANDIDATE"]},
+    "next_stage": {"enum": ["IMPLEMENT_RESEARCH_PLAN_GRAPH_V5_PERSISTENCE", "REBUILD_EVIDENCE_PLAN_CANDIDATE", "STOP_EXACT_PLAN_CANDIDATE"]},
+    "authority": {"$ref": "#/$defs/decisionAuthority"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"action": {"const": "APPROVE_FOR_PLAN_PERSISTENCE_VALIDATION"}}, "required": ["action"]},
+      "then": {"properties": {"approved_experimental_capabilities": {"minItems": 5, "maxItems": 5}, "researcher_decision_status": {"const": "APPROVED"}, "status": {"const": "RESEARCHER_APPROVED_FOR_PLAN_PERSISTENCE_VALIDATION"}, "next_stage": {"const": "IMPLEMENT_RESEARCH_PLAN_GRAPH_V5_PERSISTENCE"}, "authority": {"properties": {"can_request_plan_persistence_validation": {"const": true}}}}},
+      "else": {"properties": {"approved_experimental_capabilities": {"maxItems": 0}, "authority": {"properties": {"can_request_plan_persistence_validation": {"const": false}}}}}
+    },
+    {
+      "if": {"properties": {"action": {"const": "REQUEST_PLAN_CANDIDATE_REVISION"}}, "required": ["action"]},
+      "then": {"properties": {"researcher_decision_status": {"const": "REVISION_REQUESTED"}, "status": {"const": "RESEARCHER_REQUESTED_PLAN_CANDIDATE_REVISION"}, "next_stage": {"const": "REBUILD_EVIDENCE_PLAN_CANDIDATE"}}}
+    },
+    {
+      "if": {"properties": {"action": {"const": "REJECT_PLAN_CANDIDATE"}}, "required": ["action"]},
+      "then": {"properties": {"researcher_decision_status": {"const": "REJECTED"}, "status": {"const": "RESEARCHER_REJECTED_PLAN_CANDIDATE"}, "next_stage": {"const": "STOP_EXACT_PLAN_CANDIDATE"}}}
+    }
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "text": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "decisionAuthority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["can_request_plan_persistence_validation", "can_persist_plan", "can_execute", "can_create_analysis_attempt", "can_materialize_work_node_completion", "can_append_work_node_event", "can_release_dependents", "can_write_research_task_completion", "can_start_coordinator", "scientific_claim_truth_assessed"],
+      "properties": {
+        "can_request_plan_persistence_validation": {"type": "boolean"},
+        "can_persist_plan": {"const": false}, "can_execute": {"const": false},
+        "can_create_analysis_attempt": {"const": false}, "can_materialize_work_node_completion": {"const": false},
+        "can_append_work_node_event": {"const": false}, "can_release_dependents": {"const": false},
+        "can_write_research_task_completion": {"const": false}, "can_start_coordinator": {"const": false},
+        "scientific_claim_truth_assessed": {"const": false}
+      }
+    }
+  }
+}

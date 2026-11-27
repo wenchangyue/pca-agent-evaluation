@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/analysis_final_manifest.schema.json",
+  "title": "AnalysisFinalManifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "analysis_id",
+    "workflow_id",
+    "workflow_version",
+    "status",
+    "stage_manifest_relative_path",
+    "stage_manifest_sha256",
+    "scientific_review",
+    "approved_interpretation",
+    "claim_boundary",
+    "limitations",
+    "finalized_at_utc",
+    "can_proceed_to_report",
+    "can_enter_claim_ledger"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "task_id": {"type": "string", "minLength": 1, "maxLength": 80},
+    "analysis_id": {"type": "string", "pattern": "^analysis_[0-9a-f]{16}$"},
+    "workflow_id": {"type": "string", "minLength": 1},
+    "workflow_version": {"type": "string", "minLength": 1},
+    "status": {"enum": ["APPROVED", "REVISION_REQUIRED", "BLOCKED"]},
+    "stage_manifest_relative_path": {"type": "string", "minLength": 1},
+    "stage_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "scientific_review": {"$ref": "#/$defs/artifact"},
+    "approved_interpretation": {"type": "string", "minLength": 1},
+    "claim_boundary": {"type": "string", "minLength": 1},
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "finalized_at_utc": {"type": "string", "format": "date-time"},
+    "can_proceed_to_report": {"type": "boolean"},
+    "can_enter_claim_ledger": {"const": false}
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"const": "analysis_scientific_review"},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    }
+  }
+}

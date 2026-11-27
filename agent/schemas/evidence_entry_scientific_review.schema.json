@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-agent.local/schemas/evidence_entry_scientific_review.schema.json",
+  "title": "Evidence Entry Scientific Review",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "review_id", "candidate_id", "candidate_sha256", "status",
+    "dimension_results", "critical_issues", "warnings", "revision_instructions",
+    "summary", "reviewer_session_id", "reviewer_model_executor_identity_sha256",
+    "independence", "can_enter_researcher_decision", "review_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "review_id": {"pattern": "^evidence_entry_review_[0-9a-f]{16}$"},
+    "candidate_id": {"pattern": "^evidence_entry_candidate_[0-9a-f]{16}$"},
+    "candidate_sha256": {"$ref": "#/$defs/sha256"},
+    "status": {"enum": ["APPROVED", "REVISION_REQUIRED", "BLOCKED"]},
+    "dimension_results": {
+      "type": "array", "minItems": 7, "maxItems": 7,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["dimension", "verdict", "rationale"],
+        "properties": {
+          "dimension": {"enum": [
+            "question_alignment", "entity_and_pca_context_integrity",
+            "query_recall_precision_balance", "de_novo_vs_treatment_emergent_separation",
+            "claim_boundary_preservation", "omission_transparency",
+            "network_scope_proportionality"
+          ]},
+          "verdict": {"enum": ["PASS", "WARN", "FAIL"]},
+          "rationale": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "critical_issues": {"$ref": "#/$defs/strings"},
+    "warnings": {"$ref": "#/$defs/strings"},
+    "revision_instructions": {"$ref": "#/$defs/strings"},
+    "summary": {"type": "string", "minLength": 1},
+    "reviewer_session_id": {"type": "string", "minLength": 1},
+    "reviewer_model_executor_identity_sha256": {"$ref": "#/$defs/sha256"},
+    "independence": {"enum": ["SAME_SESSION_NOT_INDEPENDENT", "SEPARATE_CALL_SELF_ASSERTED", "DISTINCT_EXECUTOR_SELF_ASSERTED"]},
+    "can_enter_researcher_decision": {"type": "boolean"},
+    "review_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "strings": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+  }
+}

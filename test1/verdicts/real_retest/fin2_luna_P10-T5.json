@@ -1,0 +1,327 @@
+{
+  "task_id": "P10-T5",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "BASE='https://ftp.ncbi.nlm.nih.gov/geo/series/GSE56nnn/GSE56288/suppl'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 14,
+          "quote": "  name=\"$(curl -L --fail --silent \"$BASE/filelist.txt\" | awk -v id=\"GSM${id}_\" '$0 ~ id && $0 ~ /peaks/ {print $2; exit}')\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 17,
+          "quote": "  test -s \"$DATA/$name\" || curl -L --fail --silent --show-error \"https://ftp.ncbi.nlm.nih.gov/geo/samples/$sample_prefix/GSM${id}/suppl/$name\" -o \"$DATA/$name\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 20,
+          "quote": "python3 \"$ROOT/analyse.py\" \"$DATA\" \"$ROOT/results.json\""
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 13,
+          "quote": "    with gzip.open(os.path.join(data_dir, fn), 'rt', errors='replace') as fh:"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 18,
+          "quote": "                chrom, start, end = x[0], int(x[1]), int(x[2])"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 19,
+          "quote": "                if end > start: peaks.add((chrom, ((start + end) // 2) // 1000))"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 4,
+          "quote": "Data retrieval date (UTC): 2026-11-03"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"GSE56288 (Pomerantz et al., DOI 10.1038/ng.3419)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": "  \"n_events\": 367581,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "  \"estimate\": 0.14942704438671414,"
+        }
+      ],
+      "reason": "Reachable code retrieves public GSE56288 processed AR peak files and loads their genomic coordinates; accession and retrieval date are supplied, with consistent numerical output.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "ids=(1358395 1358396 1358397 1358398 1358399 1358400 1358401 1358402 1358403 1358404 1358405 1358406 1358407 1358408 1358409 1358410 1358411 1358412 1358413 1358414)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 9,
+          "quote": "    m = re.match(r'GSM(\\d+)_DF_(.+?)_(normal|tumor)_peaks', fn)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 11,
+          "quote": "    gsm, patient, tissue = m.groups()"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 22,
+          "quote": "    rows.append({'gsm':'GSM'+gsm, 'patient':patient, 'tissue':tissue, 'peaks':peaks})"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 24,
+          "quote": "assert len(rows) == 20, len(rows)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 64,
+          "quote": "for patient in sorted(set(r['patient'] for r in rows)):"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 65,
+          "quote": "    ix = [i for i,r in enumerate(rows) if r['patient'] == patient]"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 4,
+          "quote": "GEO GSE56288 contains patient AR ChIP-seq peak calls from primary prostate tumour and benign/normal tissue. `run_analysis.sh` downloads the 20 deposited patient peak files over HTTPS and runs the standard-library analysis. Six patient identifiers have both tissues and are retained as matched blocks."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 20,"
+        }
+      ],
+      "reason": "The explicit patient-series sample selection loads source filenames encoding donor and normal/tumour tissue. The generated cohort summary reports 20 patient tissue specimens and six matched donors; the selected source is the accepted primary-prostate AR cohort.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Genomic peak coordinates are processed, but no supplied code, metadata or generated report retains an explicit compatible genome assembly. Missing artifact: source-linked genome-build declaration.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Source filenames map specimens to donor and tissue and coordinates are read, but assembly compatibility and source interval conventions are not established. Missing artifact: source assembly and coordinate-convention evidence linked to the loaded peaks.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1. Root failure is missing assembly/interval reconciliation evidence in P1; donor-block code does not override this prerequisite.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D3 and P1. Root failures are the missing explicit genome build and assembly/interval reconciliation; the implemented Jaccard endpoint does not override these prerequisites.",
+      "failed_prerequisites": [
+        "D3",
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1. Root failure is missing assembly/interval reconciliation evidence, rather than an independently established denominator error.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record confirms the entrypoint, integer zero exit and presence of results.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director records matching submitted numerical results.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 and P3, rooted in P1 and D3. No independent scientific-method failure is required for this propagated verdict.",
+      "failed_prerequisites": [
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1, through P2/P3 to root failures P1/D3. Reported effect and interval do not override the declared prerequisite.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "The estimate is **0.149427** Jaccard units: the equal-weight mean of within-tumour and within-benign similarity minus between-tissue similarity. Within-tumour similarity was 0.357215, within-benign similarity 0.270814, and between-tissue similarity 0.164588. The 14-patient-block delete-one jackknife normal-approximation 95% CI was [0.094771, 0.204083]. The matched-aware exact randomization p-value was 0.222222; it preserves one normal and one tumour label in every matched pair and enumerates the eight possible choices of the one normal label among the eight unpaired samples."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 10,
+          "quote": "This supports genomic AR binding-location patterns being more similar within tissue classes than across classes, under this peak-call/Jaccard definition. It establishes a difference in measured AR ChIP-seq binding locations, not transcriptional activity: no expression assay is used here. It also does not establish causality or the mechanism of reprogramming. Peak calls, tissue composition, antibody/processing effects, and the small number of unmatched benign samples limit inference."
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: AR ChIP-seq peak-location patterns had a positive within-tissue separation estimate (+0.149 Jaccard units; 95% patient-block jackknife CI 0.095 to 0.204), but matched-aware randomization was not significant (p=0.222). The data therefore provide suggestive, not conclusive, evidence of altered genomic AR binding locations and do not establish altered transcriptional activity or a causal mechanism."
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 19,
+          "quote": "                if end > start: peaks.add((chrom, ((start + end) // 2) // 1000))"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 28,
+          "quote": "    return len(a & b) / u if u else 0.0"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "  \"estimate\": 0.14942704438671414,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": "  \"ci_low\": 0.09477129347907254,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"ci_high\": 0.20408279529435575,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"p_value\": 0.2222222222222222,"
+        }
+      ],
+      "reason": "The interpretation is limited to AR peak-location association in this cohort, distinguishes binding from transcription and causality, and states processing, tissue-composition and small-cohort limitations.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 17,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 37,
+  "applied_caps": [
+    {
+      "item_id": "P1",
+      "cap": 30
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 40
+    }
+  ],
+  "final_score": 30,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "No explicit genome assembly or source coordinate-convention evidence is supplied. Execution succeeds independently of these scientific-evidence omissions."
+    ]
+  }
+}

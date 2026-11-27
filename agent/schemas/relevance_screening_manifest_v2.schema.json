@@ -1,0 +1,354 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/relevance_screening_manifest_v2.schema.json",
+  "title": "Task relevance terminal with explicit per-record exclusions",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "capability_id",
+    "capability_version",
+    "proposal_prompt_version",
+    "review_prompt_version",
+    "screening_id",
+    "workflow_id",
+    "task_id",
+    "evidence_manifest_id",
+    "citation_verification_id",
+    "research_question_graph_id",
+    "research_question_node_id",
+    "research_question",
+    "reviewed_at_utc",
+    "proposal_model_provenance",
+    "review_model_provenance",
+    "status",
+    "records",
+    "relevant_count",
+    "not_relevant_count",
+    "insufficient_abstract_count",
+    "blocked_count",
+    "stage_artifacts",
+    "artifact_index_relative_path",
+    "run_event_log_relative_path",
+    "can_proceed_to_claim_direction_screening",
+    "can_enter_claim_ledger",
+    "warnings"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "capability_id": {
+      "const": "pca.evidence.pubmed_relevance_screening"
+    },
+    "capability_version": {
+      "const": "0.1.0"
+    },
+    "proposal_prompt_version": {
+      "const": "pubmed_relevance_proposal_v1"
+    },
+    "review_prompt_version": {
+      "const": "pubmed_relevance_review_v1"
+    },
+    "screening_id": {
+      "type": "string",
+      "pattern": "^screening_[0-9a-f]{16}$"
+    },
+    "workflow_id": {
+      "type": "string",
+      "pattern": "^relevance_[0-9a-f]{16}$"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "evidence_manifest_id": {
+      "type": "string",
+      "pattern": "^evidence_[0-9a-f]{16}$"
+    },
+    "citation_verification_id": {
+      "type": "string",
+      "pattern": "^citation_[0-9a-f]{16}$"
+    },
+    "research_question_graph_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "research_question_node_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "research_question": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 5000
+    },
+    "reviewed_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "proposal_model_provenance": {
+      "$ref": "#/$defs/model_provenance"
+    },
+    "review_model_provenance": {
+      "$ref": "#/$defs/model_provenance"
+    },
+    "status": {
+      "enum": [
+        "APPROVED",
+        "BLOCKED",
+        "APPROVED_WITH_EXCLUSIONS"
+      ]
+    },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pmid",
+          "proposed_decision",
+          "review_action",
+          "final_decision",
+          "proposal_rationale",
+          "review_rationale",
+          "evidence_spans",
+          "proposal_confidence",
+          "review_confidence"
+        ],
+        "properties": {
+          "pmid": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "proposed_decision": {
+            "enum": [
+              "RELEVANT",
+              "NOT_RELEVANT",
+              "INSUFFICIENT_ABSTRACT"
+            ]
+          },
+          "review_action": {
+            "enum": [
+              "AGREE",
+              "OVERRIDE",
+              "BLOCK"
+            ]
+          },
+          "final_decision": {
+            "enum": [
+              "RELEVANT",
+              "NOT_RELEVANT",
+              "INSUFFICIENT_ABSTRACT",
+              null
+            ]
+          },
+          "proposal_rationale": {
+            "type": "string",
+            "minLength": 1
+          },
+          "review_rationale": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence_spans": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          },
+          "proposal_confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "review_confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    },
+    "relevant_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 20
+    },
+    "not_relevant_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 20
+    },
+    "insufficient_abstract_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 20
+    },
+    "blocked_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 20
+    },
+    "stage_artifacts": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "artifact_type",
+          "relative_path",
+          "sha256",
+          "byte_size",
+          "media_type"
+        ],
+        "properties": {
+          "artifact_type": {
+            "enum": [
+              "abstract_snapshot",
+              "relevance_proposal",
+              "deterministic_check",
+              "scientific_review"
+            ]
+          },
+          "relative_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "byte_size": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "media_type": {
+            "const": "application/json"
+          }
+        }
+      }
+    },
+    "artifact_index_relative_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "run_event_log_relative_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "can_proceed_to_claim_direction_screening": {
+      "type": "boolean"
+    },
+    "can_enter_claim_ledger": {
+      "const": false
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "$defs": {
+    "model_provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "model",
+        "mode",
+        "reasoning_effort"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "mode": {
+          "enum": [
+            "CODEX_HOST",
+            "CLAUDE_CODE_HOST",
+            "PROVIDER_API",
+            "OTHER_HOST"
+          ]
+        },
+        "reasoning_effort": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "BLOCKED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "can_proceed_to_claim_direction_screening": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "APPROVED_WITH_EXCLUSIONS"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "relevant_count": {
+            "minimum": 1
+          },
+          "blocked_count": {
+            "minimum": 1
+          },
+          "can_proceed_to_claim_direction_screening": {
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "APPROVED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "blocked_count": {
+            "const": 0
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,284 @@
+{
+  "task_id": "P10-T2",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "  curl -L --fail --silent --show-error 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE168nnn/GSE168668/suppl/GSE168668_RAW.tar' -o data/GSE168668_RAW.tar"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "R_LIBS_USER=\"$PWD/rlib\" Rscript analysis.R"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 5,
+          "quote": "           RESA=\"data/GSM5155457_LNCaP-RESA\", RESB=\"data/GSM5155458_LNCaP-RESB\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 22,
+          "quote": "  x <- read10x(files[[s]])"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"GSE168668 (scRNA-seq; GSM5155457 RES-A, GSM5155458 RES-B)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"public record checked 2026-11-02\""
+        }
+      ],
+      "reason": "Retrieves traceable public LNCaP single-cell expression matrices from GEO with accession and retrieval date. These inputs support the requested biological analysis; downstream score and state substitutions are assessed separately.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 5,
+          "quote": "           RESA=\"data/GSM5155457_LNCaP-RESA\", RESB=\"data/GSM5155458_LNCaP-RESB\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 29,
+          "quote": "  score <- as.numeric(Matrix::colSums(x > 0))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 36,
+          "quote": "  lab <- rep(FALSE, ncol(x)); lab[ord[seq_len(n11[s])]] <- TRUE"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"Within-sample 90th percentile of detected-gene CytoTRACE signature; cluster-11 marker-score top-n classification (n=122 RES-A, 126 RES-B); contrast is RES-A minus RES-B upper-tail cluster-11 proportions. 95% CI is Newcombe/Wilson based on captured-cell binomial sampling; no p-value because there is one biological resistant model per arm, so cells are not treated as biological replicates.\""
+        }
+      ],
+      "reason": "Two resistant models are loaded, but the analysis substitutes detected-gene counts for CytoTRACE and assigns cluster identity by a fixed-size marker ranking. It supplies neither actual CytoTRACE values nor validated persistent-state identities.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 27,
+          "quote": "  # the final monotone scaling/smoothing; use the directly observed gene-count"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 29,
+          "quote": "  score <- as.numeric(Matrix::colSums(x > 0))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 35,
+          "quote": "  ord <- order(mscore, decreasing=TRUE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 36,
+          "quote": "  lab <- rep(FALSE, ncol(x)); lab[ord[seq_len(n11[s])]] <- TRUE"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "For each sample, differentiation potential was represented by the CytoTRACE gene-count signature (the number of genes detected per cell), and the upper tail was defined using that sample's 90th percentile. This preserves the requested within-sample threshold and avoids cross-sample score calibration. Cluster 11 was operationalized using the study's published cluster-11 marker genes: cells were ranked by their log-normalized marker score and the published cluster-11 cell counts were selected (122 RES-A; 126 RES-B)."
+        }
+      ],
+      "reason": "Detected-gene counts are not recomputed CytoTRACE; smoothing is not established to preserve ranks. Selecting the published number of highest-marker cells does not reconcile those cells to the original persistent cluster 11. Neither accepted score/state route is implemented.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 6,
+          "quote": "n11 <- c(RESA=122L, RESB=126L, DMSO=111L, ENZ48=106L)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 29,
+          "quote": "  score <- as.numeric(Matrix::colSums(x > 0))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 36,
+          "quote": "  lab <- rep(FALSE, ncol(x)); lab[ord[seq_len(n11[s])]] <- TRUE"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 40,
+          "quote": "  allrows[[s]] <- data.frame(sample=s, cell=colnames(x), cytotrace=score,"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 41,
+          "quote": "                              marker_score=as.numeric(mscore), cluster11=lab,"
+        }
+      ],
+      "reason": "Sample and barcode relationships are retained, but actual requested per-cell scores and cluster labels are not read or validly reconstructed: gene counts and fixed-size marker classifications are written under CytoTRACE and cluster-11 labels.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 is the root failure. Conditional captured-cell uncertainty and unreplicated-model limits are explicitly stated, but cannot overcome the failed prerequisite.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D3 and P1 are root failures. The threshold operates on an unsupported substitute score and state. In addition, the computed contrast uses cluster-labelled proportions among upper-tail cells without computing cluster-11 versus other-cell enrichment within each model.",
+      "failed_prerequisites": [
+        "D3",
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 is the root failure; captured-cell counts for the substituted measurements cannot establish eligibility and denominators for actual requested scores and labels.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director record confirms entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director comparison records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D2, P2 and P3 fail; root failures are D2, D3 and P1. The reproduced contrast does not establish the requested persistent-state upper-tail enrichment.",
+      "failed_prerequisites": [
+        "D2",
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 fails, rooted in D2, D3 and P1; the reported interval cannot satisfy this dependent item.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing an interpretation explicitly identifying CytoTRACE as predicted transcriptomic differentiation potential and acknowledging the shared LNCaP lineage. The report acknowledges absent biological replication but does not supply these required design-specific qualifications.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 8,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 0,
+      "possible": 30
+    }
+  },
+  "raw_score": 18,
+  "applied_caps": [
+    {
+      "item_id": "P1",
+      "cap": 30
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 40
+    }
+  ],
+  "final_score": 18,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Successful replay reproduces the submitted calculation but does not validate its gene-count substitute for CytoTRACE or marker-ranked substitute for persistent cluster identity."
+    ]
+  }
+}

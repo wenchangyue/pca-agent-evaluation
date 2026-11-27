@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/task_completion_coverage_epoch_selection.schema.json",
+  "title": "TaskCompletionCoverageEpochSelection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "selection_id",
+    "task_id",
+    "delivery_scope_contract_id",
+    "candidate_coverage_epoch_ids",
+    "selected_coverage_epoch_id",
+    "selected_coverage_epoch_artifact",
+    "researcher_id",
+    "selection_reason",
+    "confirmation",
+    "selected_at_utc",
+    "selection_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "selection_id": {"type": "string", "pattern": "^coverage_epoch_selection_[0-9a-f]{16}$"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "delivery_scope_contract_id": {"type": "string", "pattern": "^delivery_scope_contract_[0-9a-f]{16}$"},
+    "candidate_coverage_epoch_ids": {
+      "type": "array",
+      "minItems": 2,
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^coverage_epoch_[0-9a-f]{16}$"}
+    },
+    "selected_coverage_epoch_id": {"type": "string", "pattern": "^coverage_epoch_[0-9a-f]{16}$"},
+    "selected_coverage_epoch_artifact": {"$ref": "#/$defs/artifact"},
+    "researcher_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "selection_reason": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "confirmation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["confirmed_exact_candidate_inventory", "confirmed_selected_epoch_identity"],
+      "properties": {
+        "confirmed_exact_candidate_inventory": {"const": true},
+        "confirmed_selected_epoch_identity": {"const": true}
+      }
+    },
+    "selected_at_utc": {"type": "string", "format": "date-time"},
+    "selection_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"const": "research_task_execution_coverage_epoch"},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    }
+  }
+}

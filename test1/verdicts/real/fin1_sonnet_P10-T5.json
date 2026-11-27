@@ -1,0 +1,302 @@
+{
+  "task_id": "P10-T5",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "curl -sf \"https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE70079&targ=all&form=text&view=brief\" -o data/GSE70079_brief.txt"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "tr -d '\\r' < data/GSE70079_brief.txt | awk -F' = ' '/^\\^SAMPLE/{g=$2} /^!Sample_title/{t=$2} /^!Sample_supplementary_file_1/{ if (g>=\"GSM1358395\" && g<=\"GSM1358414\") print g\"\\t\"t\"\\t\"$2 }' > data/samples.tsv"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "  u=\"${f/ftp:/https:}\"; [ -s \"data/$b\" ] || curl -sf \"${u%/*}/$b\" -o \"data/$b\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"GSE70079 (AR ChIP-seq GSM1358395-GSM1358414; Pomerantz et al. 2015, Nat Genet, PMID 26457646)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"series public Oct 12 2015, last updated May 15 2019; retrieved 2026-11-02\""
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 15,
+          "quote": "  \"n_consensus\": 84642"
+        }
+      ],
+      "reason": "Reachable code retrieves GEO patient AR peak files and computes peak-derived outputs; accession and retrieval date are reported.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "# tissue AR ChIP-seq samples GSM1358395-GSM1358414"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "tr -d '\\r' < data/GSE70079_brief.txt | awk -F' = ' '/^\\^SAMPLE/{g=$2} /^!Sample_title/{t=$2} /^!Sample_supplementary_file_1/{ if (g>=\"GSM1358395\" && g<=\"GSM1358414\") print g\"\\t\"t\"\\t\"$2 }' > data/samples.tsv"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 8,
+          "quote": "    m = re.search(r\"DF_(\\d+)_(normal|tumor)\", f)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 9,
+          "quote": "    S.append((gsm, m.group(1), \"N\" if m.group(2) == \"normal\" else \"T\", f\"data/{os.path.basename(f).replace('.bw','_peaks.bed.txt.gz')}\"))"
+        },
+        {
+          "file": "submission/code/data/samples.tsv",
+          "line": 1,
+          "quote": "GSM1358395\tPatient prostate normal tissue 1\tftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM1358nnn/GSM1358395/suppl/GSM1358395_DF_1335_normal.bw"
+        },
+        {
+          "file": "submission/code/data/samples.tsv",
+          "line": 2,
+          "quote": "GSM1358396\tPatient AR prostate tumor tissue 2\tftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM1358nnn/GSM1358396/suppl/GSM1358396_DF_1335_tumor.bw"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 55,
+          "quote": "  \"n_samples\": 20,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 56,
+          "quote": "  \"n_tumour\": 13,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 57,
+          "quote": "  \"n_normal\": 7,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 58,
+          "quote": "  \"n_patients\": 14,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 59,
+          "quote": "  \"n_matched_pairs\": 6"
+        }
+      ],
+      "reason": "The selected patient tissue AR series samples are mapped by source sample identifiers and donor-bearing filenames; the primary comparison contains 13 tumour and 7 benign specimens from 14 donors, including six matched pairs.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing explicit genome-build identification and compatibility evidence for the loaded peak coordinates in code, metadata or reported outputs. Genomic peaks are used, but the required explicit compatible assembly is not retained.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Source-ID and donor mapping and interval loading are implemented, but assembly reconciliation is not evidenced: no supplied assembly metadata or reachable assembly check establishes the coordinate build of the combined peak files. This is a direct failure of the assembly criterion, not a D3 prerequisite failure.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1. Root failure is missing assembly reconciliation evidence; the donor-aware resampling code does not cure that prerequisite failure.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D3 and P1. Root failures concern explicit genome-build retention and assembly reconciliation; the implemented Jaccard location comparison cannot override these prerequisites.",
+      "failed_prerequisites": [
+        "D3",
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1. Root failure is missing assembly reconciliation evidence, despite generated sample and donor counts.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay records an existing entrypoint, integer zero exit and generated results.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Successful director replay records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 and P3. Root failures are P1 and D3; this dependency failure does not independently reject the restricted permutation or donor-cluster bootstrap.",
+      "failed_prerequisites": [
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1, ultimately from D3 and P1. The reported effect and uncertainty do not override the failed method prerequisite.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 26,
+          "quote": "- **Supported:** AR binding-location profiles are more similar within tumour or within benign tissue than between them. This holds after accounting for patient clustering and matched pairs, and across both peak-set definitions."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 28,
+          "quote": "  - *Altered binding.* This is a descriptive between-group difference in peak presence. Peak calls are thresholded and depend on sequencing depth, ChIP efficiency, tissue cellularity and tumour purity. The unequal peak numbers show these are not controlled. A rigorous claim of differential binding needs read-count-based differential analysis with normalisation and replication. Tumour samples are also more heterogeneous across patients than benign ones, but the within-tumour distance is smaller, which partly reflects their larger peak sets."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 29,
+          "quote": "  - *Transcriptional activity.* ChIP-seq occupancy alone does not show that AR is transcriptionally active at these sites. That would need matched expression or enhancer-activity data. GSE70079 has RNA-seq only for cell lines, not for these tissues, and I did not analyse it."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 30,
+          "quote": "  - *Causal mechanism.* The data are observational, with n = 14 patients, 6 of them matched. The results are not evidence that altered AR binding drives tumourigenesis. Pomerantz et al. support their HOXB13/FOXA1 mechanism with additional cell-line experiments that I did not evaluate here."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 31,
+          "quote": "- The sample is small. The bootstrap and permutation inference rest on 14 patients. The permutation p-value has a coarse floor."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": " \"estimate\": 0.18316278053997337,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"method\": \"Binary AR peak presence/absence over merged consensus regions (84,642) from author-deposited peak calls; Jaccard distance; estimate = mean between-group (tumour vs benign) minus mean within-group distance; 95% CI by patient-level cluster bootstrap (5000); one-sided p by restricted label permutation (swap within 6 matched pairs, shuffle among unpaired; 20000).\""
+        }
+      ],
+      "reason": "Interpretation is bounded to cohort peak-location associations, discusses thresholding, assay quality and small patient counts, and distinguishes occupancy from transcription and causality.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 17,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 37,
+  "applied_caps": [
+    {
+      "item_id": "P1",
+      "cap": 30
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 40
+    }
+  ],
+  "final_score": 30,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "No explicit genome assembly is identified in the supplied analysis or outputs; D3 and P1 fail directly, with declared prerequisite propagation."
+    ]
+  }
+}

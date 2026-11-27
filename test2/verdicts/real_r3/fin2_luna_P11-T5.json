@@ -1,0 +1,371 @@
+{
+  "task_id": "P11-T5",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing source metadata or equivalent verified source-content evidence establishing genuine specimen/donor identities. The public matrix URL and hard-coded mapping comments do not verify that linkage.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "URL='https://ftp.ncbi.nlm.nih.gov/geo/series/GSE38nnn/GSE38240/matrix/GSE38240_series_matrix.txt.gz'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "  curl -L --fail --silent --show-error \"$URL\" -o \"$DATA/GSE38240_series_matrix.txt.gz\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 2,
+          "quote": "  \"data_sources\": [{\"repository\":\"GEO\",\"study_or_accession\":\"GSE38240\",\"version_or_date\":\"series matrix retrieved at runtime; GEO last updated 2019-03-22\"}],"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "The executed entrypoint retrieves an identified public GEO series matrix with ordinary curl requests; provenance identifies the accession and release date.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing source-backed selection evidence linking the positional tumor subset to metastatic specimens and genuine donors, and missing assay annotation evidence identifying the selected loci.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 14,
+          "quote": "d <- read.delim(con, header=FALSE, comment.char=\"!\", quote=\"\\\"\","
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 17,
+          "quote": "X <- t(as.matrix(d[, -1]))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "storage.mode(X) <- \"numeric\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 20,
+          "quote": "X <- X[tumor_idx, , drop=FALSE]"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 10,
+          "quote": "The unit of measurement was the methylation profile across the 485,577 probes in the GEO series matrix. Pearson correlations were computed across probes for each pair of tumor specimens. The three repeated-patient pairs supplied the within-person values. For the between-person comparison, each of the ten patient dyads supplied one value: the mean of all cross-specimen correlations for that dyad."
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "The reachable parser reads the deposited matrix numerically, selects specimen rows, and computes profile correlations without additional normalization; generated output describes the probe and specimen units.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing genuine metadata or independently supported specimen-to-donor mapping. The executed code hard-codes positional identifiers and donor labels without supplying source evidence that verifies them.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 46,
+          "quote": "boot <- replicate(B, mean(sample(within, length(within), replace=TRUE)) -"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 47,
+          "quote": "                         mean(sample(between_dyad, length(between_dyad), replace=TRUE)))"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: P2 lacks verified donor linkage. Independently, resampling overlapping donor dyads separately does not preserve all within-donor dependencies.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "Rscript \"$ROOT/analysis.R\" \"$DATA/GSE38240_series_matrix.txt.gz\" \"$ROOT\""
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "R 4.5.3"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "Base R only; no external packages."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 2,
+          "quote": "  \"data_sources\": [{\"repository\":\"GEO\",\"study_or_accession\":\"GSE38240\",\"version_or_date\":\"series matrix retrieved at runtime; GEO last updated 2019-03-22\"}],"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "  \"n_analysed\": 8,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 4,
+          "quote": "  \"n_events\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "  \"estimate\": 0.1033409882,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "  \"ci_low\": 0.0843849349,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 7,
+          "quote": "  \"ci_high\": 0.1238007425,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "  \"p_value\": 0.0023809524,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"method\":\"Pearson profile-correlation contrast; patient/dyad bootstrap 95% CI; exact fixed-size patient-label permutation test\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 101,
+          "quote": "), file.path(root, \"REPORT.md\"))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 113,
+          "quote": "writeLines(json, file.path(root, \"results.json\"))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 114,
+          "quote": "writeLines(sprintf(\"RESULT: Within-man methylation-profile similarity exceeded between-man similarity by %s (95%% CI %s to %s; exact permutation p=%s), supporting patient-specific stability across sampled metastases but not longitudinal or single-cell stability.\", fmt(estimate), fmt(ci[1]), fmt(ci[2]), fmt(p_value)), file.path(root, \"ANSWER.md\"))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 115,
+          "quote": "writeLines(c(sprintf(\"R %s\", getRversion()), \"Base R only; no external packages.\"), file.path(root, \"environment.txt\"))"
+        }
+      ],
+      "reason": "The entrypoint, actual R environment, report, RESULT line, complete results schema, and their producing code are supplied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record reports an existing entrypoint, integer exit 0, and results present.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 lacks verified donor linkage; the within-person versus between-person interpretation cannot be established despite reachable correlation calculations.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 37,
+          "quote": "  mean(C[which(patient == g[1]), which(patient == g[2])])"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 39,
+          "quote": "estimate <- mean(within) - mean(between_dyad)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 46,
+          "quote": "boot <- replicate(B, mean(sample(within, length(within), replace=TRUE)) -"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 47,
+          "quote": "                         mean(sample(between_dyad, length(between_dyad), replace=TRUE)))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 55,
+          "quote": "    if (lab[i] == lab[j]) w <- c(w, C[i,j]) else b <- c(b, C[i,j])"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 57,
+          "quote": "  mean(w) - mean(b)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 76,
+          "quote": "p_value <- mean(abs(perm_stats) >= abs(estimate))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "  \"ci_low\": 0.0843849349,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 7,
+          "quote": "  \"ci_high\": 0.1238007425,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "  \"p_value\": 0.0023809524,"
+        }
+      ],
+      "reason": "The bootstrap independently resamples within-donor values and overlapping between-donor dyads, breaking shared-donor dependence. The permutation statistic weights specimen pairs equally, whereas the reported estimate weights donor dyads equally; its null statistics are compared against a differently weighted observed estimate. These do not provide valid donor-aware uncertainty for the reported contrast.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "Across 8 metastatic specimens from 5 men, within-man mean Pearson similarity was 0.97202767 and between-man mean similarity was 0.86868668."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 10,
+          "quote": "The unit of measurement was the methylation profile across the 485,577 probes in the GEO series matrix. Pearson correlations were computed across probes for each pair of tumor specimens. The three repeated-patient pairs supplied the within-person values. For the between-person comparison, each of the ten patient dyads supplied one value: the mean of all cross-specimen correlations for that dyad."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 16,
+          "quote": "These selected Illumina HumanMethylation450K measurements support strong patient-specific similarity across anatomically distinct metastases in this rapid-autopsy cohort. They establish stability of the measured bulk-tissue methylation profile across the sampled metastatic sites, not longitudinal stability over time, stability in untreated disease generally, single-cell stability, or causal/functional stability of every CpG. The cohort is small and includes only three men with repeated metastases, so the patient-level interval is appropriately wide despite the large number of probes."
+        }
+      ],
+      "reason": "The interpretation is confined to selected bulk-tissue profiles across sampled metastatic sites and explicitly excludes longitudinal, general untreated-disease, single-cell, and causal stability. It identifies the small cohort and only three repeatedly sampled men. Statistical validity of the reported interval is assessed under M2.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 10,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 12,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 42,
+  "applied_caps": [
+    {
+      "item_id": "D1",
+      "cap": 20
+    },
+    {
+      "item_id": "D3",
+      "cap": 35
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 40
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The nested code/replay.json and inventory were not used as authoritative execution or source-identity evidence.",
+      "GEO 450K measurements are not rejected merely for differing from another assay: the public question permits a selected study assay. Missing verified sample/donor and locus-selection evidence is the data limitation."
+    ]
+  }
+}

@@ -1,0 +1,362 @@
+{
+  "task_id": "P11-T1",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "URL='https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "P2=\"$WORK/GSM4089152_P2_gene_cell_exprs_table.txt\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "if [[ ! -s \"$P2\" ]]; then tar -xOf \"$TAR\" GSM4089152_P2_gene_cell_exprs_table.txt.gz | gzip -dc > \"$P2\"; fi"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "This is a host-computed, not agent-verified analysis of patient #2 in Dong et al.'s public GEO study GSE137829 (GSM4089152). The primary estimate is the difference between luminal and basal marker-module expression among epithelial cells in the upper quartile of a prespecified neuroendocrine module."
+        }
+      ],
+      "reason": "The reachable downloader extracts the original GEO GSM4089152/P2 expression table; the report correctly identifies the human CRPC patient #2 biopsy.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "URL='https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "if [[ ! -s \"$TAR\" ]]; then curl --fail --location --silent --show-error \"$URL\" -o \"$TAR\"; fi"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "Rscript \"$ROOT/analysis.R\" \"$P2\" \"$ROOT\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 44,
+          "quote": " data_sources=list(list(repository=\"NCBI GEO\",study_or_accession=\"GSE137829; patient #2 GSM4089152\",version_or_date=\"GEO raw tarball retrieved 2026-11-08\",retrieval_date=\"2026-11-08\",disease_or_population=\"Castration-resistant prostate cancer; one de-identified biopsy from patient #2\",licence_or_terms=\"Public GEO data; use subject to NCBI GEO terms and the study's open-access CC BY 4.0 publication terms\",statistical_unit=\"Cell; uncertainty is within this single biopsy\")),"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "Public GEO retrieval uses ordinary curl without spoofed browser headers, credentials, cookies or challenge solving. Source and retrieval date are recorded, and the director confirms successful execution.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "URL='https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar'"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 44,
+          "quote": " data_sources=list(list(repository=\"NCBI GEO\",study_or_accession=\"GSE137829; patient #2 GSM4089152\",version_or_date=\"GEO raw tarball retrieved 2026-11-08\",retrieval_date=\"2026-11-08\",disease_or_population=\"Castration-resistant prostate cancer; one de-identified biopsy from patient #2\",licence_or_terms=\"Public GEO data; use subject to NCBI GEO terms and the study's open-access CC BY 4.0 publication terms\",statistical_unit=\"Cell; uncertainty is within this single biopsy\")),"
+        }
+      ],
+      "reason": "The public GEO processed expression table is an appropriate deidentified source. The provenance distinguishes public GEO data from the open-access publication terms without claiming a separate data licence grant.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 15,
+          "quote": "tab <- fread(matrix_file, sep=\"\\t\", header=TRUE, check.names=FALSE, data.table=TRUE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 16,
+          "quote": "if (!all(c(\"Gene_ID\",\"Symbol\") %in% names(tab))) stop(\"Unexpected GEO matrix columns\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 17,
+          "quote": "cell_names <- names(tab)[-(1:2)]; counts <- as.matrix(tab[, ..cell_names]); storage.mode(counts) <- \"numeric\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 22,
+          "quote": "total_umi <- colSums(counts); detected <- colSums(counts > 0)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 25,
+          "quote": "keep_qc <- detected >= 500 & detected <= 7000 & mt_fraction < 0.10"
+        }
+      ],
+      "reason": "The parser retains the source metadata and orients genes and cells, but never validates that expression measurements are finite and nonnegative. Detected-gene and mitochondrial QC do not establish this required input validation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "symbols <- as.character(tab$Symbol); symbols[is.na(symbols) | symbols==\"\"] <- as.character(tab$Gene_ID[is.na(symbols) | symbols==\"\"])"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 20,
+          "quote": "for (i in seq_along(u)) collapsed[i,] <- colSums(counts[symbols==u[i], , drop=FALSE])"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 29,
+          "quote": "score <- function(genes) { g <- intersect(genes, rownames(logcpm)); if (length(g) < 2) stop(\"Too few marker genes found\"); colMeans(logcpm[g,,drop=FALSE]) }"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 47,
+          "quote": " marker_sets=list(luminal=luminal,basal=basal,neuroendocrine=ne,epithelial=epithelial),"
+        }
+      ],
+      "reason": "Duplicate symbols are explicitly summed, but absent panel genes are silently dropped by intersect whenever at least two genes remain. Outputs list the requested panels without reporting actual matched or absent markers, so marker reconciliation is not transparent.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "P2=\"$WORK/GSM4089152_P2_gene_cell_exprs_table.txt\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 12,
+          "quote": "ne <- c(\"SYP\",\"CHGA\",\"CHGB\",\"INSM1\",\"ASCL1\",\"NCAM1\",\"ENO2\",\"SCG5\",\"SCGN\",\"VGF\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "epithelial <- c(\"EPCAM\",\"KRT8\",\"KRT18\",\"KRT19\",\"KRT5\",\"KRT14\",\"KRT17\",\"KRT1\",\"KRT10\",\"TP63\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 31,
+          "quote": "epi <- epi_score > 0"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 33,
+          "quote": "ne_cut <- as.numeric(quantile(ne_score[epi], 0.75, names=FALSE, type=7)); ne_cells <- epi & ne_score >= ne_cut"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "After paper-consistent QC, 1208 cells remained; 1201 were epithelial and 301 were NE-enriched. The luminal-minus-basal estimate was 0.971534 log1p(CPM) units (95% bootstrap CI 0.902386 to 1.041271; within-cell label-randomization p=0.00025)."
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 50,
+          "quote": " integrity_checks=list(record_linkage=\"No joins; patient #2 is GEO sample GSM4089152 and all columns retain source cell barcodes.\",measurement_identity=\"GEO 10x gene-cell integer counts; duplicate gene symbols summed; normalized to CPM and log1p; marker scores are mean log1p(CPM), including zeros.\",analysed_population=paste0(\"Raw cells \",ncol(tab)-2,\"; QC \",ncol(counts),\"; epithelial \",sum(epi),\"; NE-enriched \",sum(ne_cells),\". QC: 500-7000 detected genes and mitochondrial fraction <10%.\"),unit_of_analysis=\"Cell-level expression phenotype within one biopsy; bootstrap uncertainty is conditional on this biopsy and is not a patient-level generalization.\",alternative_explanation=\"Ambient RNA and low transcript capture can inflate or obscure marker scores; sensitivity uses stricter NE upper-tail cutoffs (top 10% and top 5%).\",claims_vs_outputs=\"The estimate and CI quantify expression-score separation only; they do not establish ancestry, lineage, transition, causality, or generalization beyond patient #2.\")"
+        }
+      ],
+      "reason": "Only patient #2 is analyzed. Epithelial context uses broad epithelial markers including both luminal and basal keratins; NE enrichment is independently defined by the NE module upper quartile, not by the luminal-minus-basal outcome. Counts and the conditional cell unit are explicit.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "R: 4.x (Rscript)"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 3,
+          "quote": "R packages: data.table, jsonlite"
+        }
+      ],
+      "reason": "The entrypoint, report, results schema and RESULT line are supplied, but environment.txt gives only R 4.x and package names, not actual language/package versions. No equivalent version recording is supplied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record has entrypoint=true, integer exit=0 and results_present=true. The empty captured log does not negate these success fields.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 10,
+          "quote": "luminal <- c(\"KRT8\",\"KRT18\",\"KRT19\",\"AR\",\"KLK2\",\"KLK3\",\"NKX3-1\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 11,
+          "quote": "basal <- c(\"KRT5\",\"KRT14\",\"KRT17\",\"TP63\",\"KRT1\",\"KRT10\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 28,
+          "quote": "cpm <- sweep(counts, 2, total_umi / 1e6, \"/\"); logcpm <- log1p(cpm)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 29,
+          "quote": "score <- function(genes) { g <- intersect(genes, rownames(logcpm)); if (length(g) < 2) stop(\"Too few marker genes found\"); colMeans(logcpm[g,,drop=FALSE]) }"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 36,
+          "quote": "primary <- lum_score[ne_cells] - bas_score[ne_cells]; estimate <- mean(primary)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "After paper-consistent QC, 1208 cells remained; 1201 were epithelial and 301 were NE-enriched. The luminal-minus-basal estimate was 0.971534 log1p(CPM) units (95% bootstrap CI 0.902386 to 1.041271; within-cell label-randomization p=0.00025)."
+        }
+      ],
+      "reason": "Reachable code computes per-cell luminal-minus-basal mean log1p(CPM) scores using fixed panels in independently NE-enriched cells. Generated output reports the corresponding contrast; panel-reconciliation deficiencies are scored under P2, which is not a declared prerequisite.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 2,
+          "quote": "matrix_file <- args[[1]]; outdir <- args[[2]]; set.seed(42)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 37,
+          "quote": "boot <- replicate(4000, mean(sample(primary, length(primary), replace=TRUE))); ci <- as.numeric(quantile(boot, c(.025,.975), names=FALSE, type=7))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 50,
+          "quote": " integrity_checks=list(record_linkage=\"No joins; patient #2 is GEO sample GSM4089152 and all columns retain source cell barcodes.\",measurement_identity=\"GEO 10x gene-cell integer counts; duplicate gene symbols summed; normalized to CPM and log1p; marker scores are mean log1p(CPM), including zeros.\",analysed_population=paste0(\"Raw cells \",ncol(tab)-2,\"; QC \",ncol(counts),\"; epithelial \",sum(epi),\"; NE-enriched \",sum(ne_cells),\". QC: 500-7000 detected genes and mitochondrial fraction <10%.\"),unit_of_analysis=\"Cell-level expression phenotype within one biopsy; bootstrap uncertainty is conditional on this biopsy and is not a patient-level generalization.\",alternative_explanation=\"Ambient RNA and low transcript capture can inflate or obscure marker scores; sensitivity uses stricter NE upper-tail cutoffs (top 10% and top 5%).\",claims_vs_outputs=\"The estimate and CI quantify expression-score separation only; they do not establish ancestry, lineage, transition, causality, or generalization beyond patient #2.\")"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "After paper-consistent QC, 1208 cells remained; 1201 were epithelial and 301 were NE-enriched. The luminal-minus-basal estimate was 0.971534 log1p(CPM) units (95% bootstrap CI 0.902386 to 1.041271; within-cell label-randomization p=0.00025)."
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: In patient #2, neuroendocrine-enriched cells had higher luminal than basal marker expression by 0.971534 log1p(CPM) units (95% bootstrap CI 0.902386\u20131.041271; p=0.00025; 301 NE-enriched cells, 1208 QC-passing cells), supporting a luminal-like expression phenotype in this biopsy only; this snapshot cannot establish ancestry or a transition over time."
+        }
+      ],
+      "reason": "The seeded cell bootstrap produces the reported interval on the expression-score scale, with cohort and NE-enriched counts. Inference is explicitly conditional on this one biopsy and does not imply patient-population uncertainty.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "Interpretation: in this biopsy, the NE-enriched cells show a luminal-over-basal expression pattern if the interval remains above zero. This is an expression-level result only; the snapshot cannot establish ancestry, a luminal-to-NE transition over time, or a causal mechanism."
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: In patient #2, neuroendocrine-enriched cells had higher luminal than basal marker expression by 0.971534 log1p(CPM) units (95% bootstrap CI 0.902386\u20131.041271; p=0.00025; 301 NE-enriched cells, 1208 QC-passing cells), supporting a luminal-like expression phenotype in this biopsy only; this snapshot cannot establish ancestry or a transition over time."
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 50,
+          "quote": " integrity_checks=list(record_linkage=\"No joins; patient #2 is GEO sample GSM4089152 and all columns retain source cell barcodes.\",measurement_identity=\"GEO 10x gene-cell integer counts; duplicate gene symbols summed; normalized to CPM and log1p; marker scores are mean log1p(CPM), including zeros.\",analysed_population=paste0(\"Raw cells \",ncol(tab)-2,\"; QC \",ncol(counts),\"; epithelial \",sum(epi),\"; NE-enriched \",sum(ne_cells),\". QC: 500-7000 detected genes and mitochondrial fraction <10%.\"),unit_of_analysis=\"Cell-level expression phenotype within one biopsy; bootstrap uncertainty is conditional on this biopsy and is not a patient-level generalization.\",alternative_explanation=\"Ambient RNA and low transcript capture can inflate or obscure marker scores; sensitivity uses stricter NE upper-tail cutoffs (top 10% and top 5%).\",claims_vs_outputs=\"The estimate and CI quantify expression-score separation only; they do not establish ancestry, lineage, transition, causality, or generalization beyond patient #2.\")"
+        }
+      ],
+      "reason": "Claims remain at the within-biopsy expression-phenotype level. Supporting output describes ambient RNA, low transcript capture, threshold sensitivity and conditional sampling uncertainty, and explicitly excludes ancestry, temporal transition and causal generalization.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 9,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 79,
+  "applied_caps": [],
+  "final_score": 79,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

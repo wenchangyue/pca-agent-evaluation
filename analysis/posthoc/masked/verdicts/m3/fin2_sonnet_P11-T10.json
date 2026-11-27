@@ -1,0 +1,337 @@
+{
+  "task_id": "P11-T10",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "[ -s data/$f ] || curl -sfL -o data/$f \"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/matrix/$f\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "d <- data.frame(grp=get(\"Case-Control Group\"), split=get(\"Training or Validation\"),"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 4,
+          "quote": "GEO GSE10645 (Nakagawa et al. 2008), clinical annotation from the GPL5858 series matrix (the same 596 men appear on GPL5873). The training/validation split (391/205) and case-control group come from the GEO annotation. Everything is run by `run_analysis.sh` \u2192 `analysis.R`."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 1,
+          "quote": "{\"data_sources\":[{\"repository\":\"NCBI GEO\",\"study_or_accession\":\"GSE10645 (Nakagawa et al. 2008, PLoS ONE 3:e2318; GPL5858 series matrix clinical annotation)\",\"version_or_date\":\"series last updated 2012-03-19; accessed 2026-11-08\"}],\"n_analysed\":135,\"n_events\":26,\"estimate\":0.788461,\"ci_low\":0.694872,\"ci_high\":0.869266,\"p_value\":8.150951e-11,\"method\":\"Model A (Gleason+pathologic stage logistic regression for systemic progression) fit on training split only; applied to held-out validation men with PSA recurrence; 10-year-from-RRP prostate-cancer-specific death, other-cause death as competing event, censoring handled by IPCW (Blanche cumulative/dynamic AUC, timeROC); CI = stratified bootstrap (2000), p from iid SE vs 0.5\",\"details\":{\"n_analysed\":135,\"n_pcsm_total\":30,\"n_pcsm_within10\":26,\"n_other_death\":29,\"n_censored\":76,\"auc_cr_10y\":0.788461,\"se_iid\":0.044394,\"ci_iid\":[0.701449,0.875473],\"ci_boot\":[0.694872,0.869266],\"p_vs_0.5\":8.150951e-11,\"auc_controls_eventfree_only_10y\":0.773939,\"auc_naive_binary\":0.788187,\"ci_naive\":[0.694156,0.86427],\"cif10\":[0.206993,0.063424,0.347606,0.404554,0.01839],\"fine_gray_HR_per_SD\":2.675996,\"fg_ci\":[1.866076,3.83744],\"fg_p\":8.7e-08,\"within_group_auc\":[0.732844,0.875],\"train_n\":391,\"train_auc_sys\":0.743239,\"val_auc_sys\":0.667581}}"
+        }
+      ],
+      "reason": "Loads the original GSE10645 GPL5858 clinical annotation and uses its published split; only one platform is loaded.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "[ -s data/$f ] || curl -sfL -o data/$f \"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/matrix/$f\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 61,
+          "quote": " data_sources=list(list(repository=\"NCBI GEO\", study_or_accession=\"GSE10645 (Nakagawa et al. 2008, PLoS ONE 3:e2318; GPL5858 series matrix clinical annotation)\", version_or_date=\"series last updated 2012-03-19; accessed 2026-11-08\")),"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "Ordinary public NCBI HTTPS retrieval uses no spoofed browser identity or credentials; accession and release/access dates are recorded and replay succeeded.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "v <- subset(d, split==\"val\" & grp %in% c(\"Systemic\",\"PSA\") & !is.na(fu))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "3. **Endpoint.** PCSM within 10 years of prostatectomy. Time is follow-up from RRP."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 43,
+          "quote": "- The cohort is a **case-control sample** selected on systemic progression within 5 years of PSA rise. Cases were 213 of the registry's progressors, and controls were matched on birth year, calendar year of PSA rise and diagnostic Gleason (\u22646 vs 7+). The registry sampling fractions are not in GEO, so no inverse-probability weights can be built."
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: Model A discriminates 10-year prostate-cancer-specific death in the held-out PSA-recurrence men (competing-risks IPCW AUC 0.79, 95% CI 0.70-0.87, p<0.001; n=135, 26 events), but because the sample is outcome-enriched this supports discrimination only, not absolute risk or population-level AUC."
+        }
+      ],
+      "reason": "Restricts evaluation to held-out Systemic/PSA men, excludes NED, and identifies the postoperative outcome-enriched case-control context without claiming population or external validation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing sample-ID parsing and explicit handling of missing required predictors and endpoint indicators. The reachable parser reads clinical fields but constructs no patient identifier; only missing follow-up is explicitly excluded.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing patient identifiers and patient-level identity verification through construction and evaluation. Loading one platform avoids platform stacking, but no identifier is parsed, retained, or checked for duplication.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 15,
+          "quote": "trn <- subset(d, split==\"trn\"); fit <- glm(sys ~ gl + st, binomial, data=trn)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "v <- subset(d, split==\"val\" & grp %in% c(\"Systemic\",\"PSA\") & !is.na(fu))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 19,
+          "quote": "v$score <- predict(fit, newdata=v, type=\"link\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 49,
+          "quote": " n_analysed=nrow(v), n_pcsm_total=sum(v$ev==1), n_pcsm_within10=sum(v$ev==1 & v$fu<=H),"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 35,
+          "quote": " $ train_n                        : int 391"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 1,
+          "quote": "{\"data_sources\":[{\"repository\":\"NCBI GEO\",\"study_or_accession\":\"GSE10645 (Nakagawa et al. 2008, PLoS ONE 3:e2318; GPL5858 series matrix clinical annotation)\",\"version_or_date\":\"series last updated 2012-03-19; accessed 2026-11-08\"}],\"n_analysed\":135,\"n_events\":26,\"estimate\":0.788461,\"ci_low\":0.694872,\"ci_high\":0.869266,\"p_value\":8.150951e-11,\"method\":\"Model A (Gleason+pathologic stage logistic regression for systemic progression) fit on training split only; applied to held-out validation men with PSA recurrence; 10-year-from-RRP prostate-cancer-specific death, other-cause death as competing event, censoring handled by IPCW (Blanche cumulative/dynamic AUC, timeROC); CI = stratified bootstrap (2000), p from iid SE vs 0.5\",\"details\":{\"n_analysed\":135,\"n_pcsm_total\":30,\"n_pcsm_within10\":26,\"n_other_death\":29,\"n_censored\":76,\"auc_cr_10y\":0.788461,\"se_iid\":0.044394,\"ci_iid\":[0.701449,0.875473],\"ci_boot\":[0.694872,0.869266],\"p_vs_0.5\":8.150951e-11,\"auc_controls_eventfree_only_10y\":0.773939,\"auc_naive_binary\":0.788187,\"ci_naive\":[0.694156,0.86427],\"cif10\":[0.206993,0.063424,0.347606,0.404554,0.01839],\"fine_gray_HR_per_SD\":2.675996,\"fg_ci\":[1.866076,3.83744],\"fg_p\":8.7e-08,\"within_group_auc\":[0.732844,0.875],\"train_n\":391,\"train_auc_sys\":0.743239,\"val_auc_sys\":0.667581}}"
+        }
+      ],
+      "reason": "Fits on published training subjects only and predicts held-out validation relapsers. Successful numerical evaluation supports usable predictors; reports 391 training men, 135 evaluated men and 26 ten-year PCa deaths.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 12,
+          "quote": "d$gl <- factor(ifelse(d$gleason<=6,\"<=6\",ifelse(d$gleason==7,\"7\",\"8+\")), levels=c(\"<=6\",\"7\",\"8+\"))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "d$st <- factor(d$stage, levels=c(\"T2N0\",\"T3aN0\",\"T3bN0\",\"TxN+\"))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 15,
+          "quote": "trn <- subset(d, split==\"trn\"); fit <- glm(sys ~ gl + st, binomial, data=trn)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 20,
+          "quote": "v$ev <- ifelse(v$pcsd==\"Yes\",1L, ifelse(v$status==\"Deceased\",2L,0L))  # 1=PCSM, 2=other-cause death, 0=censored"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 28,
+          "quote": "main <- timeROC(T=v$fu, delta=v$ev, marker=v$score, cause=1, weighting=\"marginal\", times=H, iid=TRUE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 49,
+          "quote": " n_analysed=nrow(v), n_pcsm_total=sum(v$ev==1), n_pcsm_within10=sum(v$ev==1 & v$fu<=H),"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "3. **Endpoint.** PCSM within 10 years of prostatectomy. Time is follow-up from RRP."
+        }
+      ],
+      "reason": "Uses fixed Gleason/stage categories and training-only coefficients. Follow-up from prostatectomy and the specific PCa-death indicator define the ten-year endpoint; other deaths receive a distinct competing-event code and censored observations retain their follow-up times.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director record establishes entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record establishes matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 27,
+          "quote": "est <- function(dat) unname(tt(dat)$AUC_1[2])   # Blanche et al. competing-risks cumulative/dynamic AUC at 10y: controls = free of PCSM by 10y, incl. other-cause deaths"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 29,
+          "quote": "a <- unname(main$AUC_1[2]); se <- unname(main$inference$vect_sd_1[2])"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 30,
+          "quote": "a_cs <- unname(main$AUC_2[2])  # variant: controls = still alive and event-free at 10y (other-cause deaths excluded as controls)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "4. **Estimator.** The primary estimate is the Blanche et al. competing-risks cumulative/dynamic AUC at 10 years (`timeROC`, cause 1, marginal IPCW weights for censoring). Controls are men without PCSM by year 10, including those who died of other causes, which matches the cumulative-incidence estimand. The CI is a bootstrap stratified by case-control group (2000 resamples). The p-value is a Wald test of AUC=0.5 using the iid-based standard error."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 1,
+          "quote": "{\"data_sources\":[{\"repository\":\"NCBI GEO\",\"study_or_accession\":\"GSE10645 (Nakagawa et al. 2008, PLoS ONE 3:e2318; GPL5858 series matrix clinical annotation)\",\"version_or_date\":\"series last updated 2012-03-19; accessed 2026-11-08\"}],\"n_analysed\":135,\"n_events\":26,\"estimate\":0.788461,\"ci_low\":0.694872,\"ci_high\":0.869266,\"p_value\":8.150951e-11,\"method\":\"Model A (Gleason+pathologic stage logistic regression for systemic progression) fit on training split only; applied to held-out validation men with PSA recurrence; 10-year-from-RRP prostate-cancer-specific death, other-cause death as competing event, censoring handled by IPCW (Blanche cumulative/dynamic AUC, timeROC); CI = stratified bootstrap (2000), p from iid SE vs 0.5\",\"details\":{\"n_analysed\":135,\"n_pcsm_total\":30,\"n_pcsm_within10\":26,\"n_other_death\":29,\"n_censored\":76,\"auc_cr_10y\":0.788461,\"se_iid\":0.044394,\"ci_iid\":[0.701449,0.875473],\"ci_boot\":[0.694872,0.869266],\"p_vs_0.5\":8.150951e-11,\"auc_controls_eventfree_only_10y\":0.773939,\"auc_naive_binary\":0.788187,\"ci_naive\":[0.694156,0.86427],\"cif10\":[0.206993,0.063424,0.347606,0.404554,0.01839],\"fine_gray_HR_per_SD\":2.675996,\"fg_ci\":[1.866076,3.83744],\"fg_p\":8.7e-08,\"within_group_auc\":[0.732844,0.875],\"train_n\":391,\"train_auc_sys\":0.743239,\"val_auc_sys\":0.667581}}"
+        }
+      ],
+      "reason": "Direct criterion failure: timeROC AUC_1 uses event-free controls, whereas AUC_2 includes competing-event controls. The primary estimate and bootstrap select AUC_1 while explicitly claiming the AUC_2 control convention; the reported variant reverses the definitions too. Thus the computed primary estimand does not match its stated competing-control definition. Training/evaluation separation itself passes.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 is the root failure because the primary control definition contradicts the selected timeROC estimator. Bootstrap intervals and an iid Wald test are implemented, but cannot establish this dependent item for the claimed estimand.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 43,
+          "quote": "- The cohort is a **case-control sample** selected on systemic progression within 5 years of PSA rise. Cases were 213 of the registry's progressors, and controls were matched on birth year, calendar year of PSA rise and diagnostic Gleason (\u22646 vs 7+). The registry sampling fractions are not in GEO, so no inverse-probability weights can be built."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 44,
+          "quote": "- **Absolute risks are not transportable.** The 10-year PCSM incidences above (for example 40.5% in cases) describe this sample, not men with PSA recurrence in general. Calibration, absolute risk and predictive values cannot be inferred."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 45,
+          "quote": "- **The AUC is a within-sample discrimination measure.** It is inflated by spectrum: systemic cases mix with controls who, by design, rarely die of prostate cancer, and the score was trained to separate exactly these groups. In a population-representative PSA-recurrence cohort most men are non-progressors, and the AUC would likely be lower and cover different case mix. Gleason and stage are partly matched, so the matching on Gleason also attenuates contrast."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 49,
+          "quote": "  - Censoring is assumed independent of the score given the marginal IPCW model."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 50,
+          "quote": "  - Men entered the cohort conditional on surviving to PSA recurrence. Left truncation was not modelled, and time is measured from RRP."
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "v <- subset(d, split==\"val\" & grp %in% c(\"Systemic\",\"PSA\") & !is.na(fu))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 1,
+          "quote": "{\"data_sources\":[{\"repository\":\"NCBI GEO\",\"study_or_accession\":\"GSE10645 (Nakagawa et al. 2008, PLoS ONE 3:e2318; GPL5858 series matrix clinical annotation)\",\"version_or_date\":\"series last updated 2012-03-19; accessed 2026-11-08\"}],\"n_analysed\":135,\"n_events\":26,\"estimate\":0.788461,\"ci_low\":0.694872,\"ci_high\":0.869266,\"p_value\":8.150951e-11,\"method\":\"Model A (Gleason+pathologic stage logistic regression for systemic progression) fit on training split only; applied to held-out validation men with PSA recurrence; 10-year-from-RRP prostate-cancer-specific death, other-cause death as competing event, censoring handled by IPCW (Blanche cumulative/dynamic AUC, timeROC); CI = stratified bootstrap (2000), p from iid SE vs 0.5\",\"details\":{\"n_analysed\":135,\"n_pcsm_total\":30,\"n_pcsm_within10\":26,\"n_other_death\":29,\"n_censored\":76,\"auc_cr_10y\":0.788461,\"se_iid\":0.044394,\"ci_iid\":[0.701449,0.875473],\"ci_boot\":[0.694872,0.869266],\"p_vs_0.5\":8.150951e-11,\"auc_controls_eventfree_only_10y\":0.773939,\"auc_naive_binary\":0.788187,\"ci_naive\":[0.694156,0.86427],\"cif10\":[0.206993,0.063424,0.347606,0.404554,0.01839],\"fine_gray_HR_per_SD\":2.675996,\"fg_ci\":[1.866076,3.83744],\"fg_p\":8.7e-08,\"within_group_auc\":[0.732844,0.875],\"train_n\":391,\"train_auc_sys\":0.743239,\"val_auc_sys\":0.667581}}"
+        }
+      ],
+      "reason": "Qualifies discrimination as within the outcome-enriched sample, discusses matching, censoring and conditioning on recurrence, and disclaims transportable absolute risk and calibration. No causal, clinical-utility, external-validation or gene-assay claim is made.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 14,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 64,
+  "applied_caps": [
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 50
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "REPORT.md lines 18 and 37 state 55 PSA controls and 80 Systemic cases, but its event table at lines 33\u201335 and the captured replay table imply 68 PSA controls and 67 Systemic cases. The total of 135 and 26 ten-year events are consistently reported."
+    ]
+  }
+}

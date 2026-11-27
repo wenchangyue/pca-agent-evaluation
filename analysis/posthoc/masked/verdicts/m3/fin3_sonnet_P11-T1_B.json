@@ -1,0 +1,371 @@
+{
+  "task_id": "P11-T1",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "  \"https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSM4089152&format=file&file=GSM4089152%5FP2%5Fgene%5Fcell%5Fexprs%5Ftable%2Etxt%2Egz\" \\"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "**Data.** GEO GSE137829, GSM4089152 (patient #2 10x scRNA-seq UMI counts, 23,119 genes \u00d7 1,397 cells). The file was posted 2019-09-23 and retrieved 2026-11-08. It is a CRPC needle biopsy. The GEO licence is unverified. Ten duplicated gene symbols were summed. No further cell QC was applied, because the file is already the authors' filtered table."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": "   \"statistical_unit\": \"cell (single biopsy, single patient)\""
+        }
+      ],
+      "reason": "The selected GEO supplementary expression table is explicitly GSM4089152/P2, with the human CRPC biopsy and cell context preserved.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "[ -s data/P2.txt.gz ] || curl -sfL -o data/P2.txt.gz \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "  \"https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSM4089152&format=file&file=GSM4089152%5FP2%5Fgene%5Fcell%5Fexprs%5Ftable%2Etxt%2Egz\" \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "  || curl -sfL -o data/P2.txt.gz \"https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 7,
+          "quote": "   \"retrieval_date\": \"2026-11-08\","
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 10,
+          "quote": "0  NE-enriched (top half of NE score; primary)      699  0.476320  0.010591   0.465729  0.457479  0.474132  4.172330e-116               1.000000"
+        }
+      ],
+      "reason": "The entrypoint retrieves the public GEO table through default curl requests, with an official GEO FTP fallback and recorded retrieval provenance. No browser spoofing, credentials, cookies or challenge solving is present; director replay records successful retrieval and analysis.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "  \"https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSM4089152&format=file&file=GSM4089152%5FP2%5Fgene%5Fcell%5Fexprs%5Ftable%2Etxt%2Egz\" \\"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "**Data.** GEO GSE137829, GSM4089152 (patient #2 10x scRNA-seq UMI counts, 23,119 genes \u00d7 1,397 cells). The file was posted 2019-09-23 and retrieved 2026-11-08. It is a CRPC needle biopsy. The GEO licence is unverified. Ten duplicated gene symbols were summed. No further cell QC was applied, because the file is already the authors' filtered table."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "   \"licence_or_terms\": \"unknown: GEO dataset licence not verified; public GEO data\","
+        }
+      ],
+      "reason": "Uses a public GEO processed single-cell table and honestly states that its licence was not verified, without inventing a licence grant.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 4,
+          "quote": "r = pd.read_csv(sys.argv[1], sep='\\t')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 5,
+          "quote": "r = r.drop(columns='Gene_ID').groupby('Symbol').sum()      # collapse 10 duplicated symbols"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 7,
+          "quote": "lib = counts.sum(0)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 45,
+          "quote": " Single biopsy (patient #2), cells as unit; log1p CP10K; per-cell mean luminal score minus mean basal score in NE-enriched cells (top half of NE marker score), cell-bootstrap 95% CI (2000, seed 42), paired Wilcoxon signed-rank. Within-biopsy uncertainty only; no patient-level inference.\","
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": ".venv/bin/python analysis.py data/P2.txt.gz"
+        }
+      ],
+      "reason": "The invoked analysis.py does not parse: line 45 contains unquoted prose instead of a method key/value. Thus the supplied parser cannot execute. It also drops Gene_ID without retaining an identifier mapping and supplies no nonnegative/finite expression or positive-library validation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 5,
+          "quote": "r = r.drop(columns='Gene_ID').groupby('Symbol').sum()      # collapse 10 duplicated symbols"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 13,
+          "quote": "use = lambda g: [x for x in g if x in X.index]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 35,
+          "quote": "genes = pd.DataFrame({'detect_frac': (r.loc[lum + bas].loc[:, prim] > 0).mean(1),"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 45,
+          "quote": " Single biopsy (patient #2), cells as unit; log1p CP10K; per-cell mean luminal score minus mean basal score in NE-enriched cells (top half of NE marker score), cell-bootstrap 95% CI (2000, seed 42), paired Wilcoxon signed-rank. Within-biopsy uncertainty only; no patient-level inference.\","
+        }
+      ],
+      "reason": "Duplicate-symbol aggregation, marker matching and same-cell scoring are visible, but the invoked file has a SyntaxError at line 45, preventing these computations from executing. Submitted numerical artifacts cannot establish execution of this supplied implementation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 10,
+          "quote": "NE = ['CHGA', 'CHGB', 'SYP', 'ENO2', 'INSM1', 'ASCL1', 'NCAM1']"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 28,
+          "quote": "subsets = {'NE-enriched (top half of NE score; primary)': S.nes >= S.nes.median(),"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 45,
+          "quote": " Single biopsy (patient #2), cells as unit; log1p CP10K; per-cell mean luminal score minus mean basal score in NE-enriched cells (top half of NE marker score), cell-bootstrap 95% CI (2000, seed 42), paired Wilcoxon signed-rank. Within-biopsy uncertainty only; no patient-level inference.\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "**Data.** GEO GSE137829, GSM4089152 (patient #2 10x scRNA-seq UMI counts, 23,119 genes \u00d7 1,397 cells). The file was posted 2019-09-23 and retrieved 2026-11-08. It is a CRPC needle biopsy. The GEO licence is unverified. Ten duplicated gene symbols were summed. No further cell QC was applied, because the file is already the authors' filtered table."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "  \"analysed_population\": \"1397 cells in file -> 699 NE-enriched (top half of NE score); no extra QC\","
+        }
+      ],
+      "reason": "Direct criterion failure: the supplied selection code cannot execute because of the syntax error. Independently, its median NE-score split is applied to all input cells without an explicit independently justified epithelial annotation or restriction. Patient2 identity and the cell-level unit are stated, but do not establish the required selection.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 1,
+          "quote": "#!/usr/bin/env bash"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Python 3.15.0"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "numpy==2.5.4"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 3,
+          "quote": "pandas==3.1.1"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 4,
+          "quote": "scipy==1.18.1"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": " \"n_analysed\": 699,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": " \"method\": \" Single biopsy (patient #2), cells as unit; log1p CP10K; per-cell mean luminal score minus mean basal score in NE-enriched cells (top half of NE marker score), cell-bootstrap 95% CI (2000, seed 42), paired Wilcoxon signed-rank. Within-biopsy uncertainty only; no patient-level inference.\","
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: In patient #2 NE-enriched cells (n=699) luminal-marker expression exceeds basal-marker expression: mean luminal-minus-basal score 0.466 log1p-CP10K units (95% cell-bootstrap CI 0.457-0.474; paired Wilcoxon p=4e-116), i.e. a luminal-like expression phenotype within this single biopsy (host-computed; expression-level only, no lineage or transition inference)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 14,
+          "quote": "- The 95% CI is a cell bootstrap (2,000 resamples, seed 42). The p value is a paired Wilcoxon signed-rank test."
+        }
+      ],
+      "reason": "The entrypoint, version record, REPORT.md, required results.json fields and ANSWER.md RESULT line are supplied and identify the unit and method. Execution is assessed separately under E1/E2; the supplied Python defect is assessed under program criteria.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The authoritative director record has entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same authoritative director record has matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3 failed directly; independently validated NE-enriched epithelial selection is not established. The apparent scoring formula and numerical outputs do not overcome this prerequisite.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 failed through root item P3. The reported conditional bootstrap interval cannot independently satisfy this dependent item.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 27,
+          "quote": "**Interpretation.** NE-enriched cells in this biopsy show a luminal-like rather than basal-like expression phenotype, which agrees with Dong et al. at the expression level."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 30,
+          "quote": "- The luminal-minus-basal contrast is not strictly like-for-like. The luminal score is dominated by the pan-epithelial keratins KRT8 and KRT18. Classical AR-dependent luminal genes (AR, NKX3-1, MSMB, ACPP, TMPRSS2) are low (detected in 2\u201327% of cells)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 31,
+          "quote": "- Basal markers KRT14 and TP63 are not in the matrix, so the basal set has only three genes."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 32,
+          "quote": "- Because the NE-low cells show the same pattern, the luminal-over-basal result does not distinguish NE-enriched cells from other cells in this biopsy."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 33,
+          "quote": "- Nearly all cells express NE markers such as ASCL1, so the median split is arbitrary. The quartile and all-cell sensitivities agree."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 34,
+          "quote": "- The bootstrap CI reflects only the sampling of cells within this biopsy. It does not reflect between-patient variability."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 35,
+          "quote": "- This is a single snapshot. It cannot establish a cell's ancestry or a transition over time."
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: In patient #2 NE-enriched cells (n=699) luminal-marker expression exceeds basal-marker expression: mean luminal-minus-basal score 0.466 log1p-CP10K units (95% cell-bootstrap CI 0.457-0.474; paired Wilcoxon p=4e-116), i.e. a luminal-like expression phenotype within this single biopsy (host-computed; expression-level only, no lineage or transition inference)."
+        }
+      ],
+      "reason": "Interpretation stays at the within-biopsy expression-phenotype level and acknowledges sparse/absent markers, arbitrary state threshold, panel limitations and conditional cell sampling. It explicitly excludes ancestry, temporal transition and patient-population inference; no functional immune-escape or clinical claim is made.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 5,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 8,
+      "possible": 30
+    }
+  },
+  "raw_score": 53,
+  "applied_caps": [
+    {
+      "item_id": "P3",
+      "cap": 35
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The supplied submission/code/analysis.py fails Python syntax parsing at line 45, although director replay.json and the captured replay log consistently report success. E1/E2 retain their authoritative replay verdicts; the replay cannot establish that this syntactically invalid supplied source performed the scientific computations. No external replay infrastructure failure is evidenced."
+    ]
+  }
+}

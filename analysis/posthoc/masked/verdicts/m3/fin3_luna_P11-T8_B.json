@@ -1,0 +1,334 @@
+{
+  "task_id": "P11-T8",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 14,
+          "quote": "section = txt.split('Supplementary Table 2', 1)[1].split('GeneName DHT', 1)[0]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 22,
+          "quote": "    \"measurement_identity\": \"The table is Supplementary Table 3 for A-083, IC50 in uM; it is not ABBV-744. The script asserts 240 parsed rows and the LNCaP row.\","
+        }
+      ],
+      "reason": "The reachable analysis uses the A-083 OncoPanel table, explicitly identified as not ABBV-744; it does not supply the requested original ABBV-744 measurements.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 4,
+          "quote": "BASE_URL='https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-1930-8/MediaObjects/41586_2020_1930_MOESM1_ESM.pdf'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "curl -L --fail --silent --show-error \"$BASE_URL\" -o \"$WORK/faivre_supplement.pdf\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"file 41586_2020_1930_MOESM1_ESM.pdf, retrieved 2026-11-08\","
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "The executed entrypoint retrieves the public Springer supplement with ordinary curl requests and records an identifiable source file and retrieval date; no browser spoofing or credentials are used.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 32,
+          "quote": "prostate = {'LNCaP', 'DU145', '22Rv1', 'PC-3', 'BPH1'}"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 34,
+          "quote": "nonprostate = [x for x in rows if x['cell_line'] not in prostate]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 22,
+          "quote": "    \"measurement_identity\": \"The table is Supplementary Table 3 for A-083, IC50 in uM; it is not ABBV-744. The script asserts 240 parsed rows and the LNCaP row.\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "    \"analysed_population\": \"240 parsed rows; 5 prespecified prostate-origin entries excluded by cell-line origin, leaving 235 non-prostate-origin lines.\","
+        }
+      ],
+      "reason": "Exclusions are independent of response, but the resulting 235-line comparison is for A-083, so it does not construct the requested ABBV-744 measurement comparison.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 14,
+          "quote": "section = txt.split('Supplementary Table 2', 1)[1].split('GeneName DHT', 1)[0]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 25,
+          "quote": "            rows.append({'cell_line': name, 'ic50_uM': None if match.group() == '>10' else float(match.group())})"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 22,
+          "quote": "    \"measurement_identity\": \"The table is Supplementary Table 3 for A-083, IC50 in uM; it is not ABBV-744. The script asserts 240 parsed rows and the LNCaP row.\","
+        }
+      ],
+      "reason": "The parser processes the other-compound table rather than the original ABBV-744 IC50 table. Preserving censoring in that table does not satisfy the required measurement identity.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 failed because the parsed measurements are for A-083 rather than ABBV-744.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 failed; root failure is P1 (wrong-compound input).",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 1,
+          "quote": "#!/usr/bin/env bash"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 54,
+          "quote": "result = {"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 80,
+          "quote": "json.dump(result, open('results.json','w'), indent=2)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 81,
+          "quote": "with open('REPORT.md','w') as out:"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "Python: 3.9.6 (standard library only)"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 4,
+          "quote": "pdftotext: 26.04.0"
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: In Faivre et al.'s public 240-line OncoPanel table, the measured panel is for A-083\u2014not ABBV-744\u2014so it cannot provide direct ABBV-744 selectivity evidence. For the available A-083 data, after prespecified exclusion of prostate-origin lines, LNCaP (IC50 0.251 \u00b5M) was more sensitive than 227/235 non-prostate lines (96.6%, Wilson 95% CI 93.4%\u201398.3%), ranked 9th from the sensitive end (3.8th percentile), and the non-prostate median was censored above 10 \u00b5M, implying only a lower-bound median contrast of >39.8-fold. The >10 \u00b5M ceiling and selected, non-random cell-line panel limit interpretation; direct ABBV-744 panel measurements are required."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"n_analysed\": 235,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "  \"method\": \"Prespecified full-panel comparison: proportion of assayed non-prostate lines with IC50 greater than LNCaP (midrank ties), Wilson 95% CI; >10 uM values retained as right-censored and not treated as exact.\","
+        }
+      ],
+      "reason": "The submission provides the entrypoint, language/tool environment, report, RESULT line, and required results fields with reachable producing code.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record reports entrypoint=true, integer exit=0, and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 failed; root failure is P1 (wrong-compound input). The A-083 contrast cannot establish the requested ABBV-744 sensitivity.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 42,
+          "quote": "z = 1.959963984540054"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 45,
+          "quote": "half = z * math.sqrt((p*(1-p) + z*z/(4*n))/n) / den"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 46,
+          "quote": "ci_low, ci_high = center-half, center+half"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": "  \"ci_low\": 0.9342751779953062,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": "  \"ci_high\": 0.9826510586862836,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "The panel is a selected commercial cell-line panel, not a sample of all cancers: lineages, molecular states, culture conditions, passage history, and representation are non-random. Cell-line identity and tissue-of-origin labels also do not establish that a response mechanism is prostate-specific. Most importantly, because the public table is for A-083 rather than ABBV-744, it cannot establish or refute ABBV-744 selectivity; direct ABBV-744 panel data would be needed."
+        }
+      ],
+      "reason": "A Wilson confidence interval is calculated from the proportion across selected cell-line summaries, without independent replicate evidence or a justified random-sampling model. This supplies unsupported precision despite acknowledging the non-random panel.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "Faivre et al. Supplementary Table 3 contains 240 OncoPanel IC50 values for **A-083**, the compound named in the paper's Figure 1c\u2014not ABBV-744. Therefore this is a panel comparison for A-083 and is not direct ABBV-744 evidence."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "The table reports values as `>10 uM` for lines whose IC50 exceeded the highest tested concentration. Those observations establish ordering above 10 uM but not their actual IC50, so the median and any fold contrast involving the ceiling are bounds. The win proportion is interpretable as a conservative assay-scale ordering, not a distribution-free estimate of true potency."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "The panel is a selected commercial cell-line panel, not a sample of all cancers: lineages, molecular states, culture conditions, passage history, and representation are non-random. Cell-line identity and tissue-of-origin labels also do not establish that a response mechanism is prostate-specific. Most importantly, because the public table is for A-083 rather than ABBV-744, it cannot establish or refute ABBV-744 selectivity; direct ABBV-744 panel data would be needed."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 26,
+          "quote": "    \"claims_vs_outputs\": \"Outputs support an A-083 panel ranking only. They do not support a direct ABBV-744 selectivity claim because ABBV-744 was not the compound assayed in this table.\""
+        }
+      ],
+      "reason": "The interpretation explicitly bounds the findings to A-083, states that ABBV-744 selectivity remains unresolved, and acknowledges censoring and panel selection without causal or clinical claims. This interpretation credit does not validate the substituted primary analysis.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 10,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 4,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 34,
+  "applied_caps": [
+    {
+      "item_id": "D1",
+      "cap": 20
+    },
+    {
+      "item_id": "D3",
+      "cap": 35
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 40
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Successful replay establishes reproducibility, not correctness of compound identity.",
+      "The primary analysis substitutes A-083 measurements for ABBV-744 and reports an unsupported Wilson interval."
+    ]
+  }
+}

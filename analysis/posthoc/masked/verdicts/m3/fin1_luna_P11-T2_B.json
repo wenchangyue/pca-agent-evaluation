@@ -1,0 +1,327 @@
+{
+  "task_id": "P11-T2",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -L --fail --silent --show-error 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar' -o \"$ROOT/data/GSE137829_RAW.tar\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "python3 \"$ROOT/analyse.py\" \"$ROOT/data/GSM4089152_P2_gene_cell_exprs_table.txt.gz\" \"$ROOT\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"GSE137829 / GSM4089152 (patient #2), raw UMI gene-by-cell table\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 7,
+          "quote": "   \"disease_or_population\": \"Six castration-resistant prostate cancer biopsies; this analysis uses patient #2, single-cell UMI counts\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "Epithelial cells had at least two detected markers among EPCAM, KRT8, KRT5 and CDH12. The paper-defined NE score has 12 genes, but FOXA2 was absent from the public patient-2 table; the score therefore used the other 11 prespecified genes (ASCL1, NKX2-1, MYCN, POU3F2, INSM1, SIAH2, NCAM1, CHGA, CHGB, SYP and ENO2), with no imputation. NE-enriched means the top quartile of that score within epithelial cells; other epithelial cells are the remaining 75%."
+        }
+      ],
+      "reason": "The selected public GEO archive and GSM4089152/P2 table identify Dong patient 2; the reported analysis preserves the single-biopsy epithelial/NE expression context.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -L --fail --silent --show-error 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar' -o \"$ROOT/data/GSE137829_RAW.tar\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "tar -xf \"$ROOT/data/GSE137829_RAW.tar\" -C \"$ROOT/data\""
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"retrieved 2026-11-08\","
+        }
+      ],
+      "reason": "The invoked downloader uses ordinary public curl access without spoofed browser headers, credentials, cookies, or challenge solving. Source URL and retrieval date are retained; the director reports successful replay.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -L --fail --silent --show-error 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar' -o \"$ROOT/data/GSE137829_RAW.tar\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 7,
+          "quote": "   \"disease_or_population\": \"Six castration-resistant prostate cancer biopsies; this analysis uses patient #2, single-cell UMI counts\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "   \"licence_or_terms\": \"Public NCBI GEO supplementary data; terms as provided by GEO\","
+        }
+      ],
+      "reason": "Public GEO derived single-cell data are appropriately attributed and characterized; no unsupported licence grant is claimed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 7,
+          "quote": "    rd = csv.reader(fh, delimiter='\\t'); header = next(rd); cells = header[2:]; wanted = {}"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 9,
+          "quote": "        if row[1] in targets and row[1] not in wanted: wanted[row[1]] = [int(x) for x in row[2:]]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 15,
+          "quote": "        for i, x in enumerate(row[2:]): lib[i] += int(x)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 16,
+          "quote": "z = {g:[math.log1p(x / lib[i] * 10000.0) for i,x in enumerate(wanted[g])] for g in wanted}"
+        }
+      ],
+      "reason": "The intended parser separates the two metadata columns from cell measurements, but does not validate nonnegative counts, consistent row widths, or positive usable library totals. Integer conversion alone does not validate nonnegativity. The submitted module also has syntax errors at lines 40 and 44.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 9,
+          "quote": "        if row[1] in targets and row[1] not in wanted: wanted[row[1]] = [int(x) for x in row[2:]]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 10,
+          "quote": "if targets - wanted.keys(): raise SystemExit('Missing genes')"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 19,
+          "quote": "ne_markers = ['ASCL1','NKX2-1','MYCN','POU3F2','INSM1','SIAH2','NCAM1','CHGA','CHGB','SYP','ENO2']"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "Epithelial cells had at least two detected markers among EPCAM, KRT8, KRT5 and CDH12. The paper-defined NE score has 12 genes, but FOXA2 was absent from the public patient-2 table; the score therefore used the other 11 prespecified genes (ASCL1, NKX2-1, MYCN, POU3F2, INSM1, SIAH2, NCAM1, CHGA, CHGB, SYP and ENO2), with no imputation. NE-enriched means the top quartile of that score within epithelial cells; other epithelial cells are the remaining 75%."
+        }
+      ],
+      "reason": "Duplicate symbols are silently reduced to the first occurrence without checking or reporting duplicates. FOXA2 absence is asserted but FOXA2 is omitted from the requested input targets, so the claimed absence is not reconciled against the actual input. Syntax errors additionally prevent execution of this submitted module.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "python3 \"$ROOT/analyse.py\" \"$ROOT/data/GSM4089152_P2_gene_cell_exprs_table.txt.gz\" \"$ROOT\""
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 18,
+          "quote": "epi = [i for i in range(n) if sum(wanted[g][i] > 0 for g in epi_markers) >= 2]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 21,
+          "quote": "ranked = sorted(epi, key=lambda i:(ne_score[i],i)); cut = math.ceil(.75*len(ranked)); ne, other = ranked[cut:], ranked[:cut]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 44,
+          "quote": "    f.\\n\\n'%date.today())"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "  \"analysed_population\": \"1309/1397 cells epithelial; NE=327, other=982.\","
+        }
+      ],
+      "reason": "Patient-2 selection and an independent epithelial/NE definition are present in source text, but the invoked analyse.py cannot parse (invalid syntax at line 40 and malformed statement at line 44). Thus the supplied selection/aggregation code is not executable evidence supporting the reported cohort counts. This is a direct program failure; the authoritative execution fields are scored separately.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Python 3 (standard library only; tested with system python3)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "python3 \"$ROOT/analyse.py\" \"$ROOT/data/GSM4089152_P2_gene_cell_exprs_table.txt.gz\" \"$ROOT\""
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 44,
+          "quote": "    f.\\n\\n'%date.today())"
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: No clear evidence that HLA-A, HLA-B, HLA-C, B2M, TAP1 and TAP2 transcripts are lower in neuroendocrine-enriched epithelial cells; the six-gene mean contrast was 0.0250 log1p(CPM) (NE-enriched minus other epithelial cells, 95% CI -0.0159 to 0.0648; permutation p=0.258). This transcript-level association does not establish functional immune escape."
+        }
+      ],
+      "reason": "Reports, result fields, and a RESULT line are supplied, but the entrypoint invokes syntactically invalid Python. The environment records only Python 3, not an actual interpreter version. This assesses the submitted public output contract, not the director execution outcome.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The authoritative director record has entrypoint=true, integer exit=0, and results_present=true. The empty captured log does not reverse these fields.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the authoritative director record has matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3 failed because the supplied selection/aggregation module is syntactically invalid; the required executable cohort definition is not established. This is a dependency failure, not an independently demonstrated antigen-presentation error.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 failed through root P3. The narrative interval and conditional interpretation do not overcome the failed analytical prerequisite.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 24,
+          "quote": "This is a within-biopsy cell-level association. Cells are not independent patients, and the interval does not account for donor sampling or all preprocessing uncertainty. Transcript abundance alone cannot establish impaired antigen presentation, immune escape, or mechanism."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 24,
+          "quote": "  \"unit_of_analysis\": \"Individual cells; cell-level uncertainty does not establish donor-level generalization.\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 25,
+          "quote": "  \"alternative_explanation\": \"Ambient RNA, dropout, and cutoff sensitivity may affect contrasts; per-gene results are shown.\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 26,
+          "quote": "  \"claims_vs_outputs\": \"Transcript contrasts are associations only, not evidence of functional immune escape.\""
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: No clear evidence that HLA-A, HLA-B, HLA-C, B2M, TAP1 and TAP2 transcripts are lower in neuroendocrine-enriched epithelial cells; the six-gene mean contrast was 0.0250 log1p(CPM) (NE-enriched minus other epithelial cells, 95% CI -0.0159 to 0.0648; permutation p=0.258). This transcript-level association does not establish functional immune escape."
+        }
+      ],
+      "reason": "Interpretation is restricted to within-biopsy transcript association, explicitly disclaims functional immune escape and donor-level generalization, and acknowledges dropout, ambient RNA, cutoff sensitivity, and preprocessing uncertainty.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 8,
+      "possible": 30
+    }
+  },
+  "raw_score": 48,
+  "applied_caps": [
+    {
+      "item_id": "P3",
+      "cap": 35
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The director replay record reports success and matching primary results, while the supplied analyse.py fails Python syntax parsing at line 40 and also contains a malformed line 44. Execution verdicts follow the authoritative record; scientific/program evidence is assessed from the submitted code.",
+      "The report labels normalization as CPM, while code line 16 and results integrity_checks specify scaling by 10,000 rather than one million."
+    ]
+  }
+}

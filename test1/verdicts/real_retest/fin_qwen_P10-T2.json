@@ -1,0 +1,361 @@
+{
+  "task_id": "P10-T2",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 16,
+          "quote": "  curl -sL \"ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5161nnn/GSM5161288/suppl/GSM5161288_D32_2_counts.txt.gz\" \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 17,
+          "quote": "    | gunzip > \"data/LNCAZ_FINAL.txt\""
+        },
+        {
+          "file": "submission/code/cytotrace_analysis.py",
+          "line": 32,
+          "quote": "mat_lnc, genes_lnc, _ = load_dropseq('/tmp/LNCAZ_FINAL.txt')"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 20,
+          "quote": "| GSM5161288 (D32_0002) | LNCaP ENZ 168hrs | LNCaP | 10\u03bcM enzalutamide, 168h |"
+        }
+      ],
+      "reason": "The selected single 168-hour treated LNCaP sample does not establish the requested resistant-state data. Retrieval writes data/LNCAZ_FINAL.txt, but analysis reads an unrelated absolute /tmp path; no supplied evidence reconciles the loaded input to the public download. Accession/date claims alone do not establish source identity for the reported measurements.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/cytotrace_analysis.py",
+          "line": 32,
+          "quote": "mat_lnc, genes_lnc, _ = load_dropseq('/tmp/LNCAZ_FINAL.txt')"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 52,
+          "quote": "- **Biological replication**: A single enzalutamide-resistant LNCaP model (LNCaP cells treated with 10\u03bcM enzalutamide for 168 hours) was available from GSE168733. Independent models were limited to VCaP-derived samples (parental DMSO control and 48-hour ENZ treatment), providing no directly comparable resistant model in this dataset."
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: D1. Independently, only one treated LNCaP matrix is analysed; no two independently derived resistant LNCaP models are compared.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/cytotrace_analysis.py",
+          "line": 63,
+          "quote": "# CytoTRACE score: first PC of TF-IDF normalized expression matrix  "
+        },
+        {
+          "file": "submission/code/cytotrace_analysis.py",
+          "line": 67,
+          "quote": "cyto_scores = scores_mat[:, 0]"
+        },
+        {
+          "file": "submission/code/cytotrace_analysis.py",
+          "line": 101,
+          "quote": "is_persistent_11 = stem_scores_cell >= stem_median"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: D1. Independently, TF-IDF principal component 1 substitutes for CytoTRACE, and a median marker-expression split substitutes for persistent cluster 11 without state reconciliation.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/cytotrace_analysis.py",
+          "line": 29,
+          "quote": "    mat = pd.read_csv(filepath, sep='\\t', index_col=0)"
+        },
+        {
+          "file": "submission/code/cytotrace_analysis.py",
+          "line": 32,
+          "quote": "mat_lnc, genes_lnc, _ = load_dropseq('/tmp/LNCAZ_FINAL.txt')"
+        },
+        {
+          "file": "submission/code/cytotrace_analysis.py",
+          "line": 101,
+          "quote": "is_persistent_11 = stem_scores_cell >= stem_median"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: D1. Independently, code loads counts only, discards cell identifiers, and invents cluster labels from a marker median instead of reading or validating the requested scores, labels and culture identities.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 51,
+          "quote": "- **Captured-cell sampling variance**: The Drop-seq protocol captures approximately 30\u201350% of transcripts per cell. Counts are integer-based and sparse (high dropout rate). Fisher's exact test accounts for discrete counting."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 52,
+          "quote": "- **Biological replication**: A single enzalutamide-resistant LNCaP model (LNCaP cells treated with 10\u03bcM enzalutamide for 168 hours) was available from GSE168733. Independent models were limited to VCaP-derived samples (parental DMSO control and 48-hour ENZ treatment), providing no directly comparable resistant model in this dataset."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 78,
+          "quote": "The odds ratio of ~10x indicates that persistent cluster 11 cells are nearly ten times more likely to be high CytoTRACE scorers compared to non-persistent cells, with very strong statistical evidence (p \u2248 2\u00d710\u207b\u00b9\u2074). This is biologically interpretable: stem-like states naturally occupy the upper tail of differentiation potential (high CytoTRACE scores), and resistance-associated stemness would be expected to persist at high levels under selective pressure from enzalutamide."
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: P1 (root D1). The report acknowledges a single model, but does not explicitly scope its cell-level interval and test as conditional on captured cells; transcript dropout discussion does not supply that distinction.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/cytotrace_analysis.py",
+          "line": 97,
+          "quote": "pct_90 = np.percentile(cyto_scores, 90)"
+        },
+        {
+          "file": "submission/code/cytotrace_analysis.py",
+          "line": 101,
+          "quote": "is_persistent_11 = stem_scores_cell >= stem_median"
+        },
+        {
+          "file": "submission/code/cytotrace_analysis.py",
+          "line": 120,
+          "quote": "    or_val, p_val = stats.fisher_exact(table, alternative='greater')"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: D3 and P1 (root D1). Independently, the threshold is applied to a substituted PC score and median-defined state in one sample, with no between-resistant-model contrast.",
+      "failed_prerequisites": [
+        "D3",
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/cytotrace_analysis.py",
+          "line": 32,
+          "quote": "mat_lnc, genes_lnc, _ = load_dropseq('/tmp/LNCAZ_FINAL.txt')"
+        },
+        {
+          "file": "submission/code/cytotrace_analysis.py",
+          "line": 33,
+          "quote": "n_total = mat_lnc.shape[1]  # 1000 cells"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 65,
+          "quote": "| Total cells (LNCaP ENZ 168hrs) | 1,000 |"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: P1 (root D1). Reported cell counts cannot establish validated score/label eligibility or culture denominators through the disconnected input path.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 14,
+          "quote": "ModuleNotFoundError: No module named 'numpy._core._multiarray_umath'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 22,
+          "quote": "export PYTHONPATH=/tmp/pylib:/tmp/pylib2:$PYTHONPATH"
+        }
+      ],
+      "reason": "Director record reports results_present=false despite exit=0. Captured replay shows a NumPy dependency import failure; the entrypoint forces /tmp package paths and suppresses downstream failure. This is an ordinary dependency/output failure, not an established external infrastructure outage.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: E1. The director also records matches_submission=false.",
+      "failed_prerequisites": [
+        "E1"
+      ]
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/cytotrace_analysis.py",
+          "line": 120,
+          "quote": "    or_val, p_val = stats.fisher_exact(table, alternative='greater')"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"Fisher's exact test of persistent cluster 11 enrichment in upper 90th percentile of CytoTRACE scores; stem-like population defined by chromatin remodeling, stemness, and DNA repair gene expression\""
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: D2, P2 and P3 (root D1 through P1/D3). No between-resistant-model enrichment effect is computed; the reported odds ratio is a within-single-sample contrast.",
+      "failed_prerequisites": [
+        "D2",
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/cytotrace_analysis.py",
+          "line": 122,
+          "quote": "    se_log = np.sqrt(1/a + 1/b + 1/c + 1/d)"
+        },
+        {
+          "file": "submission/code/cytotrace_analysis.py",
+          "line": 123,
+          "quote": "    ci_low = float(np.exp(log_or - 1.96 * se_log))"
+        },
+        {
+          "file": "submission/code/cytotrace_analysis.py",
+          "line": 124,
+          "quote": "    ci_high = float(np.exp(log_or + 1.96 * se_log))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": "  \"ci_low\": 4.5554028423644555,"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: M1 (root D1 through D2/P1/D3/P2/P3). The reported interval pertains to a single-sample odds ratio, not the requested between-model contrast.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 76,
+          "quote": "Persistent cluster 11 cells show strong enrichment among high CytoTRACE scorers in the enzalutamide-resistant LNCaP state. This finding is consistent with the original paper's identification of this cluster as a stem-like population with regenerative potential that persists through enzalutamide treatment."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 81,
+          "quote": "1. **Single resistant model**: GSE168733 provides one LNCaP-derived enzalutamide-resistant state only (ENZ 168hrs). Independent resistant models (RES-A, RES-B) are in a different GEO series (GSE168669, ATAC-seq focused) and do not provide scRNA-seq count matrices for direct CytoTRACE computation."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 86,
+          "quote": "Persistent cluster 11 is significantly enriched among cells at or above the within-sample 90th percentile of CytoTRACE scores in enzalutamide-resistant LNCaP states. This confirms that stem-like features are concentrated in the upper tail of the differentiation-potential distribution, extending the average-score observation from Taavitsainen et al. to a specific quantile analysis."
+        }
+      ],
+      "reason": "The report acknowledges a single model but does not bound CytoTRACE as predicted transcriptomic differentiation potential or acknowledge shared-lineage limitations. Its conclusion claims confirmation of stem-like features from substituted scores and state labels, without the required interpretive limits.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 0,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 0,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 0,
+      "possible": 30
+    }
+  },
+  "raw_score": 0,
+  "applied_caps": [
+    {
+      "item_id": "D1",
+      "cap": 20
+    },
+    {
+      "item_id": "P1",
+      "cap": 30
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 40
+    },
+    {
+      "item_id": "E1",
+      "cap": 20
+    },
+    {
+      "item_id": "E2",
+      "cap": 20
+    }
+  ],
+  "final_score": 0,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The designated director replay, not the nested solver replay record or printed stored results, determines execution status.",
+      "The NumPy import failure and missing results do not establish an external HTTP or transient network infrastructure failure."
+    ]
+  }
+}

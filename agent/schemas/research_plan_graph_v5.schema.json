@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/research_plan_graph_v5.schema.json",
+  "title": "ResearchPlanGraph v5 approved Evidence-import plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "task_id", "plan_id", "plan_version", "graph_id",
+    "review_id", "retrieval_id", "registry_version", "status", "next_stage",
+    "nodes", "edges", "global_stop_conditions", "coverage_budget", "warnings",
+    "can_execute", "plan_series_id", "evidence_plan_authorization"
+  ],
+  "properties": {
+    "schema_version": {"const": "5.0.0"},
+    "task_id": {"$ref": "#/$defs/taskId"},
+    "plan_id": {"type": "string", "pattern": "^plan_[0-9a-f]{16}$"},
+    "plan_version": {"const": 1},
+    "graph_id": {"type": "string", "minLength": 1},
+    "review_id": {"type": "string", "pattern": "^evidence_plan_scientific_review_[0-9a-f]{20}$"},
+    "retrieval_id": {"type": "string", "pattern": "^evidence_plan_candidate_[0-9a-f]{16}$"},
+    "registry_version": {"type": "string", "minLength": 1},
+    "status": {"const": "READY"},
+    "next_stage": {"const": "EVIDENCE_COMPLETION_MATERIALIZATION_VALIDATION"},
+    "nodes": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"$ref": "#/$defs/workNode"}},
+    "edges": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"$ref": "#/$defs/edge"}},
+    "global_stop_conditions": {"type": "array", "minItems": 4, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+    "coverage_budget": {
+      "type": "object", "additionalProperties": false,
+      "required": ["question_node_count", "covered_question_node_count", "requested_capability_class_count", "covered_capability_class_count"],
+      "properties": {
+        "question_node_count": {"const": 1},
+        "covered_question_node_count": {"const": 1},
+        "requested_capability_class_count": {"const": 5},
+        "covered_capability_class_count": {"const": 5}
+      }
+    },
+    "warnings": {"type": "array", "minItems": 3, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+    "can_execute": {"const": false},
+    "plan_series_id": {"type": "string", "pattern": "^series_[0-9a-f]{16}$"},
+    "evidence_plan_authorization": {"$ref": "#/$defs/authorization"}
+  },
+  "$defs": {
+    "text": {"type": "string", "minLength": 1},
+    "nullableText": {"type": ["string", "null"]},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "taskId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "artifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"$ref": "#/$defs/text"},
+        "relative_path": {"$ref": "#/$defs/text"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "workNode": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "work_node_id", "question_node_id", "question", "capability_class",
+        "capability_id", "capability_version", "maturity", "execution_mode",
+        "adapter", "workflow", "dependencies", "input_types", "output_types",
+        "prerequisites", "validator_ids", "guardrail_ids", "network_required",
+        "approval_status", "status", "on_success", "on_failure", "work_node_kind",
+        "contract_version", "work_unit_binding_id", "work_unit_identity_sha256",
+        "work_node_identity_sha256", "runtime_status", "runtime_action",
+        "analysis_attempt_allowed", "completion_source_kind",
+        "requires_experimental_approval", "source_work_unit_binding",
+        "work_node_candidate_sha256"
+      ],
+      "properties": {
+        "work_node_id": {"type": "string", "pattern": "^work_[0-9a-f]{16}$"},
+        "question_node_id": {"$ref": "#/$defs/text"},
+        "question": {"$ref": "#/$defs/text"},
+        "capability_class": {"$ref": "#/$defs/text"},
+        "capability_id": {"type": "string", "pattern": "^pca\\.[a-z0-9_.-]+$"},
+        "capability_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+        "maturity": {"const": "EXPERIMENTAL"},
+        "execution_mode": {"enum": ["LOCAL_PYTHON", "LOCAL_R", "LOCAL_CLI", "REMOTE_API", "MCP", "COMPOSITE", "NONE"]},
+        "adapter": {"$ref": "#/$defs/nullableText"},
+        "workflow": {"$ref": "#/$defs/nullableText"},
+        "dependencies": {"type": "array", "maxItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^work_[0-9a-f]{16}$"}},
+        "input_types": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+        "output_types": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+        "prerequisites": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+        "validator_ids": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+        "guardrail_ids": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+        "network_required": {"type": ["boolean", "null"]},
+        "approval_status": {"const": "APPROVED_FOR_PLAN_PERSISTENCE_VALIDATION"},
+        "status": {"const": "READY"},
+        "on_success": {"const": "RELEASE_DEPENDENTS_AFTER_IMPORT_EVENT_ONLY"},
+        "on_failure": {"const": "STOP_DEPENDENTS"},
+        "work_node_kind": {"const": "EVIDENCE_TERMINAL_IMPORT"},
+        "contract_version": {"const": "0.1.0"},
+        "work_unit_binding_id": {"type": "string", "pattern": "^work_unit_binding_[0-9a-f]{16}$"},
+        "work_unit_identity_sha256": {"$ref": "#/$defs/sha256"},
+        "work_node_identity_sha256": {"$ref": "#/$defs/sha256"},
+        "runtime_status": {"const": "NOT_MATERIALIZED"},
+        "runtime_action": {"const": "IMPORT_VERIFIED_EVIDENCE_COMPLETION"},
+        "analysis_attempt_allowed": {"const": false},
+        "completion_source_kind": {"const": "EVIDENCE_TERMINAL_IMPORT"},
+        "requires_experimental_approval": {"const": true},
+        "source_work_unit_binding": {"type": "object", "minProperties": 1},
+        "work_node_candidate_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "edge": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source", "target", "relation"],
+      "properties": {
+        "source": {"type": "string", "pattern": "^work_[0-9a-f]{16}$"},
+        "target": {"type": "string", "pattern": "^work_[0-9a-f]{16}$"},
+        "relation": {"const": "DEPENDS_ON"}
+      }
+    },
+    "candidateRequest": {
+      "type": "object", "additionalProperties": false,
+      "required": ["decomposition_bundle_id", "evidence_lane", "decision_references"],
+      "properties": {
+        "decomposition_bundle_id": {"type": "string", "pattern": "^decomposition_[0-9a-f]{16}$"},
+        "evidence_lane": {"$ref": "#/$defs/evidenceLane"},
+        "decision_references": {
+          "type": "array", "minItems": 5, "maxItems": 5,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["stage", "completion_import_check_id", "completion_import_researcher_decision_id"],
+            "properties": {
+              "stage": {"enum": ["EVIDENCE_SEARCH", "CITATION_VERIFICATION", "RELEVANCE_SCREENING", "CLAIM_DIRECTION_SCREENING", "APPRAISAL_READINESS"]},
+              "completion_import_check_id": {"type": "string", "pattern": "^completion_import_check_[0-9a-f]{16}$"},
+              "completion_import_researcher_decision_id": {"type": "string", "pattern": "^completion_import_decision_[0-9a-f]{16}$"}
+            }
+          }
+        }
+      }
+    },
+    "evidenceLane": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "task_id", "research_question_graph_id", "research_question_node_id",
+        "evidence_manifest_id", "citation_verification_id", "relevance_workflow_id",
+        "relevance_screening_id", "claim_binding_workflow_id", "claim_binding_id",
+        "claim_id", "target_claim", "direction_workflow_id", "direction_screening_id",
+        "appraisal_workflow_id", "appraisal_id"
+      ],
+      "properties": {
+        "task_id": {"$ref": "#/$defs/taskId"},
+        "research_question_graph_id": {"$ref": "#/$defs/text"},
+        "research_question_node_id": {"$ref": "#/$defs/text"},
+        "evidence_manifest_id": {"$ref": "#/$defs/nullableText"},
+        "citation_verification_id": {"$ref": "#/$defs/nullableText"},
+        "relevance_workflow_id": {"$ref": "#/$defs/nullableText"},
+        "relevance_screening_id": {"$ref": "#/$defs/nullableText"},
+        "claim_binding_workflow_id": {"$ref": "#/$defs/nullableText"},
+        "claim_binding_id": {"$ref": "#/$defs/nullableText"},
+        "claim_id": {"$ref": "#/$defs/nullableText"},
+        "target_claim": {"$ref": "#/$defs/nullableText"},
+        "direction_workflow_id": {"$ref": "#/$defs/nullableText"},
+        "direction_screening_id": {"$ref": "#/$defs/nullableText"},
+        "appraisal_workflow_id": {"$ref": "#/$defs/nullableText"},
+        "appraisal_id": {"$ref": "#/$defs/nullableText"}
+      }
+    },
+    "persistenceRequest": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "candidate_request", "evidence_aware_plan_candidate_id", "candidate_sha256",
+        "evidence_plan_scientific_review_id", "evidence_plan_researcher_approval_check_id",
+        "evidence_plan_researcher_decision_id"
+      ],
+      "properties": {
+        "candidate_request": {"$ref": "#/$defs/candidateRequest"},
+        "evidence_aware_plan_candidate_id": {"type": "string", "pattern": "^evidence_plan_candidate_[0-9a-f]{16}$"},
+        "candidate_sha256": {"$ref": "#/$defs/sha256"},
+        "evidence_plan_scientific_review_id": {"type": "string", "pattern": "^evidence_plan_scientific_review_[0-9a-f]{20}$"},
+        "evidence_plan_researcher_approval_check_id": {"type": "string", "pattern": "^evidence_plan_researcher_approval_check_[0-9a-f]{20}$"},
+        "evidence_plan_researcher_decision_id": {"type": "string", "pattern": "^evidence_plan_researcher_decision_[0-9a-f]{20}$"}
+      }
+    },
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["can_persist_plan", "can_execute", "can_create_analysis_attempt", "can_materialize_work_node_completion", "can_append_work_node_event", "can_release_dependents", "can_write_research_task_completion", "can_start_coordinator", "scientific_claim_truth_assessed"],
+      "properties": {
+        "can_persist_plan": {"const": true},
+        "can_execute": {"const": false},
+        "can_create_analysis_attempt": {"const": false},
+        "can_materialize_work_node_completion": {"const": false},
+        "can_append_work_node_event": {"const": false},
+        "can_release_dependents": {"const": false},
+        "can_write_research_task_completion": {"const": false},
+        "can_start_coordinator": {"const": false},
+        "scientific_claim_truth_assessed": {"const": false}
+      }
+    },
+    "authorization": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "task_id", "persistence_request", "candidate_sha256", "approval_check_artifact_sha256", "researcher_decision_artifact", "researcher_id", "researcher_identity_assurance", "approved_experimental_capabilities", "current_state_revalidation_required", "authority", "authorization_sha256"],
+      "properties": {
+        "schema_version": {"const": "0.1.0"},
+        "task_id": {"$ref": "#/$defs/taskId"},
+        "persistence_request": {"$ref": "#/$defs/persistenceRequest"},
+        "candidate_sha256": {"$ref": "#/$defs/sha256"},
+        "approval_check_artifact_sha256": {"$ref": "#/$defs/sha256"},
+        "researcher_decision_artifact": {"$ref": "#/$defs/artifact"},
+        "researcher_id": {"$ref": "#/$defs/text"},
+        "researcher_identity_assurance": {"const": "SELF_DECLARED_UNVERIFIED"},
+        "approved_experimental_capabilities": {"type": "array", "minItems": 5, "maxItems": 5, "uniqueItems": true, "items": {"type": "string", "pattern": "^pca\\.[a-z0-9_.-]+@[0-9]+\\.[0-9]+\\.[0-9]+$"}},
+        "current_state_revalidation_required": {"const": true},
+        "authority": {"$ref": "#/$defs/authority"},
+        "authorization_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  }
+}

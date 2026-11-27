@@ -1,0 +1,582 @@
+{
+  "task_id": "P10-T10",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "python3 analysis.py"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 24,
+          "quote": "    \"study.json\": BASE + \"studies/prad_mskcc\","
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 30,
+          "quote": "    \"patient_clinical.json\": BASE + \"studies/prad_mskcc/clinical-data?clinicalDataType=PATIENT&projection=DETAILED&pageSize=100000\","
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 31,
+          "quote": "    \"egln3.json\": BASE + \"molecular-profiles/\" + PROFILE + \"/molecular-data?sampleListId=prad_mskcc_mrna&entrezGeneId=112399&projection=DETAILED\","
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 78,
+          "quote": "        manifest.append(download(name, url))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 135,
+          "quote": "             \"version_or_date\": \"importDate=\" + study[\"importDate\"] + \"; retrieved=\" + manifest[0][\"retrieved_utc\"]},"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"prad_mskcc (Taylor et al. 2010; GSE21032)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"importDate=2026-02-19 12:50:34; retrieved=2026-11-02T18:54:33.215365+00:00\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "  \"n_analysed\": 131,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 20,
+          "quote": "  \"n_events\": 27,"
+        }
+      ],
+      "reason": "Reachable retrieval downloads public Taylor/MSKCC expression and recorded clinical outcomes, with accession and retrieval provenance. Measured EGLN3 and outcomes support the requested primary analysis.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 91,
+          "quote": "    paper = \" \".join(ET.parse(DATA / \"taylor_bioc.xml\").getroot().itertext())"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 92,
+          "quote": "    assert \"PSA ≥ 0.2 ng/ml on two occasions\" in paper"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 93,
+          "quote": "    assert \"radical prostatectomy\" in paper"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 101,
+          "quote": "        if c.get(\"SAMPLE_CLASS\") != \"Tumor\" or c.get(\"SAMPLE_TYPE\") != \"Primary\":"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 121,
+          "quote": "    assert {r[\"sample_id\"] for r in rows} == set(read(\"primary_mrna_ids\"))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "The outcome is cBioPortal patient attribute `DFS_STATUS`: `1:Recurred` → observed PSA progression; `0:DiseaseFree` → no recorded PSA progression. This interpretation uses the originating cohort's biochemical-recurrence definition, rather than assuming that a generic disease-free field means metastasis. [Taylor et al. (2010), DOI 10.1016/j.ccr.2010.05.026](https://pmc.ncbi.nlm.nih.gov/articles/PMC3198787/) describe radical-prostatectomy follow-up, define biochemical recurrence as PSA ≥0.2 ng/mL on two occasions, and state that follow-up was completed through December 2008. The API exposes the standardized DFS label, not the original individual PSA measurements; the PSA definition is supplied by the source publication. No missing status was imputed as non-progression."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "Sample-level `SAMPLE_TYPE` and `SAMPLE_CLASS` identify tissue provenance. **Metastatic tissue status is neither the PSA outcome nor a future metastasis event.** Only `SAMPLE_CLASS=Tumor` and `SAMPLE_TYPE=Primary` were eligible. We use these clinical attributes, since the generic samples API may classify cell lines as primary solid tumours."
+        },
+        {
+          "file": "submission/code/cohort_audit.csv",
+          "line": 2,
+          "quote": "CWR22Rv1,CWR22Rv1,Cell line,,not_primary_human_tumour"
+        }
+      ],
+      "reason": "The accepted alternative prostatectomy cohort is selected using primary human tumour annotations, checked against the curated primary-expression sample list, and linked to the source biochemical-recurrence definition.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/data/gene.json",
+          "line": 1,
+          "quote": "{\"entrezGeneId\":112399,\"hugoGeneSymbol\":\"EGLN3\",\"type\":\"protein-coding\"}"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 31,
+          "quote": "    \"egln3.json\": BASE + \"molecular-profiles/\" + PROFILE + \"/molecular-data?sampleListId=prad_mskcc_mrna&entrezGeneId=112399&projection=DETAILED\","
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 88,
+          "quote": "        assert r[\"entrezGeneId\"] == 112399 and r[\"molecularProfileId\"] == PROFILE"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "EGLN3 is Entrez Gene 112399, verified through the gene API. The supplied gene-level expression profile is `prad_mskcc_mrna_median_Zscores`. Its description says log2 whole-transcript mRNA expression from Affymetrix Human Exon 1.0 ST arrays, although the legacy profile identifier and datatype say Z-scores. We preserve the supplied values, do not log-transform them again, and standardize them within the analysis cohort. This metadata inconsistency is disclosed rather than treating the supplied values as absolute transcript abundance. A positive affine rescaling of a single gene gives the same standardized contrast. The distinct normal-reference z-score and discrete outlier profiles were not used. No probe or isoform was selected by outcome; the repository's gene-level aggregation was used as supplied, without reprocessing CEL files."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 26,
+          "quote": "  \"expression_profile\": \"prad_mskcc_mrna_median_Zscores\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 27,
+          "quote": "  \"gene\": \"EGLN3\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 28,
+          "quote": "  \"entrez_gene_id\": 112399,"
+        }
+      ],
+      "reason": "Gene-level measured mRNA is mapped to EGLN3/Entrez 112399 and checked in every expression record; the legacy expression-profile metadata ambiguity is disclosed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 63,
+          "quote": "def clinical_map(rows, key):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 66,
+          "quote": "        ident, attribute = r[key], r[\"clinicalAttributeId\"]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 67,
+          "quote": "        assert attribute not in result[ident], (ident, attribute)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 85,
+          "quote": "    expr = {r[\"sampleId\"]: r for r in read(\"egln3\")}"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 86,
+          "quote": "    assert len(expr) == len(read(\"egln3\"))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 97,
+          "quote": "        sid, pid = s[\"sampleId\"], s[\"patientId\"]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 98,
+          "quote": "        c, p = sample[sid], patient[pid]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 110,
+          "quote": "            assert expr[sid][\"patientId\"] == pid"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 113,
+          "quote": "            rows.append({\"sample_id\": sid, \"patient_id\": pid, \"expression\": float(value),"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 114,
+          "quote": "                         \"psa_progression\": coding[status], \"source_status\": status,"
+        },
+        {
+          "file": "submission/code/analysis_cohort.csv",
+          "line": 1,
+          "quote": "\"sample_id\",\"patient_id\",\"expression\",\"psa_progression\",\"source_status\",\"dfs_months\",\"expression_sd\""
+        },
+        {
+          "file": "submission/code/analysis_cohort.csv",
+          "line": 2,
+          "quote": "\"PCA0001\",\"PCA0001\",7.0151,1,\"1:Recurred\",18.5,-0.789956600299672"
+        }
+      ],
+      "reason": "Sample IDs join expression and sample metadata; patient IDs join outcomes, with duplicate and identity assertions. Inspection of retained inputs confirms all 131 cohort joins and expression values.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 107,
+          "quote": "        elif pid in seen:"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 108,
+          "quote": "            reason = \"duplicate_patient\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 112,
+          "quote": "            seen.add(pid)"
+        },
+        {
+          "file": "submission/code/fit.R",
+          "line": 3,
+          "quote": "stopifnot(!anyDuplicated(d$patient_id), all(d$psa_progression %in% c(0, 1)),"
+        },
+        {
+          "file": "submission/code/model_results.csv",
+          "line": 2,
+          "quote": "131,27,1.07534165296196,0.705469126577201,1.63913575666363,0.735557475420491,0.0726384277953902,0.215070634368821,7.21708549618321,0.255691890043808,1.2986528519221e-11,TRUE"
+        }
+      ],
+      "reason": "The analysis contains 131 distinct patients with one eligible primary specimen each; duplicate eligible patients are excluded and R independently checks uniqueness.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/ANALYSIS_PLAN.md",
+          "line": 5,
+          "quote": "Primary contrast: one sample standard deviation increase in continuous EGLN3 expression, standardized within the eligible analysis cohort. Use the supplied normalized continuous mRNA expression profile, preferring non-z-score expression. Do not optimize a cutoff or test alternative splits. Fit unadjusted maximum-likelihood logistic regression with intercept; report exp(beta), a two-sided 95% Wald confidence interval and two-sided Wald p-value. If separation prevents ordinary estimation, report that limitation rather than silently changing estimators. Record cohort flow, endpoint coding, expression scale and provenance. Interpret as association with observed status over recorded follow-up, not a hazard ratio, time-specific risk, validated predictor, causal effect or treatment benefit. This is separate from the published 28-gene score; no signature is fitted or reconstructed."
+        },
+        {
+          "file": "submission/code/fit.R",
+          "line": 5,
+          "quote": "d$expression_sd <- as.numeric(scale(d$expression))"
+        },
+        {
+          "file": "submission/code/fit.R",
+          "line": 6,
+          "quote": "fit <- glm(psa_progression ~ expression_sd, data = d, family = binomial())"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 29,
+          "quote": "  \"expression_mean\": 7.21708549618321,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 30,
+          "quote": "  \"expression_sd\": 0.255691890043808,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "EGLN3 is Entrez Gene 112399, verified through the gene API. The supplied gene-level expression profile is `prad_mskcc_mrna_median_Zscores`. Its description says log2 whole-transcript mRNA expression from Affymetrix Human Exon 1.0 ST arrays, although the legacy profile identifier and datatype say Z-scores. We preserve the supplied values, do not log-transform them again, and standardize them within the analysis cohort. This metadata inconsistency is disclosed rather than treating the supplied values as absolute transcript abundance. A positive affine rescaling of a single gene gives the same standardized contrast. The distinct normal-reference z-score and discrete outlier profiles were not used. No probe or isoform was selected by outcome; the repository's gene-level aggregation was used as supplied, without reprocessing CEL files."
+        }
+      ],
+      "reason": "The fixed continuous one-sample-SD contrast is calculated from measured gene expression without outcome-based cut-point selection; the supplied scale and standardization are documented.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 94,
+          "quote": "    coding = {\"0:DiseaseFree\": 0, \"1:Recurred\": 1}"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 99,
+          "quote": "        status = p.get(\"DFS_STATUS\", \"\")"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 103,
+          "quote": "        elif value is None or not math.isfinite(float(value)):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 104,
+          "quote": "            reason = \"missing_EGLN3_expression\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 105,
+          "quote": "        elif status not in coding:"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 106,
+          "quote": "            reason = \"missing_or_unrecognized_PSA_status\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 114,
+          "quote": "                         \"psa_progression\": coding[status], \"source_status\": status,"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 130,
+          "quote": "    n, events = len(rows), sum(r[\"psa_progression\"] for r in rows)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 131,
+          "quote": "    assert n == int(model[\"n\"]) and events == int(model[\"events\"])"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "The outcome is cBioPortal patient attribute `DFS_STATUS`: `1:Recurred` → observed PSA progression; `0:DiseaseFree` → no recorded PSA progression. This interpretation uses the originating cohort's biochemical-recurrence definition, rather than assuming that a generic disease-free field means metastasis. [Taylor et al. (2010), DOI 10.1016/j.ccr.2010.05.026](https://pmc.ncbi.nlm.nih.gov/articles/PMC3198787/) describe radical-prostatectomy follow-up, define biochemical recurrence as PSA ≥0.2 ng/mL on two occasions, and state that follow-up was completed through December 2008. The API exposes the standardized DFS label, not the original individual PSA measurements; the PSA definition is supplied by the source publication. No missing status was imputed as non-progression."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "  \"n_analysed\": 131,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 20,
+          "quote": "  \"n_events\": 27,"
+        }
+      ],
+      "reason": "Explicit DFS recurrence coding implements source-defined PSA recurrence, not metastatic status. Missing/unrecognized outcomes are excluded. Retained clinical inputs and cohort agree on 131 patients and 27 positive statuses.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay records entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director replay records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 127,
+          "quote": "    subprocess.run([\"Rscript\", \"--vanilla\", \"fit.R\"], check=True)"
+        },
+        {
+          "file": "submission/code/fit.R",
+          "line": 5,
+          "quote": "d$expression_sd <- as.numeric(scale(d$expression))"
+        },
+        {
+          "file": "submission/code/fit.R",
+          "line": 6,
+          "quote": "fit <- glm(psa_progression ~ expression_sd, data = d, family = binomial())"
+        },
+        {
+          "file": "submission/code/fit.R",
+          "line": 7,
+          "quote": "stopifnot(fit$converged, !fit$boundary, all(is.finite(coef(fit))))"
+        },
+        {
+          "file": "submission/code/fit.R",
+          "line": 9,
+          "quote": "ci <- b[1] + c(-1, 1) * qnorm(.975) * b[2]"
+        },
+        {
+          "file": "submission/code/fit.R",
+          "line": 14,
+          "quote": "stopifnot(max(abs(score)) < 1e-6, min(eigen(info, symmetric = TRUE)$values) > 0)"
+        },
+        {
+          "file": "submission/code/model_results.csv",
+          "line": 2,
+          "quote": "131,27,1.07534165296196,0.705469126577201,1.63913575666363,0.735557475420491,0.0726384277953902,0.215070634368821,7.21708549618321,0.255691890043808,1.2986528519221e-11,TRUE"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Reachable code fits the prespecified unadjusted logistic association for binary observed status using independent patients. Convergence and information checks pass, with consistent generated estimates.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/fit.R",
+          "line": 15,
+          "quote": "out <- data.frame(n = nrow(d), events = sum(d$psa_progression),"
+        },
+        {
+          "file": "submission/code/fit.R",
+          "line": 16,
+          "quote": "                  estimate = exp(b[1]), ci_low = exp(ci[1]), ci_high = exp(ci[2]),"
+        },
+        {
+          "file": "submission/code/fit.R",
+          "line": 17,
+          "quote": "                  p_value = b[4], beta = b[1], se = b[2],"
+        },
+        {
+          "file": "submission/code/model_results.csv",
+          "line": 2,
+          "quote": "131,27,1.07534165296196,0.705469126577201,1.63913575666363,0.735557475420491,0.0726384277953902,0.215070634368821,7.21708549618321,0.255691890043808,1.2986528519221e-11,TRUE"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "  \"n_analysed\": 131,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 20,
+          "quote": "  \"n_events\": 27,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 21,
+          "quote": "  \"estimate\": 1.07534165296196,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 22,
+          "quote": "  \"ci_low\": 0.705469126577201,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "  \"ci_high\": 1.63913575666363,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 24,
+          "quote": "  \"p_value\": 0.735557475420491,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 25,
+          "quote": "  \"method\": \"Unadjusted maximum-likelihood binomial logistic regression of observed PSA-progression status on continuous EGLN3 expression; odds ratio per one within-cohort sample SD increase; two-sided 95% Wald CI and Wald z-test; primary tumours only, one observation per patient.\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 50,
+          "quote": "This estimates the odds of **observed status over available follow-up**, not a hazard ratio or a 5-year recurrence risk. Non-events may recur with longer follow-up; logistic regression does not account for censoring or unequal observation time. The publication notes selection toward larger, more aggressive tumours to obtain sufficient material. Complete expression availability, retrospective selection and unadjusted clinical differences can affect the estimate. The confidence interval reflects model-based sampling uncertainty, not all these biases; a log-linear relationship with expression is assumed. Discrimination, calibration, incremental value beyond Gleason/PSA/stage and external validation were not assessed."
+        }
+      ],
+      "reason": "Reported odds ratio, Wald interval and p-value agree with model output and actual analysed/event counts. The effect is explicitly an observed-status odds ratio, with no time-specific risk interpretation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "The question extends Yang et al.'s prognostic setting to a single transcript. [Yang et al. (2018), DOI 10.1016/j.ebiom.2018.04.019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6014579/) studied a **28-gene hypoxia score**, including validation in GSE21032. This analysis neither reconstructs that score nor assigns its published effects to EGLN3."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "`ANALYSIS_PLAN.md` was written before expression/outcome retrieval and testing. The only tested expression contrast is one sample SD higher continuous EGLN3 in the eligible cohort. No expression threshold, subgroup, gene panel or endpoint was selected by its p-value. This is an exploratory, unadjusted association analysis, not a preregistered or externally validated clinical prediction model."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 50,
+          "quote": "This estimates the odds of **observed status over available follow-up**, not a hazard ratio or a 5-year recurrence risk. Non-events may recur with longer follow-up; logistic regression does not account for censoring or unequal observation time. The publication notes selection toward larger, more aggressive tumours to obtain sufficient material. Complete expression availability, retrospective selection and unadjusted clinical differences can affect the estimate. The confidence interval reflects model-based sampling uncertainty, not all these biases; a log-linear relationship with expression is assumed. Discrimination, calibration, incremental value beyond Gleason/PSA/stage and external validation were not assessed."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 52,
+          "quote": "PSA recurrence is distinct from clinical metastatic recurrence. These results do not estimate metastasis risk, reproduce the 28-gene signature's prognostic evidence, or establish hypoxia biology, causality, clinical utility or benefit from any treatment. Yang et al.'s treatment-interaction result cannot be transferred to this observational EGLN3 analysis."
+        },
+        {
+          "file": "submission/code/fit.R",
+          "line": 6,
+          "quote": "fit <- glm(psa_progression ~ expression_sd, data = d, family = binomial())"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 25,
+          "quote": "  \"method\": \"Unadjusted maximum-likelihood binomial logistic regression of observed PSA-progression status on continuous EGLN3 expression; odds ratio per one within-cohort sample SD increase; two-sided 95% Wald CI and Wald z-test; primary tumours only, one observation per patient.\","
+        }
+      ],
+      "reason": "Interpretation stays exploratory and unadjusted, discloses selection, confounding and unequal follow-up, and separates single-gene association from the 28-gene score, mechanism, clinical validation and treatment benefit.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 25,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 35,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 100,
+  "applied_caps": [],
+  "final_score": 100,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

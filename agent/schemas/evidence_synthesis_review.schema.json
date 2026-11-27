@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/evidence_synthesis_review.schema.json",
+  "title": "Evidence Synthesis Scientific Review",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "workflow_id",
+    "claim_id",
+    "reviewer_id",
+    "independent_review",
+    "model_provenance",
+    "action",
+    "dimension_reviews",
+    "replacement_interpretation",
+    "rationale",
+    "classification_confidence"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "workflow_id": {"type": "string", "pattern": "^synthesis_[0-9a-f]{16}$"},
+    "claim_id": {"type": "string", "pattern": "^claim_[0-9a-f]{16}$"},
+    "reviewer_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "independent_review": {"const": true},
+    "model_provenance": {"$ref": "#/$defs/provenance"},
+    "action": {"enum": ["AGREE", "REVISE", "BLOCK"]},
+    "dimension_reviews": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "items": {"$ref": "#/$defs/dimension"}
+    },
+    "replacement_interpretation": {
+      "type": ["object", "null"]
+    },
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 5000},
+    "classification_confidence": {"type": "number", "minimum": 0, "maximum": 1}
+  },
+  "$defs": {
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "model", "mode", "reasoning_effort"],
+      "properties": {
+        "provider": {"type": "string", "minLength": 1, "maxLength": 200},
+        "model": {"type": "string", "minLength": 1, "maxLength": 200},
+        "mode": {"enum": ["CODEX_HOST", "PROVIDER_API", "LOCAL_FALLBACK"]},
+        "reasoning_effort": {"type": "string", "minLength": 1, "maxLength": 200}
+      }
+    },
+    "dimension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dimension", "judgement", "rationale"],
+      "properties": {
+        "dimension": {"type": "string", "minLength": 1},
+        "judgement": {"enum": ["PASS", "CONCERN", "BLOCK"]},
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 3000}
+      }
+    }
+  }
+}

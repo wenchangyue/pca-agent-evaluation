@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/scientific_review.schema.json",
+  "title": "ScientificReview",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "review_id",
+    "graph_id",
+    "status",
+    "next_stage",
+    "source",
+    "dimension_results",
+    "node_reviews",
+    "missing_questions",
+    "clarification_questions",
+    "critical_issues",
+    "warnings",
+    "revision_instructions",
+    "summary",
+    "deterministic_validation_results",
+    "can_proceed_to_capability_retrieval"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "review_id": {"type": "string", "minLength": 1},
+    "graph_id": {"type": "string", "minLength": 1},
+    "status": {
+      "enum": [
+        "PENDING_MODEL_REVIEW",
+        "APPROVED",
+        "REVISE",
+        "NEEDS_CLARIFICATION",
+        "BLOCKED"
+      ]
+    },
+    "next_stage": {
+      "enum": [
+        "SCIENTIFIC_REVIEW_REQUIRED",
+        "CAPABILITY_RETRIEVAL",
+        "DECOMPOSITION_REPAIR",
+        "USER_CLARIFICATION"
+      ]
+    },
+    "source": {
+      "enum": ["STRUCTURED_MODEL", "DETERMINISTIC_GATE", "NO_MODEL"]
+    },
+    "dimension_results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["dimension", "verdict", "rationale", "affected_node_ids"],
+        "properties": {
+          "dimension": {
+            "enum": [
+              "scope_alignment",
+              "scientific_relevance",
+              "coverage",
+              "non_redundancy",
+              "pca_context_integrity",
+              "evidence_claim_boundary",
+              "downstream_actionability"
+            ]
+          },
+          "verdict": {"enum": ["PASS", "WARN", "FAIL"]},
+          "rationale": {"type": "string", "minLength": 1},
+          "affected_node_ids": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1},
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    "node_reviews": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["node_id", "verdict", "rationale", "revised_question"],
+        "properties": {
+          "node_id": {"type": "string", "minLength": 1},
+          "verdict": {"enum": ["KEEP", "REVISE", "REMOVE"]},
+          "rationale": {"type": "string", "minLength": 1},
+          "revised_question": {
+            "type": ["string", "null"]
+          }
+        }
+      }
+    },
+    "missing_questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["axis", "question", "rationale", "priority"],
+        "properties": {
+          "axis": {"type": "string", "minLength": 1},
+          "question": {"type": "string", "minLength": 1},
+          "rationale": {"type": "string", "minLength": 1},
+          "priority": {"enum": ["CRITICAL", "IMPORTANT", "OPTIONAL"]}
+        }
+      }
+    },
+    "clarification_questions": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    },
+    "critical_issues": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    },
+    "warnings": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    },
+    "revision_instructions": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    },
+    "summary": {"type": "string", "minLength": 1},
+    "deterministic_validation_results": {
+      "type": "array",
+      "items": {"type": "object"}
+    },
+    "can_proceed_to_capability_retrieval": {"type": "boolean"}
+  }
+}

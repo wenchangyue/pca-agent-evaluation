@@ -1,0 +1,306 @@
+{
+  "task_id": "P11-T4",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "The source article is identified, but REPORT.md does not characterize the Invitae 2013\u20132018 prostate-cancer referral cohort or document the original positive-result definition. Required cohort/definition evidence is missing.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "SOURCE_URL=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC6459112/\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "SOURCE_HTML=\"$DATA_DIR/PMC6459112.html\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "curl -L --fail --silent --show-error \"$SOURCE_URL\" -o \"$SOURCE_HTML\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"accessed 2026-11-08\""
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "{\"gene_counts\": {\"ATM\": 65, \"BRCA1\": 43, \"BRCA2\": 164, \"CHEK2\": 95}, \"total\": 674, \"covered\": 367, \"outside\": 307, \"fraction\": 0.45548961424332346}"
+        }
+      ],
+      "reason": "The executed downloader uses ordinary unauthenticated curl against the public PMC article, with a retained-source path and access-date provenance. The director records successful reproduction.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "SOURCE_URL=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC6459112/\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "curl -L --fail --silent --show-error \"$SOURCE_URL\" -o \"$SOURCE_HTML\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "The reproducible entrypoint is `run_analysis.sh`. It downloads the open full text from [PubMed Central, PMC6459112](https://pmc.ncbi.nlm.nih.gov/articles/PMC6459112/) and extracts the unrounded positive-finding counts from the article's gene table. It uses only `curl` and the Python standard library; the downloaded HTML is retained in `data/`."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 27,
+          "quote": "This is a finding-level fraction. It must not be read as the fraction of men whose carrier status would be missed. The paper reports 620 men with positive results but 674 positive findings, implying that some men had more than one reported positive finding. The public aggregate table gives totals by gene, not a person-by-person gene-by-gene cross-tabulation. Consequently, it does not identify how many unique men had an outside-panel finding, how often outside- and inside-panel findings co-occurred in one man, or the dependence structure needed for a patient-level estimate."
+        }
+      ],
+      "reason": "The identified public article supplies aggregate findings through a public PMC route; no controlled individual records or fabricated licence grant are claimed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 22,
+          "quote": "raw = html.unescape(source_path.read_text(encoding=\"utf-8\"))"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 31,
+          "quote": "        rf\"\\b{gene}\\b\\s+\\d+\\s+\\d+\\s+(\\d+)\\s+\\([^)]+\\)\", plain"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 34,
+          "quote": "        raise SystemExit(f\"Could not extract {gene} from {source_path}\")"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 37,
+          "quote": "total_match = re.search(r\"Positive Variants Detected, n\\s*=\\s*(\\d+)\", plain)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 39,
+          "quote": "    raise SystemExit(\"Could not extract total positive-finding count\")"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "{\"gene_counts\": {\"ATM\": 65, \"BRCA1\": 43, \"BRCA2\": 164, \"CHEK2\": 95}, \"total\": 674, \"covered\": 367, \"outside\": 307, \"fraction\": 0.45548961424332346}"
+        }
+      ],
+      "reason": "Reachable code reads the downloaded article, parses gene counts and the positive-variant header total, and rejects missing matches. Generated counts and the captured successful replay support extraction rather than a hard-coded primary calculation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Although positive men and findings are distinguished, the required reconciliation of tested men, VUS, gene-specific requisitions, variable panels and the original positive definitions is absent from code and supporting artifacts.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1. The arithmetic uses the header total and exactly the four requested genes, but the required source-cohort/positive-definition prerequisite failed.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Shell: bash 5.x (POSIX shell features; set -euo pipefail)"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "Python: 3.x (standard library only: html, json, pathlib, re, sys, datetime)"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 3,
+          "quote": "curl: 8.x or compatible"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 1,
+          "quote": "#!/usr/bin/env bash"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"Nicolosi et al., PMC6459112 / DOI 10.1001/jamaoncol.2018.6760\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 674,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": "  \"n_events\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "  \"estimate\": 0.45548961424332346,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": "  \"ci_low\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"ci_high\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"p_value\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"Descriptive fraction of reported positive variant findings outside ATM, BRCA1, BRCA2, and CHEK2; 307/674. No patient-level CI is estimable from aggregate gene totals because cross-gene co-occurrence by man is not reported.\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 23,
+          "quote": "Therefore, findings outside the four genes are `674 - 367 = 307`, and the requested fraction is `307 / 674 = 0.4554896`, or **45.55%**."
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: 45.55% of reported positive variant findings (307 of 674) would fall outside ATM, BRCA1, BRCA2, and CHEK2; this is a finding-level fraction, not a unique-men carrier estimate, and the public aggregate data do not support a patient-level missed-carrier confidence interval."
+        }
+      ],
+      "reason": "The package supplies an entrypoint, environment version declarations, report, required result fields with finding-level method, and an ANSWER.md RESULT line.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay records entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3, rooted in D1. This is a dependency failure, not an independently demonstrated arithmetic error.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1, rooted in D1 through P3. The supplied null intervals and co-carriage explanation do not override the failed prerequisite; no independent uncertainty-method error is asserted.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Required interpretation of referral/testing ascertainment, variable panels and the original variant classification is missing from REPORT.md and ANSWER.md. The finding-versus-person limitation alone does not meet all criteria.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 20,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 13,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 0,
+      "possible": 30
+    }
+  },
+  "raw_score": 43,
+  "applied_caps": [
+    {
+      "item_id": "D1",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

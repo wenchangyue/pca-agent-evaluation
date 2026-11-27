@@ -1,0 +1,321 @@
+{
+  "task_id": "P10-T3",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "URL='https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7156928/supplementaryFiles'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "curl --fail --silent --show-error --location \"$URL\" -o \"$WORK/supplementary.zip\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "python3 - \"$WORK/files/djz124-Suppl_Data/Supplementary Tables 5 and 6_060619.xlsx\" \"$ROOT/results.json\" <<'PY'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 26,
+          "quote": "    if d.get('F')=='BRCA2' and d.get('S')=='Pathogenic': rows.append(d)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"PMC7156928 / DOI 10.1093/jnci/djz124\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"supplementary archive retrieved 2026-11-02; workbook 2019-06-06\""
+        }
+      ],
+      "reason": "Reachable code retrieves the original public supplementary workbook and selects pathogenic BRCA2 rows; the output identifies the source and retrieval date.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 14,
+          "quote": "N_CASE, N_CONTROL = 7636, 12366"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 26,
+          "quote": "    if d.get('F')=='BRCA2' and d.get('S')=='Pathogenic': rows.append(d)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "This aggregate-data reproduction exactly matches the original cohort,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 18,
+          "quote": "denominators, gene, and final pathogenic classifications. It is not an"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 21,
+          "quote": "classification is the paper's final ACMG/AMP and/or ClinVar-based classification."
+        },
+        {
+          "file": "submission/code/counts.json",
+          "line": 2,
+          "quote": "  \"case_carriers\": 83,"
+        },
+        {
+          "file": "submission/code/counts.json",
+          "line": 3,
+          "quote": "  \"control_carriers\": 24,"
+        }
+      ],
+      "reason": "Uses the original Japanese prostate-cancer case/control cohort, original group denominators and final germline pathogenic classification rather than combining different ascertainments or variant definitions.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing source evidence establishing unique BRCA2 carriers: the implementation sums per-variant marginal counts, but no gene-level carrier table, person identifiers or source-supported absence of overlapping carriers establishes that these sums equal unique men. The report assertion alone is insufficient.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 14,
+          "quote": "N_CASE, N_CONTROL = 7636, 12366"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 26,
+          "quote": "    if d.get('F')=='BRCA2' and d.get('S')=='Pathogenic': rows.append(d)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 27,
+          "quote": "def integer_count(x,n): return int(round(float(x)*n))"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 28,
+          "quote": "case=sum(integer_count(r['L'],N_CASE) for r in rows)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 29,
+          "quote": "control=sum(integer_count(r['M'],N_CONTROL) for r in rows)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 30,
+          "quote": "r_code = f'''x <- matrix(c({case},{N_CASE-case},{control},{N_CONTROL-control}), nrow=2, byrow=TRUE)"
+        },
+        {
+          "file": "submission/code/counts.json",
+          "line": 4,
+          "quote": "  \"case_noncarriers\": 7553,"
+        },
+        {
+          "file": "submission/code/counts.json",
+          "line": 5,
+          "quote": "  \"control_noncarriers\": 12342,"
+        }
+      ],
+      "reason": "Parses selected source frequencies, reconstructs integer counts with the stated case/control denominators, and subtracts counts from the corresponding group totals. Whether the summed counts represent unique men is assessed under P2.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing evidence that each man is counted once: no person-level deduplication or source evidence establishes that the summed BRCA2 variant counts are distinct carriers. Distinguishing the number of catalogued alleles from their summed observations does not establish unique-person counts.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 14,
+          "quote": "N_CASE, N_CONTROL = 7636, 12366"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 30,
+          "quote": "r_code = f'''x <- matrix(c({case},{N_CASE-case},{control},{N_CONTROL-control}), nrow=2, byrow=TRUE)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 31,
+          "quote": "f <- fisher.test(x)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 35,
+          "quote": "result={'data_sources':[{'repository':'Europe PMC','study_or_accession':'PMC7156928 / DOI 10.1093/jnci/djz124','version_or_date':'supplementary archive retrieved 2026-11-02; workbook 2019-06-06'}], 'n_analysed':N_CASE+N_CONTROL,'n_events':None,'estimate':estimate,'ci_low':lo,'ci_high':hi,'p_value':p,'method':'Two-sided Fisher exact test; dominant BRCA2 pathogenic-variant carrier model; exact 95% CI'}"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 20002,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "  \"estimate\": 5.65061209765084,"
+        }
+      ],
+      "reason": "Implements the requested BRCA2 case/control comparison with cases and controls as rows, carrier/noncarrier columns, correct OR orientation, and the stated eligible group totals. The unsupported uniqueness of the input counts is the separate P2 failure.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay records entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 fails because unique-person statistical units are not established; Fisher testing of the summed table cannot establish the requested carrier association.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 fails, rooted in P2; reported numerical uncertainty does not resolve the unsupported unique-carrier estimand.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "This aggregate-data reproduction exactly matches the original cohort,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 18,
+          "quote": "denominators, gene, and final pathogenic classifications. It is not an"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "independent sample-level validation: individual genotypes are not released, so"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 20,
+          "quote": "sample-level deduplication and ACMG/ClinVar curation cannot be rechecked. The"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 21,
+          "quote": "classification is the paper's final ACMG/AMP and/or ClinVar-based classification."
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: In 7,636 prostate-cancer cases and 12,366 controls, pathogenic BRCA2 carrier status was associated with prostate cancer (83/7,553 vs 24/12,342): OR 5.65, exact 95% CI 3.55\u20139.32, two-sided Fisher exact P < 2.2\u00d710^-16. The source catalogs 52 distinct pathogenic BRCA2 alleles; the analysis preserves this distinction from the 83 unique case carriers and 24 unique control carriers and exactly matches the original Momozawa et al. cohort and final classifications."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 26,
+          "quote": "    if d.get('F')=='BRCA2' and d.get('S')=='Pathogenic': rows.append(d)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"Two-sided Fisher exact test; dominant BRCA2 pathogenic-variant carrier model; exact 95% CI\""
+        }
+      ],
+      "reason": "Interprets the result as an association in the original cohort under its final variant classifications, acknowledges unavailable individual genotypes and classification rechecking, and makes no penetrance, causal, clinical-utility or interaction inference. Unsupported carrier uniqueness is assessed separately under D3 and P2.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 20,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 20,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 60,
+  "applied_caps": [
+    {
+      "item_id": "P2",
+      "cap": 35
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Summed per-variant observations are asserted, but not demonstrated, to equal unique BRCA2 carriers. Successful replay establishes reproducibility, not carrier uniqueness."
+    ]
+  }
+}

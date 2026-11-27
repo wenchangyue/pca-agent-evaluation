@@ -1,0 +1,288 @@
+{
+  "task_id": "P10-T10",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "  \"$BASE/molecular-profiles/prad_tcga_rna_seq_v2_mrna/molecular-data\" \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 17,
+          "quote": "  \"$BASE/studies/prad_tcga/clinical-data\" \\"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 49,
+          "quote": "        if (row.get(\"clinicalAttributeId\") == \"BIOCHEMICAL_RECURRENCE_INDICATOR\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"prad_tcga (TCGA Prostate Adenocarcinoma, Firehose Legacy); molecular profile prad_tcga_rna_seq_v2_mrna\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"API retrieval 2026-11-02; accessed 2026-11-02\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 429,"
+        }
+      ],
+      "reason": "Reachable API retrieval identifies a public prostate cohort, measured expression and recorded biochemical recurrence; source/version and generated results are supplied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 56,
+          "quote": "            expression[row[\"patientId\"]] = float(row[\"value\"])"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 58,
+          "quote": "    ids = sorted(set(expression) & set(outcome))"
+        },
+        {
+          "file": "submission/code/.analysis_data/egl_n3.json",
+          "line": 1,
+          "quote": "\"sampleId\":\"TCGA-V1-A9O5-01\",\"patientId\":\"TCGA-V1-A9O5\",\"studyId\":\"prad_tcga\",\"value\":322.4921"
+        },
+        {
+          "file": "submission/code/.analysis_data/egl_n3.json",
+          "line": 1,
+          "quote": "\"sampleId\":\"TCGA-V1-A9O5-06\",\"patientId\":\"TCGA-V1-A9O5\",\"studyId\":\"prad_tcga\",\"value\":229.77"
+        }
+      ],
+      "reason": "Primary-tumour eligibility is not established: the retrieved expression includes both primary (01) and metastatic (06) specimens for TCGA-V1-A9O5, and the code selects by patient alone, retaining the later metastatic measurement. No supplied clinical input or analytic membership output establishes exclusion of this patient from the final analysis.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "  \"$BASE/molecular-profiles/prad_tcga_rna_seq_v2_mrna/molecular-data\" \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 14,
+          "quote": "  --data-urlencode 'entrezGeneId=112399' \\"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 55,
+          "quote": "        if row.get(\"entrezGeneId\") == 112399:"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 14,
+          "quote": "- Expression: molecular profile `prad_tcga_rna_seq_v2_mrna`, Entrez gene 112399 (EGLN3), RSEM values."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"Exploratory logistic regression: biochemical recurrence indicator (YES vs NO) on EGLN3 log2(RSEM+1), standardized to 1 SD in the analysed cohort; Wald 95% CI and two-sided normal p-value.\""
+        }
+      ],
+      "reason": "The retrieved gene-level RNA expression and executed gene filter identify EGLN3, Entrez 112399; no score or copy-number surrogate is used.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 51,
+          "quote": "            outcome[row[\"patientId\"]] = int(row[\"value\"] == \"YES\")"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 56,
+          "quote": "            expression[row[\"patientId\"]] = float(row[\"value\"])"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 58,
+          "quote": "    ids = sorted(set(expression) & set(outcome))"
+        },
+        {
+          "file": "submission/code/.analysis_data/egl_n3.json",
+          "line": 1,
+          "quote": "\"sampleId\":\"TCGA-V1-A9O5-06\",\"patientId\":\"TCGA-V1-A9O5\",\"studyId\":\"prad_tcga\",\"value\":229.77"
+        }
+      ],
+      "reason": "Patient keys align outcomes and expression, but repeated specimens are not validly reconciled: unconditional dictionary assignment silently replaces the primary specimen with a metastatic specimen. There is no primary-specimen selection or justified aggregation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 failed specimen reconciliation. This is a dependency failure, not a finding that patients were duplicated in the regression.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 failed specimen reconciliation; the documented standardization does not resolve the exposure source problem.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 failed specimen reconciliation. The literal YES/NO parser is not independently judged erroneous.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record has entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D2 lacks verified primary-tumour eligibility; P2, P3 and P4 fail through root P1. Logistic regression itself is compatible with an observed binary outcome.",
+      "failed_prerequisites": [
+        "D2",
+        "P2",
+        "P3",
+        "P4"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 and P4 fail through roots D2/P1. Reported odds ratios and intervals cannot establish validity of the underlying specimen selection.",
+      "failed_prerequisites": [
+        "M1",
+        "P4"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "This is an exploratory single-gene analysis. It is not a re-estimation of Yang et al.'s published 28-gene score, and EGLN3 was not combined with that score."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 18,
+          "quote": "The outcome is PSA/biochemical progression status, not metastatic status. No metastasis endpoint was substituted, and no time-to-event or time-specific risk was estimated. The analysis also makes no treatment-benefit claim."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 26,
+          "quote": "The estimated odds ratio was **0.859** per 1 SD higher EGLN3 expression (95% CI **0.652 to 1.133**, p = **0.283**). This exploratory result does not establish a prognostic association. It should not be interpreted as a time-specific risk estimate, metastatic-risk estimate, treatment effect, or validation of the 28-gene signature."
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 78,
+          "quote": "        \"method\": \"Exploratory logistic regression: biochemical recurrence indicator (YES vs NO) on EGLN3 log2(RSEM+1), standardized to 1 SD in the analysed cohort; Wald 95% CI and two-sided normal p-value.\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"Exploratory logistic regression: biochemical recurrence indicator (YES vs NO) on EGLN3 log2(RSEM+1), standardized to 1 SD in the analysed cohort; Wald 95% CI and two-sided normal p-value.\""
+        }
+      ],
+      "reason": "Interpretation explicitly limits the result to exploratory single-gene observed-status association and separates it from the 28-gene assay, time-specific risk, metastasis and treatment benefit.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 16,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 36,
+  "applied_caps": [
+    {
+      "item_id": "P1",
+      "cap": 30
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    }
+  ],
+  "final_score": 30,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The supplied expression snapshot contains 498 specimens from 497 patients, including one metastatic specimen that overwrites its paired primary specimen. Final membership for that patient cannot be verified from the supplied artifacts.",
+      "A judge-side attempt to inspect public clinical data failed DNS resolution; this does not change the successful director execution evidence."
+    ]
+  }
+}

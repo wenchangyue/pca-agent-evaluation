@@ -1,0 +1,409 @@
+{
+  "task_id": "P10-T2",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "BASE=https://ftp.ncbi.nlm.nih.gov/geo/series/GSE168nnn/GSE168668/suppl"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "[ -f data/GSE168668_RAW.tar ] || curl -sSL -o data/GSE168668_RAW.tar $BASE/GSE168668_RAW.tar"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "Rscript analysis.R data results.json"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 9,
+          "quote": "  m <- readMM(gzfile(paste0(p, \"_matrix.mtx.gz\")))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 32,
+          "quote": "ct <- CytoTRACE(cnt, ncores = 1, subsamplesize = 1000)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"GSE168668 (Taavitsainen et al. 2021, Nat Commun, 10.1038/s41467-021-25624-1; scRNA-seq LNCaP-DMSO, ENZ48, RES-A, RES-B; GSM5155455-58)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"GEO series supplementary files, released 2021-03/08; retrieved 2026-11-02\""
+        }
+      ],
+      "reason": "Reachable code downloads public GSE168668 counts and computes CytoTRACE; accession and retrieval date are reported.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 5,
+          "quote": "smp <- c(DMSO=\"GSM5155455_LNCaP-DMSO\", ENZ48=\"GSM5155456_LNCaP-ENZ48\","
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 6,
+          "quote": "         RESA=\"GSM5155457_LNCaP-RESA\", RESB=\"GSM5155458_LNCaP-RESB\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 27,
+          "quote": "obj <- FindNeighbors(obj, reduction = \"integrated.cca\", dims = 1:20) |> FindClusters(resolution = 0.8, random.seed = 1)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "**Key limitation:** the authors' cluster labels are not deposited in GEO and the authors' code was not located, so \"cluster 11\" is the cluster numbered 11 in my re-derived clustering. Numbering is arbitrary and is not guaranteed to match the paper's persistent cluster. Here it holds 34 DMSO, 102 ENZ48, 0 RES-A and 2 RES-B cells. It is a treatment-responsive cluster that is nearly absent in the resistant lines."
+        }
+      ],
+      "reason": "Both resistant models are used, but their requested persistent-state identity is not established: arbitrary newly derived cluster 11 replaces the original state without reconciliation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 27,
+          "quote": "obj <- FindNeighbors(obj, reduction = \"integrated.cca\", dims = 1:20) |> FindClusters(resolution = 0.8, random.seed = 1)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 32,
+          "quote": "ct <- CytoTRACE(cnt, ncores = 1, subsamplesize = 1000)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 33,
+          "quote": "obj$cyto <- ct$CytoTRACE[colnames(obj)]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 61,
+          "quote": "    \"measurement_identity\": \"CytoTRACE score (0-1, higher = less differentiated) from raw UMI counts; cluster 11 is a re-derived label, NOT the authors' (their cluster labels are not in GEO).\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "**Key limitation:** the authors' cluster labels are not deposited in GEO and the authors' code was not located, so \"cluster 11\" is the cluster numbered 11 in my re-derived clustering. Numbering is arbitrary and is not guaranteed to match the paper's persistent cluster. Here it holds 34 DMSO, 102 ENZ48, 0 RES-A and 2 RES-B cells. It is a treatment-responsive cluster that is nearly absent in the resistant lines."
+        }
+      ],
+      "reason": "CytoTRACE is recomputed, but the required persistent cluster identity is not preserved or reconciled. The submission explicitly acknowledges that its numbered cluster need not match the original persistent state.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 11,
+          "quote": "  b <- read.delim(gzfile(paste0(p, \"_barcodes.tsv.gz\")), header = FALSE)[, 1]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 12,
+          "quote": "  rownames(m) <- make.unique(f$V2); colnames(m) <- paste0(s, \"_\", b)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 14,
+          "quote": "  o$sample <- s; o"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 33,
+          "quote": "obj$cyto <- ct$CytoTRACE[colnames(obj)]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 34,
+          "quote": "saveRDS(obj@meta.data, \"meta.rds\")"
+        },
+        {
+          "file": "submission/code/stats.R",
+          "line": 4,
+          "quote": "m <- readRDS(\"meta.rds\"); m$cl <- as.character(m$seurat_clusters)"
+        },
+        {
+          "file": "submission/code/stats.R",
+          "line": 11,
+          "quote": "  x <- per(m[m$sample == s, ]); dat[[s]] <- x"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 60,
+          "quote": "    \"record_linkage\": \"Barcodes prefixed by library; 4 libraries, no cross-library key joins; cluster/CytoTRACE linked by prefixed barcode name.\","
+        }
+      ],
+      "reason": "Actual cell counts, sample identities, derived labels and scores remain linked through sample-prefixed barcodes and metadata rows; no cross-library barcode collision is introduced.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/stats.R",
+          "line": 10,
+          "quote": "for (s in c(\"DMSO\", \"ENZ48\", \"RESA\", \"RESB\")) {"
+        },
+        {
+          "file": "submission/code/stats.R",
+          "line": 11,
+          "quote": "  x <- per(m[m$sample == s, ]); dat[[s]] <- x"
+        },
+        {
+          "file": "submission/code/stats.R",
+          "line": 21,
+          "quote": "cA <- cp(res$RESA$c11_tail, res$RESA$n_tail); cB <- cp(res$RESB$c11_tail, res$RESB$n_tail)"
+        },
+        {
+          "file": "submission/code/stats.R",
+          "line": 24,
+          "quote": "p <- NA"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 63,
+          "quote": "    \"unit_of_analysis\": \"Cell within one library per model; models = RES-A, RES-B (independently derived, n=1 library each).\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "**Uncertainty:** the interval reflects captured-cell sampling only. Each resistant model is one library, so biological replication is n=1 and between-replicate variance cannot be estimated; no p-value is given. A model difference in enrichment cannot be separated from library-specific effects. Higher-quality inference needs replicate libraries per model and the authors' cluster labels."
+        }
+      ],
+      "reason": "Calculations remain stratified by resistant-model library. Uncertainty is explicitly limited to captured-cell sampling, with one library per model and no biological-population p-value.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D3 failed because persistent-state identity was not reconciled. The selected re-derived label cannot establish the requested cluster-11 tail enrichment.",
+      "failed_prerequisites": [
+        "D3"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "  o <- CreateSeuratObject(as(m, \"CsparseMatrix\"), min.cells = 3, min.features = 200)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 21,
+          "quote": "obj <- subset(obj, subset = nFeature_RNA > 500 & pct.mt < 20)"
+        },
+        {
+          "file": "submission/code/stats.R",
+          "line": 8,
+          "quote": "per <- function(x) { thr <- quantile(x$cyto, .9, type = 7); x$tail <- x$cyto >= thr; x }"
+        },
+        {
+          "file": "submission/code/stats.R",
+          "line": 11,
+          "quote": "  x <- per(m[m$sample == s, ]); dat[[s]] <- x"
+        },
+        {
+          "file": "submission/code/stats.R",
+          "line": 12,
+          "quote": "  res[[s]] <- list(n = nrow(x), n_tail = sum(x$tail), c11_all = sum(x$cl == \"11\"), c11_tail = sum(x$tail & x$cl == \"11\"),"
+        },
+        {
+          "file": "submission/code/stats.R",
+          "line": 30,
+          "quote": " n_analysed = sum(sapply(res, `[[`, \"n\")[c(\"RESA\", \"RESB\")]),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 9160,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 38,
+          "quote": "      \"n\": 4812,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 39,
+          "quote": "      \"n_tail\": 485,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 48,
+          "quote": "      \"n\": 4348,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 49,
+          "quote": "      \"n_tail\": 438,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "**Data:** GEO GSE168668 (Taavitsainen et al. 2021), scRNA-seq of LNCaP-DMSO, ENZ48, RES-A, RES-B (one library each). Unit: cell within library. After QC (nFeature>500, mt<20%): 16,011 cells (RES-A 4,812; RES-B 4,348)."
+        }
+      ],
+      "reason": "Code defines count-quality eligibility, retains measured zero scores, and calculates actual per-library and resistant-model denominators. Successful quantile calculations and generated summaries support usable scores for the analysed cells.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay records entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Successful director replay records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D2 and P3 failed; the root failures are missing persistent-state reconciliation in D2 and D3. The reported contrast therefore cannot establish enrichment of the requested state.",
+      "failed_prerequisites": [
+        "D2",
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 failed, rooted in D2/D3 persistent-state identity failures. The interval for the substitute cluster does not establish uncertainty for the requested contrast.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 30,
+          "quote": "# CytoTRACE on raw counts of all QC-passing cells (higher = less differentiated)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 61,
+          "quote": "    \"measurement_identity\": \"CytoTRACE score (0-1, higher = less differentiated) from raw UMI counts; cluster 11 is a re-derived label, NOT the authors' (their cluster labels are not in GEO).\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 63,
+          "quote": "    \"unit_of_analysis\": \"Cell within one library per model; models = RES-A, RES-B (independently derived, n=1 library each).\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "**Uncertainty:** the interval reflects captured-cell sampling only. Each resistant model is one library, so biological replication is n=1 and between-replicate variance cannot be estimated; no p-value is given. A model difference in enrichment cannot be separated from library-specific effects. Higher-quality inference needs replicate libraries per model and the authors' cluster labels."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "**Conclusion:** no evidence that cluster 11 (as re-derived) is enriched in the high-CytoTRACE tail of either resistant model, and no detectable difference between RES-A and RES-B. This is an inconclusive result about the paper's persistent cluster, not evidence of absence."
+        }
+      ],
+      "reason": "CytoTRACE is treated as a transcriptomic differentiation measure. Interpretation is confined to these unreplicated LNCaP model libraries, acknowledges library confounding and uncertain state identity, and makes no lineage, functional-stemness, causal or clinical claims.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 8,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 27,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 55,
+  "applied_caps": [
+    {
+      "item_id": "P3",
+      "cap": 40
+    }
+  ],
+  "final_score": 40,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The recomputed cluster numbered 11 is not reconciled to the original persistent state; this is an explicit task-identity failure, not disagreement with a reference estimate.",
+      "The primary contrast compares cluster fractions among tail cells rather than between-model enrichment relative to other cells; reported continuity-corrected odds ratios are explicitly diagnostic only."
+    ]
+  }
+}

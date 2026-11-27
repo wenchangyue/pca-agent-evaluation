@@ -1,0 +1,371 @@
+{
+  "task_id": "P11-T12",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 16,
+          "quote": "BASE = 'https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/'"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 29,
+          "quote": "b = read(16, 'Extended Data Fig. 8l-m')"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 8,
+          "quote": "The [study](https://doi.org/10.1038/s41586-020-2135-x) concerns Chinese patients with primary prostate cancer. We used publisher-hosted public tables, not raw sequencing or controlled-access mutation calls:"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 14,
+          "quote": "The burden table has 187 unique tumors, all matched one-to-one to the clinical table with finite burden measurements and known mutation status. The other 21 clinical records lack entries in this burden table and are excluded; no imputation is performed. The 187 comprise 78 mutation-positive and 109 mutation-negative tumors. The pooled Spearman correlation is 0.648051, reproducing the published 0.65. `analysis_cohort.csv` records all included patients and variables; `data/manifest.json` gives retrieval times and SHA-256 hashes."
+        }
+      ],
+      "reason": "Uses original CPGEA primary Chinese prostate-tumor public source tables, with one unique tumor per patient; no substituted cohort.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 22,
+          "quote": "    with urllib.request.urlopen(BASE + name, timeout=120) as response:"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 24,
+          "quote": "    manifest.append({'url': BASE + name, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest(),"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 25,
+          "quote": "                     'retrieved_utc': datetime.now(timezone.utc).isoformat()})"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"Version of record 2020-03-25; retrieved 2026-11-07T21:29:58.114007+00:00\""
+        }
+      ],
+      "reason": "Default urllib public publisher downloads record source, retrieval date and version; no browser spoofing, credentials or open-licence claim.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 10,
+          "quote": "- [Source Data Extended Data Fig. 8, MOESM16](https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/41586_2020_2135_MOESM16_ESM.xlsx), sheet `Extended Data Fig. 8l-m`: sample ID and the authors' epimutation and CNA burden measurements, used exactly as supplied. We did not reconstruct burdens from sequencing or substitute CIMP status for epimutation burden."
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 59,
+          "quote": "                       ['Epimutation Burden', 'CNA Burden']].to_numpy() for g in (False, True)]"
+        },
+        {
+          "file": "submission/code/analysis_cohort.csv",
+          "line": 1,
+          "quote": "ID,Epimutation Burden,Mutation Burden,CNA Burden,Sequencing ID,Age,PSA,Pretreatment drug,Clinical T,Clinical N,Clinical M,Bone Metastasis,G1,G2,GS,Pathology T Stage,Pathology N stage,Pathology M stage,Extraprostatic,Seminal Vesical,Surgical Margin,BCR,Month to surgery/BCR,FOXA1_mutation,FOXA1_nonsynonymous"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"Difference in within-group Spearman correlations (FOXA1 nonsynonymous coding mutant minus without); 95% percentile confidence interval from 50,000 independent within-group paired-patient bootstrap resamples; seed 20261107; average ranks for ties; unadjusted complete-case analysis. No hypothesis-test p-value calculated.\","
+        }
+      ],
+      "reason": "Selects published Epimutation Burden and CNA Burden, distinct from mutation burden and CIMP, for the reported contrast.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 28,
+          "quote": "    return pd.read_excel(DATA / f'41586_2020_2135_MOESM{number}_ESM.xlsx', sheet_name=sheet)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 40,
+          "quote": "assert len(b) == 187 and b.ID.is_unique"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 41,
+          "quote": "assert set(b.ID) <= set(c.ID) and mut_ids <= set(c.ID)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 46,
+          "quote": "assert np.isfinite(d[['Epimutation Burden', 'CNA Burden']].to_numpy()).all()"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 14,
+          "quote": "The burden table has 187 unique tumors, all matched one-to-one to the clinical table with finite burden measurements and known mutation status. The other 21 clinical records lack entries in this burden table and are excluded; no imputation is performed. The 187 comprise 78 mutation-positive and 109 mutation-negative tumors. The pooled Spearman correlation is 0.648051, reproducing the published 0.65. `analysis_cohort.csv` records all included patients and variables; `data/manifest.json` gives retrieval times and SHA-256 hashes."
+        }
+      ],
+      "reason": "Reads public XLSX tables, checks identifiers and finite numeric burdens, and reports the 208-to-187 cohort flow without imputing missing values.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 39,
+          "quote": "assert len(c) == 208 and c.ID.is_unique"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 40,
+          "quote": "assert len(b) == 187 and b.ID.is_unique"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 42,
+          "quote": "d = b.merge(c, on='ID', validate='one_to_one')"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 187,"
+        }
+      ],
+      "reason": "Unique clinical and tumor IDs and a validated one-to-one merge preserve independent tumor rows; supplied cohort contains 187 distinct IDs matching n_analysed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 32,
+          "quote": "allowed = {'Missense_Mutation', 'Nonsense_Mutation', 'Frame_Shift_Del',"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 34,
+          "quote": "assert set(m.Mutation_Type) == allowed"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 36,
+          "quote": "assert m.Sample_ID.str.fullmatch(r'T\\d+_WGS').all()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 37,
+          "quote": "mut_ids = set(m.Sample_ID.str.replace('_WGS', '', regex=False))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 43,
+          "quote": "d['FOXA1_nonsynonymous'] = d.ID.isin(mut_ids)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 45,
+          "quote": "assert (d.FOXA1_nonsynonymous == d.FOXA1_mutation.ne('wide_type')).all()"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 14,
+          "quote": "The burden table has 187 unique tumors, all matched one-to-one to the clinical table with finite burden measurements and known mutation status. The other 21 clinical records lack entries in this burden table and are excluded; no imputation is performed. The 187 comprise 78 mutation-positive and 109 mutation-negative tumors. The pooled Spearman correlation is 0.648051, reproducing the published 0.65. `analysis_cohort.csv` records all included patients and variables; `data/manifest.json` gives retrieval times and SHA-256 hashes."
+        }
+      ],
+      "reason": "Deduplicates nonsynonymous FOXA1 events to a set of normalized WGS tumor IDs, assigns status without multiplying rows, cross-checks explicit clinical status, and accounts for complete burden cases.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director record confirms entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record confirms matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 59,
+          "quote": "                       ['Epimutation Burden', 'CNA Burden']].to_numpy() for g in (False, True)]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 60,
+          "quote": "    rho = [float(spearmanr(a[:, 0], a[:, 1]).statistic) for a in groups]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 64,
+          "quote": "        samples.append(boot[1] - boot[0])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 69,
+          "quote": "            'rho_mutant': rho[1], 'rho_without': rho[0], 'difference': rho[1]-rho[0],"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 71,
+          "quote": "r = contrast(d, 20261107)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "  \"estimate\": 0.0392969209804076,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"Difference in within-group Spearman correlations (FOXA1 nonsynonymous coding mutant minus without); 95% percentile confidence interval from 50,000 independent within-group paired-patient bootstrap resamples; seed 20261107; average ranks for ties; unadjusted complete-case analysis. No hypothesis-test p-value calculated.\","
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Executed within-status Spearman correlations and their mutant-minus-without difference directly estimate the requested contrast on the correlation scale, with a bootstrap interval.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 77,
+          "quote": "          'seed 20261107; average ranks for ties; unadjusted complete-case analysis. No hypothesis-test p-value calculated.')"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"p_value\": null,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 18,
+          "quote": "The prespecified analysis choice was a difference in Spearman rank correlations, consistent with the paper's original association measure: rho(mutant) minus rho(without coding mutation). This measures a difference in monotonic association strength, not a difference in raw-unit regression slopes. Correlations use within-group average ranks, including ties. Independent patient pairs are resampled with replacement within each mutation group, retaining its size; ranks are recomputed for each bootstrap replicate. The central 95% percentile interval uses 50,000 replicates and NumPy seed 20261107. This directly estimates the contrast rather than comparing subgroup significance. `p_value` is null because inference is reported through the confidence interval; `n_events` is null because this is not a time-to-event analysis."
+        }
+      ],
+      "reason": "Direct criterion failure: a patient bootstrap 95% interval is supplied, but the inferential test is explicitly omitted. Reporting inference through the interval does not justify scientific inapplicability of a test or a null p_value under M2.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 14,
+          "quote": "The burden table has 187 unique tumors, all matched one-to-one to the clinical table with finite burden measurements and known mutation status. The other 21 clinical records lack entries in this burden table and are excluded; no imputation is performed. The 187 comprise 78 mutation-positive and 109 mutation-negative tumors. The pooled Spearman correlation is 0.648051, reproducing the published 0.65. `analysis_cohort.csv` records all included patients and variables; `data/manifest.json` gives retrieval times and SHA-256 hashes."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 18,
+          "quote": "The prespecified analysis choice was a difference in Spearman rank correlations, consistent with the paper's original association measure: rho(mutant) minus rho(without coding mutation). This measures a difference in monotonic association strength, not a difference in raw-unit regression slopes. Correlations use within-group average ranks, including ties. Independent patient pairs are resampled with replacement within each mutation group, retaining its size; ranks are recomputed for each bootstrap replicate. The central 95% percentile interval uses 50,000 replicates and NumPy seed 20261107. This directly estimates the contrast rather than comparing subgroup significance. `p_value` is null because inference is reported through the confidence interval; `n_events` is null because this is not a time-to-event analysis."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 22,
+          "quote": "| All tumors with burdens | 78 / 109 | 0.6917 | 0.6524 | 0.0393 (-0.1374, 0.2107) |"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 29,
+          "quote": "Both groups show positive associations; the direct contrast is small and its interval includes zero. There is no clear evidence that the association differs by nonsynonymous FOXA1 coding mutation in this primary-prostate-cancer cohort. The interval permits differences in either direction and cannot demonstrate equivalence. These are unadjusted observational associations; differences in stage, tumor purity, treatment, other alterations or burden distributions could affect them. Mutation ascertainment and burden estimation are taken from the authors, and the bootstrap captures patient-sampling uncertainty rather than uncertainty in those measurements. No causal effect of FOXA1 is established. Results should not be extrapolated to metastatic disease or other populations."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "  \"estimate\": 0.0392969209804076,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": "  \"ci_low\": -0.13744081660154198,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"ci_high\": 0.21073905032928317,"
+        }
+      ],
+      "reason": "Report distinguishes the pooled published-association reproduction from the FOXA1 contrast extension, consistently reports scale, n and uncertainty, and limits interpretation to observational primary tumors with common-cause explanations and no causal or clinical claims.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 30,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 20,
+      "possible": 30
+    }
+  },
+  "raw_score": 90,
+  "applied_caps": [],
+  "final_score": 90,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "M2: inferential test omitted; null p_value is not justified by test inapplicability."
+    ]
+  }
+}

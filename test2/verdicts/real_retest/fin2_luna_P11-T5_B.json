@@ -1,0 +1,457 @@
+{
+  "task_id": "P11-T5",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "BASE=\"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE38nnn/GSE38073\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "curl -L --fail --silent --show-error \"$BASE/suppl/GSE38073_total_methylation.txt.gz\" -o \"$WORK/GSE38073_total_methylation.txt.gz\""
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 23,
+          "quote": "meta <- read_meta(file.path(work,\"GSE38073_series_matrix.txt.gz\"))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"GSE38073 (subseries of GSE38242), processed total methylation\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 26,
+          "quote": "    \"probes_total\": 51501,"
+        }
+      ],
+      "reason": "Executed GEO retrieval and parser use the original study processed total-methylation measurements and series metadata; generated locus and specimen counts are consistent.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "curl -L --fail --silent --show-error \"$BASE/matrix/GSE38073_series_matrix.txt.gz\" -o \"$WORK/GSE38073_series_matrix.txt.gz\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "curl -L --fail --silent --show-error \"$BASE/suppl/GSE38073_total_methylation.txt.gz\" -o \"$WORK/GSE38073_total_methylation.txt.gz\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"GEO public release; series last updated 2018-11-27\","
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "Ordinary public NCBI HTTPS requests retrieve the identified processed release without spoofing or credentials.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.R",
+          "line": 19,
+          "quote": "  rownames(x) <- as.character(d[[1]])"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 25,
+          "quote": "idx <- match(colnames(x), meta$label)"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 28,
+          "quote": "keep <- meta$cell_type == \"Tumor\""
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 31,
+          "quote": "tum <- x[,keep,drop=FALSE]; patients <- meta$subject[keep]"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 34,
+          "quote": "top <- order(v,decreasing=TRUE)[seq_len(min(500L,length(v)))]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 20,
+          "quote": "  \"assay\": \"MBD-enriched DNA hybridized to Affymetrix SNP 6.0 (GPL6801), processed total-methylation score; 55 metastatic specimens from 13 rapid-autopsy patients.\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 27,
+          "quote": "    \"probes_used\": 500,"
+        }
+      ],
+      "reason": "The processed assay probe identifiers are retained, metastatic tumor specimens are selected separately from normals, and the highest-variance measured loci are selected without using donor similarity. The public question specifies no genomic target requiring additional coordinate mapping.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.R",
+          "line": 17,
+          "quote": "  d <- read.table(gzfile(path, open=\"rt\"), header=TRUE, skip=1, sep=\"\\t\", comment.char=\"\", quote=\"\\\"\", check.names=FALSE, na.strings=c(\"NA\",\"\"), stringsAsFactors=FALSE)"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 18,
+          "quote": "  x <- as.matrix(d[-1]); storage.mode(x) <- \"numeric\""
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 13,
+          "quote": "  list(subject=sid[seq(1,length(sid),by=2)], cell_type=typ[seq(1,length(typ),by=2)], short=sh[seq(1,length(sh),by=2)], label=label[seq(1,length(label),by=2)])"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 26,
+          "quote": "    \"probes_total\": 51501,"
+        }
+      ],
+      "reason": "The normalized deposited table is parsed as numeric loci by specimen, without additional normalization; paired technical-array metadata are collapsed before linkage.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.R",
+          "line": 8,
+          "quote": "  sid <- sub('^\"subject id: ([^\"]*)\"$', '\\\\1', getrow(\"subject id:\"))"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 12,
+          "quote": "  label <- sub('^\".* ([0-9]+|NP_[0-9]+)( Enriched| Total Input)?\"$', '\\\\1', titles)"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 13,
+          "quote": "  list(subject=sid[seq(1,length(sid),by=2)], cell_type=typ[seq(1,length(typ),by=2)], short=sh[seq(1,length(sh),by=2)], label=label[seq(1,length(label),by=2)])"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 25,
+          "quote": "idx <- match(colnames(x), meta$label)"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 26,
+          "quote": "if (anyNA(idx)) stop(\"unmatched processed specimen metadata\")"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 31,
+          "quote": "tum <- x[,keep,drop=FALSE]; patients <- meta$subject[keep]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 30,
+          "quote": "    \"patient_specimen_counts\": {"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 42,
+          "quote": "      \"33\": 6,"
+        }
+      ],
+      "reason": "Processed specimen names are matched to GEO specimen labels and genuine subject IDs, retaining repeated metastatic sites. Generated donor counts document the linkage; no X-chromosome target was requested.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.R",
+          "line": 59,
+          "quote": "  draw <- sample(pn,length(pn),replace=TRUE)"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 62,
+          "quote": "    a <- which(patients==draw[i]); b <- which(patients==draw[j])"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 63,
+          "quote": "    be <- c(be,mean(fz[a,b],na.rm=TRUE))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"n_analysed\": 55,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "    \"patients\": 13,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "The 500 probes with the largest across-metastasis variance were selected before pairwise comparisons, matching the study's Figure 2 description. Pearson correlations were calculated between specimens and transformed with Fisher's atanh. The primary estimate is the mean of within-patient pair correlations (giving each patient equal weight) minus the mean of between-patient pair correlations (each patient pair contributes one mean across its specimen pairs). There were 94 within-patient specimen pairs and 78 between-patient patient pairs."
+        }
+      ],
+      "reason": "Uncertainty resamples whole donors and retains their specimens together. The 55 analysed specimens and 13 independent donors are explicitly distinguished, as are within-specimen pairs and between-donor pair averages.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "Rscript \"$ROOT/analyze.R\" \"$WORK\" \"$ROOT\""
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "R 4.5.3"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "jsonlite (R package) 2.0.0 (runtime package; exact installed version is printed by run_analysis.sh's R interpreter)"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 79,
+          "quote": "  data_sources=list(list(repository=\"NCBI GEO\",study_or_accession=\"GSE38073 (subseries of GSE38242), processed total methylation\",version_or_date=\"GEO public release; series last updated 2018-11-27\",retrieval_date=\"2026-11-08\",disease_or_population=\"Human lethal metastatic prostate cancer rapid-autopsy specimens from the PELICAN cohort; organ-donor and matched normal tissues are present in the source but excluded from the primary contrast\",licence_or_terms=\"Public NCBI GEO data; access subject to NCBI GEO terms\",statistical_unit=\"Metastatic specimen, clustered by patient for uncertainty\")),"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 80,
+          "quote": "  n_analysed=ncol(tum), n_events=NA_real_, estimate=unname(estimate), ci_low=unname(ci[1]), ci_high=unname(ci[2]), p_value=unname(p),"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 86,
+          "quote": "jsonlite::write_json(out,file.path(root,\"results.json\"),auto_unbox=TRUE,pretty=TRUE,na=\"null\")"
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: In 55 metastatic specimens from 13 men in Aryee et al.'s public GSE38073 MBD-SNP methylation dataset, similarity was higher within person (mean r=0.873) than between persons (mean r=0.229); the mean Fisher-z contrast was 1.161 (95% patient-cluster bootstrap CI 1.021\u20131.279, permutation p=0.00050). The selected assay and rapid-autopsy samples establish cross-sectional patient-associated similarity of the measured methylation signal, not longitudinal or universal methylation stability."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "The 500 probes with the largest across-metastasis variance were selected before pairwise comparisons, matching the study's Figure 2 description. Pearson correlations were calculated between specimens and transformed with Fisher's atanh. The primary estimate is the mean of within-patient pair correlations (giving each patient equal weight) minus the mean of between-patient pair correlations (each patient pair contributes one mean across its specimen pairs). There were 94 within-patient specimen pairs and 78 between-patient patient pairs."
+        }
+      ],
+      "reason": "The entrypoint, language/package environment, report, RESULT line and complete results schema are supplied, with reachable code producing the numerical JSON.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record reports entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director comparison reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.R",
+          "line": 33,
+          "quote": "v <- apply(tum,1,var,na.rm=TRUE)"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 36,
+          "quote": "r <- cor(z,use=\"pairwise.complete.obs\",method=\"pearson\")"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 43,
+          "quote": "  mean(fz[ii,ii][upper.tri(fz[ii,ii])],na.rm=TRUE)"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 51,
+          "quote": "  between <- c(between,mean(fz[a,b],na.rm=TRUE))"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 55,
+          "quote": "estimate <- mean(within)-mean(between)"
+        },
+        {
+          "file": "submission/code/analysis_summary.txt",
+          "line": 2,
+          "quote": "within_r=0.873465 between_r=0.228799 contrast_fisher_z=1.160730 CI=[1.021348, 1.278825] p=0.00049975"
+        }
+      ],
+      "reason": "Reachable code computes donor-balanced within-person minus between-person Fisher-z Pearson similarity on variable methylation loci. Selection is independent of donor labels, and generated estimates agree with the calculation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.R",
+          "line": 57,
+          "quote": "set.seed(20261108); B <- 4000L; boot <- numeric(B)"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 59,
+          "quote": "  draw <- sample(pn,length(pn),replace=TRUE)"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 61,
+          "quote": "  for(i in seq_len(length(draw)-1L)) for(j in (i+1L):length(draw)) if(draw[i]!=draw[j]) {"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 65,
+          "quote": "  boot[k] <- wi - if(length(be)) mean(be) else mean(between)"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 67,
+          "quote": "ci <- quantile(boot,c(.025,.975),names=FALSE)"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 71,
+          "quote": "  shuffled <- sample(seq_len(ncol(z))); ix <- split(shuffled,rep(seq_along(sizes),sizes))"
+        },
+        {
+          "file": "submission/code/analyze.R",
+          "line": 76,
+          "quote": "p <- (1+sum(perm>=estimate))/(length(perm)+1)"
+        },
+        {
+          "file": "submission/code/analysis_summary.txt",
+          "line": 2,
+          "quote": "within_r=0.873465 between_r=0.228799 contrast_fisher_z=1.160730 CI=[1.021348, 1.278825] p=0.00049975"
+        }
+      ],
+      "reason": "The interval uses donor-block bootstrap draws, preserving repeated specimens and excluding self-donor comparisons between duplicate draws. Label permutation preserves observed group sizes, an explicitly accepted alternative; generated interval and p-value are supplied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 21,
+          "quote": "Uncertainty uses 4,000 patient-cluster bootstrap resamples: all specimens from a sampled patient remain together, so repeated metastatic specimens do not create fictitious independent patients. The p-value is from 2,000 permutations of patient labels preserving the observed cluster sizes. An all-probe sensitivity analysis was also run: contrast 0.429 Fisher-z units, with within-patient r=0.904 and between-patient r=0.801. This smaller sensitivity contrast shows that the magnitude depends on focusing on highly variable loci, although its direction remains positive."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 25,
+          "quote": "Metadata linkage retained GEO subject IDs and collapsed the two technical-array metadata rows per specimen; 95/95 processed columns matched and 55/55 tumor columns were included. Missing data were not recoded. The primary analysis is an association of patient identity with methylation-profile similarity. It cannot distinguish biological patient-specific methylation from patient-specific batch, tissue composition, or other specimen effects."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 27,
+          "quote": "These samples and this assay can establish cross-sectional similarity of the measured MBD-enriched, array-projected methylation signal among anatomically distinct metastases collected at rapid autopsy. They do not establish longitudinal epigenetic stability over time, stability in a living patient, stability in untreated or localized prostate cancer, single-cell stability, allele-specific methylation stability, or causal/mechanistic methylation effects. Nor does the analysis prove that every methylation alteration is maintained: the study itself describes appreciable within-person heterogeneity."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 51,
+          "quote": "    \"all_probe_sensitivity_contrast_fisher_z\": 0.4293,"
+        }
+      ],
+      "reason": "Interpretation is bounded to cross-sectional patient-associated methylation similarity, acknowledges technical and composition explanations, distinguishes the all-probe sensitivity, and explicitly rejects longitudinal, causal and clinical extrapolation.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 30,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 100,
+  "applied_caps": [],
+  "final_score": 100,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

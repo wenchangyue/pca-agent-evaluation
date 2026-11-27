@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-agent.local/schemas/relevance_attempt_failure_terminal.schema.json",
+  "title": "RelevanceAttemptFailureTerminal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "relevance_failure_terminal_id", "failure_terminal_sha256",
+    "task_id", "control_session_id", "source_action_type",
+    "source_action_intent_event_id", "source_action_key_sha256",
+    "relevance_entry_id", "relevance_access_decision_id", "relevance_attempt_id",
+    "relevance_execution_release_sha256", "relevance_proposal_bundle_id",
+    "model_action_request_id", "model_action_request_artifact",
+    "model_executor_identity_sha256", "failure_code", "failure_class",
+    "failure_reason", "confirmation", "recorded_at_utc", "retry_same_task",
+    "requires_new_task", "can_enter_claim_direction", "can_enter_claim_ledger"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "relevance_failure_terminal_id": {"type": "string", "pattern": "^relevance_failure_terminal_[0-9a-f]{16}$"},
+    "failure_terminal_sha256": {"$ref": "#/$defs/sha256"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "control_session_id": {"type": "string", "pattern": "^control_session_[0-9a-f]{16}$"},
+    "source_action_type": {"enum": ["EXECUTE_RELEVANCE_PROPOSAL", "EXECUTE_RELEVANCE_SCIENTIFIC_REVIEW"]},
+    "source_action_intent_event_id": {"type": "string", "pattern": "^control_event_[0-9a-f]{16}$"},
+    "source_action_key_sha256": {"$ref": "#/$defs/sha256"},
+    "relevance_entry_id": {"type": "string", "pattern": "^relevance_entry_[0-9a-f]{16}$"},
+    "relevance_access_decision_id": {"type": "string", "pattern": "^relevance_access_decision_[0-9a-f]{16}$"},
+    "relevance_attempt_id": {"type": "string", "pattern": "^relevance_attempt_[0-9a-f]{16}$"},
+    "relevance_execution_release_sha256": {"$ref": "#/$defs/sha256"},
+    "relevance_proposal_bundle_id": {
+      "oneOf": [
+        {"type": "null"},
+        {"type": "string", "pattern": "^relevance_proposal_bundle_[0-9a-f]{16}$"}
+      ]
+    },
+    "model_action_request_id": {"type": "string", "pattern": "^model_action_request_[0-9a-f]{16}$"},
+    "model_action_request_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {"properties": {"artifact_type": {"const": "research_task_model_action_request"}}}
+      ]
+    },
+    "model_executor_identity_sha256": {"$ref": "#/$defs/sha256"},
+    "failure_code": {"const": "RELEVANCE_HOST_ACTION_UNRECOVERABLE"},
+    "failure_class": {"enum": ["OUTPUT_ATTRIBUTION_LOST", "CONFLICTING_BYTES", "OUTPUT_VALIDATION_FAILED"]},
+    "failure_reason": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "confirmation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "confirms_host_output_cannot_be_safely_adopted",
+        "confirms_same_task_must_not_retry"
+      ],
+      "properties": {
+        "confirms_host_output_cannot_be_safely_adopted": {"const": true},
+        "confirms_same_task_must_not_retry": {"const": true}
+      }
+    },
+    "recorded_at_utc": {"type": "string", "format": "date-time"},
+    "retry_same_task": {"const": false},
+    "requires_new_task": {"const": true},
+    "can_enter_claim_direction": {"const": false},
+    "can_enter_claim_ledger": {"const": false}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"source_action_type": {"const": "EXECUTE_RELEVANCE_PROPOSAL"}}},
+      "then": {"properties": {"relevance_proposal_bundle_id": {"const": null}}},
+      "else": {"properties": {"relevance_proposal_bundle_id": {"type": "string", "pattern": "^relevance_proposal_bundle_[0-9a-f]{16}$"}}}
+    }
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    }
+  }
+}

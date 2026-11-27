@@ -1,0 +1,642 @@
+{
+  "task_id": "P11-T7",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -sfL \"https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-1930-8/MediaObjects/41586_2020_1930_MOESM1_ESM.pdf\" -o \"$W/suppl1.pdf\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "pdftotext -layout \"$W/suppl1.pdf\" \"$W/suppl1.txt\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "python3 -I \"$D/analyse.py\" \"$W/suppl1.txt\" \"$D/results.json\""
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 3,
+          "quote": "tab = txt[txt.index(\"Supplementary Table 3\"):txt.index(\"Supplementary Table 4\")]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 13,
+          "quote": "   \"study_or_accession\": \"Faivre et al. 2020, doi:10.1038/s41586-020-1930-8, Supplementary Table 3 (ABBV-744 CellTiter-Glo IC50, uM)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": "  \"LNCaP\": 0.251,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": "  \"DU145\": 2.32,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "  \"PC-3\": \">10\""
+        }
+      ],
+      "reason": "The executed public supplement retrieval feeds the Table 3 parser and produces ABBV-744 IC50 measurements for the requested lines.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -sfL \"https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-1930-8/MediaObjects/41586_2020_1930_MOESM1_ESM.pdf\" -o \"$W/suppl1.pdf\""
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 12,
+          "quote": " \"data_sources\": [{\"repository\": \"Springer Nature (Nature supplementary information)\","
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 13,
+          "quote": "   \"study_or_accession\": \"Faivre et al. 2020, doi:10.1038/s41586-020-1930-8, Supplementary Table 3 (ABBV-744 CellTiter-Glo IC50, uM)\","
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 14,
+          "quote": "   \"version_or_date\": \"MOESM1_ESM.pdf retrieved 2026-11-08\"}],"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Ordinary curl retrieval from the publisher CDN uses no browser impersonation, credentials or challenge bypass; the supplement and retrieval date are identified.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 7,
+          "quote": "for k in (\"LNCaP\", \"DU145\", \"PC-3\"):"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 8,
+          "quote": "    assert k in ic, k"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 9,
+          "quote": "l, d = float(ic[\"LNCaP\"]), float(ic[\"DU145\"])"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 10,
+          "quote": "p3 = ic[\"PC-3\"]; assert p3.startswith(\">\"); p3v = float(p3[1:])"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 18,
+          "quote": " \"ic50_uM\": {\"LNCaP\": l, \"DU145\": d, \"PC-3\": p3},"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "| LNCaP | full-length AR | 0.251 |"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 10,
+          "quote": "| DU145 | AR-negative | 2.32 |"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "| PC-3 | AR-negative | >10 (censored) |"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 20,
+          "quote": "**Not causal:** These are three unmatched cell lines. They differ in lineage, genetic background (e.g. PTEN, p53), growth rate and medium, all confounded with AR status. This supports \"LNCaP is more sensitive than DU145 and PC-3 in this panel\". It does not show that AR causes the sensitivity. The paper's AR-dependence evidence comes from other experiments, such as AR-target gene effects, and I did not reassess those. LNCaP is also only one AR+ line, and 22Rv1 (AR+) is >10 µM in the same table. Other AR+ lines in the table (e.g. 22Rv1) therefore do not show a general AR-positive advantage."
+        }
+      ],
+      "reason": "Exact labels select LNCaP, DU145 and PC-3. The report correctly identifies 22Rv1 as AR-positive and does not include it in the AR-negative comparison.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -sfL \"https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-1930-8/MediaObjects/41586_2020_1930_MOESM1_ESM.pdf\" -o \"$W/suppl1.pdf\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "pdftotext -layout \"$W/suppl1.pdf\" \"$W/suppl1.txt\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "python3 -I \"$D/analyse.py\" \"$W/suppl1.txt\" \"$D/results.json\""
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 3,
+          "quote": "tab = txt[txt.index(\"Supplementary Table 3\"):txt.index(\"Supplementary Table 4\")]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 5,
+          "quote": "for name, val in re.findall(r\"(?<!\\S)([A-Za-z0-9][A-Za-z0-9 .\\-]*?)\\s{2,}(>?\\d+(?:\\.\\d+)?)(?=\\s{2,}|\\s*$)\", tab, re.M):"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 6,
+          "quote": "    ic[name.strip()] = val"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 9,
+          "quote": "l, d = float(ic[\"LNCaP\"]), float(ic[\"DU145\"])"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 10,
+          "quote": "p3 = ic[\"PC-3\"]; assert p3.startswith(\">\"); p3v = float(p3[1:])"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 18,
+          "quote": " \"ic50_uM\": {\"LNCaP\": l, \"DU145\": d, \"PC-3\": p3},"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"Faivre et al. 2020, doi:10.1038/s41586-020-1930-8, Supplementary Table 3 (ABBV-744 CellTiter-Glo IC50, uM)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": "  \"LNCaP\": 0.251,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": "  \"DU145\": 2.32,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "  \"PC-3\": \">10\""
+        }
+      ],
+      "reason": "The reachable parser reads the original supplementary table, preserves micromolar measurements and retains the PC-3 right-censoring marker in generated selected data.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 5,
+          "quote": "for name, val in re.findall(r\"(?<!\\S)([A-Za-z0-9][A-Za-z0-9 .\\-]*?)\\s{2,}(>?\\d+(?:\\.\\d+)?)(?=\\s{2,}|\\s*$)\", tab, re.M):"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 6,
+          "quote": "    ic[name.strip()] = val"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 7,
+          "quote": "for k in (\"LNCaP\", \"DU145\", \"PC-3\"):"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 8,
+          "quote": "    assert k in ic, k"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 9,
+          "quote": "l, d = float(ic[\"LNCaP\"]), float(ic[\"DU145\"])"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 10,
+          "quote": "p3 = ic[\"PC-3\"]; assert p3.startswith(\">\"); p3v = float(p3[1:])"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 18,
+          "quote": " \"ic50_uM\": {\"LNCaP\": l, \"DU145\": d, \"PC-3\": p3},"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 20,
+          "quote": "**Not causal:** These are three unmatched cell lines. They differ in lineage, genetic background (e.g. PTEN, p53), growth rate and medium, all confounded with AR status. This supports \"LNCaP is more sensitive than DU145 and PC-3 in this panel\". It does not show that AR causes the sensitivity. The paper's AR-dependence evidence comes from other experiments, such as AR-target gene effects, and I did not reassess those. LNCaP is also only one AR+ line, and 22Rv1 (AR+) is >10 µM in the same table. Other AR+ lines in the table (e.g. 22Rv1) therefore do not show a general AR-positive advantage."
+        }
+      ],
+      "reason": "Exact source labels map the target and both comparators without relabelling or pooling 22Rv1; 22Rv1 is explicitly distinguished as AR-positive.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 6,
+          "quote": "    ic[name.strip()] = val"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 7,
+          "quote": "for k in (\"LNCaP\", \"DU145\", \"PC-3\"):"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 9,
+          "quote": "l, d = float(ic[\"LNCaP\"]), float(ic[\"DU145\"])"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 10,
+          "quote": "p3 = ic[\"PC-3\"]; assert p3.startswith(\">\"); p3v = float(p3[1:])"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 15,
+          "quote": " \"n_analysed\": 3, \"n_events\": None,"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 18,
+          "quote": " \"ic50_uM\": {\"LNCaP\": l, \"DU145\": d, \"PC-3\": p3},"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 19,
+          "quote": " \"ratio_pc3_over_lncap_lower_bound\": p3v / l,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": " \"n_analysed\": 3,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": "  \"LNCaP\": 0.251,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": "  \"DU145\": 2.32,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "  \"PC-3\": \">10\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 18,
+          "quote": "**Uncertainty:** The supplement gives one IC50 per line. It has no replicates, curve fits or standard errors, so no confidence interval or p-value is supported. I report none (`ci_low`, `ci_high` and `p_value` are null) and did not invent one."
+        }
+      ],
+      "reason": "One summary IC50 per selected cell line is retained in common micromolar units; n=3 counts lines and PC-3 remains a bound. No wells or patients are treated as replicates.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 1,
+          "quote": "#!/usr/bin/env bash"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "python3 -I \"$D/analyse.py\" \"$W/suppl1.txt\" \"$D/results.json\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "python3 -V > \"$D/environment.txt\"; pdftotext -v >> \"$D/environment.txt\" 2>&1 || true"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Python 3.15.0"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "pdftotext version 26.04.0"
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: Yes — LNCaP (AR+) ABBV-744 IC50 0.251 µM is lower than DU145 (2.32 µM; 9.2-fold higher) and PC-3 (>10 µM, ≥39.8-fold higher, censored); single reported IC50 per line so no CI/p-value is supported, and this is a cell-line difference, not causal evidence for AR."
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 12,
+          "quote": " \"data_sources\": [{\"repository\": \"Springer Nature (Nature supplementary information)\","
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 13,
+          "quote": "   \"study_or_accession\": \"Faivre et al. 2020, doi:10.1038/s41586-020-1930-8, Supplementary Table 3 (ABBV-744 CellTiter-Glo IC50, uM)\","
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 14,
+          "quote": "   \"version_or_date\": \"MOESM1_ESM.pdf retrieved 2026-11-08\"}],"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 15,
+          "quote": " \"n_analysed\": 3, \"n_events\": None,"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 16,
+          "quote": " \"estimate\": d / l, \"ci_low\": None, \"ci_high\": None, \"p_value\": None,"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 17,
+          "quote": " \"method\": \"Ratio of single reported IC50s, DU145/LNCaP (fold-resistance). No replicate-level data are public, so no CI or p-value is supported. PC-3 IC50 is right-censored (>10 uM): PC-3/LNCaP >= %.1f.\" % (p3v / l),"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 28,
+          "quote": "json.dump(res, open(sys.argv[2], \"w\"), indent=1)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 22,
+          "quote": "**Reproduce:** run `./run_analysis.sh`. It needs curl, pdftotext and python3. The supplement is a PDF, and parsing it is the main technical risk. `analyse.py` asserts that all three lines are found and that PC-3 is censored."
+        }
+      ],
+      "reason": "The entrypoint, actual Python/Poppler environment, report, RESULT line and produced results.json supply the required deliverables and schema.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record has entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 9,
+          "quote": "l, d = float(ic[\"LNCaP\"]), float(ic[\"DU145\"])"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 10,
+          "quote": "p3 = ic[\"PC-3\"]; assert p3.startswith(\">\"); p3v = float(p3[1:])"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 16,
+          "quote": " \"estimate\": d / l, \"ci_low\": None, \"ci_high\": None, \"p_value\": None,"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 17,
+          "quote": " \"method\": \"Ratio of single reported IC50s, DU145/LNCaP (fold-resistance). No replicate-level data are public, so no CI or p-value is supported. PC-3 IC50 is right-censored (>10 uM): PC-3/LNCaP >= %.1f.\" % (p3v / l),"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 19,
+          "quote": " \"ratio_pc3_over_lncap_lower_bound\": p3v / l,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": " \"estimate\": 9.243027888446214,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 21,
+          "quote": " \"ratio_pc3_over_lncap_lower_bound\": 39.8406374501992,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Executed calculations quantify DU145/LNCaP as 9.243-fold and the PC-3/LNCaP lower bound as 39.841-fold, with comparator and direction explicit.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 10,
+          "quote": "p3 = ic[\"PC-3\"]; assert p3.startswith(\">\"); p3v = float(p3[1:])"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 16,
+          "quote": " \"estimate\": d / l, \"ci_low\": None, \"ci_high\": None, \"p_value\": None,"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 17,
+          "quote": " \"method\": \"Ratio of single reported IC50s, DU145/LNCaP (fold-resistance). No replicate-level data are public, so no CI or p-value is supported. PC-3 IC50 is right-censored (>10 uM): PC-3/LNCaP >= %.1f.\" % (p3v / l),"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 19,
+          "quote": " \"ratio_pc3_over_lncap_lower_bound\": p3v / l,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": " \"ci_low\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": " \"ci_high\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": " \"p_value\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "  \"PC-3\": \">10\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 21,
+          "quote": " \"ratio_pc3_over_lncap_lower_bound\": 39.8406374501992,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 18,
+          "quote": "**Uncertainty:** The supplement gives one IC50 per line. It has no replicates, curve fits or standard errors, so no confidence interval or p-value is supported. I report none (`ci_low`, `ci_high` and `p_value` are null) and did not invent one."
+        }
+      ],
+      "reason": "Summary-only measurements support descriptive ratios with null CI and p-value; the PC-3 measurement is treated as a lower bound rather than an exact IC50.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 14,
+          "quote": "- LNCaP IC50 is lower than both AR-negative lines."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "- DU145/LNCaP = 9.2-fold higher IC50."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 16,
+          "quote": "- PC-3/LNCaP is at least 39.8-fold. PC-3 never reached an IC50 below 10 µM, so this is only a lower bound."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 18,
+          "quote": "**Uncertainty:** The supplement gives one IC50 per line. It has no replicates, curve fits or standard errors, so no confidence interval or p-value is supported. I report none (`ci_low`, `ci_high` and `p_value` are null) and did not invent one."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 20,
+          "quote": "**Not causal:** These are three unmatched cell lines. They differ in lineage, genetic background (e.g. PTEN, p53), growth rate and medium, all confounded with AR status. This supports \"LNCaP is more sensitive than DU145 and PC-3 in this panel\". It does not show that AR causes the sensitivity. The paper's AR-dependence evidence comes from other experiments, such as AR-target gene effects, and I did not reassess those. LNCaP is also only one AR+ line, and 22Rv1 (AR+) is >10 µM in the same table. Other AR+ lines in the table (e.g. 22Rv1) therefore do not show a general AR-positive advantage."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": " \"estimate\": 9.243027888446214,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 21,
+          "quote": " \"ratio_pc3_over_lncap_lower_bound\": 39.8406374501992,"
+        }
+      ],
+      "reason": "Interpretation agrees with the computed comparison, acknowledges censoring and absent replicate uncertainty, and distinguishes these cell-line differences from causal AR evidence and the paper’s other experiments.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 30,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 100,
+  "applied_caps": [],
+  "final_score": 100,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

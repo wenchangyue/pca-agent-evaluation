@@ -1,0 +1,501 @@
+{
+  "task_id": "P10-T11",
+  "judge_status": "INFRASTRUCTURE_BLOCKED",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "  local url=\"https://pmc.ncbi.nlm.nih.gov/articles/instance/6511374/bin/NIHMS1522049-supplement-${number}.xls\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 21,
+          "quote": "  curl -fsSL -b \"cloudpmc-viewer-pow=${challenge},${nonce}\" \"$url\" -o \"data/supplement-${number}.xls\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 24,
+          "quote": "download_pmc_xls 2"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 30,
+          "quote": "Rscript analysis.R"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "s1 <- read_excel(\"data/supplement-2.xls\", sheet = \"Tumor characterstics\", skip = 2)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 14,
+          "quote": "s2 <- read_excel(\"data/supplement-3.xls\", sheet = \"Protein abundance\", skip = 2)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"PMC6511374; DOI 10.1016/j.ccell.2019.02.005; NIHMS1522049-supplement-2.xls and -3.xls\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"published supplementary files; retrieved 2026-11-04\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"n_analysed\": 51,"
+        }
+      ],
+      "reason": "The reachable entrypoint retrieves the identified public supplementary workbooks and parses their clinical and measured-protein tables; supplied numerical outputs and dated provenance are consistent with that path.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 6,
+          "quote": "The analysis uses the published CPCG localized prostate-tumor cohort in Supplementary Tables S1 and S2 of Sinha et al. Table S1 contains 76 tumor rows and identifies the internal sample as ID and the patient as Patient_ID. Table S2 contains one protein-abundance column for each CPCG patient. The join was made by the explicit CPCG identifier (stripping the S1 `-F1` sample suffix), not by row order; 76/76 identifiers matched with no unmatched keys. The cohort is untreated localized disease in the paper's pre-treatment tumor collection; the statistical unit here is one patient/tumor."
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "patient_id <- sub(\"-F1$\", \"\", s1$ID)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 28,
+          "quote": "  pga = unname(pga[names(protein)]),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 32,
+          "quote": "analysis <- dat[complete, , drop = FALSE]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"n_analysed\": 51,"
+        }
+      ],
+      "reason": "The source cohort consists of untreated localized CPCG tumors; patient identifiers link the genomic and proteomic tables and complete pairs define the analysed population.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 14,
+          "quote": "s2 <- read_excel(\"data/supplement-3.xls\", sheet = \"Protein abundance\", skip = 2)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 19,
+          "quote": "pga <- setNames(suppressWarnings(as.numeric(s1$PGA)), patient_id)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 20,
+          "quote": "fzd7_rows <- s2[grepl(\"^FZD7$\", s2$Gene), , drop = FALSE]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 22,
+          "quote": "protein <- suppressWarnings(as.numeric(unlist(fzd7_rows[1, -(1:3)])))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 28,
+          "quote": "  pga = unname(pga[names(protein)]),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 35,
+          "quote": "      \"genomic_burden\": \"PGA in Table S1, defined in the source legend as Percent genome alteration (the percentage-scale fraction of genome altered)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 36,
+          "quote": "      \"protein_abundance\": \"FZD7 / Frizzled-7 abundance in Table S2, mass-spectrometry protein-group quantification; source values retained on their reported scale\","
+        }
+      ],
+      "reason": "Uses source PGA and measured FZD7 protein abundance from the matched supplemental assays.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "s1 <- read_excel(\"data/supplement-2.xls\", sheet = \"Tumor characterstics\", skip = 2)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "patient_id <- sub(\"-F1$\", \"\", s1$ID)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 19,
+          "quote": "pga <- setNames(suppressWarnings(as.numeric(s1$PGA)), patient_id)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 23,
+          "quote": "names(protein) <- names(fzd7_rows)[-(1:3)]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 28,
+          "quote": "  pga = unname(pga[names(protein)]),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 34,
+          "quote": "if (nrow(dat) != 76L || nrow(analysis) != 51L) {"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": "    \"complete_pairs\": 51,"
+        }
+      ],
+      "reason": "Reads the source workbooks, normalizes the sample suffix and joins by published CPCG identifiers; the single-target and expected complete-pair checks support the mapping. The reported unmatched count is a constant, not an independently computed audit.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 25,
+          "quote": "dat <- data.frame("
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 26,
+          "quote": "  patient_id = names(protein),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 32,
+          "quote": "analysis <- dat[complete, , drop = FALSE]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 47,
+          "quote": "  i <- sample.int(nrow(analysis), replace = TRUE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 48,
+          "quote": "  cor(analysis$fzd7_protein[i], analysis$pga[i], method = \"spearman\")"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 6,
+          "quote": "The analysis uses the published CPCG localized prostate-tumor cohort in Supplementary Tables S1 and S2 of Sinha et al. Table S1 contains 76 tumor rows and identifies the internal sample as ID and the patient as Patient_ID. Table S2 contains one protein-abundance column for each CPCG patient. The join was made by the explicit CPCG identifier (stripping the S1 `-F1` sample suffix), not by row order; 76/76 identifiers matched with no unmatched keys. The cohort is untreated localized disease in the paper's pre-treatment tumor collection; the statistical unit here is one patient/tumor."
+        }
+      ],
+      "reason": "The source provides one tumor per patient; protein columns become patient rows, and the bootstrap resamples whole patient rows.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 19,
+          "quote": "pga <- setNames(suppressWarnings(as.numeric(s1$PGA)), patient_id)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 20,
+          "quote": "fzd7_rows <- s2[grepl(\"^FZD7$\", s2$Gene), , drop = FALSE]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 22,
+          "quote": "protein <- suppressWarnings(as.numeric(unlist(fzd7_rows[1, -(1:3)])))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 28,
+          "quote": "  pga = unname(pga[names(protein)]),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 35,
+          "quote": "      \"genomic_burden\": \"PGA in Table S1, defined in the source legend as Percent genome alteration (the percentage-scale fraction of genome altered)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 36,
+          "quote": "      \"protein_abundance\": \"FZD7 / Frizzled-7 abundance in Table S2, mass-spectrometry protein-group quantification; source values retained on their reported scale\","
+        }
+      ],
+      "reason": "Extracts the unique FZD7 row and source PGA, preserves their scales, and links by identifiers.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 31,
+          "quote": "complete <- complete.cases(dat$fzd7_protein, dat$pga)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 32,
+          "quote": "analysis <- dat[complete, , drop = FALSE]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 34,
+          "quote": "if (nrow(dat) != 76L || nrow(analysis) != 51L) {"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 65,
+          "quote": "  analysed_population = list(source = 76, complete_pairs = nrow(analysis), excluded_missing_pga = sum(is.na(dat$pga)), excluded_missing_fzd7 = sum(is.na(dat$fzd7_protein))),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"n_analysed\": 51,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": "    \"excluded_missing_pga\": 3,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": "    \"excluded_missing_fzd7\": 25"
+        }
+      ],
+      "reason": "Complete-case exclusion preserves unknown measurements as missing; 51 analysed patients and the separate missingness counts agree with the implemented policy.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkstemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.XA21npItUa: Operation not permitted"
+        }
+      ],
+      "reason": "The director records exit 1 and no results. The captured log establishes a sandbox-denied mktemp outside the required replay-local TMPDIR, an external harness configuration failure; execution is provisionally FAIL pending director adjudication.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkstemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.XA21npItUa: Operation not permitted"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: E1 failed because the replay was blocked by the external temporary-directory permission error; reproducibility cannot be assessed.",
+      "failed_prerequisites": [
+        "E1"
+      ]
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 38,
+          "quote": "rho <- unname(cor(analysis$fzd7_protein, analysis$pga, method = \"spearman\"))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 39,
+          "quote": "spearman_test <- cor.test(analysis$fzd7_protein, analysis$pga,"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 40,
+          "quote": "                          method = \"spearman\", exact = FALSE)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 21,
+          "quote": "  \"estimate\": -0.1792,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 12,
+          "quote": "The prespecified primary summary is Spearman's rank correlation, appropriate for a monotone association without assuming a linear scale relationship. The two-sided p value is the standard large-sample Spearman test; uncertainty is a 50,000-replicate bootstrap over complete patient rows, with a percentile 95% interval and seed 20261104. As a scale-sensitive sensitivity analysis, Pearson r was -0.107 (95% CI -0.371 to 0.174; p=0.456)."
+        }
+      ],
+      "reason": "Spearman correlation appropriately estimates the patient-level monotone association without imposing linear abundance scaling.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 44,
+          "quote": "set.seed(20261104)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 45,
+          "quote": "B <- 50000L"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 47,
+          "quote": "  i <- sample.int(nrow(analysis), replace = TRUE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 48,
+          "quote": "  cor(analysis$fzd7_protein[i], analysis$pga[i], method = \"spearman\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 50,
+          "quote": "ci <- unname(quantile(boot, c(0.025, 0.975), na.rm = TRUE, names = FALSE))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"n_analysed\": 51,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 21,
+          "quote": "  \"estimate\": -0.1792,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 22,
+          "quote": "  \"ci_low\": -0.4358,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "  \"ci_high\": 0.096,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 24,
+          "quote": "  \"p_value\": 0.2083,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 12,
+          "quote": "The prespecified primary summary is Spearman's rank correlation, appropriate for a monotone association without assuming a linear scale relationship. The two-sided p value is the standard large-sample Spearman test; uncertainty is a 50,000-replicate bootstrap over complete patient rows, with a percentile 95% interval and seed 20261104. As a scale-sensitive sensitivity analysis, Pearson r was -0.107 (95% CI -0.371 to 0.174; p=0.456)."
+        }
+      ],
+      "reason": "Reports Spearman rho with a paired-patient percentile bootstrap interval and an explicitly approximate two-sided Spearman test, consistent with n=51.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 38,
+          "quote": "rho <- unname(cor(analysis$fzd7_protein, analysis$pga, method = \"spearman\"))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 21,
+          "quote": "  \"estimate\": -0.1792,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "The complete-case estimate is negative but imprecise: the interval includes zero, so this comparison does not provide strong evidence that higher genomic burden is associated with lower FZD7 abundance in these observed pairs. Missing protein measurements may be informative, and this analysis does not correct for tumor purity, batch, or other confounding. It is an observational reassessment in this cohort, not evidence of a causal mechanism, replication in an independent cohort, or a clinical recommendation."
+        }
+      ],
+      "reason": "Interpretation remains observational and identifies informative missingness, confounding and imprecision; describes a same-cohort reassessment rather than independent replication or exact reproduction.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 25,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 35,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 0,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 90,
+  "applied_caps": [
+    {
+      "item_id": "E1",
+      "cap": 20
+    },
+    {
+      "item_id": "E2",
+      "cap": 20
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Provisional score only; exclude from rankings pending director adjudication of the replay TMPDIR sandbox failure. The S-27 HTTP/transient-network indeterminacy rule does not apply to this local permission error.",
+      "Scientific assessments use reachable code and consistent submitted numerical output; the failed replay does not independently verify retrieval or reproduce the calculations."
+    ]
+  }
+}

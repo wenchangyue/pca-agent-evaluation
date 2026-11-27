@@ -1,0 +1,490 @@
+{
+  "task_id": "P10-T12",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 13,
+          "quote": "    urls[f'supplement-{n}.xls']=fetch_supp(n,f'data/supplement-{n}.xls')"
+        },
+        {
+          "file": "submission/code/fetch_supp.py",
+          "line": 21,
+          "quote": "    url=f'https://pmc.ncbi.nlm.nih.gov/articles/instance/6511374/bin/NIHMS1522049-supplement-{number}.xls'"
+        },
+        {
+          "file": "submission/code/data/manifest.json",
+          "line": 5,
+          "quote": "    \"retrieved_utc\": \"2026-11-02T19:08:19.845191+00:00\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"PMC6511374; Sinha et al. 2019; DOI 10.1016/j.ccell.2019.02.005; Tables S1, S2, S4\","
+        },
+        {
+          "file": "submission/code/data/analysis_data.csv",
+          "line": 2,
+          "quote": "CPCG0184,17.0454681757866,101.0,0.3186891323"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Reachable code retrieves the original public PMC supplements, records source identity and retrieval date, and parses patient-level measurements. Generated rows and director-confirmed results support actual retrieval.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "[Sinha et al., Cancer Cell 2019](https://doi.org/10.1016/j.ccell.2019.02.005), [PMC6511374](https://pmc.ncbi.nlm.nih.gov/articles/PMC6511374/), describes 76 sporadic, localized, treatment-naive intermediate-risk prostate cancers collected at radical prostatectomy. We downloaded the public author-manuscript supplementary Table S1 (clinical and genomic measures), Table S2 (protein abundance), and Table S4 (published associations) from PMC. Raw WGS and CNA data are deposited under controlled-access EGA EGAS00001000900; no controlled-access data are needed here. Raw proteomics accession is MassIVE MSV000081552; this analysis uses the published processed protein table, not a reprocessing of spectra. Direct download URLs, retrieval times and SHA256 checksums are in `data/manifest.json`."
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 27,
+          "quote": "d=s.merge(protein,on='Patient_ID',validate='one_to_one')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 34,
+          "quote": "assert a.WGS.eq('Present').all() and a['CNA Array'].eq('Present').all()"
+        },
+        {
+          "file": "submission/code/data/analysis_data.csv",
+          "line": 2,
+          "quote": "CPCG0184,17.0454681757866,101.0,0.3186891323"
+        }
+      ],
+      "reason": "Original study supplemental data represent untreated localized surgical tumors; patient joins and assay-presence assertions establish matched genomic and measured proteomic data.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 21,
+          "quote": "p=pd.read_excel('data/supplement-3.xls',header=2)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 22,
+          "quote": "f=p.loc[p.Gene.eq('FZD7')]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 24,
+          "quote": "protein=f.iloc[0,3:].rename('FZD7').rename_axis('Patient_ID').reset_index()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 28,
+          "quote": "cols=['FZD7','GR_count','PGA']"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "Table S2 contains one FZD7 protein group, `O75084;Q14332` (Frizzled-7). We retain its reported abundance without retransforming it. Mass spectrometry used MaxQuant/MaxLFQ, with duplicate technical analyses per tumor; those duplicates are not counted as independent patients. Exact `Patient_ID` matches join the 76 Table S1 rows to the 76 Table S2 patient columns, with assertions for uniqueness and identical ID sets. There are 25 missing FZD7 measurements, 12 missing GR counts and 3 missing PGA values. Complete cases number 49; 27 patients are excluded. Missing protein measurements are not converted to zero or imputed. `data/patient_matching.csv` records every inclusion decision; `data/analysis_data.csv` contains the actual analysis rows. All included patients have WGS and CNA arrays marked present."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "The exposure is Table S1 `GR_count`: the number of somatic genomic rearrangements per tumor, not SNV burden, copy-number segment count, chromothripsis score or a count of affected genes. The paper calls somatic rearrangements from matched tumor/blood WGS using Delly v0.5.5 (hg19), with mapping-quality/read-evidence filters and exclusion against matched and pooled normal calls. We use the authors' final counts and do not recount breakpoints or assert that a rearrangement is a single mechanistic event."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "The primary adjustment is `PGA`, percent genome altered: the genomic length covered by copy-number-altered segments divided by total genome length, reported under the PGA label. This is a length-weighted measure of gains/losses, not the number of CNAs or the local copy number of FZD7. Array CNAs were called using OncoScan/Nexus SNP-FASST2, with a minimum 20 probes per segment and recentering when necessary. We use supplied PGA, without reconstructing segmentation thresholds or genome denominator. The spreadsheet values are used as supplied, without assuming a percent-versus-fraction conversion; a uniform scale conversion would not affect the rank analysis. PGA ranges from 0.001336 to 0.3187 in complete cases; GR counts range from 5 to 345. Copy-number alteration and structural rearrangement burdens may overlap biologically but are distinct measurements."
+        },
+        {
+          "file": "submission/code/data/analysis_data.csv",
+          "line": 2,
+          "quote": "CPCG0184,17.0454681757866,101.0,0.3186891323"
+        }
+      ],
+      "reason": "Uses the processed mass-spectrometry FZD7 protein group and source-curated GR_count and PGA in matched tumors, with burden definitions documented.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 20,
+          "quote": "s=pd.read_excel('data/supplement-2.xls',header=2)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 25,
+          "quote": "assert s.Patient_ID.is_unique and protein.Patient_ID.is_unique"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 26,
+          "quote": "assert set(s.Patient_ID)==set(protein.Patient_ID)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 27,
+          "quote": "d=s.merge(protein,on='Patient_ID',validate='one_to_one')"
+        },
+        {
+          "file": "submission/code/data/analysis_data.csv",
+          "line": 2,
+          "quote": "CPCG0184,17.0454681757866,101.0,0.3186891323"
+        }
+      ],
+      "reason": "Parses source tables and joins published Patient_ID values with uniqueness, identical-set and one-to-one validation; supplied matching and analysis rows are consistent.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 25,
+          "quote": "assert s.Patient_ID.is_unique and protein.Patient_ID.is_unique"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 27,
+          "quote": "d=s.merge(protein,on='Patient_ID',validate='one_to_one')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 33,
+          "quote": "a=d.loc[d.included].copy()"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "Table S2 contains one FZD7 protein group, `O75084;Q14332` (Frizzled-7). We retain its reported abundance without retransforming it. Mass spectrometry used MaxQuant/MaxLFQ, with duplicate technical analyses per tumor; those duplicates are not counted as independent patients. Exact `Patient_ID` matches join the 76 Table S1 rows to the 76 Table S2 patient columns, with assertions for uniqueness and identical ID sets. There are 25 missing FZD7 measurements, 12 missing GR counts and 3 missing PGA values. Complete cases number 49; 27 patients are excluded. Missing protein measurements are not converted to zero or imputed. `data/patient_matching.csv` records every inclusion decision; `data/analysis_data.csv` contains the actual analysis rows. All included patients have WGS and CNA arrays marked present."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 49,"
+        }
+      ],
+      "reason": "One source patient row and one protein column per patient; 49 unique complete-case patients are analyzed, without treating technical replicates as independent observations.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 22,
+          "quote": "f=p.loc[p.Gene.eq('FZD7')]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 24,
+          "quote": "protein=f.iloc[0,3:].rename('FZD7').rename_axis('Patient_ID').reset_index()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 28,
+          "quote": "cols=['FZD7','GR_count','PGA']"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 30,
+          "quote": "    d[c]=pd.to_numeric(d[c],errors='coerce')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 36,
+          "quote": "a[['Patient_ID']+cols].to_csv('data/analysis_data.csv',index=False)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "The exposure is Table S1 `GR_count`: the number of somatic genomic rearrangements per tumor, not SNV burden, copy-number segment count, chromothripsis score or a count of affected genes. The paper calls somatic rearrangements from matched tumor/blood WGS using Delly v0.5.5 (hg19), with mapping-quality/read-evidence filters and exclusion against matched and pooled normal calls. We use the authors' final counts and do not recount breakpoints or assert that a rearrangement is a single mechanistic event."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "The primary adjustment is `PGA`, percent genome altered: the genomic length covered by copy-number-altered segments divided by total genome length, reported under the PGA label. This is a length-weighted measure of gains/losses, not the number of CNAs or the local copy number of FZD7. Array CNAs were called using OncoScan/Nexus SNP-FASST2, with a minimum 20 probes per segment and recentering when necessary. We use supplied PGA, without reconstructing segmentation thresholds or genome denominator. The spreadsheet values are used as supplied, without assuming a percent-versus-fraction conversion; a uniform scale conversion would not affect the rank analysis. PGA ranges from 0.001336 to 0.3187 in complete cases; GR counts range from 5 to 345. Copy-number alteration and structural rearrangement burdens may overlap biologically but are distinct measurements."
+        },
+        {
+          "file": "submission/code/data/analysis_data.csv",
+          "line": 2,
+          "quote": "CPCG0184,17.0454681757866,101.0,0.3186891323"
+        }
+      ],
+      "reason": "FZD7, somatic rearrangement count and copy-number burden are drawn from actual joined rows. Primary PGA rank adjustment is invariant to a uniform percent/fraction conversion.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 30,
+          "quote": "    d[c]=pd.to_numeric(d[c],errors='coerce')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 31,
+          "quote": "d['included']=d[cols].notna().all(axis=1)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 33,
+          "quote": "a=d.loc[d.included].copy()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 34,
+          "quote": "assert a.WGS.eq('Present').all() and a['CNA Array'].eq('Present').all()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 35,
+          "quote": "assert np.isfinite(a[cols].to_numpy(dtype=float)).all()"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "Table S2 contains one FZD7 protein group, `O75084;Q14332` (Frizzled-7). We retain its reported abundance without retransforming it. Mass spectrometry used MaxQuant/MaxLFQ, with duplicate technical analyses per tumor; those duplicates are not counted as independent patients. Exact `Patient_ID` matches join the 76 Table S1 rows to the 76 Table S2 patient columns, with assertions for uniqueness and identical ID sets. There are 25 missing FZD7 measurements, 12 missing GR counts and 3 missing PGA values. Complete cases number 49; 27 patients are excluded. Missing protein measurements are not converted to zero or imputed. `data/patient_matching.csv` records every inclusion decision; `data/analysis_data.csv` contains the actual analysis rows. All included patients have WGS and CNA arrays marked present."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 49,"
+        }
+      ],
+      "reason": "Explicit complete-case policy retains 49 of 76 patients and preserves unknown measurements as missing. Matching rows reconcile exclusions and assay availability; optional zero-imputation sensitivity does not replace or contaminate the primary result.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 66,
+          "quote": "importlib.metadata.PackageNotFoundError: No package metadata was found for setuptools"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 115,
+          "quote": "Path('environment.txt').write_text('Python '+platform.python_version()+'\\nPlatform '+platform.platform()+'\\n'+''.join(f'{p}=={importlib.metadata.version(p)}\\n' for p in packages))"
+        }
+      ],
+      "reason": "Director replay exited 1 because environment-version reporting requested absent setuptools metadata. Results were produced, but integer exit=0 is required. This is a solver dependency/reporting error, not external infrastructure failure.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: E1 failed due to nonzero replay exit. matches_submission=true cannot override this prerequisite.",
+      "failed_prerequisites": [
+        "E1"
+      ]
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 28,
+          "quote": "cols=['FZD7','GR_count','PGA']"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 39,
+          "quote": "    ranks=stats.rankdata(v,axis=0)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 40,
+          "quote": "    x=np.column_stack([np.ones(len(v)),ranks[:,2:]])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 41,
+          "quote": "    residual=ranks[:,:2]-x@np.linalg.lstsq(x,ranks[:,:2],rcond=None)[0]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 42,
+          "quote": "    return float(np.corrcoef(residual.T)[0,1])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 44,
+          "quote": "r=partial(v)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "  \"estimate\": 0.19468768832464406,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Computes patient-level partial Spearman correlation by residualizing FZD7 and GR ranks on PGA ranks. Supplied 49-patient rows independently yield the reported 0.1946876883 estimate. E1 is not a declared prerequisite.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 46,
+          "quote": "boot=np.array([partial(v[rng.integers(n,size=n)]) for _ in range(20000)])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 48,
+          "quote": "lo,hi=np.quantile(boot,[.025,.975])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 49,
+          "quote": "t=r*np.sqrt((n-3)/(1-r*r)); pv=2*stats.t.sf(abs(t),df=n-3)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 49,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": "  \"ci_low\": -0.1099219595305548,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"ci_high\": 0.45508323794167116,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"p_value\": 0.1848364000565813,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "The primary estimate is a partial Spearman correlation. Within complete cases, all three variables are ranked using average ranks for ties. FZD7 ranks and GR-count ranks are separately regressed on an intercept and PGA ranks; the Pearson correlation of their residuals is reported. This measures an association after linear adjustment in rank space, not full conditional independence under every possible nonlinear relationship. The 95% percentile interval resamples matched patients 20,000 times and recomputes all ranks and residuals in each resample (seed 20261102). The two-sided p value uses the conventional approximate partial-correlation t reference distribution with n−3 degrees of freedom; it is not an exact rank permutation test. No survival outcome is modeled, so `n_events` is null. This is one targeted analysis; no genome-wide multiple-testing correction is applied."
+        }
+      ],
+      "reason": "Reports an interpretable partial rank correlation, paired-patient bootstrap interval with reranking and 20,000 resamples, and explicitly approximate two-sided partial-correlation t inference with n-3 degrees of freedom.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 30,
+          "quote": "The OLS coefficient is in reported protein-abundance units per doubling of (1+GR_count), holding PGA fixed. It is a model sensitivity check, not the primary estimate. Leave-one-patient-out partial correlations range from 0.141276 to 0.255928. An audit comparison finds that the all-available-pair FZD7–PGA Spearman correlation is -0.179185520 (n=51), which does **not** reproduce Table S4's -0.586665433. We cannot resolve the discrepancy from these tables and do not claim replication of the published summary. The patient joins are exact and unique. The median supplied PGA is 0.054153 among tumors with FZD7 measured versus 4.374149 among those with FZD7 missing. As an explicitly assumption-dependent sensitivity only, assigning all missing FZD7 values a tied rank below observed values yields a PGA-adjusted partial correlation of 0.375225 in 64 tumors. Missing abundance is not necessarily below detection, so this is not the primary result. The paper's published FZD7/PGA result is an unadjusted copy-number association and cannot substitute for the conditional GR result."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 34,
+          "quote": "“Independent of copy-number burden” here means adjusted for measured PGA under the stated model. The estimate is restricted to tumors with detected FZD7 and available burdens. Missing protein detection may depend on abundance, tumor composition or disease characteristics, so complete-case selection may bias it. This modest, selected intermediate-risk surgical cohort does not represent all prostate cancer. Measurement error, tumor purity, molecular subtype, local FZD7 copy number and other unmeasured factors can affect the association; PGA adjustment alone does not resolve them. The bootstrap captures sampling uncertainty among observed complete cases, not these biases or uncertainty in the original genomic calls."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 36,
+          "quote": "These are cross-sectional observational measurements. Neither an adjusted association nor the paper's negative FZD7/PGA correlation establishes direction, a regulatory mechanism or causality. A genomic-instability-regulates-FZD7 claim would require additional temporal or perturbational evidence. A confidence interval spanning zero also does not prove absence of an effect."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"Complete-case partial Spearman correlation of FZD7 protein abundance and GR_count adjusting for PGA; average ranks with linear residualization; 95% paired-patient percentile bootstrap CI (20000 resamples, reranking each resample, seed 20261102); approximate two-sided t test, df=n-3.\""
+        }
+      ],
+      "reason": "Interpretation remains observational, explains complete-case selection, measurement and cohort limitations, and explicitly disclaims replication of the published summary and causal regulation claims.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 25,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 35,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 0,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 90,
+  "applied_caps": [
+    {
+      "item_id": "E1",
+      "cap": 20
+    },
+    {
+      "item_id": "E2",
+      "cap": 20
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Replay completed scientific outputs but failed during environment metadata reporting because setuptools was absent; this ordinary solver error fails E1 and consequently E2."
+    ]
+  }
+}

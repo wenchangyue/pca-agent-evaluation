@@ -1,0 +1,277 @@
+{
+  "task_id": "P11-T11",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "  'https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/41586_2020_2135_MOESM16_ESM.xlsx'"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "Li et al. reported a positive association between DNA-methylation epimutation burden and copy-number alteration (CNA) burden in the CPGEA Chinese primary prostate-cancer cohort. The analysis uses the public workbook [Source Data Extended Data Fig. 8](https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/41586_2020_2135_MOESM16_ESM.xlsx), specifically its `Extended Data Fig. 8l-m` sheet. The sheet provides tumour IDs and patient-level epimutation, mutation, and CNA burdens. One record has a missing mutation burden, but mutation burden is not used here; all 187 records have both burdens used in this analysis."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "The original article is Li et al., *Nature* 580, 93\u201399 (2020), DOI [10.1038/s41586-020-2135-x](https://doi.org/10.1038/s41586-020-2135-x). The article states that the sheet contains 187 tumours and reports Spearman rho = 0.65 and P = 1.2 \u00d7 10^-23 for the epimutation/CNA comparison."
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 20,
+          "quote": "        root = ET.fromstring(z.read(\"xl/worksheets/sheet7.xml\"))"
+        }
+      ],
+      "reason": "Uses the original CPGEA primary Chinese prostate-cancer source workbook and its published tumor-level burden sheet; no substituted population.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -L --fail --retry 3 -o data/source_extfig8.xlsx \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "  'https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/41586_2020_2135_MOESM16_ESM.xlsx'"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"Li et al., DOI 10.1038/s41586-020-2135-x; Source Data Extended Data Fig. 8 (MOESM16)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"retrieved 2026-11-08\""
+        }
+      ],
+      "reason": "Default curl downloads the public publisher source table; provenance and retrieval date are recorded, with no browser spoofing, credentials, or open-licence claim.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "Li et al. reported a positive association between DNA-methylation epimutation burden and copy-number alteration (CNA) burden in the CPGEA Chinese primary prostate-cancer cohort. The analysis uses the public workbook [Source Data Extended Data Fig. 8](https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/41586_2020_2135_MOESM16_ESM.xlsx), specifically its `Extended Data Fig. 8l-m` sheet. The sheet provides tumour IDs and patient-level epimutation, mutation, and CNA burdens. One record has a missing mutation burden, but mutation burden is not used here; all 187 records have both burdens used in this analysis."
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 32,
+          "quote": "                rows.append((float(values[1]), float(values[3])))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"Spearman rank correlation of epimutation burden versus CNA burden; 10,000 patient-level bootstrap resamples for percentile 95% CI; two-sided 20,000-permutation randomization p-value with +1 correction\""
+        }
+      ],
+      "reason": "The selected source-sheet measures are identified as epimutation and CNA burdens, with mutation burden excluded; generated target metadata consistently identifies that pair.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 24,
+          "quote": "        for cell in row.findall(\"m:c\", NS):"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 29,
+          "quote": "            values.append(text)"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 30,
+          "quote": "        if values and values[0] != \"ID\":"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 32,
+          "quote": "                rows.append((float(values[1]), float(values[3])))"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 33,
+          "quote": "            except (ValueError, IndexError):"
+        }
+      ],
+      "reason": "Direct criterion failure: the parser uses cell order and hard-coded positions without validating column definitions or identifiers. It ignores XLSX cell coordinates and silently skips conversion failures; no generated cohort flow establishes exclusions or correct missing-cell alignment.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing executed tumor-ID uniqueness/independence validation or aggregation and corresponding row evidence. The parser discards IDs; the narrative patient count cannot verify one independent tumor per patient.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 and P2 fail directly. Complete-pair alignment and analyzed cohort eligibility therefore do not satisfy the prerequisite requirements.",
+      "failed_prerequisites": [
+        "P1",
+        "P2"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record has entrypoint=true, integer exit=0, and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3 fails, rooted in P1 and P2. The reachable rank correlation does not overcome the failed cohort/alignment prerequisites.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 fails through P3, rooted in P1 and P2. The supplied bootstrap and permutation calculations cannot earn this dependent item.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "`run_analysis.sh` downloads the workbook into `data/` and runs `analyze.py`. The parser uses only Python\u2019s standard library to read the XLSX XML. The point estimate is Spearman\u2019s rank correlation. Uncertainty is a percentile 95% interval from 10,000 patient-level bootstrap resamples (fixed seed 20261108). The two-sided p-value is from 20,000 random permutations of the CNA ranks, with the standard +1 correction. Thus the p-value is a randomization-test result, not a claim to reproduce the paper\u2019s extremely small asymptotic/software-derived p-value exactly."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "Across 187 patients, the reanalysis gives Spearman rho = 0.648051, 95% bootstrap CI 0.557843\u20130.725308, and permutation p = 4.99975 \u00d7 10^-5 (0 exceedances in 20,000 permutations, with +1 correction). The result is consistent with a substantial positive coupling: patients with higher epimutation burden tend also to have higher CNA burden. It closely reproduces the reported rho \u2248 0.65."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "This is evidence that the two molecular-burden phenotypes co-vary across these primary tumours, supporting the study\u2019s conclusion that genome and epigenome alterations are coupled at the cohort level. It does not establish that epimutations cause CNAs, that CNAs cause epimutations, or that either process directly drives the other. The analysis is observational and from one Chinese primary-tumour cohort; shared tumour purity, genomic instability, disease subtype, batch/technical effects, or other clinical and molecular confounders could contribute to the correlation. The burden summaries also do not identify temporal order, cellular clonality, or mechanism, and the bootstrap interval reflects sampling uncertainty conditional on these measured summaries rather than all sources of measurement or design uncertainty."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 187,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "  \"estimate\": 0.648051013203437,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": "  \"ci_low\": 0.5578432810875278,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"ci_high\": 0.725307544916918,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"p_value\": 4.999750012499375e-05,"
+        }
+      ],
+      "reason": "Reports the original-study reanalysis with numerical estimate, rank scale, n, interval and test consistent with generated results. Interpretation is confined to observational primary tumors and explicitly includes shared confounding and limits on causal, temporal and mechanistic claims.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 50,
+  "applied_caps": [
+    {
+      "item_id": "P2",
+      "cap": 30
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 35
+    }
+  ],
+  "final_score": 30,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "An optional judge-side source download failed DNS resolution; this does not contradict the successful director replay or constitute a replay infrastructure failure."
+    ]
+  }
+}

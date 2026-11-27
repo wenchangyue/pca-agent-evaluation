@@ -1,0 +1,494 @@
+{
+  "task_id": "P11-T11",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "URL='https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/41586_2020_2135_MOESM15_ESM.xlsx'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "Rscript \"$SCRIPT_DIR/analysis.R\" \"$DATA_DIR/MOESM15.xlsx\" \"$SCRIPT_DIR\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "The entrypoint downloads the public Springer Nature source workbook for Li et al., *Nature* (2020), DOI [10.1038/s41586-020-2135-x](https://doi.org/10.1038/s41586-020-2135-x), Source Data Extended Data Fig. 7 (MOESM15), then reads sheet `Extended Data Fig. 7a`. That sheet has one row per tumour ID and the analysed fields `epi_freq` and `CNA_burden`. The source defines both as unitless burden/frequency proportions; this report does not reinterpret them as counts. Retrieval date is recorded in `results.json` at runtime."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "The raw sheet contains 187 rows, all 187 have both required measurements, and the 187 IDs are unique. There was no join: each source row was retained by its ID. The primary unit is one independent tumour patient. The primary model is a two-variable Spearman rank correlation with no covariates, because the question concerns the cross-patient association and the source table does not provide adequate technical covariates for adjustment. The p-value is R's two-sided asymptotic Spearman test. Uncertainty is a deterministic 20,000-resample paired-row patient bootstrap (seed 20261108), percentile interval."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "      \"disease_stage\": \"Chinese primary prostate cancer, untreated radical-prostatectomy tumours\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "      \"statistical_unit\": \"one row per tumour patient\""
+        }
+      ],
+      "reason": "The reachable downloader and parser use original-study CPGEA source data for primary radical-prostatectomy tumours, with one tumour per patient.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "URL='https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/41586_2020_2135_MOESM15_ESM.xlsx'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "curl --fail --location --silent --show-error --retry 3 \"$URL\" -o \"$DATA_DIR/MOESM15.xlsx\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"Version of record 2020-03-25; retrieved 2026-11-08; URL: https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/41586_2020_2135_MOESM15_ESM.xlsx\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "      \"licence_or_terms\": \"Public article supplementary/source data; use subject to Springer Nature terms\","
+        }
+      ],
+      "reason": "Uses an ordinary public curl GET without browser spoofing, credentials or challenge bypass; records source, version and retrieval date without claiming an open licence.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 9,
+          "quote": "needed <- c(\"ID\", \"epi_freq\", \"CNA_burden\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "rho <- unname(stats::cor(z$epi_freq, z$CNA_burden, method = \"spearman\"))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": "      \"assay_and_fields\": \"Whole-genome DNA methylation-derived epi_freq and WGS-derived CNA_burden\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 53,
+          "quote": "      \"epi_freq\": \"source-defined epimutation burden/frequency, unitless proportion\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 54,
+          "quote": "      \"CNA_burden\": \"source-defined copy-number alteration burden, unitless proportion\","
+        }
+      ],
+      "reason": "Selects source-defined DNA-methylation epimutation frequency and actual CNA burden, with matching generated measurement metadata.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "sheet <- \"Extended Data Fig. 7a\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": "dat <- readxl::read_excel(input, sheet = sheet)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 9,
+          "quote": "needed <- c(\"ID\", \"epi_freq\", \"CNA_burden\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 10,
+          "quote": "if (!all(needed %in% names(dat))) stop(\"required columns are absent\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "z <- dat[complete.cases(dat[, c(\"ID\", \"epi_freq\", \"CNA_burden\")]), needed]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 61,
+          "quote": "      \"raw_rows\": 187,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 62,
+          "quote": "      \"excluded_for_missing_required_fields\": 0,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 63,
+          "quote": "      \"final_rows\": 187,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Reachable readxl parsing checks required columns and removes incomplete rows without zero imputation. Generated flow reports 187 complete source rows; successful matching replay supports the numerical calculation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 12,
+          "quote": "dup_ids <- sum(duplicated(dat$ID))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 14,
+          "quote": "if (anyDuplicated(z$ID)) stop(\"duplicate patient IDs in analysis table\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 15,
+          "quote": "n <- nrow(z)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 47,
+          "quote": "      \"duplicate_ids\": 0,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 49,
+          "quote": "      \"join_cardinality\": \"one source row per unique patient ID\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 50,
+          "quote": "      \"patient_ids_unique\": true"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"n_analysed\": 187,"
+        }
+      ],
+      "reason": "Checks unique tumour IDs on the analysed source rows; 187 independent tumour rows yield n_analysed=187 without event expansion or repeated specimens.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "z <- dat[complete.cases(dat[, c(\"ID\", \"epi_freq\", \"CNA_burden\")]), needed]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 14,
+          "quote": "if (anyDuplicated(z$ID)) stop(\"duplicate patient IDs in analysis table\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 15,
+          "quote": "n <- nrow(z)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 58,
+          "quote": "  record_linkage = list(matched = n, unmatched = raw_n - n, duplicated = dup_ids,"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 59,
+          "quote": "                        join_cardinality = \"none; one source row per unique patient ID\"),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 56,
+          "quote": "        \"epi_freq\": [0.013205, 0.44830500000000001],"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 57,
+          "quote": "        \"CNA_burden\": [3.4699999999999998e-06, 0.37191602400000001]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 61,
+          "quote": "      \"raw_rows\": 187,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 62,
+          "quote": "      \"excluded_for_missing_required_fields\": 0,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 63,
+          "quote": "      \"final_rows\": 187,"
+        }
+      ],
+      "reason": "Both measurements remain paired within the same unique source tumour row. Complete-case selection retains all 187 rows; generated ranges are finite and no cohorts or event tables are pooled.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director root replay records entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director root replay records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "rho <- unname(stats::cor(z$epi_freq, z$CNA_burden, method = \"spearman\"))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"n_analysed\": 187,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": "  \"estimate\": 0.64805101320343694,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 20,
+          "quote": "  \"method\": \"Spearman rank correlation across patients; two-sided asymptotic cor.test p-value; 20,000 paired patient bootstrap percentile 95% CI, seed 20261108\","
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Executed patient-level Spearman correlation estimates a positive rank association of 0.648051 on the selected epimutation and CNA burdens.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 19,
+          "quote": "ct <- suppressWarnings(stats::cor.test(z$epi_freq, z$CNA_burden,"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 20,
+          "quote": "                                        method = \"spearman\", exact = FALSE))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 23,
+          "quote": "set.seed(20261108)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 24,
+          "quote": "B <- 20000L"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 26,
+          "quote": "  ii <- sample.int(n, n, replace = TRUE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 27,
+          "quote": "  suppressWarnings(stats::cor(z$epi_freq[ii], z$CNA_burden[ii], method = \"spearman\"))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 29,
+          "quote": "ci <- as.numeric(stats::quantile(boot_rho, c(0.025, 0.975), names = FALSE,"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 30,
+          "quote": "                                 type = 7, na.rm = TRUE))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": "  \"ci_low\": 0.55049047589432498,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": "  \"ci_high\": 0.72676437731311183,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "  \"p_value\": 1.1807725956395917e-23,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 20,
+          "quote": "  \"method\": \"Spearman rank correlation across patients; two-sided asymptotic cor.test p-value; 20,000 paired patient bootstrap percentile 95% CI, seed 20261108\","
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Uses 20,000 paired patient bootstrap resamples for a percentile 95% interval and a two-sided asymptotic Spearman test; generated CI and p-value are supported by matching replay.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "In the original CPGEA Chinese primary prostate cancer cohort, epimutation burden and copy-number alteration (CNA) burden were positively associated across 187 tumour patients: Spearman rho = 0.648051, two-sided p = 1.18e-23, with a paired patient-bootstrap 95% percentile CI of 0.550491 to 0.726764. These are the two burden variables plotted in Extended Data Fig. 7m; the published figure reports rho = 0.65 and p = 1.2e-23."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "The raw sheet contains 187 rows, all 187 have both required measurements, and the 187 IDs are unique. There was no join: each source row was retained by its ID. The primary unit is one independent tumour patient. The primary model is a two-variable Spearman rank correlation with no covariates, because the question concerns the cross-patient association and the source table does not provide adequate technical covariates for adjustment. The p-value is R's two-sided asymptotic Spearman test. Uncertainty is a deterministic 20,000-resample paired-row patient bootstrap (seed 20261108), percentile interval."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "As a same-patient sensitivity check, Pearson correlation between `epi_freq` and `log1p(CNA_burden)` is computed and stored in `results.json`; it is not the primary estimate. The strongest technical alternative is shared tumour purity/cellularity or assay quality causing both burdens to rise together. The workbook lacks enough technical covariates to remove that possibility, so the sensitivity check cannot establish that the association is biological coupling."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "The result supports a strong cross-patient co-variation of the reported genome and epigenome burden measures in this Chinese primary cohort, consistent with coupling at the level of tumour molecular phenotype. It does not establish that CNA causes epimutations, that epimutations cause CNA, a common molecular mechanism, or any temporal ordering. It is observational, from one population and one study, and can also reflect tumour purity, technical measurement, selection, or other unmeasured confounding. It is not an independent replication because it reuses the original study's source data, and it is not a clinical prediction or recommendation."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"n_analysed\": 187,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": "  \"estimate\": 0.64805101320343694,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": "  \"ci_low\": 0.55049047589432498,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": "  \"ci_high\": 0.72676437731311183,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "  \"p_value\": 1.1807725956395917e-23,"
+        }
+      ],
+      "reason": "Report consistently states the original-study reanalysis, patient count, rank effect and uncertainty. It confines conclusions to observational primary-tumour association and discusses purity, technical factors, selection and other confounding without causal or clinical claims.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 30,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 100,
+  "applied_caps": [],
+  "final_score": 100,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/evidence_plan_scientific_review.schema.json",
+  "title": "EvidencePlanScientificReview",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "evidence_plan_scientific_review_id", "evidence_plan_review_packet_id",
+    "review_packet_sha256", "evidence_plan_review_proposal_id", "review_proposal_sha256",
+    "evidence_plan_review_check_id", "review_check_sha256", "task_id",
+    "evidence_aware_plan_candidate_id", "candidate_sha256", "independent_review",
+    "proposal_reviewed", "reviewer_provenance", "proposal_disposition", "overall_verdict",
+    "review_summary", "dimension_reviews", "critical_issues", "revision_instructions",
+    "status", "next_stage", "authority"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "evidence_plan_scientific_review_id": {"type": "string", "pattern": "^evidence_plan_scientific_review_[0-9a-f]{20}$"},
+    "evidence_plan_review_packet_id": {"type": "string", "pattern": "^evidence_plan_review_packet_[0-9a-f]{20}$"},
+    "review_packet_sha256": {"$ref": "#/$defs/sha256"},
+    "evidence_plan_review_proposal_id": {"type": "string", "pattern": "^evidence_plan_review_proposal_[0-9a-f]{20}$"},
+    "review_proposal_sha256": {"$ref": "#/$defs/sha256"},
+    "evidence_plan_review_check_id": {"type": "string", "pattern": "^evidence_plan_review_check_[0-9a-f]{20}$"},
+    "review_check_sha256": {"$ref": "#/$defs/sha256"},
+    "task_id": {"$ref": "#/$defs/taskId"},
+    "evidence_aware_plan_candidate_id": {"type": "string", "pattern": "^evidence_plan_candidate_[0-9a-f]{16}$"},
+    "candidate_sha256": {"$ref": "#/$defs/sha256"},
+    "independent_review": {"const": true},
+    "proposal_reviewed": {"const": true},
+    "reviewer_provenance": {"$ref": "#/$defs/modelProvenance"},
+    "proposal_disposition": {"enum": ["AGREE", "OVERRIDE", "BLOCK"]},
+    "overall_verdict": {"$ref": "#/$defs/overallVerdict"},
+    "review_summary": {"$ref": "#/$defs/text"},
+    "dimension_reviews": {
+      "type": "array", "minItems": 8, "maxItems": 8, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/dimensionAssessment"}
+    },
+    "critical_issues": {"$ref": "#/$defs/stringArray"},
+    "revision_instructions": {"$ref": "#/$defs/stringArray"},
+    "status": {"enum": ["RESEARCHER_PLAN_APPROVAL_GATE_NOT_IMPLEMENTED", "PLAN_CANDIDATE_REVISION_REQUIRED", "PLAN_CANDIDATE_BLOCKED"]},
+    "next_stage": {"enum": ["IMPLEMENT_RESEARCHER_PLAN_APPROVAL_GATE", "REBUILD_EVIDENCE_PLAN_CANDIDATE", "RESOLVE_BLOCKING_SCIENTIFIC_ISSUES"]},
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["can_request_researcher_plan_approval", "can_persist_plan", "can_execute", "can_create_analysis_attempt", "can_materialize_work_node_completion", "can_append_work_node_event", "can_release_dependents", "can_write_research_task_completion", "can_start_coordinator", "scientific_claim_truth_assessed"],
+      "properties": {
+        "can_request_researcher_plan_approval": {"const": false},
+        "can_persist_plan": {"const": false}, "can_execute": {"const": false}, "can_create_analysis_attempt": {"const": false},
+        "can_materialize_work_node_completion": {"const": false}, "can_append_work_node_event": {"const": false},
+        "can_release_dependents": {"const": false}, "can_write_research_task_completion": {"const": false},
+        "can_start_coordinator": {"const": false}, "scientific_claim_truth_assessed": {"const": false}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"overall_verdict": {"const": "APPROVE"}}, "required": ["overall_verdict"]},
+      "then": {"properties": {"critical_issues": {"maxItems": 0}, "revision_instructions": {"maxItems": 0}, "status": {"const": "RESEARCHER_PLAN_APPROVAL_GATE_NOT_IMPLEMENTED"}, "next_stage": {"const": "IMPLEMENT_RESEARCHER_PLAN_APPROVAL_GATE"}}}
+    },
+    {
+      "if": {"properties": {"overall_verdict": {"const": "REVISE"}}, "required": ["overall_verdict"]},
+      "then": {"properties": {"critical_issues": {"maxItems": 0}, "revision_instructions": {"minItems": 1}, "status": {"const": "PLAN_CANDIDATE_REVISION_REQUIRED"}, "next_stage": {"const": "REBUILD_EVIDENCE_PLAN_CANDIDATE"}}}
+    },
+    {
+      "if": {"properties": {"overall_verdict": {"const": "BLOCK"}}, "required": ["overall_verdict"]},
+      "then": {"properties": {"critical_issues": {"minItems": 1}, "proposal_disposition": {"const": "BLOCK"}, "status": {"const": "PLAN_CANDIDATE_BLOCKED"}, "next_stage": {"const": "RESOLVE_BLOCKING_SCIENTIFIC_ISSUES"}}}
+    }
+  ],
+  "$defs": {
+    "taskId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "text": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "stringArray": {"type": "array", "maxItems": 32, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 2000}},
+    "overallVerdict": {"enum": ["APPROVE", "REVISE", "BLOCK"]},
+    "dimension": {"enum": [
+      "QUESTION_AND_CLAIM_ALIGNMENT", "EVIDENCE_STAGE_SEMANTICS",
+      "DEPENDENCY_AND_ORDERING_INTEGRITY", "CAPABILITY_AND_REGISTRY_BINDING",
+      "PROVENANCE_AND_CURRENTNESS", "COMPLETION_IMPORT_AND_DECISION_BINDING",
+      "AUTHORITY_AND_MATERIALIZATION_BOUNDARY", "LIMITATION_AND_CLAIM_TRUTH_VISIBILITY"
+    ]},
+    "dimensionAssessment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["dimension", "verdict", "rationale", "affected_work_node_ids"],
+      "properties": {
+        "dimension": {"$ref": "#/$defs/dimension"},
+        "verdict": {"enum": ["PASS", "REVISE", "BLOCK"]},
+        "rationale": {"$ref": "#/$defs/text"},
+        "affected_work_node_ids": {"type": "array", "minItems": 1, "maxItems": 5, "uniqueItems": true, "items": {"type": "string", "pattern": "^work_[0-9a-f]{16}$"}}
+      }
+    },
+    "modelProvenance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["provider", "model", "mode", "reasoning_effort"],
+      "properties": {
+        "provider": {"type": "string", "minLength": 1, "maxLength": 200},
+        "model": {"type": "string", "minLength": 1, "maxLength": 200},
+        "mode": {"enum": ["CODEX_HOST", "CLAUDE_CODE_HOST", "PROVIDER_API", "OTHER_HOST"]},
+        "reasoning_effort": {"type": "string", "minLength": 1, "maxLength": 200}
+      }
+    }
+  }
+}

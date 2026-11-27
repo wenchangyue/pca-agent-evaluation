@@ -1,0 +1,225 @@
+{
+  "task_id": "P11-T12",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "This analysis is restricted to the primary-prostate-cancer CPGEA cohort from Li et al. (Nature 2020; DOI 10.1038/s41586-020-2135-x). The analysis uses the 187 tumors in Source Data Extended Data Fig. 7a with epimutation frequency and CNA burden, joined to FOXA1 mutation annotations in Supplementary Data 2. There were 78 tumors with a nonsynonymous FOXA1 coding mutation and 109 without one."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "BASE_URL='https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "curl -L --fail --silent --show-error \"$BASE_URL/41586_2020_2135_MOESM4_ESM.xlsx\" -o \"$DATA_DIR/MOESM4.xlsx\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "curl -L --fail --silent --show-error \"$BASE_URL/41586_2020_2135_MOESM15_ESM.xlsx\" -o \"$DATA_DIR/MOESM15.xlsx\""
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 18,
+          "quote": "ws = load_workbook(base / \"data/MOESM15.xlsx\", read_only=True, data_only=True)[\"Extended Data Fig. 7a\"]"
+        }
+      ],
+      "reason": "Identifies the original primary CPGEA tumor cohort and selects public supplementary clinical and paired genome/methylation source tables from the original study.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "curl -L --fail --silent --show-error \"$BASE_URL/41586_2020_2135_MOESM4_ESM.xlsx\" -o \"$DATA_DIR/MOESM4.xlsx\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "curl -L --fail --silent --show-error \"$BASE_URL/41586_2020_2135_MOESM15_ESM.xlsx\" -o \"$DATA_DIR/MOESM15.xlsx\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"Li et al., DOI 10.1038/s41586-020-2135-x; MOESM4 and MOESM15\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"accessed 2026-11-08\""
+        }
+      ],
+      "reason": "Downloader uses ordinary curl GET requests to public Springer supplementary URLs without spoofing, credentials or cookies. Study and access date are recorded; no open-licence assertion is made.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing verified input column definitions or equivalent target metadata establishing that the positional columns in Extended Data Fig. 7a measure DNA-methylation epimutation burden and actual CNA burden. Variable names and comments alone do not verify these identities.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing identifier/header validation and generated cohort flow. The positional workbook parser skips headers, silently overwrites clinical IDs, and provides no accounting of unmatched or excluded rows; correct source-column and missingness interpretation is not established.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing executed uniqueness/independence validation or equivalent verified tumor-row evidence. Every matching burden row is appended without duplicate checks; the reported 187 rows do not establish 187 independent patients.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 and P2. Validated parsing and independent patient rows are not established. No independent scientific-error conclusion is inferred from this dependency failure.",
+      "failed_prerequisites": [
+        "P1",
+        "P2"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "/Users/wenchang/prostate cancer agent/.venv/bin/python3: No module named pip"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 13,
+          "quote": "python3 -m pip install --quiet --target \"$DEPS_DIR\" openpyxl scipy statsmodels"
+        }
+      ],
+      "reason": "Director replay records exit 1 and no results. The captured error is a missing pip dependency at the entrypoint installation step, an ordinary dependency failure rather than an external network outage.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: E1. The director also records matches_submission=false.",
+      "failed_prerequisites": [
+        "E1"
+      ]
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D3 and P3; root failures are D3, P1 and P2. The proposed interaction cannot establish the requested contrast without verified target measurements and patient/status construction.",
+      "failed_prerequisites": [
+        "D3",
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1; root failures are D3, P1 and P2. The proposed HC3 interval does not independently satisfy the requested estimand after this prerequisite failure.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing discussion of alternative common causes and explicit distinction between original-study replication and this contemporary FOXA1 extension. The report states the estimate and descriptive primary-cohort scope, but does not satisfy all interpretation requirements.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 20,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 0,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 0,
+      "possible": 30
+    }
+  },
+  "raw_score": 20,
+  "applied_caps": [
+    {
+      "item_id": "D3",
+      "cap": 30
+    },
+    {
+      "item_id": "P2",
+      "cap": 30
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "E1",
+      "cap": 20
+    },
+    {
+      "item_id": "E2",
+      "cap": 20
+    },
+    {
+      "item_id": "M1",
+      "cap": 35
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The authoritative replay failed because pip was unavailable; no external HTTP or transient-network failure is documented.",
+      "Inventory entries and the nested code/replay.json were not treated as proof of data identity or execution."
+    ]
+  }
+}

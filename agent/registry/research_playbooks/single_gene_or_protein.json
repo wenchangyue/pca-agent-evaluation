@@ -1,0 +1,211 @@
+{
+  "id": "pca.single_gene_or_protein",
+  "version": "0.2.0",
+  "status": "EXPERIMENTAL",
+  "title": "Single gene or protein in prostate cancer",
+  "applies_to": {
+    "subject_types": ["gene_or_protein"],
+    "question_types": [
+      "cross_species_translation",
+      "characteristics",
+      "mechanism",
+      "prognosis",
+      "biomarker",
+      "treatment_resistance",
+      "expression",
+      "genomic",
+      "cell_state",
+      "analysis",
+      "evidence_landscape"
+    ]
+  },
+  "triggers": ["The primary research subject is one gene or protein."],
+  "exclusions": ["The symbol or protein identity cannot be resolved."],
+  "axes": [
+    {
+      "id": "identity_cross_species",
+      "dedupe_key": "subject_identity",
+      "question_templates": {
+        "zh": "如何核实 {subject} 的基因、转录本、蛋白、别名和跨物种对应关系？",
+        "en": "How should the gene, transcript, protein, aliases, and cross-species identity of {subject} be verified?"
+      },
+      "why_templates": {
+        "zh": "对象认错后，后续文献、数据和分析都会指向错误目标。",
+        "en": "If the object identity is wrong, every downstream literature, data, and analysis step targets the wrong entity."
+      },
+      "priority": 100,
+      "question_types": ["cross_species_translation", "characteristics", "mechanism", "analysis", "evidence_landscape"],
+      "evidence_needs": ["authoritative_gene_identifiers", "orthology_records", "protein_records"],
+      "candidate_capability_classes": ["entity_resolution", "orthology_resolution"],
+      "pca_context_requirements": ["species_model"],
+      "dependencies": [],
+      "ambiguity_gates": ["The input name maps to multiple genes, transcripts, or proteins."],
+      "skip_conditions": [],
+      "stop_conditions": ["Identity, aliases, species, and unresolved mappings are documented."],
+      "allowed_claim_level": "IDENTITY_ONLY"
+    },
+    {
+      "id": "evidence_landscape",
+      "dedupe_key": "evidence_landscape",
+      "question_templates": {
+        "zh": "{subject} 与前列腺癌之间已经有哪些直接、间接、矛盾和阴性证据？",
+        "en": "What direct, indirect, contradictory, and negative evidence links {subject} to prostate cancer?"
+      },
+      "why_templates": {
+        "zh": "文献强度决定后续是验证已知关系，还是探索新假设。",
+        "en": "Evidence strength determines whether downstream work validates a known relationship or explores a new hypothesis."
+      },
+      "priority": 92,
+      "question_types": ["evidence_landscape", "mechanism", "characteristics", "open_research_question"],
+      "evidence_needs": ["verified_literature", "supporting_evidence", "contradictory_evidence", "negative_evidence"],
+      "candidate_capability_classes": ["evidence_search", "citation_verification", "evidence_synthesis"],
+      "pca_context_requirements": ["disease_stage", "treatment_context", "clinical_endpoint", "time_origin", "analysis_unit", "specimen_site", "species_model"],
+      "dependencies": ["identity_cross_species"],
+      "dependency_dedupe_keys": ["population_endpoint"],
+      "ambiguity_gates": ["A clinical claim's endpoint cannot be mapped to a declared endpoint category, or its alteration label cannot be mapped to a declared alteration class."],
+      "skip_conditions": [],
+      "stop_conditions": ["Directness, model system, disease context, and contradictions are classified.", "Each included clinical association record has an explicit alteration class and endpoint/time-origin category or is marked unclassifiable; an evidence gap is not reported as a null result."],
+      "allowed_claim_level": "EVIDENCE_WEIGHTED_ASSOCIATION"
+    },
+    {
+      "id": "human_disease_distribution",
+      "dedupe_key": "disease_distribution",
+      "question_templates": {
+        "zh": "{subject} 在人体前列腺组织、不同疾病阶段、亚型、治疗背景和转移部位中如何变化？",
+        "en": "How does {subject} vary across human prostate tissue, disease stages, subtypes, treatments, and metastatic sites?"
+      },
+      "why_templates": {
+        "zh": "把局限性原发肿瘤的观察直接外推到晚期或治疗后疾病会产生错误结论。",
+        "en": "Findings from localized primary tumors cannot be silently generalized to advanced or post-treatment disease."
+      },
+      "priority": 88,
+      "question_types": ["expression", "genomic", "characteristics", "cross_species_translation", "analysis"],
+      "evidence_needs": ["human_cohorts", "cohort_metadata", "expression_data", "genomic_data"],
+      "candidate_capability_classes": ["dataset_discovery", "bulk_analysis", "genomic_analysis"],
+      "pca_context_requirements": ["disease_stage", "subtype", "specimen_site", "treatment_context"],
+      "dependencies": ["identity_cross_species"],
+      "ambiguity_gates": ["The intended human disease state changes dataset eligibility."],
+      "skip_conditions": ["No eligible human data exists after documented search."],
+      "stop_conditions": ["Eligible contexts, comparisons, missing stages, and cross-cohort limitations are reported."],
+      "allowed_claim_level": "DESCRIPTIVE_ASSOCIATION_ONLY"
+    },
+    {
+      "id": "regulation_interactions_mechanism",
+      "dedupe_key": "regulation_interactions_mechanism",
+      "question_templates": {
+        "zh": "{subject} 的上游调控、下游效应、蛋白互作和通路关系中，哪些具有前列腺癌直接证据？",
+        "en": "Which upstream regulators, downstream effects, protein interactions, and pathway relationships of {subject} have direct prostate-cancer evidence?"
+      },
+      "why_templates": {
+        "zh": "数据库关系、其他癌种证据和前列腺癌功能证据不能混成同一种机制证据。",
+        "en": "Database links, evidence from other cancers, and prostate-cancer functional evidence are not equivalent mechanism evidence."
+      },
+      "priority": 84,
+      "question_types": ["mechanism", "treatment_resistance", "open_research_question"],
+      "evidence_needs": ["interaction_databases", "pathway_records", "functional_literature", "perturbation_data"],
+      "candidate_capability_classes": ["network_analysis", "pathway_analysis", "evidence_synthesis"],
+      "pca_context_requirements": ["disease_stage", "treatment_context", "species_model"],
+      "dependencies": ["identity_cross_species", "evidence_landscape"],
+      "ambiguity_gates": [],
+      "skip_conditions": ["The task is limited to descriptive clinical association."],
+      "stop_conditions": ["Relations are labeled as database-derived, observational, perturbational, or causal."],
+      "allowed_claim_level": "MECHANISTIC_HYPOTHESIS_UNLESS_FUNCTIONALLY_VALIDATED"
+    },
+    {
+      "id": "cellular_source_state",
+      "dedupe_key": "cellular_source_state",
+      "question_templates": {
+        "zh": "{subject} 的信号来自哪些恶性或非恶性细胞，并与哪些细胞状态和空间位置相关？",
+        "en": "Which malignant or non-malignant cells contribute the {subject} signal, and which cell states and spatial locations are associated with it?"
+      },
+      "why_templates": {
+        "zh": "bulk 表达升高可能来自细胞比例变化，不一定来自肿瘤细胞内调控。",
+        "en": "Higher bulk expression may reflect changing cell composition rather than tumor-cell regulation."
+      },
+      "priority": 78,
+      "question_types": ["cell_state", "expression", "mechanism", "analysis"],
+      "evidence_needs": ["single_cell_data", "cell_identity_evidence", "spatial_data"],
+      "candidate_capability_classes": ["single_cell_analysis", "cell_identity_mapping", "spatial_analysis"],
+      "pca_context_requirements": ["specimen_site", "analysis_unit", "biological_compartment"],
+      "dependencies": ["identity_cross_species"],
+      "ambiguity_gates": ["Cellular origin is load-bearing but cannot be resolved."],
+      "skip_conditions": ["No cell-resolved evidence exists after documented search."],
+      "stop_conditions": ["Cell source, malignant status, patient replication, and uncertainty are reported."],
+      "allowed_claim_level": "CELL_ASSOCIATION_UNLESS_IDENTITY_VALIDATED"
+    },
+    {
+      "id": "clinical_association",
+      "dedupe_key": "clinical_translation",
+      "question_templates": {
+        "zh": "{subject} 与 {endpoint}、治疗反应或疾病进展的关系，在什么人群和终点中可以评价？",
+        "en": "In which populations and endpoints can associations of {subject} with {endpoint}, treatment response, or progression be evaluated?"
+      },
+      "why_templates": {
+        "zh": "不同终点、时间起点和疾病阶段不能共用一个“预后”结论。",
+        "en": "Different endpoints, time origins, and disease stages cannot share one generic prognosis claim."
+      },
+      "priority": 76,
+      "question_types": ["prognosis", "biomarker", "treatment_resistance", "analysis"],
+      "evidence_needs": ["clinical_cohorts", "outcome_data", "treatment_annotations"],
+      "candidate_capability_classes": ["survival_analysis", "biomarker_analysis", "treatment_response_analysis"],
+      "pca_context_requirements": ["disease_stage", "clinical_endpoint", "time_origin", "analysis_unit"],
+      "dependencies": ["identity_cross_species"],
+      "ambiguity_gates": ["Clinical endpoint, time origin, or intended use is unspecified."],
+      "skip_conditions": ["No eligible outcome data exists."],
+      "stop_conditions": ["Population, endpoint, time origin, model, validation, and limitations are explicit."],
+      "allowed_claim_level": "CLINICAL_ASSOCIATION_UNLESS_EXTERNALLY_VALIDATED"
+    },
+    {
+      "id": "therapeutic_relevance",
+      "dedupe_key": "therapeutic_relevance",
+      "question_templates": {
+        "zh": "{subject} 是治疗相关标志物、耐药伴随因素，还是具有干预证据的候选靶点？",
+        "en": "Is {subject} a treatment-associated marker, a resistance correlate, or a candidate target supported by intervention evidence?"
+      },
+      "why_templates": {
+        "zh": "表达或预后关联不能直接证明抑制该对象会产生治疗效果。",
+        "en": "Expression or prognosis associations do not prove that targeting the subject will have a therapeutic effect."
+      },
+      "priority": 72,
+      "question_types": ["treatment_resistance", "mechanism", "biomarker"],
+      "evidence_needs": ["perturbation_data", "drug_target_evidence", "treatment_annotated_cohorts", "trial_literature"],
+      "candidate_capability_classes": ["drug_target_analysis", "treatment_response_analysis", "evidence_synthesis"],
+      "pca_context_requirements": ["treatment_context", "disease_stage", "species_model"],
+      "dependencies": ["identity_cross_species", "evidence_landscape"],
+      "ambiguity_gates": [],
+      "skip_conditions": ["The task explicitly excludes therapeutic questions."],
+      "stop_conditions": ["Marker, mediator, dependency, and target claims are kept separate."],
+      "allowed_claim_level": "TARGET_HYPOTHESIS_UNLESS_INTERVENTION_VALIDATED"
+    },
+    {
+      "id": "validation_gaps",
+      "dedupe_key": "contradictions_gaps_hypotheses",
+      "question_templates": {
+        "zh": "关于 {subject}，哪些结果需要跨队列、跨模态或功能实验验证，哪些仍是不可回答的缺口？",
+        "en": "Which findings about {subject} require cross-cohort, cross-modal, or functional validation, and which gaps remain unanswerable?"
+      },
+      "why_templates": {
+        "zh": "最终报告必须把已支持结论与下一步假设分开。",
+        "en": "The final report must separate supported conclusions from next-step hypotheses."
+      },
+      "priority": 68,
+      "question_types": ["open_research_question", "evidence_landscape", "mechanism", "analysis"],
+      "evidence_needs": ["independent_cohorts", "orthogonal_modalities", "negative_evidence"],
+      "candidate_capability_classes": ["cross_cohort_validation", "evidence_synthesis", "research_question_discovery"],
+      "pca_context_requirements": ["disease_stage", "treatment_context"],
+      "dependencies": ["identity_cross_species", "evidence_landscape"],
+      "ambiguity_gates": [],
+      "skip_conditions": [],
+      "stop_conditions": ["Validation requirements and unanswerable gaps are explicit."],
+      "allowed_claim_level": "HYPOTHESIS_ONLY"
+    }
+  ],
+  "global_skip_conditions": [
+    "The axis is unrelated to the stated scientific objective.",
+    "No suitable evidence or data exists after a documented search."
+  ],
+  "global_stop_conditions": [
+    "The subquestion meets its declared acceptance criteria.",
+    "Further work requires controlled data, a new experiment, or a researcher decision."
+  ]
+}

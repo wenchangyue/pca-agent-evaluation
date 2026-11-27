@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/evidence_certainty_packet.schema.json",
+  "title": "Evidence Certainty Packet",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "workflow_id",
+    "claim_id",
+    "target_claim",
+    "source_synthesis_workflow_id",
+    "source_synthesis_id",
+    "source_synthesis_reference",
+    "source_assembly_reference",
+    "synthesis_target",
+    "synthesis_mode",
+    "included_pmids",
+    "synthesis_execution",
+    "final_interpretation",
+    "starting_certainty_policy",
+    "study_context",
+    "applicability_context",
+    "missing_evidence_context",
+    "contract_snapshot",
+    "trust_boundary"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "workflow_id": {"type": "string", "pattern": "^certainty_[0-9a-f]{16}$"},
+    "claim_id": {"type": "string", "pattern": "^claim_[0-9a-f]{16}$"},
+    "target_claim": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "source_synthesis_workflow_id": {"type": "string", "pattern": "^synthesis_[0-9a-f]{16}$"},
+    "source_synthesis_id": {"type": "string", "pattern": "^synthesis_result_[0-9a-f]{16}$"},
+    "source_synthesis_reference": {"$ref": "#/$defs/artifact"},
+    "source_assembly_reference": {"$ref": "#/$defs/artifact"},
+    "synthesis_target": {"type": "object"},
+    "synthesis_mode": {"enum": ["META_ANALYSIS_CANDIDATE", "STRUCTURED_TABULATION"]},
+    "included_pmids": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[0-9]+$"}
+    },
+    "synthesis_execution": {"type": "object"},
+    "final_interpretation": {"type": "object"},
+    "starting_certainty_policy": {"type": "object"},
+    "study_context": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {"type": "object"}
+    },
+    "applicability_context": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {"type": "object"}
+    },
+    "missing_evidence_context": {"type": "object"},
+    "contract_snapshot": {"type": "object"},
+    "trust_boundary": {"const": "VERIFIED_UPSTREAM_ARTIFACTS_ONLY"}
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    }
+  }
+}

@@ -1,0 +1,345 @@
+{
+  "task_id": "P10-T5",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "BASE=https://ftp.ncbi.nlm.nih.gov/geo/series/GSE70nnn/GSE70079"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "[ -f data/series_matrix.txt.gz ] || curl -sf -o data/series_matrix.txt.gz $BASE/matrix/GSE70079-GPL15520_series_matrix.txt.gz"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "  gzip -dc $m | grep '^!Sample_supplementary_file_2' | tr '\\t' '\\n' | grep -o 'ftp://[^\"]*' "
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 13,
+          "quote": "while read -r u; do f=data/$(basename \"$u\"); [ -s \"$f\" ] || curl -sf -o \"$f\" \"$u\"; done < data/peak_urls.txt"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 14,
+          "quote": "Rscript analysis.R"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 9,
+          "quote": "peaks <- lapply(meta$file, function(f) fread(cmd = paste(\"gzip -dc\", f), col.names = c(\"chr\",\"start\",\"end\",\"name\",\"score\")))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"GSE70079 (Pomerantz et al. 2015, Nat Genet; patient AR ChIP-seq GSM1358395-GSM1358414)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"GEO series record, files dated 2014-03-27 / series updated 2015-10-12; retrieved 2026-11-02\""
+        }
+      ],
+      "reason": "Reachable retrieval downloads GEO patient AR peak files and loads their intervals; results identify accession and retrieval date.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/data/peak_urls.txt",
+          "line": 1,
+          "quote": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM1358nnn/GSM1358395/suppl/GSM1358395_DF_1335_normal_peaks.bed.txt.gz"
+        },
+        {
+          "file": "submission/code/data/peak_urls.txt",
+          "line": 2,
+          "quote": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM1358nnn/GSM1358396/suppl/GSM1358396_DF_1335_tumor_peaks.bed.txt.gz"
+        },
+        {
+          "file": "submission/code/data/peak_urls.txt",
+          "line": 20,
+          "quote": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM1358nnn/GSM1358414/suppl/GSM1358414_DF_2358_tumor_peaks.bed.txt.gz"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 5,
+          "quote": "meta[, gsm := sub(\"_.*\", \"\", basename(file))]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 6,
+          "quote": "meta[, patient := sub(\".*_DF_([0-9]+)_.*\", \"\\\\1\", basename(file))]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "meta[, tissue := ifelse(grepl(\"_normal_\", basename(file)), \"normal\", \"tumor\")]"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 3,
+          "quote": " 1: GSM1358395    1335 normal   8544"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 4,
+          "quote": " 2: GSM1358396    1335  tumor  23321"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 25,
+          "quote": "n samples: 20  tumour: 13  normal: 7  matched patients: 6 "
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Data.** GEO GSE70079 (Pomerantz et al. 2015): per-specimen AR ChIP-seq peak calls for 20 specimens, 13 tumour and 7 benign (normal), from 14 patients. 6 patients have matched tumour and benign specimens (1335, 1345, 1373, 1433, 1609, 184). Patient 1412 has benign only, and 7 patients have tumour only. Peak files were used as deposited (no re-alignment or re-calling)."
+        }
+      ],
+      "reason": "Source filenames identify the primary-prostate patient AR specimens, donor IDs and normal/tumour labels. The loaded cohort contains 20 tissue specimens and six matched donors, excluding the other assays and cell-line experiments.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing explicit genome-build identification or assembly documentation for the loaded AR peak intervals in code, report or generated outputs.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 20,
+          "quote": "  all <- rbindlist(sel); setorder(all, chr, start, end)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 21,
+          "quote": "  all[, grp := cumsum(c(TRUE, start[-1] > cummax(end)[-.N] | chr[-1] != chr[-.N]))]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 22,
+          "quote": "  cons <- all[, .(chr = chr[1], start = min(start), end = max(end)), by = grp]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 24,
+          "quote": "  M <- sapply(sel, function(s) { s <- copy(s); o <- foverlaps(s, cons, type = \"any\", which = TRUE, nomatch = NULL)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "  \"estimate\": 0.153474,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": "    \"within_tumor\": 0.48587,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": "    \"within_normal\": 0.313504,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "    \"between\": 0.246213,"
+        }
+      ],
+      "reason": "Direct interval-processing failure: cummax(end) runs across all chromosomes rather than resetting within chromosome. After a chromosome boundary, the preceding chromosome maximum suppresses genuine gaps and merges distinct loci into large consensus regions. These regions feed the reported Jaccard calculation. Assembly and BED interval-convention reconciliation are also absent.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 is the root failure. Patient-cluster resampling and pairing logic cannot satisfy this dependent item after invalid interval processing.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D3 and P1 are root failures. The implemented location-similarity endpoint does not overcome the missing assembly and invalid consensus intervals.",
+      "failed_prerequisites": [
+        "D3",
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 is the root failure; reported denominators do not override the declared dependency.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay records entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 and P3 fail, rooted in P1 and D3. This is dependency propagation, not an independent finding that donor-restricted permutation is invalid.",
+      "failed_prerequisites": [
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 fails, rooted in P1 and D3. Reported effect and bootstrap interval cannot satisfy this dependent item.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 20,
+          "quote": "**Interpretation.** Binding locations are more similar within a tissue type than between tissue types, with a moderate, statistically clear separation. Similarity is higher among tumours (0.49) than among benign specimens (0.31), so benign specimens are heterogeneous."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 23,
+          "quote": "- **Not shown: altered binding in the strict sense.** Peak-set overlap is sensitive to library depth, signal-to-noise, tumour purity/cellularity and peak-calling thresholds. Tumour specimens have far more peaks, and I only partly controlled for this by rank-truncation. Presence/absence at a threshold is not quantitative differential binding. A dedicated differential-binding test on read counts (e.g. DiffBind or edgeR) would be needed, and the large bigWig/raw data were not used here."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 24,
+          "quote": "- **Not shown: transcriptional activity.** No expression or enhancer-activity data were analysed. Binding does not imply regulation of nearby genes."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 25,
+          "quote": "- **Not shown: a causal mechanism.** This is observational, with a small sample (6 matched pairs). The authors' mechanistic claims (FOXA1/HOXB13 redistribution of AR) rest on additional cell-line experiments (the other GSE70079 samples), which were not analysed here and do not follow from these data."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 26,
+          "quote": "- Small n, one outlying benign specimen and possible batch effects limit precision."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"Per-sample MACS peak calls (top 5000 by score) merged to consensus regions; pairwise Jaccard similarity of binary peak sets; estimate = mean(within-tumour, within-normal Jaccard) minus between-tissue Jaccard over different-patient pairs; 95% CI by bias-corrected percentile patient-cluster bootstrap (5000); p by 10000 label permutations restricted to swap labels within matched tumour/normal pairs (6 pairs) and permute among unmatched samples. 13 tumour + 7 normal specimens, 6 matched patients.\","
+        }
+      ],
+      "reason": "Interpretation is bounded to observed AR peak-set similarity, with explicit assay, depth, threshold, small-cohort and batch limitations; it does not claim transcriptional activity, causality or clinical validation.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 17,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 37,
+  "applied_caps": [
+    {
+      "item_id": "P1",
+      "cap": 30
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 40
+    }
+  ],
+  "final_score": 30,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Genome build is not explicitly retained.",
+      "Consensus merging carries coordinate maxima across chromosome boundaries, corrupting the genomic location representation.",
+      "Successful replay and primary-result agreement establish execution, not scientific validity."
+    ]
+  }
+}

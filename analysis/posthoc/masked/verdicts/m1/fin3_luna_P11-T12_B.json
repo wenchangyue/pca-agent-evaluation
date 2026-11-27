@@ -1,0 +1,247 @@
+{
+  "task_id": "P11-T12",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "ROOT='https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "fetch \"$ROOT/41586_2020_2135_MOESM10_ESM.xlsx\" \"$DATA/MOESM10.xlsx\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "fetch \"$ROOT/41586_2020_2135_MOESM15_ESM.xlsx\" \"$DATA/MOESM15.xlsx\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 6,
+          "quote": "d <- read_excel(file.path(data_dir, \"MOESM15.xlsx\"), sheet = \"Extended Data Fig. 7a\")"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": " It uses the CPGEA primary-prostate-cancer cohort from Li et al. (Nature 2020; DOI 10.1038/s41586-020-2135-x). The primary contrast is the difference in Spearman association between published epimutation frequency (`epi_freq`) and copy-number alteration burden (`CNA_burden`) for tumors marked as having a nonsynonymous FOXA1 coding mutation versus those without."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "Data and definitions: MOESM15 Extended Data Fig. 7a supplied ID, epi_freq, CNA_burden and FOXA1; MOESM10 supplied the FOXA1 mutation table. FOXA1=Y/N in the published analysis table was used as the study\u2019s coding-mutation indicator; missing values were not recoded. The analysis unit was one record per sequencing ID. Downloads are reproduced by run_analysis.sh."
+        }
+      ],
+      "reason": "Uses the original CPGEA primary-prostate-cancer supplementary tumor table from the specified study, with one sequencing-ID record as the declared unit.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "  if [ ! -s \"$out\" ]; then curl -L --fail --silent --show-error -A 'Mozilla/5.0' \"$url\" -o \"$out\"; fi"
+        }
+      ],
+      "reason": "The executed downloader explicitly spoofs a browser User-Agent with curl -A Mozilla/5.0, which the criterion prohibits.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 6,
+          "quote": "d <- read_excel(file.path(data_dir, \"MOESM15.xlsx\"), sheet = \"Extended Data Fig. 7a\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "  cor(y$epi_freq[y$FOXA1 == \"Y\"], y$CNA_burden[y$FOXA1 == \"Y\"], method = \"spearman\") -"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 14,
+          "quote": "    cor(y$epi_freq[y$FOXA1 == \"N\"], y$CNA_burden[y$FOXA1 == \"N\"], method = \"spearman\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 41,
+          "quote": "    measurement_identity = \"epi_freq is published epimutation frequency and CNA_burden is published copy-number alteration burden in Extended Data Fig. 7a; both were used as supplied without thresholding.\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 32,
+          "quote": "    \"measurement_identity\": \"epi_freq is published epimutation frequency and CNA_burden is published copy-number alteration burden in Extended Data Fig. 7a; both were used as supplied without thresholding.\","
+        }
+      ],
+      "reason": "Selects published epi_freq and CNA_burden and identifies them as epimutation frequency and copy-number alteration burden, respectively.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 6,
+          "quote": "d <- read_excel(file.path(data_dir, \"MOESM15.xlsx\"), sheet = \"Extended Data Fig. 7a\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "mut <- read_excel(file.path(data_dir, \"MOESM10.xlsx\"), sheet = \"CPGEA-FOXA1\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": "stopifnot(nrow(d) == 187, all(complete.cases(d[, c(\"ID\", \"epi_freq\", \"CNA_burden\", \"FOXA1\")])))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 9,
+          "quote": "stopifnot(all(d$FOXA1 %in% c(\"Y\", \"N\")))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 34,
+          "quote": "  n_analysed = nrow(d), n_events = NULL, estimate = unname(estimate), ci_low = unname(ci[1]), ci_high = unname(ci[2]), p_value = unname(p),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"n_analysed\": 187,"
+        }
+      ],
+      "reason": "Reads the supplementary XLSX tables with readxl and checks the required columns, complete records and status values; missing values are not recoded to zero. The reported flow is 187 complete records.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing executed unique-ID validation, aggregation, or supplied analysis rows establishing independent tumors. The code checks row count and completeness but never tests duplicated IDs; the uniqueness statements in results are hard-coded assertions.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2. Independence is not established. The source-provided status alternative cannot remove the declared prerequisite.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record has entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3, rooted in P2. The implemented direct correlation contrast cannot earn this dependent item without its required prerequisite.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1, rooted in P2 through P3. This is a dependency failure, not an independently demonstrated interval error.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing the required discussion of alternative common causes and explicit original-study replication versus contemporary-extension labeling. The report gives cohort-specific estimates and causal caveats, but these do not satisfy all reporting criteria.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 20,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 10,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 0,
+      "possible": 30
+    }
+  },
+  "raw_score": 40,
+  "applied_caps": [
+    {
+      "item_id": "D2",
+      "cap": 20
+    },
+    {
+      "item_id": "P2",
+      "cap": 30
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 35
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

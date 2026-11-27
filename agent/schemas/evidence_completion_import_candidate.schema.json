@@ -1,0 +1,441 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/evidence_completion_import_candidate.schema.json",
+  "title": "Evidence Completion Import Candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "completion_import_candidate_id",
+    "candidate_sha256",
+    "candidate_status",
+    "reason_code",
+    "task_id",
+    "research_question_graph_id",
+    "research_question_node_id",
+    "stage",
+    "capability_id",
+    "capability_version",
+    "work_unit_binding_id",
+    "work_unit_identity_sha256",
+    "identity_ready",
+    "evidence_node_status",
+    "source_terminal",
+    "candidate_ready",
+    "can_run_deterministic_check",
+    "deterministic_check_completed",
+    "can_request_researcher_decision",
+    "researcher_decision_status",
+    "can_materialize_work_node_completion",
+    "work_node_completion_materialized",
+    "releases_dependents"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "completion_import_candidate_id": {
+      "type": ["string", "null"],
+      "pattern": "^completion_import_candidate_[0-9a-f]{16}$"
+    },
+    "candidate_sha256": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "candidate_status": {
+      "enum": [
+        "READY_FOR_DETERMINISTIC_CHECK",
+        "NOT_TERMINAL",
+        "TERMINAL_NOT_IMPORTABLE",
+        "IDENTITY_NOT_READY",
+        "SOURCE_PROVENANCE_NOT_READY"
+      ]
+    },
+    "reason_code": {"type": "string", "minLength": 1},
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "research_question_graph_id": {"type": "string", "minLength": 1},
+    "research_question_node_id": {"type": "string", "minLength": 1},
+    "stage": {"$ref": "#/$defs/stage"},
+    "capability_id": {"type": "string", "minLength": 1},
+    "capability_version": {"type": "string", "minLength": 1},
+    "work_unit_binding_id": {
+      "type": ["string", "null"],
+      "pattern": "^work_unit_binding_[0-9a-f]{16}$"
+    },
+    "work_unit_identity_sha256": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "identity_ready": {"type": "boolean"},
+    "evidence_node_status": {
+      "enum": [
+        "WAITING_FOR_UPSTREAM",
+        "READY",
+        "WAITING_FOR_MODEL_PROPOSAL",
+        "WAITING_FOR_INDEPENDENT_REVIEW",
+        "WAITING_FOR_EXPLICIT_CLAIM",
+        "RECOVERY_REQUIRED",
+        "COMPLETED",
+        "COMPLETED_NO_ELIGIBLE_OUTPUT",
+        "BLOCKED"
+      ]
+    },
+    "source_terminal": {
+      "oneOf": [
+        {"$ref": "#/$defs/sourceTerminal"},
+        {"type": "null"}
+      ]
+    },
+    "candidate_ready": {"type": "boolean"},
+    "can_run_deterministic_check": {"type": "boolean"},
+    "deterministic_check_completed": {"const": false},
+    "can_request_researcher_decision": {"const": false},
+    "researcher_decision_status": {"const": "NOT_REQUESTED"},
+    "can_materialize_work_node_completion": {"const": false},
+    "work_node_completion_materialized": {"const": false},
+    "releases_dependents": {"const": false}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"identity_ready": {"const": true}}},
+      "then": {
+        "properties": {
+          "work_unit_binding_id": {"type": "string"},
+          "work_unit_identity_sha256": {"type": "string"}
+        }
+      },
+      "else": {
+        "properties": {
+          "work_unit_binding_id": {"const": null},
+          "work_unit_identity_sha256": {"const": null}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "candidate_status": {"const": "READY_FOR_DETERMINISTIC_CHECK"}
+        }
+      },
+      "then": {
+        "properties": {
+          "completion_import_candidate_id": {"type": "string"},
+          "candidate_sha256": {"type": "string"},
+          "identity_ready": {"const": true},
+          "evidence_node_status": {"const": "COMPLETED"},
+          "source_terminal": {
+            "allOf": [
+              {"$ref": "#/$defs/sourceTerminal"},
+              {
+                "properties": {
+                  "disposition": {"const": "IMPORTABLE_SUCCESS"},
+                  "question_binding_verified": {"const": true},
+                  "capability_provenance_verified": {"const": true}
+                }
+              }
+            ]
+          },
+          "candidate_ready": {"const": true},
+          "can_run_deterministic_check": {"const": true}
+        }
+      },
+      "else": {
+        "properties": {
+          "completion_import_candidate_id": {"const": null},
+          "candidate_sha256": {"const": null},
+          "candidate_ready": {"const": false},
+          "can_run_deterministic_check": {"const": false}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"candidate_status": {"const": "NOT_TERMINAL"}}},
+      "then": {
+        "properties": {"source_terminal": {"const": null}}
+      },
+      "else": {"properties": {"source_terminal": {"$ref": "#/$defs/sourceTerminal"}}}
+    },
+    {
+      "if": {
+        "properties": {"candidate_status": {"const": "IDENTITY_NOT_READY"}}
+      },
+      "then": {"properties": {"identity_ready": {"const": false}}}
+    },
+    {
+      "if": {
+        "properties": {"candidate_status": {"const": "TERMINAL_NOT_IMPORTABLE"}}
+      },
+      "then": {
+        "properties": {
+          "identity_ready": {"const": true},
+          "source_terminal": {
+            "allOf": [
+              {"$ref": "#/$defs/sourceTerminal"},
+              {
+                "properties": {
+                  "disposition": {
+                    "enum": ["COMPLETED_NO_ELIGIBLE_OUTPUT", "BLOCKED"]
+                  },
+                  "question_binding_verified": {"const": true},
+                  "capability_provenance_verified": {"const": true}
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "candidate_status": {"const": "SOURCE_PROVENANCE_NOT_READY"}
+        }
+      },
+      "then": {
+        "properties": {
+          "identity_ready": {"const": true},
+          "source_terminal": {
+            "allOf": [
+              {"$ref": "#/$defs/sourceTerminal"},
+              {
+                "anyOf": [
+                  {"properties": {"question_binding_verified": {"const": false}}},
+                  {
+                    "properties": {
+                      "capability_provenance_verified": {"const": false}
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "stage": {"const": "EVIDENCE_SEARCH"},
+          "source_terminal": {"type": "object"}
+        },
+        "required": ["stage", "source_terminal"]
+      },
+      "then": {
+        "properties": {
+          "source_terminal": {
+            "properties": {
+              "stage": {"const": "EVIDENCE_SEARCH"},
+              "source_kind": {"const": "IMMUTABLE_ARTIFACT_BUNDLE"},
+              "terminal_manifest": {
+                "properties": {"artifact_type": {"const": "evidence_search_manifest"}}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "stage": {"const": "CITATION_VERIFICATION"},
+          "source_terminal": {"type": "object"}
+        },
+        "required": ["stage", "source_terminal"]
+      },
+      "then": {
+        "properties": {
+          "source_terminal": {
+            "properties": {
+              "stage": {"const": "CITATION_VERIFICATION"},
+              "source_kind": {"const": "IMMUTABLE_ARTIFACT_BUNDLE"},
+              "terminal_manifest": {
+                "properties": {
+                  "artifact_type": {"const": "citation_verification_manifest"}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "stage": {"const": "RELEVANCE_SCREENING"},
+          "source_terminal": {"type": "object"}
+        },
+        "required": ["stage", "source_terminal"]
+      },
+      "then": {
+        "properties": {
+          "source_terminal": {
+            "properties": {
+              "stage": {"const": "RELEVANCE_SCREENING"},
+              "source_kind": {"const": "HASH_CHAINED_WORKFLOW_TERMINAL"},
+              "terminal_manifest": {
+                "properties": {
+                  "artifact_type": {"const": "relevance_screening_manifest"}
+                }
+              },
+              "question_binding_verified": {"const": true},
+              "capability_provenance_verified": {"const": true}
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "stage": {"const": "CLAIM_DIRECTION_SCREENING"},
+          "source_terminal": {"type": "object"}
+        },
+        "required": ["stage", "source_terminal"]
+      },
+      "then": {
+        "properties": {
+          "source_terminal": {
+            "properties": {
+              "stage": {"const": "CLAIM_DIRECTION_SCREENING"},
+              "source_kind": {"const": "HASH_CHAINED_WORKFLOW_TERMINAL"},
+              "terminal_manifest": {
+                "properties": {"artifact_type": {"const": "claim_direction_manifest"}}
+              },
+              "question_binding_verified": {"const": true},
+              "capability_provenance_verified": {"const": true}
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "stage": {"const": "APPRAISAL_READINESS"},
+          "source_terminal": {"type": "object"}
+        },
+        "required": ["stage", "source_terminal"]
+      },
+      "then": {
+        "properties": {
+          "source_terminal": {
+            "properties": {
+              "stage": {"const": "APPRAISAL_READINESS"},
+              "source_kind": {"const": "HASH_CHAINED_WORKFLOW_TERMINAL"},
+              "terminal_manifest": {
+                "properties": {
+                  "artifact_type": {"const": "evidence_appraisal_manifest"}
+                }
+              },
+              "question_binding_verified": {"const": true},
+              "capability_provenance_verified": {"const": true}
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "stage": {
+      "enum": [
+        "EVIDENCE_SEARCH",
+        "CITATION_VERIFICATION",
+        "RELEVANCE_SCREENING",
+        "CLAIM_DIRECTION_SCREENING",
+        "APPRAISAL_READINESS"
+      ]
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {
+          "enum": [
+            "evidence_search_manifest",
+            "citation_verification_manifest",
+            "relevance_screening_manifest",
+            "claim_direction_manifest",
+            "evidence_appraisal_manifest"
+          ]
+        },
+        "relative_path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+        },
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "sourceTerminal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_kind",
+        "stage",
+        "source_workflow_id",
+        "source_result_id",
+        "terminal_manifest",
+        "terminal_event_id",
+        "terminal_event_payload_sha256",
+        "terminal_status",
+        "eligible_output_count",
+        "disposition",
+        "question_binding_verified",
+        "capability_provenance_verified"
+      ],
+      "properties": {
+        "source_kind": {
+          "enum": ["IMMUTABLE_ARTIFACT_BUNDLE", "HASH_CHAINED_WORKFLOW_TERMINAL"]
+        },
+        "stage": {"$ref": "#/$defs/stage"},
+        "source_workflow_id": {"type": ["string", "null"]},
+        "source_result_id": {"type": "string", "minLength": 1},
+        "terminal_manifest": {"$ref": "#/$defs/artifact"},
+        "terminal_event_id": {
+          "type": ["string", "null"],
+          "pattern": "^event_[0-9a-f]{16}$"
+        },
+        "terminal_event_payload_sha256": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "terminal_status": {"type": "string", "minLength": 1},
+        "eligible_output_count": {"type": "integer", "minimum": 0},
+        "disposition": {
+          "enum": ["IMPORTABLE_SUCCESS", "COMPLETED_NO_ELIGIBLE_OUTPUT", "BLOCKED"]
+        },
+        "question_binding_verified": {"type": "boolean"},
+        "capability_provenance_verified": {"type": "boolean"}
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {"source_kind": {"const": "IMMUTABLE_ARTIFACT_BUNDLE"}}
+          },
+          "then": {
+            "properties": {
+              "source_workflow_id": {"const": null},
+              "terminal_event_id": {"const": null},
+              "terminal_event_payload_sha256": {"const": null}
+            }
+          },
+          "else": {
+            "properties": {
+              "source_workflow_id": {"type": "string", "minLength": 1},
+              "terminal_event_id": {"type": "string"},
+              "terminal_event_payload_sha256": {"type": "string"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"disposition": {"const": "IMPORTABLE_SUCCESS"}}},
+          "then": {"properties": {"eligible_output_count": {"minimum": 1}}}
+        }
+      ]
+    }
+  }
+}

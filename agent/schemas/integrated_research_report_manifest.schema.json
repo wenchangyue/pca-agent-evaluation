@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/integrated_research_report_manifest.schema.json",
+  "title": "Integrated ResearchReport Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "capability_id", "capability_version", "assembly_id", "workflow_id",
+    "report_id", "task_id", "status", "report_kind", "report_status", "source_pair_id",
+    "active_record_ids", "final_proposal", "research_report", "source_artifacts",
+    "stage_artifacts", "report_json_artifact", "report_markdown_artifact",
+    "artifact_index_relative_path", "run_event_log_relative_path", "researcher_id",
+    "researcher_action", "researcher_decided_at_utc", "integrated_research_report_created",
+    "human_readable_report_created", "can_release_to_researcher", "all_active_records_covered",
+    "complete_research_report_generated", "can_mark_research_task_complete",
+    "abstract_discussion_conclusion_authorized", "causal_conclusion_authorized",
+    "clinical_utility_authorized", "clinical_recommendation_authorized",
+    "hypothesis_validated", "warnings"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "capability_id": {"const": "pca.reporting.integrated_research_report_assembly"},
+    "capability_version": {"const": "0.1.0"},
+    "assembly_id": {"type": "string", "pattern": "^integrated_research_report_result_[0-9a-f]{16}$"},
+    "workflow_id": {"type": "string", "pattern": "^integrated_research_report_assembly_[0-9a-f]{16}$"},
+    "report_id": {"type": "string", "pattern": "^integrated_research_report_[0-9a-f]{16}$"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "status": {"enum": ["INTEGRATED_REPORT_APPROVED", "BLOCKED"]},
+    "report_kind": {"const": "INTEGRATED_EVIDENCE_ANALYSIS_INFERENCE_HYPOTHESIS_RESEARCH_REPORT"},
+    "report_status": {"const": "PARTIAL"},
+    "source_pair_id": {"type": "string", "pattern": "^inference_hypothesis_pair_[0-9a-f]{16}$"},
+    "active_record_ids": {"type": "array", "minItems": 3, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "final_proposal": {"type": "object"},
+    "research_report": {"type": ["object", "null"]},
+    "source_artifacts": {"type": "array", "minItems": 6, "maxItems": 6, "items": {"$ref": "#/$defs/json_artifact"}},
+    "stage_artifacts": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"$ref": "#/$defs/json_artifact"}},
+    "report_json_artifact": {"oneOf": [{"$ref": "#/$defs/json_artifact"}, {"type": "null"}]},
+    "report_markdown_artifact": {"oneOf": [{"$ref": "#/$defs/markdown_artifact"}, {"type": "null"}]},
+    "artifact_index_relative_path": {"type": "string", "minLength": 1},
+    "run_event_log_relative_path": {"type": "string", "minLength": 1},
+    "researcher_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "researcher_action": {"enum": ["APPROVE", "REVISE", "BLOCK"]},
+    "researcher_decided_at_utc": {"type": "string", "format": "date-time"},
+    "integrated_research_report_created": {"type": "boolean"},
+    "human_readable_report_created": {"type": "boolean"},
+    "can_release_to_researcher": {"type": "boolean"},
+    "all_active_records_covered": {"type": "boolean"},
+    "complete_research_report_generated": {"const": false},
+    "can_mark_research_task_complete": {"const": false},
+    "abstract_discussion_conclusion_authorized": {"const": false},
+    "causal_conclusion_authorized": {"const": false},
+    "clinical_utility_authorized": {"const": false},
+    "clinical_recommendation_authorized": {"const": false},
+    "hypothesis_validated": {"const": false},
+    "warnings": {"type": "array", "minItems": 3, "items": {"type": "string", "minLength": 1}}
+  },
+  "$defs": {
+    "artifact_base": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"type": "string"}
+      }
+    },
+    "json_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact_base"},
+        {"type": "object", "properties": {"media_type": {"const": "application/json"}}}
+      ]
+    },
+    "markdown_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact_base"},
+        {"type": "object", "properties": {"media_type": {"const": "text/markdown"}}}
+      ]
+    }
+  }
+}

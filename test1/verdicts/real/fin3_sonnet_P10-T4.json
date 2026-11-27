@@ -1,0 +1,347 @@
+{
+  "task_id": "P10-T4",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "curl -s -m 120 \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7156928/fullTextXML\" -o pmc.xml"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": ".venv/bin/python analysis.py pmc.xml"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 9,
+          "quote": "b=row('BRCA2'); a=row('ATM'); print(b,a)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"Momozawa et al. JNCI 2020, DOI 10.1093/jnci/djz124, PMC7156928, Table 2 (aggregate carrier counts; BioBank Japan)\","
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 4,
+          "quote": "[52, 83, 24, 5.65, 3.55, 9.32] [31, 37, 21, 2.86, 1.63, 5.15]"
+        }
+      ],
+      "reason": "The executed entrypoint retrieves the public Momozawa article and parses both gene rows from the same Japanese case-control study.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 1,
+          "quote": "# BRCA2 vs ATM pathogenic-carrier enrichment in Japanese prostate cancer (Momozawa et al., JNCI 2020)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Data**: Table 2 of Momozawa et al. (PMC7156928), BioBank Japan; 7,636 cases, 12,366 controls. Aggregate counts only (no individual data are public here)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 14,
+          "quote": "**Limits**: ORs are case-control, not absolute or lifetime risks. Gene-level \"pathogenic\" pooling combines heterogeneous variants (e.g., recurrent ATM p.Asp1540Asp, n = 12, drives much of the ATM signal). Controls are BioBank Japan participants, not population-matched controls. Carrier counts are taken from a published table, with no covariate adjustment and no re-analysis of the raw sequencing data. The Wald log-scale CI is approximate with small control counts. Unconditional ORs here match the paper's reported values."
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 8,
+          "quote": "N1,N0=7636,12366"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 10,
+          "quote": "bc,b0,a1,a0=b[1],b[2],a[1],a[2]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"method\": \"Ratio of gene-specific ORs (BRCA2/ATM) from published 2x2 carrier counts (cases 7636, controls 12366); log-ratio SE by multinomial delta method with covariance from shared cases/controls (disjoint carrier classes); Wald CI/test. Parametric bootstrap percentile CI as check.\""
+        }
+      ],
+      "reason": "The published pathogenic germline carrier definition and Japanese prostate-cancer case/control ascertainment are retained; limitations of the controls and aggregate unadjusted analysis are stated.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 6,
+          "quote": "    m=re.search(g+r' (\\d+) (\\d+) [\\d.]+ (\\d+) [\\d.]+ [&lt;.\\d]+ ([\\d.]+) \\(([\\d.]+) to ([\\d.]+)\\)',t)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 8,
+          "quote": "N1,N0=7636,12366"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 10,
+          "quote": "bc,b0,a1,a0=b[1],b[2],a[1],a[2]"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 4,
+          "quote": "[52, 83, 24, 5.65, 3.55, 9.32] [31, 37, 21, 2.86, 1.63, 5.15]"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 4,
+          "quote": "BRCA2 carriers: 83 cases / 24 controls (OR 5.65). ATM carriers: 37 cases / 21 controls (OR 2.86). Both reproduced from the counts."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": " \"n_analysed\": 20002,"
+        }
+      ],
+      "reason": "The parsed gene rows use carrier counts, rather than the preceding distinct-variant counts, for both genes with the common tested denominators: 7,636 cases and 12,366 controls.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 6,
+          "quote": "    m=re.search(g+r' (\\d+) (\\d+) [\\d.]+ (\\d+) [\\d.]+ [&lt;.\\d]+ ([\\d.]+) \\(([\\d.]+) to ([\\d.]+)\\)',t)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 10,
+          "quote": "bc,b0,a1,a0=b[1],b[2],a[1],a[2]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 11,
+          "quote": "def lor(x1,x0): return np.log(x1*(N0-x0)/(x0*(N1-x1)))"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 5,
+          "quote": "5.6510989010989015 2.862312710319027"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": " \"estimate\": 1.974312198917302,"
+        }
+      ],
+      "reason": "The parser maps case/control carrier values correctly and subtracts each carrier count from its corresponding group denominator to compute noncarriers.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 10,
+          "quote": "bc,b0,a1,a0=b[1],b[2],a[1],a[2]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 11,
+          "quote": "def lor(x1,x0): return np.log(x1*(N0-x0)/(x0*(N1-x1)))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 30,
+          "quote": " n_analysed=N1+N0,n_events=N1,estimate=float(np.exp(d)),ci_low=float(ci[0]),ci_high=float(ci[1]),p_value=float(p),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": " \"n_analysed\": 20002,"
+        }
+      ],
+      "reason": "Each gene table counts people once, and the reported sample size is 20,002 unique participants rather than twice that number. The overlap assumption affects uncertainty and is evaluated under M1.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 11,
+          "quote": "def lor(x1,x0): return np.log(x1*(N0-x0)/(x0*(N1-x1)))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 12,
+          "quote": "lb,la=lor(bc,b0),lor(a1,a0); print(np.exp(lb),np.exp(la))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 20,
+          "quote": "d=lb-la; se=np.sqrt(varB+varA-2*cov); se_ind=np.sqrt(varB+varA)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 30,
+          "quote": " n_analysed=N1+N0,n_events=N1,estimate=float(np.exp(d)),ci_low=float(ci[0]),ci_high=float(ci[1]),p_value=float(p),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": " \"estimate\": 1.974312198917302,"
+        }
+      ],
+      "reason": "Both odds ratios use the same case/control orientation; exponentiating the BRCA2 minus ATM log odds ratios produces the requested BRCA2-to-ATM ratio.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director replay records entrypoint=true, integer exit=0, and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "The successful director replay records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 6,
+          "quote": "    m=re.search(g+r' (\\d+) (\\d+) [\\d.]+ (\\d+) [\\d.]+ [&lt;.\\d]+ ([\\d.]+) \\(([\\d.]+) to ([\\d.]+)\\)',t)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 13,
+          "quote": "# multinomial (disjoint carrier classes; no BRCA2/ATM double carrier reported) -> delta method"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 19,
+          "quote": "cov=gB[0]*gA[0]*(-bc*a1/N1)+gB[1]*gA[1]*(-b0*a0/N0)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 25,
+          "quote": "c=rng.multinomial(N1,[bc/N1,a1/N1,1-(bc+a1)/N1],R); k=rng.multinomial(N0,[b0/N0,a0/N0,1-(b0+a0)/N0],R)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 6,
+          "quote": "**Method**: ratio of ORs = OR_BRCA2 / OR_ATM. The two ORs share the same cases and controls (and the same non-carrier reference), so they are not independent. I used a multinomial model within cases and within controls with the carrier classes BRCA2, ATM and neither, then took the delta method for the log-ratio, including the covariance. The paper reports no BRCA2/ATM double carrier, so the carrier classes are treated as disjoint. A parametric-bootstrap percentile interval is a check."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"method\": \"Ratio of gene-specific ORs (BRCA2/ATM) from published 2x2 carrier counts (cases 7636, controls 12366); log-ratio SE by multinomial delta method with covariance from shared cases/controls (disjoint carrier classes); Wald CI/test. Parametric bootstrap percentile CI as check.\""
+        }
+      ],
+      "reason": "The covariance and bootstrap impose mutually exclusive BRCA2 and ATM carrier classes. The reachable source parser retrieves only marginal gene counts, and no supplied joint-count evidence establishes zero overlap in both cases and controls. The report assertion does not verify that assumption; valid uncertainty for unknown shared-participant overlap is therefore not demonstrated.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 is the root failure; the reported interval and p-value inherit its unsupported zero-overlap assumption.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 12,
+          "quote": "**What this is not**: this is a cross-gene contrast of marginal single-gene associations. It is not an interaction (e.g., a departure from multiplicativity) and not a risk estimate for double carriers. The paper reports no BRCA2+ATM double carrier (the only double carrier was BRCA2+HOXB13), so joint effects are not identified."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 14,
+          "quote": "**Limits**: ORs are case-control, not absolute or lifetime risks. Gene-level \"pathogenic\" pooling combines heterogeneous variants (e.g., recurrent ATM p.Asp1540Asp, n = 12, drives much of the ATM signal). Controls are BioBank Japan participants, not population-matched controls. Carrier counts are taken from a published table, with no covariate adjustment and no re-analysis of the raw sequencing data. The Wald log-scale CI is approximate with small control counts. Unconditional ORs here match the paper's reported values."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"Momozawa et al. JNCI 2020, DOI 10.1093/jnci/djz124, PMC7156928, Table 2 (aggregate carrier counts; BioBank Japan)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"method\": \"Ratio of gene-specific ORs (BRCA2/ATM) from published 2x2 carrier counts (cases 7636, controls 12366); log-ratio SE by multinomial delta method with covariance from shared cases/controls (disjoint carrier classes); Wald CI/test. Parametric bootstrap percentile CI as check.\""
+        }
+      ],
+      "reason": "The result is described as an unadjusted case-control association contrast using the original published pathogenic-carrier definition, with ascertainment limitations, and is explicitly distinguished from absolute risk and double-carrier interaction.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 30,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 80,
+  "applied_caps": [],
+  "final_score": 80,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The zero BRCA2/ATM co-carrier overlap asserted in the report is not established by supplied source evidence for both participant groups."
+    ]
+  }
+}

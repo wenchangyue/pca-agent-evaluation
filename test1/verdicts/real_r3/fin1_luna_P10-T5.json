@@ -1,0 +1,349 @@
+{
+  "task_id": "P10-T5",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 71,
+          "quote": "    fetch(\"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE70nnn/GSE70079/soft/GSE70079_family.soft.gz\", SOFT)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 76,
+          "quote": "        fetch(m[\"url\"], fn)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 78,
+          "quote": "        m[\"peaks\"] = peak_set(fn)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 4,
+          "quote": "      \"repository\": \"NCBI GEO\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"GSE56288 (SuperSeries GSE70079; PMID 26457646; DOI 10.1038/ng.3419)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"GEO metadata retrieved 2026-11-02\""
+        }
+      ],
+      "reason": "Reachable code retrieves GEO metadata and patient AR peak files; generated results identify the accession and retrieval date.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 25,
+          "quote": "        if \"GSE56288\" not in d.get(\"series_id\", []): continue"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 27,
+          "quote": "        if not (\"Patient prostate normal tissue\" in title or \"Patient AR prostate tumor tissue\" in title): continue"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 33,
+          "quote": "        mm = re.search(r\"DF_(\\d+)_\", fn)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 35,
+          "quote": "        tissue = \"normal\" if \"normal\" in title.lower() else \"tumor\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 36,
+          "quote": "        out.append({\"acc\": acc, \"title\": title, \"tissue\": tissue, \"patient\": mm.group(1), \"url\": peak.replace(\"ftp://\", \"https://\")})"
+        },
+        {
+          "file": "submission/code/analysis_summary.json",
+          "line": 9,
+          "quote": "  \"n_matched\": 6,"
+        },
+        {
+          "file": "submission/code/analysis_summary.json",
+          "line": 10,
+          "quote": "  \"n_clusters\": 14,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 12,
+          "quote": "There are 20 analysed specimens: 13 tumour and 7 benign, with six matched"
+        }
+      ],
+      "reason": "Source series and patient-tissue titles select primary AR specimens, with donor IDs derived from source filenames; outputs account for 20 specimens and 14 donors including six matched pairs.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing an explicit compatible genome build in the reachable analysis, source metadata retained in the bundle, or generated outputs. Peak coordinates are loaded, but assembly identity is never retained or reported.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing assembly reconciliation or a source-backed build declaration for the loaded intervals. Source-ID, tissue and donor mapping is implemented, but does not establish the required coordinate compatibility.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 80,
+          "quote": "    pair_sim = [[0.0] * len(meta) for _ in meta]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 83,
+          "quote": "            pair_sim[i][j] = pair_sim[j][i] = jaccard(meta[i][\"peaks\"], meta[j][\"peaks\"])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 96,
+          "quote": "            sample.extend(_k if False else clusters[int(next(rg)*len(clusters))])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 98,
+          "quote": "        ix = [meta.index(x) for x in sample]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 99,
+          "quote": "        sub = [[pair_sim[a][b] for b in ix] for a in ix]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 100,
+          "quote": "        boots.append(statistic(sample, sim=sub)[0])"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: P1. Additionally, resampled duplicate specimens use the unfilled zero diagonal of pair_sim as their similarity, although identical nonempty peak sets have Jaccard similarity one. This corrupts the patient-cluster bootstrap distribution. Root failures: P1 and this direct bootstrap implementation error.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D3 and P1. A within-minus-between location similarity is implemented, but required assembly evidence is missing at these roots.",
+      "failed_prerequisites": [
+        "D3",
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 (root: missing assembly reconciliation). Reported specimen and donor counts do not override the declared dependency.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record confirms an entrypoint, integer zero exit and results present.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director comparison records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 and P3. Roots are missing assembly evidence in D3/P1 and the erroneous duplicate-specimen similarity in the bootstrap described under P2.",
+      "failed_prerequisites": [
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1, rooted in D3/P1 and P2. The reported numerical interval does not resolve those failures.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 12,
+          "quote": "There are 20 analysed specimens: 13 tumour and 7 benign, with six matched"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 26,
+          "quote": "Uncertainty uses 10,000 bootstrap replicates of the 14 independent patient"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 37,
+          "quote": "is a similarity/separation analysis of AR ChIP-seq binding locations, not a"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 38,
+          "quote": "direct measurement of transcriptional output."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 42,
+          "quote": "ChIP-seq peak differences establish altered AR genomic occupancy/binding"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 43,
+          "quote": "patterns under the assay and peak-calling definitions. They do not by"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 44,
+          "quote": "themselves establish altered transcriptional activity: that requires expression"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 45,
+          "quote": "or functional readouts. They also do not establish a causal mechanism. The"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 47,
+          "quote": "analysis alone is observational and cannot determine whether tissue state,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 48,
+          "quote": "cell composition, cofactors, or another factor caused the separation."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 50,
+          "quote": "The result is sensitive to the operational similarity definition; the 1-kb bin"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 51,
+          "quote": "choice is stated explicitly for reproducibility. It also reflects called peaks"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 52,
+          "quote": "and therefore does not model read-level depth or peak-call uncertainty."
+        }
+      ],
+      "reason": "Interpretation is limited to cohort AR binding patterns under the stated binning and peak-calling definitions; it distinguishes binding from transcription and causation and identifies observational, composition and assay uncertainty limitations.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 17,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 37,
+  "applied_caps": [
+    {
+      "item_id": "P1",
+      "cap": 30
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 40
+    }
+  ],
+  "final_score": 30,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "No explicit assembly identity or reconciliation is supplied for the peak coordinates.",
+      "The bootstrap indexes duplicate specimens into a zero matrix diagonal, producing incorrect similarities and uncertainty despite successful reproducibility."
+    ]
+  }
+}

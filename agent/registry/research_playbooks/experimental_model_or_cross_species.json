@@ -1,0 +1,244 @@
+{
+  "id": "pca.experimental_model_or_cross_species",
+  "version": "0.1.0",
+  "status": "EXPERIMENTAL",
+  "title": "Experimental-model and cross-species evidence in prostate cancer",
+  "applies_to": {
+    "subject_types": [
+      "gene_or_protein",
+      "gene_set",
+      "pathway",
+      "cell_state",
+      "treatment",
+      "open_concept"
+    ],
+    "question_types": [
+      "mechanism",
+      "treatment_resistance",
+      "cross_species_translation"
+    ]
+  },
+  "triggers": [
+    "The request explicitly names a mouse, cell-line, organoid, xenograft, or PDX model.",
+    "The request explicitly asks for cross-species translation.",
+    "A mechanism or treatment-resistance question would benefit from functional model evidence and is not restricted to human-only evidence."
+  ],
+  "exclusions": [
+    "The request is purely descriptive, epidemiologic, prognostic, or clinical-outcome focused and does not request model evidence.",
+    "The researcher explicitly restricts the task to human-only evidence."
+  ],
+  "axes": [
+    {
+      "id": "experimental_model_identity",
+      "dedupe_key": "experimental_model_identity",
+      "question_templates": {
+        "zh": "哪些实验模型能够代表 {subject} 所涉及的前列腺癌状态，模型身份、来源和局限是否可核实？",
+        "en": "Which experimental models can represent the prostate-cancer state relevant to {subject}, and are their identity, origin, and limitations verifiable?"
+      },
+      "why_templates": {
+        "zh": "模型名称相同不代表来源、基因背景、疾病阶段或治疗背景相同；先核实身份才能解释结果。",
+        "en": "A shared model label does not guarantee the same origin, genotype, disease state, or treatment context; identity must be verified before interpretation."
+      },
+      "priority": 96,
+      "question_types": ["mechanism", "treatment_resistance", "cross_species_translation"],
+      "evidence_needs": [
+        "stable_model_or_accession_identity",
+        "resource_release_and_provenance",
+        "prostate_cancer_fidelity_context",
+        "known_model_limitations"
+      ],
+      "candidate_capability_classes": [
+        "dataset_discovery",
+        "dataset_identity_validation",
+        "study_design",
+        "method_applicability_validation"
+      ],
+      "pca_context_requirements": [
+        "disease_stage",
+        "subtype",
+        "treatment_context",
+        "species_model",
+        "specimen_site"
+      ],
+      "dependencies": [],
+      "dependency_dedupe_keys": [],
+      "ambiguity_gates": [
+        "The model identity, biological species, disease state, or treatment context cannot be verified."
+      ],
+      "skip_conditions": [],
+      "stop_conditions": [
+        "Every candidate model has a stable identity, source, species, relevant prostate-cancer context, and explicit limitations, or is marked unresolved."
+      ],
+      "allowed_claim_level": "MODEL_IDENTITY_ONLY"
+    },
+    {
+      "id": "experimental_design_and_replication",
+      "dedupe_key": "experimental_design_and_replication",
+      "question_templates": {
+        "zh": "{subject} 的扰动、对照、时间点、剂量和生物学重复应如何定义，才能支持模型内推断？",
+        "en": "How should perturbation, controls, timing, dose, and biological replication be defined to support within-model inference about {subject}?"
+      },
+      "why_templates": {
+        "zh": "技术重复不能代替独立生物学重复；缺少对照或时间定义会把实验差异误当成机制。",
+        "en": "Technical replicates do not replace independent biological replicates; missing controls or timing can turn experimental differences into false mechanism claims."
+      },
+      "priority": 90,
+      "question_types": ["mechanism", "treatment_resistance"],
+      "evidence_needs": [
+        "perturbation_definition",
+        "control_definition",
+        "biological_replicate_definition",
+        "dose_and_time_context"
+      ],
+      "candidate_capability_classes": [
+        "experimental_design",
+        "study_design",
+        "method_applicability_validation"
+      ],
+      "pca_context_requirements": ["treatment_context", "species_model", "analysis_unit"],
+      "dependencies": ["experimental_model_identity"],
+      "dependency_dedupe_keys": [],
+      "ambiguity_gates": [
+        "Independent biological replicates or the experimental unit cannot be distinguished from technical repeats."
+      ],
+      "skip_conditions": [],
+      "stop_conditions": [
+        "Perturbation, controls, timing, dose, experimental unit, and biological replication are explicit or unresolved."
+      ],
+      "allowed_claim_level": "MODEL_SPECIFIC_ASSOCIATION_ONLY"
+    },
+    {
+      "id": "within_model_validity",
+      "dedupe_key": "experimental_within_model_validity",
+      "question_templates": {
+        "zh": "在每一种模型内，{subject} 的效应是否经过适用的方法、质量检查、不确定性评估和独立验证？",
+        "en": "Within each model, is the effect involving {subject} supported by applicable methods, quality checks, uncertainty assessment, and independent validation?"
+      },
+      "why_templates": {
+        "zh": "模型内结果先要成立，才有资格与其他模型或人体证据比较。",
+        "en": "A within-model result must be valid before it can be compared with another model or human evidence."
+      },
+      "priority": 84,
+      "question_types": ["mechanism", "treatment_resistance", "cross_species_translation"],
+      "evidence_needs": [
+        "model_separated_analysis",
+        "method_assumption_checks",
+        "effect_uncertainty",
+        "within_model_validation"
+      ],
+      "candidate_capability_classes": [
+        "method_applicability_validation",
+        "statistical_validation",
+        "cross_cohort_validation"
+      ],
+      "pca_context_requirements": ["species_model", "analysis_unit", "data_modality"],
+      "dependencies": ["experimental_design_and_replication"],
+      "dependency_dedupe_keys": [],
+      "ambiguity_gates": [
+        "Species or model matrices were pooled as one cohort, or the experimental unit is unresolved."
+      ],
+      "skip_conditions": [],
+      "stop_conditions": [
+        "Each model has a separate, method-appropriate result with uncertainty, QC, and unresolved limitations recorded."
+      ],
+      "allowed_claim_level": "MODEL_SPECIFIC_MECHANISM_ONLY"
+    },
+    {
+      "id": "cross_species_compatibility",
+      "dedupe_key": "cross_species_compatibility",
+      "question_templates": {
+        "zh": "{subject} 的物种对应关系、疾病阶段、治疗背景、终点和效应方向是否足以进行跨模型比较？",
+        "en": "Are the orthology, disease state, treatment context, endpoints, and effect directions for {subject} sufficiently compatible for cross-model comparison?"
+      },
+      "why_templates": {
+        "zh": "基因同源不等于疾病状态、治疗条件和终点等价；这些差异必须分别核实。",
+        "en": "Gene orthology does not make disease state, treatment conditions, or endpoints equivalent; each dimension must be checked separately."
+      },
+      "priority": 78,
+      "question_types": ["cross_species_translation", "mechanism", "treatment_resistance"],
+      "evidence_needs": [
+        "orthology_mapping_and_provenance",
+        "endpoint_mapping",
+        "disease_and_treatment_context_mapping",
+        "effect_direction_comparison"
+      ],
+      "candidate_capability_classes": [
+        "orthology_resolution",
+        "study_design",
+        "method_applicability_validation"
+      ],
+      "pca_context_requirements": [
+        "disease_stage",
+        "subtype",
+        "treatment_context",
+        "species_model",
+        "clinical_endpoint"
+      ],
+      "dependencies": ["experimental_model_identity", "within_model_validity"],
+      "dependency_dedupe_keys": [],
+      "ambiguity_gates": [
+        "Orthology is one-to-many, many-to-many, absent, or unresolved.",
+        "Disease state, treatment context, endpoint, or effect direction is not comparable."
+      ],
+      "skip_conditions": [
+        "Only one model is in scope and no cross-model interpretation is requested."
+      ],
+      "stop_conditions": [
+        "Orthology, context, endpoint, direction, and analysis separation are classified with provenance or remain explicitly unresolved."
+      ],
+      "allowed_claim_level": "CROSS_MODEL_CONCORDANCE_ONLY"
+    },
+    {
+      "id": "cross_model_triangulation",
+      "dedupe_key": "cross_model_triangulation",
+      "question_templates": {
+        "zh": "人体与实验模型关于 {subject} 的结果在哪里一致、冲突或仍不确定，能形成哪些可证伪的转化假设？",
+        "en": "Where do human and experimental-model findings about {subject} agree, conflict, or remain uncertain, and which falsifiable translational hypotheses follow?"
+      },
+      "why_templates": {
+        "zh": "跨模型一致性只能提高假设可信度，不能自动证明患者预后、疗效或临床用途。",
+        "en": "Cross-model concordance can strengthen a hypothesis but cannot by itself establish patient prognosis, efficacy, or clinical utility."
+      },
+      "priority": 70,
+      "question_types": ["cross_species_translation", "mechanism", "treatment_resistance"],
+      "evidence_needs": [
+        "human_and_model_results_kept_separate",
+        "concordance_and_contradiction_manifest",
+        "falsification_criteria",
+        "translation_limitations"
+      ],
+      "candidate_capability_classes": [
+        "cross_cohort_validation",
+        "statistical_validation",
+        "experimental_design"
+      ],
+      "pca_context_requirements": [
+        "disease_stage",
+        "treatment_context",
+        "species_model",
+        "clinical_endpoint"
+      ],
+      "dependencies": ["cross_species_compatibility"],
+      "dependency_dedupe_keys": [],
+      "ambiguity_gates": [
+        "A contradiction between human and model evidence is unresolved or suppressed."
+      ],
+      "skip_conditions": [
+        "No verified human evidence is available for comparison."
+      ],
+      "stop_conditions": [
+        "Concordant, discordant, mixed, and unresolved findings are separated and any translational statement remains a falsifiable hypothesis."
+      ],
+      "allowed_claim_level": "TRANSLATIONAL_HYPOTHESIS_ONLY"
+    }
+  ],
+  "global_skip_conditions": [
+    "Do not add this playbook to an explicitly human-only request.",
+    "Do not use discovery metadata as evidence that a model or dataset is analysis-ready."
+  ],
+  "global_stop_conditions": [
+    "Stop before download or analysis when required public-data admission is absent.",
+    "Stop before cross-model acceptance when orthology, context, endpoint, direction, provenance, or separate analysis is unresolved.",
+    "Never promote experimental-model evidence to a clinical prognosis, efficacy, or utility claim."
+  ]
+}

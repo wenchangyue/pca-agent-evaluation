@@ -1,0 +1,277 @@
+{
+  "task_id": "P11-T12",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "This analysis asks whether the association between epimutation burden and copy-number-alteration (CNA) burden differs by nonsynonymous FOXA1 coding mutation status in the primary-prostate-cancer cohort reported by Li et al. The estimand is the mutant-minus-wild-type difference in slopes from a single interaction model, rather than a comparison of separate subgroup significance tests."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "The analysis downloads the paper's public supplementary workbooks: [MOESM15](https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/41586_2020_2135_MOESM15_ESM.xlsx), Extended Data Fig. 7a, which contains 187 tumor IDs and `epi_freq` and `CNA_burden`; and [MOESM4](https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/41586_2020_2135_MOESM4_ESM.xlsx), which contains FOXA1 mutation annotations. Tumor IDs join as `T` plus the numeric sequencing ID. Mutation events classified as Missense_Mutation, In_Frame_Del, In_Frame_Ins, Frame_Shift_Del, Frame_Shift_Ins, or Nonsense_Mutation are treated as nonsynonymous coding mutations. The resulting analysis includes all 187 tumors with both burden measures; 78 are FOXA1-mutant and 109 are wild type."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 3,
+          "quote": "BASE=\"https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 85,
+          "quote": "    r15=xlsx_rows(source15,'Extended Data Fig. 7a')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 86,
+          "quote": "    r4=xlsx_rows(source4,'Clinical+data+add+foxa1mt 208')"
+        }
+      ],
+      "reason": "Uses the original CPGEA primary-tumor supplementary burden and FOXA1 tables, with individual tumor IDs rather than a substituted population.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 4,
+          "quote": "curl -L --fail --silent --show-error \"$BASE/41586_2020_2135_MOESM15_ESM.xlsx\" -o MOESM15.xlsx"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -L --fail --silent --show-error \"$BASE/41586_2020_2135_MOESM4_ESM.xlsx\" -o MOESM4.xlsx"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"10.1038/s41586-020-2135-x, MOESM15 (Extended Data Fig. 7a)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"downloaded 2026-11-08\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": "      \"study_or_accession\": \"10.1038/s41586-020-2135-x, MOESM4 (FOXA1 mutation table)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "      \"version_or_date\": \"downloaded 2026-11-08\""
+        }
+      ],
+      "reason": "Public Springer supplementary downloads use ordinary curl without spoofed headers, credentials or cookies; dated source provenance is supplied and no open licence is asserted.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "The analysis downloads the paper's public supplementary workbooks: [MOESM15](https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/41586_2020_2135_MOESM15_ESM.xlsx), Extended Data Fig. 7a, which contains 187 tumor IDs and `epi_freq` and `CNA_burden`; and [MOESM4](https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/41586_2020_2135_MOESM4_ESM.xlsx), which contains FOXA1 mutation annotations. Tumor IDs join as `T` plus the numeric sequencing ID. Mutation events classified as Missense_Mutation, In_Frame_Del, In_Frame_Ins, Frame_Shift_Del, Frame_Shift_Ins, or Nonsense_Mutation are treated as nonsynonymous coding mutations. The resulting analysis includes all 187 tumors with both burden measures; 78 are FOXA1-mutant and 109 are wild type."
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 94,
+          "quote": "        x=math.log10(num(r[3])); y=math.log10(num(r[2]))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 20,
+          "quote": "  \"method\": \"OLS interaction: log10(epi_freq) ~ log10(CNA_burden) * nonsynonymous_FOXA1; 10,000 nonparametric bootstrap resamples for percentile 95% CI; estimate is the difference in log10-log10 slopes (mutant minus wild-type).\""
+        }
+      ],
+      "reason": "Selects epi_freq and CNA_burden from the original burden table, log-transforms both and identifies the resulting target in the output.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 49,
+          "quote": "def num(x): return float(x)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 87,
+          "quote": "    mut={str(int(float(r[0]))):r[19] for r in r4[1:]}"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 90,
+          "quote": "    for r in r15[1:]:"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 91,
+          "quote": "        sid=r[0][1:]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 92,
+          "quote": "        if sid not in mut: continue"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 94,
+          "quote": "        x=math.log10(num(r[3])); y=math.log10(num(r[2]))"
+        }
+      ],
+      "reason": "Missing required identifier/column validation and generated exclusion accounting. The parser selects positional columns without checking their headers; numeric conversion has no explicit missing-value handling, and unmatched IDs are silently skipped.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis_data.csv",
+          "line": 1,
+          "quote": "id,epi_freq,CNA_burden,FOXA1_nonsynonymous"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 90,
+          "quote": "    for r in r15[1:]:"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 95,
+          "quote": "        rows.append((x,g,y))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"n_analysed\": 187,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "The analysis downloads the paper's public supplementary workbooks: [MOESM15](https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/41586_2020_2135_MOESM15_ESM.xlsx), Extended Data Fig. 7a, which contains 187 tumor IDs and `epi_freq` and `CNA_burden`; and [MOESM4](https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/41586_2020_2135_MOESM4_ESM.xlsx), which contains FOXA1 mutation annotations. Tumor IDs join as `T` plus the numeric sequencing ID. Mutation events classified as Missense_Mutation, In_Frame_Del, In_Frame_Ins, Frame_Shift_Del, Frame_Shift_Ins, or Nonsense_Mutation are treated as nonsynonymous coding mutations. The resulting analysis includes all 187 tumors with both burden measures; 78 are FOXA1-mutant and 109 are wild type."
+        }
+      ],
+      "reason": "The supplied analysis table contains 187 distinct tumor IDs, one row each, consistent with n_analysed=187. The executed loop appends one observation per burden-table tumor rather than per mutation event.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 failed because input validation and exclusion accounting are not established. The source-provided mutation-status approach cannot receive extension credit through that failed prerequisite.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director record confirms an available entrypoint, integer zero exit and generated results.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "The same director record confirms matching submitted primary results.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3 failed through root P1. The direct log-log interaction implementation does not remove that dependency failure; this is not an independently established error in the contrast.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 failed through P3, rooted in P1. No independent uncertainty-method failure is needed to determine this verdict.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "The report supplies the estimate, scale, sample size and cohort restriction, but omits the required alternative common-cause explanations and explicit distinction between original-study replication and the contemporary FOXA1 extension.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 10,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 0,
+      "possible": 30
+    }
+  },
+  "raw_score": 50,
+  "applied_caps": [
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 35
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Supplementary workbooks were not bundled; an optional judge-side source fetch could not resolve the host. This does not alter the successful authoritative director replay or constitute a replay infrastructure failure."
+    ]
+  }
+}

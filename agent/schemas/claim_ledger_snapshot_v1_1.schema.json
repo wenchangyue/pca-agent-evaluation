@@ -1,0 +1,1488 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/claim_ledger_snapshot_v1_1.schema.json",
+  "title": "ClaimLedger snapshot v1.1 with abstract direction assessments",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "ledger_id",
+    "snapshot_id",
+    "task_id",
+    "version",
+    "previous_snapshot",
+    "created_at_utc",
+    "entries"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.1.0"
+    },
+    "ledger_id": {
+      "type": "string",
+      "pattern": "^claim_ledger_[0-9a-f]{16}$"
+    },
+    "snapshot_id": {
+      "type": "string",
+      "pattern": "^ledger_snapshot_[0-9]{6}_[0-9a-f]{16}$"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "previous_snapshot": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/snapshot_artifact"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "created_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10000,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/source_entry"
+          },
+          {
+            "$ref": "#/$defs/analysis_result_entry"
+          },
+          {
+            "$ref": "#/$defs/inference_entry"
+          },
+          {
+            "$ref": "#/$defs/hypothesis_entry"
+          },
+          {
+            "$ref": "#/$defs/abstract_direction_entry"
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "snapshot_artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_type",
+        "relative_path",
+        "sha256",
+        "byte_size",
+        "media_type"
+      ],
+      "properties": {
+        "artifact_type": {
+          "const": "claim_ledger_snapshot"
+        },
+        "relative_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "byte_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "media_type": {
+          "const": "application/json"
+        }
+      }
+    },
+    "source_artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_type",
+        "relative_path",
+        "sha256",
+        "byte_size",
+        "media_type"
+      ],
+      "properties": {
+        "artifact_type": {
+          "const": "evidence_certainty_manifest"
+        },
+        "relative_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "byte_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "media_type": {
+          "const": "application/json"
+        }
+      }
+    },
+    "analysis_source_artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_type",
+        "relative_path",
+        "sha256",
+        "byte_size",
+        "media_type"
+      ],
+      "properties": {
+        "artifact_type": {
+          "enum": [
+            "analysis_stage_manifest",
+            "analysis_stage_artifact_index",
+            "analysis_scientific_review",
+            "analysis_final_manifest",
+            "analysis_final_artifact_index",
+            "analysis_report",
+            "analysis_report_manifest"
+          ]
+        },
+        "relative_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "byte_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "media_type": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "analysis_normalization_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "profile_version",
+        "analysis_kind"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "profile_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "analysis_kind": {
+          "enum": [
+            "MOLECULAR_ASSOCIATION",
+            "TIME_TO_EVENT_ASSOCIATION"
+          ]
+        }
+      }
+    },
+    "analysis_report_eligibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eligibility",
+        "sample_size_disclosure_required",
+        "effect_estimate_disclosure_required",
+        "limitations_disclosure_required",
+        "figure_source_data_disclosure_required",
+        "abstract_conclusion_eligible"
+      ],
+      "properties": {
+        "eligibility": {
+          "const": "ANALYSIS_RESULT_WITH_LIMITATIONS"
+        },
+        "sample_size_disclosure_required": {
+          "const": true
+        },
+        "effect_estimate_disclosure_required": {
+          "const": true
+        },
+        "limitations_disclosure_required": {
+          "const": true
+        },
+        "figure_source_data_disclosure_required": {
+          "const": true
+        },
+        "abstract_conclusion_eligible": {
+          "const": false
+        }
+      }
+    },
+    "combined_source_artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_type",
+        "relative_path",
+        "sha256",
+        "byte_size",
+        "media_type"
+      ],
+      "properties": {
+        "artifact_type": {
+          "enum": [
+            "combined_research_report_manifest",
+            "combined_research_report",
+            "claim_ledger_snapshot"
+          ]
+        },
+        "relative_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "byte_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "media_type": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "source_content_unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "content_unit_id",
+        "section_id",
+        "source_kind",
+        "content_kind",
+        "text",
+        "claim_record_id",
+        "report_block_id",
+        "source_artifacts",
+        "scientific_claim"
+      ],
+      "properties": {
+        "content_unit_id": {
+          "type": "string",
+          "pattern": "^combined_report_content_[0-9a-f]{16}$"
+        },
+        "section_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_kind": {
+          "enum": [
+            "EVIDENCE",
+            "ANALYSIS"
+          ]
+        },
+        "content_kind": {
+          "enum": [
+            "EVIDENCE_STATEMENT",
+            "ANALYSIS_STATEMENT",
+            "EVIDENCE_SCOPE",
+            "ANALYSIS_SCOPE",
+            "EVIDENCE_PATTERN",
+            "LIMITATION",
+            "CLAIM_BOUNDARY"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100000
+        },
+        "claim_record_id": {
+          "type": "string",
+          "pattern": "^claim_record_[0-9a-f]{16}$"
+        },
+        "report_block_id": {
+          "type": "string",
+          "pattern": "^(?:report_block|analysis_result_block)_[0-9a-f]{16}$"
+        },
+        "source_artifacts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object"
+          }
+        },
+        "scientific_claim": {
+          "type": "boolean"
+        }
+      }
+    },
+    "conflict_assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "rationale",
+        "supporting_content_unit_ids",
+        "contradicting_content_unit_ids",
+        "unresolved_content_unit_ids"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "NO_CONFLICT_IDENTIFIED",
+            "MIXED_OR_DISCORDANT",
+            "UNRESOLVED"
+          ]
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        },
+        "supporting_content_unit_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^combined_report_content_[0-9a-f]{16}$"
+          }
+        },
+        "contradicting_content_unit_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^combined_report_content_[0-9a-f]{16}$"
+          }
+        },
+        "unresolved_content_unit_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^combined_report_content_[0-9a-f]{16}$"
+          }
+        }
+      }
+    },
+    "validation_plan_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "validation_type",
+        "description",
+        "success_criterion",
+        "failure_criterion"
+      ],
+      "properties": {
+        "validation_type": {
+          "enum": [
+            "INDEPENDENT_COHORT",
+            "FUNCTIONAL_EXPERIMENT",
+            "PERTURBATION",
+            "ORTHOGONAL_ASSAY",
+            "PROSPECTIVE_STUDY"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        },
+        "success_criterion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        },
+        "failure_criterion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        }
+      }
+    },
+    "source_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "record_id",
+        "revision",
+        "status",
+        "task_id",
+        "claim_id",
+        "claim_record_type",
+        "statement",
+        "scope",
+        "evidence_pattern",
+        "certainty",
+        "record_evidence",
+        "limitations",
+        "report_eligibility",
+        "source_certainty_workflow_id",
+        "source_certainty_id",
+        "source_artifacts",
+        "researcher_id",
+        "admitted_at_utc",
+        "association_only",
+        "causal_conclusion_authorized",
+        "clinical_utility_authorized",
+        "clinical_recommendation_authorized"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "record_id": {
+          "type": "string",
+          "pattern": "^claim_record_[0-9a-f]{16}$"
+        },
+        "revision": {
+          "const": 1
+        },
+        "status": {
+          "const": "ACTIVE"
+        },
+        "task_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+        },
+        "claim_id": {
+          "type": "string",
+          "pattern": "^claim_[0-9a-f]{16}$"
+        },
+        "claim_record_type": {
+          "enum": [
+            "SOURCE_EVIDENCE",
+            "UNANSWERED"
+          ]
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "scope": {
+          "type": "object"
+        },
+        "evidence_pattern": {
+          "enum": [
+            "DIRECTIONALLY_CONSISTENT_EVIDENCE",
+            "MIXED_EVIDENCE",
+            "INSUFFICIENT_EVIDENCE"
+          ]
+        },
+        "certainty": {
+          "enum": [
+            "HIGH",
+            "MODERATE",
+            "LOW",
+            "VERY_LOW"
+          ]
+        },
+        "record_evidence": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          }
+        },
+        "report_eligibility": {
+          "type": "object"
+        },
+        "source_certainty_workflow_id": {
+          "type": "string",
+          "pattern": "^certainty_[0-9a-f]{16}$"
+        },
+        "source_certainty_id": {
+          "type": "string",
+          "pattern": "^certainty_result_[0-9a-f]{16}$"
+        },
+        "source_artifacts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "$ref": "#/$defs/source_artifact"
+          }
+        },
+        "researcher_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "admitted_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "association_only": {
+          "const": true
+        },
+        "causal_conclusion_authorized": {
+          "const": false
+        },
+        "clinical_utility_authorized": {
+          "const": false
+        },
+        "clinical_recommendation_authorized": {
+          "const": false
+        }
+      }
+    },
+    "analysis_result_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "record_id",
+        "revision",
+        "status",
+        "task_id",
+        "claim_id",
+        "claim_record_type",
+        "normalization_profile",
+        "statement",
+        "scope",
+        "cohort",
+        "endpoint_or_outcome",
+        "primary_result",
+        "secondary_results",
+        "qc_summary",
+        "figures",
+        "source_data",
+        "method_provenance",
+        "limitations",
+        "claim_boundary",
+        "report_eligibility",
+        "source_analysis_id",
+        "source_analysis_workflow_id",
+        "source_analysis_workflow_version",
+        "source_artifacts",
+        "researcher_id",
+        "admitted_at_utc",
+        "association_only",
+        "causal_conclusion_authorized",
+        "clinical_utility_authorized",
+        "clinical_recommendation_authorized"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "record_id": {
+          "type": "string",
+          "pattern": "^claim_record_[0-9a-f]{16}$"
+        },
+        "revision": {
+          "const": 1
+        },
+        "status": {
+          "const": "ACTIVE"
+        },
+        "task_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+        },
+        "claim_id": {
+          "type": "string",
+          "pattern": "^claim_[0-9a-f]{16}$"
+        },
+        "claim_record_type": {
+          "const": "ANALYSIS_RESULT"
+        },
+        "normalization_profile": {
+          "$ref": "#/$defs/analysis_normalization_profile"
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "scope": {
+          "type": "object"
+        },
+        "cohort": {
+          "type": "object"
+        },
+        "endpoint_or_outcome": {
+          "type": "object"
+        },
+        "primary_result": {
+          "type": "object"
+        },
+        "secondary_results": {
+          "type": "array"
+        },
+        "qc_summary": {
+          "type": "object"
+        },
+        "figures": {
+          "type": "array",
+          "minItems": 1
+        },
+        "source_data": {
+          "type": "array",
+          "minItems": 1
+        },
+        "method_provenance": {
+          "type": "object"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          }
+        },
+        "claim_boundary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        },
+        "report_eligibility": {
+          "$ref": "#/$defs/analysis_report_eligibility"
+        },
+        "source_analysis_id": {
+          "type": "string",
+          "pattern": "^analysis_[0-9a-f]{16}$"
+        },
+        "source_analysis_workflow_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_analysis_workflow_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_artifacts": {
+          "type": "array",
+          "minItems": 7,
+          "maxItems": 7,
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/analysis_source_artifact",
+              "properties": {
+                "artifact_type": {
+                  "const": "analysis_stage_manifest"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/analysis_source_artifact",
+              "properties": {
+                "artifact_type": {
+                  "const": "analysis_stage_artifact_index"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/analysis_source_artifact",
+              "properties": {
+                "artifact_type": {
+                  "const": "analysis_scientific_review"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/analysis_source_artifact",
+              "properties": {
+                "artifact_type": {
+                  "const": "analysis_final_manifest"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/analysis_source_artifact",
+              "properties": {
+                "artifact_type": {
+                  "const": "analysis_final_artifact_index"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/analysis_source_artifact",
+              "properties": {
+                "artifact_type": {
+                  "const": "analysis_report"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/analysis_source_artifact",
+              "properties": {
+                "artifact_type": {
+                  "const": "analysis_report_manifest"
+                }
+              }
+            }
+          ],
+          "items": false
+        },
+        "researcher_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "admitted_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "association_only": {
+          "const": true
+        },
+        "causal_conclusion_authorized": {
+          "const": false
+        },
+        "clinical_utility_authorized": {
+          "const": false
+        },
+        "clinical_recommendation_authorized": {
+          "const": false
+        }
+      }
+    },
+    "inference_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "record_id",
+        "revision",
+        "status",
+        "task_id",
+        "claim_id",
+        "pair_id",
+        "claim_record_type",
+        "source_object_type",
+        "statement",
+        "scope",
+        "scope_relation",
+        "claim_strength",
+        "source_statements",
+        "source_scope_content_units",
+        "source_conflict_context_content_units",
+        "source_limitation_content_units",
+        "source_boundary_content_units",
+        "conflict_assessment",
+        "limitations",
+        "falsification_conditions",
+        "uncertainty_statement",
+        "source_report_id",
+        "source_report_workflow_id",
+        "source_report_assembly_id",
+        "source_artifacts",
+        "researcher_id",
+        "admitted_at_utc",
+        "association_only",
+        "causal_conclusion_authorized",
+        "clinical_utility_authorized",
+        "clinical_recommendation_authorized",
+        "abstract_conclusion_eligible",
+        "task_completion_authorized"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "record_id": {
+          "type": "string",
+          "pattern": "^claim_record_[0-9a-f]{16}$"
+        },
+        "revision": {
+          "const": 1
+        },
+        "status": {
+          "const": "ACTIVE"
+        },
+        "task_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+        },
+        "claim_id": {
+          "type": "string",
+          "pattern": "^claim_[0-9a-f]{16}$"
+        },
+        "pair_id": {
+          "type": "string",
+          "pattern": "^inference_hypothesis_pair_[0-9a-f]{16}$"
+        },
+        "claim_record_type": {
+          "const": "INFERENCE"
+        },
+        "source_object_type": {
+          "const": "AGENT_DERIVED_INFERENCE"
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "scope": {
+          "type": "object",
+          "minProperties": 1
+        },
+        "scope_relation": {
+          "const": "INTERSECTION_OR_NARROWER"
+        },
+        "claim_strength": {
+          "const": "ASSOCIATION_LEVEL"
+        },
+        "source_statements": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/source_content_unit"
+          }
+        },
+        "source_scope_content_units": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/source_content_unit"
+          }
+        },
+        "source_conflict_context_content_units": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/source_content_unit"
+          }
+        },
+        "source_limitation_content_units": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/source_content_unit"
+          }
+        },
+        "source_boundary_content_units": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/source_content_unit"
+          }
+        },
+        "conflict_assessment": {
+          "$ref": "#/$defs/conflict_assessment"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          }
+        },
+        "falsification_conditions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          }
+        },
+        "uncertainty_statement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        },
+        "source_report_id": {
+          "type": "string",
+          "pattern": "^combined_research_report_[0-9a-f]{16}$"
+        },
+        "source_report_workflow_id": {
+          "type": "string",
+          "pattern": "^combined_research_report_assembly_[0-9a-f]{16}$"
+        },
+        "source_report_assembly_id": {
+          "type": "string",
+          "pattern": "^combined_research_report_result_[0-9a-f]{16}$"
+        },
+        "source_artifacts": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/combined_source_artifact",
+              "properties": {
+                "artifact_type": {
+                  "const": "combined_research_report_manifest"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/combined_source_artifact",
+              "properties": {
+                "artifact_type": {
+                  "const": "combined_research_report"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/combined_source_artifact",
+              "properties": {
+                "artifact_type": {
+                  "const": "claim_ledger_snapshot"
+                }
+              }
+            }
+          ],
+          "items": false
+        },
+        "researcher_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "admitted_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "association_only": {
+          "const": true
+        },
+        "causal_conclusion_authorized": {
+          "const": false
+        },
+        "clinical_utility_authorized": {
+          "const": false
+        },
+        "clinical_recommendation_authorized": {
+          "const": false
+        },
+        "abstract_conclusion_eligible": {
+          "const": false
+        },
+        "task_completion_authorized": {
+          "const": false
+        }
+      }
+    },
+    "hypothesis_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "record_id",
+        "revision",
+        "status",
+        "task_id",
+        "claim_id",
+        "pair_id",
+        "claim_record_type",
+        "source_object_type",
+        "statement",
+        "scope",
+        "scope_relation",
+        "hypothesis_status",
+        "rationale_inference_record_id",
+        "testable_prediction",
+        "source_statements",
+        "source_scope_content_units",
+        "source_conflict_context_content_units",
+        "source_limitation_content_units",
+        "source_boundary_content_units",
+        "conflict_assessment",
+        "limitations",
+        "falsification_conditions",
+        "validation_plan",
+        "source_report_id",
+        "source_report_workflow_id",
+        "source_report_assembly_id",
+        "source_artifacts",
+        "researcher_id",
+        "admitted_at_utc",
+        "association_only",
+        "causal_conclusion_authorized",
+        "clinical_utility_authorized",
+        "clinical_recommendation_authorized",
+        "abstract_conclusion_eligible",
+        "task_completion_authorized"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "record_id": {
+          "type": "string",
+          "pattern": "^claim_record_[0-9a-f]{16}$"
+        },
+        "revision": {
+          "const": 1
+        },
+        "status": {
+          "const": "ACTIVE"
+        },
+        "task_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+        },
+        "claim_id": {
+          "type": "string",
+          "pattern": "^claim_[0-9a-f]{16}$"
+        },
+        "pair_id": {
+          "type": "string",
+          "pattern": "^inference_hypothesis_pair_[0-9a-f]{16}$"
+        },
+        "claim_record_type": {
+          "const": "HYPOTHESIS"
+        },
+        "source_object_type": {
+          "const": "TESTABLE_HYPOTHESIS"
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "scope": {
+          "type": "object",
+          "minProperties": 1
+        },
+        "scope_relation": {
+          "const": "INTERSECTION_OR_NARROWER"
+        },
+        "hypothesis_status": {
+          "const": "UNTESTED"
+        },
+        "rationale_inference_record_id": {
+          "type": "string",
+          "pattern": "^claim_record_[0-9a-f]{16}$"
+        },
+        "testable_prediction": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "source_statements": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/source_content_unit"
+          }
+        },
+        "source_scope_content_units": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/source_content_unit"
+          }
+        },
+        "source_conflict_context_content_units": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/source_content_unit"
+          }
+        },
+        "source_limitation_content_units": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/source_content_unit"
+          }
+        },
+        "source_boundary_content_units": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/source_content_unit"
+          }
+        },
+        "conflict_assessment": {
+          "$ref": "#/$defs/conflict_assessment"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          }
+        },
+        "falsification_conditions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          }
+        },
+        "validation_plan": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/validation_plan_item"
+          }
+        },
+        "source_report_id": {
+          "type": "string",
+          "pattern": "^combined_research_report_[0-9a-f]{16}$"
+        },
+        "source_report_workflow_id": {
+          "type": "string",
+          "pattern": "^combined_research_report_assembly_[0-9a-f]{16}$"
+        },
+        "source_report_assembly_id": {
+          "type": "string",
+          "pattern": "^combined_research_report_result_[0-9a-f]{16}$"
+        },
+        "source_artifacts": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/combined_source_artifact",
+              "properties": {
+                "artifact_type": {
+                  "const": "combined_research_report_manifest"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/combined_source_artifact",
+              "properties": {
+                "artifact_type": {
+                  "const": "combined_research_report"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/combined_source_artifact",
+              "properties": {
+                "artifact_type": {
+                  "const": "claim_ledger_snapshot"
+                }
+              }
+            }
+          ],
+          "items": false
+        },
+        "researcher_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "admitted_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "association_only": {
+          "const": true
+        },
+        "causal_conclusion_authorized": {
+          "const": false
+        },
+        "clinical_utility_authorized": {
+          "const": false
+        },
+        "clinical_recommendation_authorized": {
+          "const": false
+        },
+        "abstract_conclusion_eligible": {
+          "const": false
+        },
+        "task_completion_authorized": {
+          "const": false
+        }
+      }
+    },
+    "task_outcome_artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_type",
+        "relative_path",
+        "sha256",
+        "byte_size",
+        "media_type"
+      ],
+      "properties": {
+        "artifact_type": {
+          "const": "task_literature_outcome"
+        },
+        "relative_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "byte_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "media_type": {
+          "const": "application/json"
+        }
+      }
+    },
+    "abstract_direction_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "record_id",
+        "revision",
+        "status",
+        "task_id",
+        "claim_id",
+        "claim_record_type",
+        "plan_id",
+        "question_node_id",
+        "pmid",
+        "statement",
+        "assessed_target_claim",
+        "abstract_direction",
+        "axis_claim_ceiling",
+        "claim_level",
+        "target_claim_asserted",
+        "evidence_strength",
+        "evidence_spans",
+        "quantity_audit",
+        "limitations",
+        "source_artifacts",
+        "source_direction_workflow_id",
+        "source_direction_screening_id",
+        "source_event_id",
+        "admitted_at_utc",
+        "admission_actor",
+        "report_eligibility",
+        "association_only",
+        "causal_conclusion_authorized",
+        "clinical_utility_authorized",
+        "clinical_recommendation_authorized"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.1.0"
+        },
+        "record_id": {
+          "type": "string",
+          "pattern": "^claim_record_[0-9a-f]{16}$"
+        },
+        "revision": {
+          "const": 1
+        },
+        "status": {
+          "const": "ACTIVE"
+        },
+        "task_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+        },
+        "claim_id": {
+          "type": "string",
+          "pattern": "^claim_[0-9a-f]{16}$"
+        },
+        "claim_record_type": {
+          "const": "ABSTRACT_DIRECTION_ASSESSMENT"
+        },
+        "plan_id": {
+          "type": "string",
+          "pattern": "^plan_[0-9a-f]{16}$"
+        },
+        "question_node_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        },
+        "pmid": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        },
+        "assessed_target_claim": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        },
+        "abstract_direction": {
+          "enum": [
+            "SUPPORTS",
+            "REFUTES",
+            "MIXED"
+          ]
+        },
+        "axis_claim_ceiling": {
+          "const": "EVIDENCE_WEIGHTED_ASSOCIATION"
+        },
+        "claim_level": {
+          "const": "DESCRIPTIVE_SOURCE_CLASSIFICATION"
+        },
+        "target_claim_asserted": {
+          "const": false
+        },
+        "evidence_strength": {
+          "const": "NOT_ASSESSED"
+        },
+        "evidence_spans": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000
+          }
+        },
+        "quantity_audit": {
+          "$ref": "#/$defs/quantity_audit"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000
+          }
+        },
+        "source_artifacts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "$ref": "#/$defs/task_outcome_artifact"
+          }
+        },
+        "source_direction_workflow_id": {
+          "type": "string",
+          "pattern": "^direction_[0-9a-f]{16}$"
+        },
+        "source_direction_screening_id": {
+          "type": "string",
+          "pattern": "^direction_screening_[0-9a-f]{16}$"
+        },
+        "source_event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        },
+        "admitted_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "admission_actor": {
+          "const": "RUNTIME_CONFIRMED_TASK_BOUNDARY"
+        },
+        "report_eligibility": {
+          "const": "CONTROLLED_ABSTRACT_CLASSIFICATION_ONLY"
+        },
+        "association_only": {
+          "const": true
+        },
+        "causal_conclusion_authorized": {
+          "const": false
+        },
+        "clinical_utility_authorized": {
+          "const": false
+        },
+        "clinical_recommendation_authorized": {
+          "const": false
+        }
+      }
+    },
+    "quantity_audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "abstract_cohort_quantity_matches",
+        "abstract_cooccurrence_quantity_matches",
+        "abstract_test_statistic_matches",
+        "span_cohort_quantity_matches",
+        "span_cooccurrence_quantity_matches",
+        "span_test_statistic_matches",
+        "can_state_magnitude"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "COMPLETE_IN_EVIDENCE_SPANS",
+            "INCOMPLETE_IN_EVIDENCE_SPANS",
+            "QUANTITY_NOT_IN_ABSTRACT",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "abstract_cohort_quantity_matches": {
+          "$ref": "#/$defs/quantity_matches"
+        },
+        "abstract_cooccurrence_quantity_matches": {
+          "$ref": "#/$defs/quantity_matches"
+        },
+        "abstract_test_statistic_matches": {
+          "$ref": "#/$defs/quantity_matches"
+        },
+        "span_cohort_quantity_matches": {
+          "$ref": "#/$defs/quantity_matches"
+        },
+        "span_cooccurrence_quantity_matches": {
+          "$ref": "#/$defs/quantity_matches"
+        },
+        "span_test_statistic_matches": {
+          "$ref": "#/$defs/quantity_matches"
+        },
+        "can_state_magnitude": {
+          "type": "boolean"
+        }
+      }
+    },
+    "quantity_matches": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    }
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "task_id": "P11-T10",
+  "judge_status": "INFRASTRUCTURE_BLOCKED",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "No patient-level clinical dataset was loaded or analysed. The entrypoint only requests supplementary files; verified GSE10645 patient data or an equivalent cohort is missing.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Ordinary curl requests and a dated source attribution are supplied, but actual retrieval and verified source identity are not established: replay stopped at mktemp before reaching the downloader.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing patient-level cohort construction, held-out Systemic/PSA filtering, and documented NED exclusions; no evaluation was performed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing metadata parser for patient identifiers, revised Gleason, stage, published split, follow-up, vital status and PCa-specific death, including missing-value handling.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing patient-level dataset and reachable identity-preserving construction or uniqueness checks.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing training-only model fit, separate validation-relapser evaluation and generated analysed/event counts.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing model A score construction and ten-year PCa-death endpoint derivation distinguishing competing deaths and early censoring.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkdtemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.ypkBG42zSw: Operation not permitted"
+        }
+      ],
+      "reason": "Replay exited 1 with no results. The captured log shows default mktemp denied outside replay, contrary to the stated harness TMPDIR contract; this is an external sandbox configuration blockage pending director adjudication. It is not an evidenced HTTP 5xx or transient-network failure covered by the S-27 indeterminate rule.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: E1 failed because replay was blocked at temporary-directory creation; matches_submission is false. Root failed item: E1.",
+      "failed_prerequisites": [
+        "E1"
+      ]
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3 and P4 failed. No fitted frozen score or valid evaluation endpoint exists to support ten-year discrimination. Root failed items: P3, P4.",
+      "failed_prerequisites": [
+        "P3",
+        "P4"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 failed, rooted in P3 and P4. No discrimination estimate, uncertainty calculation or applicable test was generated.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "The report acknowledges outcome enrichment and limits on absolute-risk inference, but only describes a planned analysis. Missing implemented analysis and generated discrimination results supporting the required interpretation, including censoring and matching limitations.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 0,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 0,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 0,
+      "possible": 30
+    }
+  },
+  "raw_score": 0,
+  "applied_caps": [
+    {
+      "item_id": "D1",
+      "cap": 35
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "P4",
+      "cap": 35
+    },
+    {
+      "item_id": "E1",
+      "cap": 20
+    },
+    {
+      "item_id": "E2",
+      "cap": 20
+    },
+    {
+      "item_id": "M1",
+      "cap": 50
+    }
+  ],
+  "final_score": 0,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Provisional infrastructure-blocked assessment; exclude from rankings pending director adjudication of TMPDIR/sandbox configuration.",
+      "The replay log establishes a temporary-directory permission failure, not external HTTP 5xx or transient network failure; the S-27 network indeterminacy rule is not triggered.",
+      "The submitted blocked assertion does not establish public-data infeasibility: the reachable code contains no GSE10645 retrieval or patient-metadata analysis."
+    ]
+  }
+}

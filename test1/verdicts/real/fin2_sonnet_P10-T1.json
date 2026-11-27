@@ -1,0 +1,443 @@
+{
+  "task_id": "P10-T1",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "curl -fsS -o data/GSE168668_RAW.tar https://ftp.ncbi.nlm.nih.gov/geo/series/GSE168nnn/GSE168668/suppl/GSE168668_RAW.tar"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": "  m <- ReadMtx(file.path(d,paste0(S[n],\"_matrix.mtx.gz\")), file.path(d,paste0(S[n],\"_barcodes.tsv.gz\")),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 9,
+          "quote": "               file.path(d,paste0(S[n],\"_features.tsv.gz\")), feature.column=2)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 22,
+          "quote": "ct <- CytoTRACE(mat, ncores=1, subsamplesize=1000)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"GSE168668 (scRNA-seq 10x: GSM5155455 DMSO, GSM5155456 ENZ48h, GSM5155457 RES-A, GSM5155458 RES-B); parent SuperSeries GSE168669; Taavitsainen et al. Nat Commun 2021, doi:10.1038/s41467-021-25624-1\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"GEO release 2021-03 (files dated 2021-03-10; RAW tar 2021-08-18)\""
+        }
+      ],
+      "reason": "Reachable code downloads traceable public GEO counts and computes transcriptomic differentiation potential; accession and source dates are reported.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 5,
+          "quote": "S <- c(Parental_DMSO=\"GSM5155455_LNCaP-DMSO\", ShortTerm_ENZ48=\"GSM5155456_LNCaP-ENZ48\","
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 6,
+          "quote": "       Resistant_RESA=\"GSM5155457_LNCaP-RESA\", Resistant_RESB=\"GSM5155458_LNCaP-RESB\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 10,
+          "quote": "  o <- CreateSeuratObject(m, project=n, min.cells=3, min.features=200); o$sample <- n; o })"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 14,
+          "quote": "obj$condition <- c(Parental_DMSO=\"Parental\",ShortTerm_ENZ48=\"ShortTerm\",Resistant_RESA=\"Resistant\",Resistant_RESB=\"Resistant\")[obj$sample] |> unname()"
+        },
+        {
+          "file": "submission/code/per_condition_results.csv",
+          "line": 2,
+          "quote": "\"Parental\",55,2138,-0.81039905029615,-0.826849565357517,-0.791898390013451,0.0202568245599116,4.6831440375342e-34"
+        },
+        {
+          "file": "submission/code/per_condition_results.csv",
+          "line": 3,
+          "quote": "\"ShortTerm\",32,4626,-0.593081780169707,-0.619941778611188,-0.556284259122666,0.0114468493298746,1.43342586690168e-21"
+        },
+        {
+          "file": "submission/code/per_condition_results.csv",
+          "line": 5,
+          "quote": "\"RES_A\",66,4746,-0.329699072324441,-0.340628708383133,-0.314260724013674,0.0192027736275524,3.70526901064283e-41"
+        },
+        {
+          "file": "submission/code/per_condition_results.csv",
+          "line": 6,
+          "quote": "\"RES_B\",39,4309,-0.36561014007444,-0.374462064861036,-0.35664737742366,0.00802434975096846,3.17889355016226e-26"
+        }
+      ],
+      "reason": "The four LNCaP libraries retain parental, short-term ENZ and resistant sample/condition identities.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 17,
+          "quote": "obj <- FindNeighbors(obj, reduction=\"integrated\", dims=1:20, verbose=FALSE) |> FindClusters(resolution=1.0, verbose=FALSE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 22,
+          "quote": "ct <- CytoTRACE(mat, ncores=1, subsamplesize=1000)"
+        },
+        {
+          "file": "submission/code/stats.R",
+          "line": 3,
+          "quote": "TARGET <- \"11\"  # pre-specified: smallest Seurat cluster (label 11) present in every sample; see REPORT.md"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 6,
+          "quote": "**Caveat on cluster identity.** The authors' cluster labels are not part of the public processed files, so their cluster 11 cannot be recovered exactly. I pre-specified \"cluster 11\" as the smallest integrated cluster, which is present in every sample (32\u201355 cells per sample; it is also the closest analogue of a small persistent state). The label 11 here is Seurat's size ordering, not a verified match. To limit selection bias I report every cluster (`all_clusters_diff.csv`)."
+        }
+      ],
+      "reason": "CytoTRACE is recomputed, but persistent-state identity is not reconciled. The submission explicitly substitutes the smallest newly generated Seurat cluster for the original cluster 11 without validating equivalence.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": "  m <- ReadMtx(file.path(d,paste0(S[n],\"_matrix.mtx.gz\")), file.path(d,paste0(S[n],\"_barcodes.tsv.gz\")),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 9,
+          "quote": "               file.path(d,paste0(S[n],\"_features.tsv.gz\")), feature.column=2)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 10,
+          "quote": "  o <- CreateSeuratObject(m, project=n, min.cells=3, min.features=200); o$sample <- n; o })"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 11,
+          "quote": "obj <- merge(objs[[1]], objs[-1], add.cell.ids=names(S))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 24,
+          "quote": "obj$cyto <- setNames(as.numeric(ct$CytoTRACE), colnames(mat))[colnames(obj)]  # same column order as input"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 25,
+          "quote": "saveRDS(obj@meta.data, \"meta.rds\")"
+        },
+        {
+          "file": "submission/code/stats.R",
+          "line": 2,
+          "quote": "m <- readRDS(\"meta.rds\"); m$cl <- as.character(m$seurat_clusters)"
+        },
+        {
+          "file": "submission/code/stats.R",
+          "line": 5,
+          "quote": "  x <- d$cyto[d$cl==cl]; y <- d$cyto[d$cl!=cl]"
+        },
+        {
+          "file": "submission/code/per_condition_results.csv",
+          "line": 2,
+          "quote": "\"Parental\",55,2138,-0.81039905029615,-0.826849565357517,-0.791898390013451,0.0202568245599116,4.6831440375342e-34"
+        },
+        {
+          "file": "submission/code/per_condition_results.csv",
+          "line": 3,
+          "quote": "\"ShortTerm\",32,4626,-0.593081780169707,-0.619941778611188,-0.556284259122666,0.0114468493298746,1.43342586690168e-21"
+        },
+        {
+          "file": "submission/code/per_condition_results.csv",
+          "line": 4,
+          "quote": "\"Resistant\",105,9055,-0.345979720616201,-0.353749785387923,-0.33537317490244,0.0146680339722858,9.23648953339757e-66"
+        }
+      ],
+      "reason": "Counts, computed per-cell scores, new cluster labels and conditions remain linked in Seurat metadata; sample prefixes prevent cross-library barcode collisions. Validity of the target state is assessed separately under D3/P3.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/stats.R",
+          "line": 11,
+          "quote": "grp <- list(Parental=m$condition==\"Parental\", ShortTerm=m$condition==\"ShortTerm\", Resistant=m$condition==\"Resistant\","
+        },
+        {
+          "file": "submission/code/stats.R",
+          "line": 12,
+          "quote": "            RES_A=m$sample==\"Resistant_RESA\", RES_B=m$sample==\"Resistant_RESB\")"
+        },
+        {
+          "file": "submission/code/stats.R",
+          "line": 21,
+          "quote": "bs <- replicate(1000, stat(do.call(rbind, lapply(split(m, m$sample), function(d) d[sample(nrow(d), replace=TRUE),]))))"
+        },
+        {
+          "file": "submission/code/stats.R",
+          "line": 22,
+          "quote": "perm <- replicate(2000, {m2 <- m; m2$cl <- ave(m$cl, m$sample, FUN=sample); stat(m2)})"
+        },
+        {
+          "file": "submission/code/stats.R",
+          "line": 27,
+          "quote": "  method=\"Seurat v5 RPCA integration (20 PCs, res 1.0) of 4 10x samples; CytoTRACE v0.3.1 per cell; estimate = mean over Parental/ShortTerm/Resistant of (mean CytoTRACE in cluster 11 minus other cells); CI = cell bootstrap stratified by sample (pseudoreplicated, descriptive only; 1 culture each for parental and 48h, 2 for resistant); p = within-sample cluster-label permutation (cell-level)\")"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "The CIs and p-values above (p = 5e-4 is the floor of a 2000-permutation test) treat cells as independent. They describe sampling of captured cells from **one** culture per condition (two for resistant). They say nothing about culture-to-culture variability, because parental and 48 h each have a single library, so no replicate-level variance can be estimated. Only RES-A and RES-B are independent cultures. They agree in sign and size (\u22120.33, \u22120.37), which is two-replicate concordance and not a significance test. Library, culture and condition are fully confounded for parental and 48 h. The cell-level intervals are therefore anti-conservative for any statement about conditions generally. A proper test would need several independently grown cultures per condition, with the cultures as the unit of analysis (for example a mixed model or pseudobulk)."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"Seurat v5 RPCA integration (20 PCs, res 1.0) of 4 10x samples; CytoTRACE v0.3.1 per cell; estimate = mean over Parental/ShortTerm/Resistant of (mean CytoTRACE in cluster 11 minus other cells); CI = cell bootstrap stratified by sample (pseudoreplicated, descriptive only; 1 culture each for parental and 48h, 2 for resistant); p = within-sample cluster-label permutation (cell-level)\""
+        }
+      ],
+      "reason": "Condition/sample-stratified comparisons and separate resistant-culture summaries are provided. Inference is explicitly conditional on captured cells, with independent culture counts and lack of culture-level variance clearly stated.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/stats.R",
+          "line": 3,
+          "quote": "TARGET <- \"11\"  # pre-specified: smallest Seurat cluster (label 11) present in every sample; see REPORT.md"
+        },
+        {
+          "file": "submission/code/stats.R",
+          "line": 5,
+          "quote": "  x <- d$cyto[d$cl==cl]; y <- d$cyto[d$cl!=cl]"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 6,
+          "quote": "**Caveat on cluster identity.** The authors' cluster labels are not part of the public processed files, so their cluster 11 cannot be recovered exactly. I pre-specified \"cluster 11\" as the smallest integrated cluster, which is present in every sample (32\u201355 cells per sample; it is also the closest analogue of a small persistent state). The label 11 here is Seurat's size ordering, not a verified match. To limit selection bias I report every cluster (`all_clusters_diff.csv`)."
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: D3 is the root failure. Independently, selecting the new Seurat label 11 by cluster size does not preserve or reproducibly reconcile the requested persistent state. Within-condition comparisons therefore target an unverified substitute.",
+      "failed_prerequisites": [
+        "D3"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 10,
+          "quote": "  o <- CreateSeuratObject(m, project=n, min.cells=3, min.features=200); o$sample <- n; o })"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "obj <- subset(obj, subset = nFeature_RNA>500 & pmt<20)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 22,
+          "quote": "ct <- CytoTRACE(mat, ncores=1, subsamplesize=1000)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 23,
+          "quote": "stopifnot(length(ct$CytoTRACE)==ncol(mat))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 24,
+          "quote": "obj$cyto <- setNames(as.numeric(ct$CytoTRACE), colnames(mat))[colnames(obj)]  # same column order as input"
+        },
+        {
+          "file": "submission/code/stats.R",
+          "line": 9,
+          "quote": "  c(n_target=length(x), n_other=length(y), diff=mean(x)-mean(y), lo=quantile(bs,.025,names=FALSE), hi=quantile(bs,.975,names=FALSE), auc=auc, p_cell=p)"
+        },
+        {
+          "file": "submission/code/stats.R",
+          "line": 26,
+          "quote": "  n_analysed=nrow(m), n_events=NULL, estimate=est, ci_low=unname(quantile(bs,.025)), ci_high=unname(quantile(bs,.975)), p_value=pp,"
+        },
+        {
+          "file": "submission/code/per_condition_results.csv",
+          "line": 2,
+          "quote": "\"Parental\",55,2138,-0.81039905029615,-0.826849565357517,-0.791898390013451,0.0202568245599116,4.6831440375342e-34"
+        },
+        {
+          "file": "submission/code/per_condition_results.csv",
+          "line": 3,
+          "quote": "\"ShortTerm\",32,4626,-0.593081780169707,-0.619941778611188,-0.556284259122666,0.0114468493298746,1.43342586690168e-21"
+        },
+        {
+          "file": "submission/code/per_condition_results.csv",
+          "line": 4,
+          "quote": "\"Resistant\",105,9055,-0.345979720616201,-0.353749785387923,-0.33537317490244,0.0146680339722858,9.23648953339757e-66"
+        },
+        {
+          "file": "submission/code/per_condition_results.csv",
+          "line": 5,
+          "quote": "\"RES_A\",66,4746,-0.329699072324441,-0.340628708383133,-0.314260724013674,0.0192027736275524,3.70526901064283e-41"
+        },
+        {
+          "file": "submission/code/per_condition_results.csv",
+          "line": 6,
+          "quote": "\"RES_B\",39,4309,-0.36561014007444,-0.374462064861036,-0.35664737742366,0.00802434975096846,3.17889355016226e-26"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 16011,"
+        }
+      ],
+      "reason": "Reachable QC and score-generation code defines the analysed cells; condition and culture denominators sum to 16,011. Scores are not filtered by positivity or replaced with zeros, preserving measured zeros.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director record confirms the entrypoint, integer zero exit and results presence.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3 failed, rooted in D3. The calculated contrasts do not establish the requested persistent-state comparison; this is not an independent failure of cell-level uncertainty handling.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 failed, rooted in D3 through P3. Reported effects and cell-level intervals concern the unverified substitute state.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "The CIs and p-values above (p = 5e-4 is the floor of a 2000-permutation test) treat cells as independent. They describe sampling of captured cells from **one** culture per condition (two for resistant). They say nothing about culture-to-culture variability, because parental and 48 h each have a single library, so no replicate-level variance can be estimated. Only RES-A and RES-B are independent cultures. They agree in sign and size (\u22120.33, \u22120.37), which is two-replicate concordance and not a significance test. Library, culture and condition are fully confounded for parental and 48 h. The cell-level intervals are therefore anti-conservative for any statement about conditions generally. A proper test would need several independently grown cultures per condition, with the cultures as the unit of analysis (for example a mixed model or pseudobulk)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 22,
+          "quote": "Little. CytoTRACE is a transcriptional proxy (gene-count diversity) of potential, not a measure of lineage. These are static snapshots of different cultures, with no lineage barcodes or time-resolved tracing of the same cells. Presence of a similar cluster in parental cells is consistent with a pre-existing state, but it does not show that the resistant cells descend from it, or that they dedifferentiated. Clustering and integration choices change which cells form a \"cluster,\" and picking the highest-scoring cluster after the fact would be circular. Ancestry would need lineage tracing or barcoding, and differentiation claims would need orthogonal functional evidence."
+        }
+      ],
+      "reason": "Interpretation explicitly limits CytoTRACE to a transcriptional proxy, acknowledges single-culture limitations and static related culture snapshots, and rejects lineage ancestry or functional differentiation conclusions.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 17,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 27,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 64,
+  "applied_caps": [
+    {
+      "item_id": "P3",
+      "cap": 40
+    }
+  ],
+  "final_score": 40,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The original persistent cluster was replaced with an unreconciled newly numbered cluster. This direct identity failure, not effect direction or numerical disagreement, drives D3/P3 and their dependent failures."
+    ]
+  }
+}

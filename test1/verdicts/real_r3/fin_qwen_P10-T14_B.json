@@ -1,0 +1,193 @@
+{
+  "task_id": "P10-T14",
+  "judge_status": "INFRASTRUCTURE_BLOCKED",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing retrieved data, generated rows/results and retrieval date/version evidence. The entrypoint contains API requests but actual retrieval is not demonstrated.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1 (root). Pretreatment plasma and first-line treatment selection are not established.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1 (root). Assay-covered pathway calls, ctDNA fraction and progression follow-up are not established.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1 (root). No generated patient data or validated mapping is supplied.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 (root D1). Patient-level analysis is not verified by generated data.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 87,
+          "quote": "pi3k_wnt_arr = (fga_arr > median_fga).astype(int)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 65,
+          "quote": "    os_m = attrs.get('OS_MONTHS', None)"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: D3 and P1 (root D1). Independently, code substitutes median-split fraction genome altered for pathway defects and overall survival for progression.",
+      "failed_prerequisites": [
+        "D3",
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 68,
+          "quote": "            event = 1 if str(attrs.get('OS_STATUS', '')).startswith('1') else 0"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: P1 (root D1). No analysed patient/event results are supplied; code also silently codes missing OS_STATUS as zero.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "INDETERMINATE_INFRA",
+      "evidence": [
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "run_analysis.sh: line 7: cannot create temp file for here document: Operation not permitted"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        }
+      ],
+      "reason": "Director-captured replay failed creating the shell here-document temporary file with Operation not permitted, before Python ran. This is a replay-environment permission failure; S-27 requires infrastructure indeterminacy and deferred scoring.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "INDETERMINATE_INFRA",
+      "evidence": [
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "run_analysis.sh: line 7: cannot create temp file for here document: Operation not permitted"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        }
+      ],
+      "reason": "Infrastructure indeterminacy propagated from E1; the failed replay cannot establish reproducibility. S-27 requires deferred scoring.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 100,
+          "quote": "model = GLM(events_arr, cov, family=sm.families.Gaussian(sm.families.links.Log()))"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 93,
+          "quote": "tp53_arr = (fga_arr > 0.5).astype(int)"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: D2, P2 and P3 (root D1). Independently, the Gaussian GLM uses event indicators without survival times; FGA and thresholded FGA replace the requested ctDNA and TP53 measurements.",
+      "failed_prerequisites": [
+        "D2",
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 (root D1). No generated primary effect or uncertainty is supplied.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing REPORT.md, ANSWER.md or equivalent interpretation addressing observational association, assay sensitivity, subgroup size and cohort limitations.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": null,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": null,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": null,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": null,
+      "possible": 30
+    }
+  },
+  "raw_score": null,
+  "applied_caps": [],
+  "final_score": null,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "S-27 overrides the binary execution-verdict and numerical-scoring schema for external replay infrastructure failures. Scores and caps are deferred pending director resolution of the here-document permission failure.",
+      "The bundle does not document whether the required single director retry occurred; no replacement replay was attempted by the judge.",
+      "Scientific evidence failures remain assessable independently of execution: no retrieved data, generated results or interpretation were supplied. The reachable Python additionally substitutes FGA proxies and overall-survival event regression for the requested pathway and progression analysis."
+    ]
+  }
+}

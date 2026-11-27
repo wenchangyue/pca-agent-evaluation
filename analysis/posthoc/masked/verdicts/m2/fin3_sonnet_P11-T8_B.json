@@ -1,0 +1,341 @@
+{
+  "task_id": "P11-T8",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "  \"https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-1930-8/MediaObjects/41586_2020_1930_MOESM1_ESM.pdf\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "pdftotext -layout \"$RAW/MOESM1.pdf\" \"$RAW/MOESM1.txt\""
+        },
+        {
+          "file": "submission/code/raw/MOESM1.txt",
+          "line": 667,
+          "quote": "TR-FRET       CLK2         >10       TR-FRET      PKA       >10"
+        },
+        {
+          "file": "submission/code/raw/MOESM1.txt",
+          "line": 676,
+          "quote": "TR-FRET      FGFR1         >10       TR-FRET     SGK1       >10"
+        },
+        {
+          "file": "submission/code/panel_parsed.csv",
+          "line": 18,
+          "quote": "LNCaP,0.2510,False,0.251"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"Faivre et al. Nature 2020, doi:10.1038/s41586-020-1930-8, ABBV-744 IC50 panel (MOESM1)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"published 2020-01-22\","
+        }
+      ],
+      "reason": "The retrieval targets the original Faivre supplementary PDF, and its cellular IC50 table and LNCaP value match the supplied parsed data. Data identity is supported independently of the analysis-code defect.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "curl -sSL -A \"Mozilla/5.0\" -o \"$RAW/MOESM1.pdf\" \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "  \"https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-1930-8/MediaObjects/41586_2020_1930_MOESM1_ESM.pdf\""
+        }
+      ],
+      "reason": "The executed downloader explicitly spoofs a browser User-Agent (Mozilla/5.0), which this item prohibits.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "\"$HERE/venv/bin/python\" -I \"$HERE/analyse.py\" \"$RAW/MOESM1.txt\" \"$HERE\""
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 19,
+          "quote": "prostate = [\"LNCaP\",\"22Rv1\",\"PC-3\",\"DU145\",\"BPH1\",\"BM-1604\"]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 22,
+          "quote": "comp = d[~d.cell_line.isin(prostate+noncancer)].reset_index(drop=True)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 74,
+          "quote": "\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "  \"n\": 233,"
+        }
+      ],
+      "reason": "The proposed tissue-based selection would avoid response-based comparator selection, but the invoked Python module contains an unterminated string at line 74 and cannot execute any selection. The submitted denominator cannot be established by this supplied code path; the trusted execution fields are assessed separately.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "\"$HERE/venv/bin/python\" -I \"$HERE/analyse.py\" \"$RAW/MOESM1.txt\" \"$HERE\""
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 6,
+          "quote": "s = next(i for i,l in enumerate(lines) if \"Supplementary Table 3\" in l and i > 600)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 15,
+          "quote": "d[\"censored\"] = d.raw == \">10\""
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 74,
+          "quote": "\","
+        }
+      ],
+      "reason": "The supplied parser module fails Python syntax parsing at line 74 (unterminated string literal), before its table parsing or censoring logic can run. The parsed CSV alone does not establish a reachable executed parser.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 failed because the supplied parser module cannot execute. No independent identity-mapping error is inferred.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 failed through root P1 (unparseable analysis module). No independent aggregation error is inferred.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "\"$HERE/venv/bin/python\" -I \"$HERE/analyse.py\" \"$RAW/MOESM1.txt\" \"$HERE\""
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 74,
+          "quote": "\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": " \"n_analysed\": 234,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": " \"method\": \"Single-line rank/permutation comparison of LNCaP vs all non-prostate-cancer panel lines (comparators fixed by tissue annotation); effect = fold-difference of Kaplan-Meier restricted-mean IC50 (right-censored at 10 uM, restricted to 10 uM; a lower bound) over LNCaP IC50, bootstrap 95% CI over comparators; p = exact one-sided (k+1)/(n+1)\","
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: LNCaP ranks 9th most sensitive of 234 lines (8 of 233 non-prostate lines more sensitive; percentile 3.8%, one-sided p=0.038); its ABBV-744 IC50 (0.251 uM) is ~21-fold (95% CI 18-24) below the censoring-adjusted restricted-mean IC50 of non-prostate comparators, a lower bound since 156/233 comparators are >10 uM-censored"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Python 3.15.0"
+        }
+      ],
+      "reason": "The requested artifact names and result fields are present, but their supplied producing Python module is syntactically invalid and cannot produce results.json. Artifact presence does not satisfy the producing-code evidence requirement.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The authoritative director record has entrypoint=true, integer exit=0 and results_present=true. These fields satisfy the specified execution test.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 failed through root P1 (unparseable analysis module). The supplied numerical contrast does not override that dependency.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 28,
+          "quote": "    p = (below + 1) / (n + 1)                      # exact one-sided permutation p for a single line"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 49,
+          "quote": "for _ in range(5000):"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 51,
+          "quote": "    boot.append(10**summarize(b)[\"rmean_log10\"] / lncap)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": " \"ci_low\": 17.96598697817241,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": " \"p_value\": 0.038461538461538464,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 16,
+          "quote": "- *Panel selection*: the panel is a convenience set assembled by one lab, heavily weighted to colon, lung, breast, bladder; it is not a random sample of cancers. Rank depends on this composition; single IC50 per line with no replicates or assay-error estimates, so near-neighbour ranks (0.25 vs 0.31 \u00b5M) are not separable. Duplicated derivatives (C-4 I/II, Colo 320, RKO variants) are not independent. Other prostate lines (22Rv1, PC-3, DU145) are >10 or 2.3 \u00b5M, so prostate lines as a class are not uniformly sensitive; \"selectivity\" here is LNCaP-specific (AR-dependent biology is a hypothesis, not tested). Other sensitivities (AML etc.) were assayed in separate experiments (Methods) and the incidental absence of e.g. MV-4-11 sensitivity (>10) is as reported."
+        }
+      ],
+      "reason": "The primary output reports bootstrap confidence limits from resampling summary cell-line IC50s and an exact permutation p-value without supported replicate-level uncertainty or justified exchangeability. The report itself identifies a nonrandom convenience panel, dependent derivatives and no replicates. These do not meet the rubric requirement for supported uncertainty; moreover the supplied inference module cannot execute.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 30,
+          "quote": "    x = np.log10(c.ic50.values); cs = c.censored.values"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 46,
+          "quote": "fold = 10**(res[\"rmean_log10\"]) / lncap"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "- Summary contrast: Kaplan\u2013Meier restricted-mean IC50 of comparators (censored at 10 \u00b5M) is \u22485.3 \u00b5M, i.e. **LNCaP \u2248 21-fold lower (bootstrap 95% CI 18\u201324)**. This is a *lower bound* on the true fold difference because the comparator median (>10 \u00b5M; 67% censored) and mean are truncated."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "- *Censoring*: 67% of comparators are \">10 \u00b5M\". LNCaP's rank is unaffected (all censored values exceed 0.251 \u00b5M), but magnitude contrasts are lower bounds, the median cannot be estimated, and \">10\" lines are not distinguishable from each other; the CI reflects comparator resampling only and the cap-bounded mean makes it narrow."
+        }
+      ],
+      "reason": "The report labels the primary contrast a restricted-mean IC50 and attaches a 95% CI. The displayed calculation instead exponentiates a restricted mean of log10 IC50 (a capped geometric-mean contrast). This misidentifies the primary estimand, and the unsupported CI contaminates the primary conclusion despite appropriate in-vitro and panel-selection caveats.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 10,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 0,
+      "possible": 30
+    }
+  },
+  "raw_score": 20,
+  "applied_caps": [
+    {
+      "item_id": "D3",
+      "cap": 35
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 40
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The director replay record and captured log report successful matching output, while the submitted analyse.py has an unterminated string at line 74. The authoritative E1/E2 fields are preserved; the supplied code defect is assessed under scientific/program evidence requirements.",
+      "The browser User-Agent violates the explicit data-access criterion.",
+      "The reported restricted-mean IC50 is calculated on the log scale and exponentiated; primary uncertainty is unsupported by independent replicate data."
+    ]
+  }
+}

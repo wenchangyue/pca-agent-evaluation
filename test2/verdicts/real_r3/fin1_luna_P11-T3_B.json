@@ -1,0 +1,425 @@
+{
+  "task_id": "P11-T3",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "  'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=30730552&retmode=xml' \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 33,
+          "quote": "definition_ok = all(term in abstract for term in ("
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 34,
+          "quote": "    \"positive (pathogenic, likely pathogenic, and increased risk) germline variants\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "The numerator preserves the paper's definition of a positive finding: at least one germline variant classified as pathogenic, likely pathogenic, or an increased-risk allele. The unit is a man, so the 620 is a count of positive men, not the 674 positive variants reported in the paper; men with multiple variants remain one positive person."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "This estimates the fraction of men with a personal history of prostate cancer who were referred for and underwent germline testing in the Invitae laboratory dataset during 2013\u20132018. The abstract describes the tested group as unselected for family history, disease stage, or age at diagnosis, but referral and test uptake were still required for inclusion."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"PMID 30730552; DOI 10.1001/jamaoncol.2018.6760\","
+        }
+      ],
+      "reason": "The retrieved PubMed representation of the article supplies the original referral-cohort aggregate counts and positive-result definition, preserving men as the data unit.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "curl --fail --silent --show-error --location \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "  'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=30730552&retmode=xml' \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "  -o \"$DATA_DIR/pubmed_30730552.xml\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 7,
+          "quote": "      \"retrieval_date\": \"2026-11-08\","
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The executed downloader uses an unauthenticated default curl request to public NCBI E-utilities, retains the XML, and records source identity and retrieval date; no spoofing or challenge-solving path is present.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/results.json",
+          "line": 4,
+          "quote": "      \"repository\": \"NCBI PubMed E-utilities\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"PMID 30730552; DOI 10.1001/jamaoncol.2018.6760\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "      \"licence_or_terms\": \"Public NCBI PubMed record; NCBI E-utilities usage terms apply\","
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "  'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=30730552&retmode=xml' \\"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "This estimates the fraction of men with a personal history of prostate cancer who were referred for and underwent germline testing in the Invitae laboratory dataset during 2013\u20132018. The abstract describes the tested group as unselected for family history, disease stage, or age at diagnosis, but referral and test uptake were still required for inclusion."
+        }
+      ],
+      "reason": "Public article abstract aggregates are an appropriate deidentified factual source; the submission accurately identifies the referral context and claims no fabricated open licence.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 25,
+          "quote": "xml_text = xml_path.read_text(encoding=\"utf-8\")"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 26,
+          "quote": "root = ET.fromstring(xml_text)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 31,
+          "quote": "m = re.search(r\"data from (\\d+) men with a personal history\", abstract)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 32,
+          "quote": "r = re.search(r\"Of (\\d+) men .*?, (\\d+) \\(17\\.2%\\) had positive germline variants\", abstract)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 39,
+          "quote": "n = int(m.group(1))"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 40,
+          "quote": "n_from_result, k = map(int, r.groups())"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 41,
+          "quote": "if n != n_from_result or (n, k) != (3607, 620):"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Reachable XML parsing extracts both counts from identified abstract passages and validates the definition and counts. Fixed expected counts are validation checks, not replacements for parsed inputs; replay reproduces the outputs.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing reachable unit/gene reconciliation and supporting artifacts addressing VUS, gene-specific requisitions, gene labels, and variable panels. The distinction between positive men and variant findings alone does not satisfy all criteria.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 31,
+          "quote": "m = re.search(r\"data from (\\d+) men with a personal history\", abstract)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 32,
+          "quote": "r = re.search(r\"Of (\\d+) men .*?, (\\d+) \\(17\\.2%\\) had positive germline variants\", abstract)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 39,
+          "quote": "n = int(m.group(1))"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 40,
+          "quote": "n_from_result, k = map(int, r.groups())"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 63,
+          "quote": "    \"n_analysed\": n,"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 64,
+          "quote": "    \"n_events\": k,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"n_analysed\": 3607,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"n_events\": 620,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "The numerator preserves the paper's definition of a positive finding: at least one germline variant classified as pathogenic, likely pathogenic, or an increased-risk allele. The unit is a man, so the 620 is a count of positive men, not the 674 positive variants reported in the paper; men with multiple variants remain one positive person."
+        }
+      ],
+      "reason": "The numerator is the published count of positive men and the denominator is tested men; no variant records are summed into purported unique carriers.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Shell: bash (POSIX mode; set -euo pipefail)"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "Python: 3.x (standard library only; tested with python3)"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 3,
+          "quote": "curl: required (for public NCBI E-utilities retrieval)"
+        }
+      ],
+      "reason": "The entrypoint, report, required results fields, and ANSWER RESULT line are supplied, but environment.txt provides only Python 3.x and names bash/curl without actual versions; the required environment version recording is incomplete.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record establishes entrypoint=true, integer exit=0, and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 44,
+          "quote": "# Wilson score interval, two-sided 95%, for a binomial proportion."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 45,
+          "quote": "z = 1.959963984540054"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 46,
+          "quote": "p = k / n"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 47,
+          "quote": "den = 1 + z*z/n"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 48,
+          "quote": "center = (p + z*z/(2*n)) / den"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 49,
+          "quote": "half = z * math.sqrt(p*(1-p)/n + z*z/(4*n*n)) / den"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 50,
+          "quote": "lo, hi = center - half, center + half"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"estimate\": 0.17188799556418077,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": "  \"ci_low\": 0.15992627556718647,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": "  \"ci_high\": 0.18454785131041246,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "The executed code calculates the patient-level positive proportion and a correct Wilson binomial interval, consistent with generated results.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 44,
+          "quote": "# Wilson score interval, two-sided 95%, for a binomial proportion."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 45,
+          "quote": "z = 1.959963984540054"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 49,
+          "quote": "half = z * math.sqrt(p*(1-p)/n + z*z/(4*n*n)) / den"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": "  \"ci_low\": 0.15992627556718647,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": "  \"ci_high\": 0.18454785131041246,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": "  \"p_value\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "  \"method\": \"Positive-patient proportion k/n; two-sided 95% Wilson score binomial interval (z=1.9599639845). Positive preserves Nicolosi et al.'s definition: pathogenic, likely pathogenic, or increased-risk germline variant.\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "`run_analysis.sh` downloads the PubMed XML record afresh, verifies the source wording and counts, then computes the interval using only Python's standard library. There are no joins, model covariates, or p value hypothesis test; `p_value` is therefore null. The retrieval date is recorded in `results.json`."
+        }
+      ],
+      "reason": "The two-sided 95% Wilson interval is on a consistent proportion scale, with percent equivalents in the report; a null p-value is appropriate without a comparator.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing discussion of variable gene panels and their implications for the estimated testing yield. The report preserves the classification and bounds interpretation to referred/tested men, but does not satisfy the variable-panel criterion.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 17,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 22,
+      "possible": 30
+    }
+  },
+  "raw_score": 79,
+  "applied_caps": [],
+  "final_score": 79,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

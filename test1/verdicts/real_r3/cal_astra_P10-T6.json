@@ -1,0 +1,542 @@
+{
+  "task_id": "P10-T6",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 27,
+          "quote": "series=fetch('GSE56288.txt','https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE56288&targ=all&form=text&view=full').read_text()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 38,
+          "quote": "    url=re.search(r'!Sample_supplementary_file_\\d = (.*peaks\\.bed\\.txt\\.gz)',block)[1].replace('ftp://','https://')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 40,
+          "quote": "    p=fetch(url.split('/')[-1],url)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"GSE56288 (subseries of GSE70079); GSM1358395\\u2013GSM1358414\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"May 15 2019\""
+        }
+      ],
+      "reason": "Reachable code retrieves public GEO patient AR peak files; accession and source update date are reported in generated results.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 35,
+          "quote": "    if '!Sample_characteristics_ch1 = chip antibody: AR\\n' not in block:continue"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 39,
+          "quote": "    donor,tissue=re.search(r'DF_(\\d+)_(normal|tumor)',url).groups()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 54,
+          "quote": "assert len(rows)==20 and sum(r['tissue']=='tumor' for r in rows)==13"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "The public [Pomerantz et al. paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC4707683/) (DOI 10.1038/ng.3419) identifies hg19, 13 cancers, seven benign samples and six matched pairs. Downloaded the individual deposited MACS2 peak BED files from [GSE56288](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE56288), a subseries of GSE70079. Series last update: May 15 2019. Sample accessions are GSM1358395–GSM1358414. Selection requires the GEO characteristic `chip antibody: AR`; the other 9 samples in this series (other transcription factors or engineered cell lines) are excluded. No patient AR samples are excluded. The original source describes prostatectomy-derived primary cancers and histologically normal epithelium, rather than healthy unrelated controls."
+        },
+        {
+          "file": "submission/code/sample_results.tsv",
+          "line": 2,
+          "quote": "GSM1358395\t1335\tnormal\t8544\tGSM1358395_DF_1335_normal_peaks.bed.txt.gz\t1110630\t182542854\t182543145\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0"
+        },
+        {
+          "file": "submission/code/sample_results.tsv",
+          "line": 3,
+          "quote": "GSM1358396\t1335\ttumor\t23321\tGSM1358396_DF_1335_tumor_peaks.bed.txt.gz\t382583\t181046828\t181047129\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0"
+        }
+      ],
+      "reason": "Source AR-antibody selection and deposited donor/tissue filenames identify the 20 primary human prostate specimens; other assays and cell lines are excluded. Generated sample rows agree with the cohort definition.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 28,
+          "quote": "ann=json.loads(fetch('sox2.json','https://api.genome.ucsc.edu/getData/track?genome=hg19;track=ncbiRefSeq;chrom=chr3;start=181400000;end=181440000').read_text())"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 30,
+          "quote": "assert len(genes)==1 and ann['genome']=='hg19'"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 36,
+          "quote": "    assert 'Genome_build: hg19' in block"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 42,
+          "quote": "    for line in gzip.open(p,'rt'):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 45,
+          "quote": "        peaks.append((a[0],lo,hi))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 29,
+          "quote": "  \"coordinate_convention\": \"0-based half-open\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 30,
+          "quote": "  \"locus\": \"chr3:181379712-181482224\","
+        }
+      ],
+      "reason": "Actual called-peak intervals are loaded with asserted hg19 assembly and an hg19 SOX2 annotation; output states the compatible half-open locus.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 4,
+          "quote": "exec python3 analysis.py"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 37,
+          "quote": "    gsm=block.splitlines()[0]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 38,
+          "quote": "    url=re.search(r'!Sample_supplementary_file_\\d = (.*peaks\\.bed\\.txt\\.gz)',block)[1].replace('ftp://','https://')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 39,
+          "quote": "    donor,tissue=re.search(r'DF_(\\d+)_(normal|tumor)',url).groups()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 42,
+          "quote": "    for line in gzip.open(p,'rt'):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 44,
+          "quote": "        lo,hi=int(a[1]),int(a[2]);assert 0<=lo<hi"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 46,
+          "quote": "    r=dict(gsm=gsm,patient=donor,tissue=tissue,n_genome_peaks=len(peaks),peak_file=p.name)"
+        },
+        {
+          "file": "submission/code/sample_results.tsv",
+          "line": 2,
+          "quote": "GSM1358395\t1335\tnormal\t8544\tGSM1358395_DF_1335_normal_peaks.bed.txt.gz\t1110630\t182542854\t182543145\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0"
+        },
+        {
+          "file": "submission/code/sample_results.tsv",
+          "line": 3,
+          "quote": "GSM1358396\t1335\ttumor\t23321\tGSM1358396_DF_1335_tumor_peaks.bed.txt.gz\t382583\t181046828\t181047129\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0"
+        }
+      ],
+      "reason": "The executed analysis parses actual BED coordinates and attaches assay-filtered source accessions, donor IDs and tissue labels directly from GEO blocks and filenames, without row-order joins.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 51,
+          "quote": "        r['peaks_'+str(flank)]=len(hits);r['occupied_'+str(flank)]=int(bool(hits))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 55,
+          "quote": "patients={p:[i for i,r in enumerate(rows) if r['patient']==p] for p in sorted({r['patient'] for r in rows})}"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 56,
+          "quote": "pairs=[v for v in patients.values() if len(v)==2];single=[v[0] for v in patients.values() if len(v)==1]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 58,
+          "quote": "assert all({rows[i]['tissue'] for i in v}=={'normal','tumor'} for v in pairs)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 78,
+          "quote": "    for bits in itertools.product([0,1],repeat=len(pairs)):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 80,
+          "quote": "        for singleton_T in itertools.combinations(single,sum(i in T for i in single)):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 81,
+          "quote": "            ti=paired_T|set(singleton_T)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 26,
+          "quote": "  \"n_patients\": 14,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 27,
+          "quote": "  \"n_matched_pairs\": 6,"
+        }
+      ],
+      "reason": "Each specimen contributes one binary occupancy measurement. Six donor pairs are swapped internally and eight singleton donors are permuted separately; genomic intervals are not independent biological units.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 31,
+          "quote": "gene=genes[0];chrom=gene['chrom'];start=gene['txStart'];end=gene['txEnd']"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 32,
+          "quote": "assert (chrom,start,end,gene['strand'])==('chr3',181429712,181432224,'+')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 50,
+          "quote": "        hits=[(c,lo,hi) for c,lo,hi in peaks if c==chrom and lo<end+flank and hi>start-flank]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 51,
+          "quote": "        r['peaks_'+str(flank)]=len(hits);r['occupied_'+str(flank)]=int(bool(hits))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 74,
+          "quote": "    kt=sum(y[i] for i in T);kn=sum(y[i] for i in N);rd=kt/len(T)-kn/len(N)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 93,
+          "quote": "main=next(x for x in sensitivity if x['flank_bp']==50000)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "The primary region is the SOX2 gene body extended 50,000 bases in each direction: **chr3:[181379712,181482224)**, length 102,512 bp. This proximity rule was chosen before inspecting locus overlaps, motivated by the paper's 50 kb peak-to-gene analyses; it is an operational locus definition, not a claim that all nearby peaks regulate SOX2. Any strictly positive interval intersection counts. Each specimen contributes one binary outcome, whether at least one deposited called AR peak overlaps. Individual intervals are never treated as patients. Peak counts are retained for audit only."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 33,
+          "quote": "    \"interval\": \"chr3:181379712-181482224\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 34,
+          "quote": "    \"tumour_positive\": 0,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 36,
+          "quote": "    \"benign_positive\": 0,"
+        }
+      ],
+      "reason": "The documented gene-body plus 50 kb window is justified independently by proximity convention, assembly matched, correctly intersected, and used for the tumour-minus-benign occupancy contrast.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 54,
+          "quote": "assert len(rows)==20 and sum(r['tissue']=='tumor' for r in rows)==13"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 57,
+          "quote": "assert len(patients)==14 and len(pairs)==6 and len(single)==8"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 58,
+          "quote": "assert all({rows[i]['tissue'] for i in v}=={'normal','tumor'} for v in pairs)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "The 20 specimens represent 14 distinct donors. Pairing uses the DF donor IDs in the deposited filenames, not the numbered sample titles: 1335, 1345, 1373, 1433, 1609 and 184 have both tissues. Donor 1412 has benign only; seven donors have tumour only. `matched_pairs.tsv` records the accession mapping. One unpaired tumour file uses donor 1754 in the filename but 1742 in its internal peak names; filename/metadata identity is used consistently, and this discrepancy does not alter pairing."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "The deposited calls used Bowtie 0.12.7, MACS2 q ≤0.01 and hg19 (paper gives MACS 2.0.10). This analysis uses those calls as deposited, not re-called reads or signal intensity. The paper excluded promoter-proximal peaks in its downstream cistrome analyses; we retain all deposited peaks for the stated occupancy question, including any promoter overlap. Thus genome-wide counts need not equal the paper's filtered counts. Downloaded BED files contain 2,786–51,027 peaks per specimen, all above the paper's 1,000-peak minimum. No independent raw-read quality reassessment was performed."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "  \"n_analysed\": 20,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 26,
+          "quote": "  \"n_patients\": 14,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 27,
+          "quote": "  \"n_matched_pairs\": 6,"
+        }
+      ],
+      "reason": "Code and outputs reconcile 20 specimens, 14 donors, six pairs and eight singletons. All eligible patient AR specimens are retained; processed-peak quality limits and the filename discrepancy are disclosed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director record reports entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 74,
+          "quote": "    kt=sum(y[i] for i in T);kn=sum(y[i] for i in N);rd=kt/len(T)-kn/len(N)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 78,
+          "quote": "    for bits in itertools.product([0,1],repeat=len(pairs)):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 80,
+          "quote": "        for singleton_T in itertools.combinations(single,sum(i in T for i in single)):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 82,
+          "quote": "            stats.append(sum(y[i] for i in ti)/13-sum(y[i] for i in range(20) if i not in ti)/7)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 83,
+          "quote": "    pv=sum(abs(v)>=abs(rd)-1e-12 for v in stats)/len(stats)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 38,
+          "quote": "    \"estimate\": 0.0,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 41,
+          "quote": "    \"p_value\": 1.0,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 42,
+          "quote": "    \"permutations\": 512,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 23,
+          "quote": "The two-sided permutation statistic is the absolute specimen-level prevalence difference. Enumerate all 2^6 swaps of tissue labels within the matched donors and all 8 ways to assign seven tumour and one benign labels among the eight singleton donors: 512 allocations. Thus pairing and the numbers of each tissue are preserved; p=1. This reference test assumes tissue-label exchangeability under the null within pairs and among singleton donors. The observational sampling does not imply random tissue allocation or a causal effect. The confidence interval and permutation test are different procedures, not inversions of one another."
+        }
+      ],
+      "reason": "The computed prevalence difference uses donor-aware exact label permutations preserving matching and singleton tissue counts. Exchangeability and observational limitations are stated; zero occupancy gives difference 0 and p=1.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 69,
+          "quote": "def cp(k,n,alpha=.025):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 70,
+          "quote": "    return (0. if k==0 else solve(k-1,n,1-alpha/2),1. if k==n else solve(k,n,alpha/2))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 75,
+          "quote": "    lt,ut=cp(kt,len(T));ln,un=cp(kn,len(N))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 91,
+          "quote": "    return dict(flank_bp=flank,interval=f'{chrom}:{start-flank}-{end+flank}',tumour_positive=kt,tumour_n=13,benign_positive=kn,benign_n=7,estimate=rd,ci_low=lt-un,ci_high=ut-ln,p_value=pv,permutations=len(stats),paired_tumour_only=tp,paired_benign_only=np,paired_both=both,paired_neither=neither,paired_risk_difference=(tp-np)/6,exact_McNemar_p=mcn)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 22,
+          "quote": "  \"ci_low\": -0.4652755999733035,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "  \"ci_high\": 0.28614753660725023,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 26,
+          "quote": "  \"n_patients\": 14,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 28,
+          "quote": "  \"estimate_units\": \"proportion (tumour minus benign)\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 21,
+          "quote": "The primary estimate is tumour prevalence minus benign prevalence: 0/13 − 0/7 = 0. Each tissue contains distinct donors, but the two tissue groups overlap in six donors. For uncertainty, calculate an exact 97.5% two-sided Clopper–Pearson interval separately for each tissue prevalence, then subtract interval endpoints: [L_tumour − U_benign, U_tumour − L_benign]. Bonferroni gives at least 95% simultaneous coverage without assuming independence between tissues, so matched specimens do not invalidate this interval. The marginal model assumes independent sampled donors within each tissue and binomial outcomes. For these zero-event observations the upper limits are 1 − 0.0125^(1/n); the resulting difference interval is **[-0.465276, 0.286148]**, or **−46.5 to +28.6 percentage points**. This is deliberately conservative, not a zero-width bootstrap interval or a Wald approximation."
+        }
+      ],
+      "reason": "Effect and uncertainty have consistent proportion units and explicit patient counts. Subtracting simultaneous Bonferroni-adjusted exact marginal binomial bounds provides a conservative interval valid despite cross-tissue donor dependence.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 23,
+          "quote": "The two-sided permutation statistic is the absolute specimen-level prevalence difference. Enumerate all 2^6 swaps of tissue labels within the matched donors and all 8 ways to assign seven tumour and one benign labels among the eight singleton donors: 512 allocations. Thus pairing and the numbers of each tissue are preserved; p=1. This reference test assumes tissue-label exchangeability under the null within pairs and among singleton donors. The observational sampling does not imply random tissue allocation or a causal effect. The confidence interval and permutation test are different procedures, not inversions of one another."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 44,
+          "quote": "There is no observed tissue contrast in **called occupancy within the defined ±50 kb region**. The small cohort and zero calls leave substantial uncertainty, including clinically sizable differences in either direction. Absence of a peak call is not proof of absent molecular binding; depth, signal, cellular mixture, antibody performance and peak-calling thresholds affect detection. Tumour specimens generally have more called sites genome-wide, so broader-window differences may also reflect callability. This analysis does not estimate differential read intensity, establish SOX2 regulation, or address metastatic/neuroendocrine disease. The result is specific to the assembly, window, deposited calls and sampled primary specimens."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 34,
+          "quote": "    \"tumour_positive\": 0,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 36,
+          "quote": "    \"benign_positive\": 0,"
+        }
+      ],
+      "reason": "Interpretation is restricted to called occupancy in the selected primary cohort and window. Small sample size, zero-call uncertainty, assay sensitivity and callability are acknowledged without claiming equivalence, regulation or causality.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 25,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 35,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 100,
+  "applied_caps": [],
+  "final_score": 100,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

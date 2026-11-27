@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/integrated_research_report.schema.json",
+  "title": "Integrated Evidence, Analysis, Inference, and Hypothesis ResearchReport",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "report_id", "report_version", "task_id", "report_kind",
+    "report_status", "title", "generated_at_utc", "generated_by", "source_ledger",
+    "source_record_ids", "source_evidence_record_ids", "source_analysis_record_ids",
+    "source_inference_record_ids", "source_hypothesis_record_ids",
+    "source_combined_report_manifest", "source_inference_hypothesis_consumption_manifest",
+    "combined_research_report", "inference_hypothesis_blocks", "section_order", "sections",
+    "uncompleted_branches", "coverage", "complete_research_report", "task_completion_asserted",
+    "abstract_discussion_conclusion_authorized", "causal_conclusion_authorized",
+    "clinical_utility_authorized", "clinical_recommendation_authorized", "hypothesis_validated"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "report_id": {"type": "string", "pattern": "^integrated_research_report_[0-9a-f]{16}$"},
+    "report_version": {"const": 1},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "report_kind": {"const": "INTEGRATED_EVIDENCE_ANALYSIS_INFERENCE_HYPOTHESIS_RESEARCH_REPORT"},
+    "report_status": {"const": "PARTIAL"},
+    "title": {"type": "string", "minLength": 1, "maxLength": 500},
+    "generated_at_utc": {"type": "string", "format": "date-time"},
+    "generated_by": {"const": "DETERMINISTIC_E2M_INTEGRATED_ASSEMBLER_V0.1"},
+    "source_ledger": {"type": "object"},
+    "source_record_ids": {"type": "array", "minItems": 3, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "source_evidence_record_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "source_analysis_record_ids": {"type": "array", "minItems": 0, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "source_inference_record_ids": {"type": "array", "minItems": 1, "maxItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "source_hypothesis_record_ids": {"type": "array", "minItems": 1, "maxItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "source_combined_report_manifest": {"$ref": "#/$defs/json_artifact"},
+    "source_inference_hypothesis_consumption_manifest": {"$ref": "#/$defs/json_artifact"},
+    "combined_research_report": {"type": "object"},
+    "inference_hypothesis_blocks": {"type": "array", "minItems": 1, "maxItems": 1, "items": {"type": "object"}},
+    "section_order": {"const": ["EVIDENCE_AND_ANALYSIS_BACKBONE", "INFERENCE_AND_HYPOTHESIS", "UNCOMPLETED_BRANCHES", "PROVENANCE"]},
+    "sections": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "object"}},
+    "uncompleted_branches": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"type": "object"}},
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["active_record_count", "evidence_record_count", "analysis_record_count", "inference_record_count", "hypothesis_record_count", "all_active_records_covered"],
+      "properties": {
+        "active_record_count": {"type": "integer", "minimum": 3},
+        "evidence_record_count": {"type": "integer", "minimum": 1},
+        "analysis_record_count": {"type": "integer", "minimum": 0},
+        "inference_record_count": {"const": 1},
+        "hypothesis_record_count": {"const": 1},
+        "all_active_records_covered": {"const": true}
+      }
+    },
+    "complete_research_report": {"const": false},
+    "task_completion_asserted": {"const": false},
+    "abstract_discussion_conclusion_authorized": {"const": false},
+    "causal_conclusion_authorized": {"const": false},
+    "clinical_utility_authorized": {"const": false},
+    "clinical_recommendation_authorized": {"const": false},
+    "hypothesis_validated": {"const": false}
+  },
+  "$defs": {
+    "json_artifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    }
+  }
+}

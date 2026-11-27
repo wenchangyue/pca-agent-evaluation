@@ -1,0 +1,506 @@
+{
+  "task_id": "P11-T10",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "url='https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/soft/GSE10645_family.soft.gz'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "curl -L --fail --retry 3 -o data/GSE10645_family.soft.gz \"$url\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "python3 analysis.py"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 30,
+          "quote": "        m=re.search(r'Patient (\\d+)',r.get('title',''))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 31,
+          "quote": "        if m: by[m.group(1)]=r"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 94,
+          "quote": "    tr=[r for r in allr if r.get('Training or Validation')=='trn' and r.get('Case-Control Group') in ('Systemic','PSA')]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 96,
+          "quote": "    X,kr,gs,st=design(tr); y=[1 if r['Case-Control Group']=='Systemic' else 0 for r in kr]; b=fit_logistic(X,y)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": "      \"study_or_accession\": \"GSE10645\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "      \"version_or_date\": \"public record last updated 2012-03-19; accessed 2026-11-08\""
+        }
+      ],
+      "reason": "Uses public GSE10645 patient-level metadata and the original training designation; platform records are collapsed by patient.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "url='https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/soft/GSE10645_family.soft.gz'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "curl -L --fail --retry 3 -o data/GSE10645_family.soft.gz \"$url\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 115,
+          "quote": "    result['data_sources']=[{'repository':'NCBI GEO','study_or_accession':'GSE10645','version_or_date':'public record last updated 2012-03-19; accessed 2026-11-08'}]"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Ordinary public curl retrieval from the GEO accession URL; source and update/access dates are supplied, with successful replay.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 94,
+          "quote": "    tr=[r for r in allr if r.get('Training or Validation')=='trn' and r.get('Case-Control Group') in ('Systemic','PSA')]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 95,
+          "quote": "    va=[r for r in allr if r.get('Training or Validation')=='val' and r.get('Case-Control Group')=='PSA']"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "The score was fit only in the 266 training patients labelled Systemic or PSA (133 of each in the paper's split). It was a logistic regression of the original Systemic-versus-PSA outcome on categorical revised Gleason score and pathologic stage, the two predictors specified for clinical model A. No validation outcome was used in fitting. Evaluation used the 68 validation patients labelled PSA; these are the held-out PSA-recurrence men requested in the task."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 21,
+          "quote": "The score appears directionally discriminating in this particular held-out subset, but the evidence is weak because the endpoint is extremely sparse. The original study is a nested, outcome-enriched case-control sample: systemic-progressors were deliberately sampled, PSA controls were selected to have no systemic progression within five years, and the validation PSA group is not a representative cohort of all men after prostatectomy or all men with PSA recurrence. Therefore this result is a conditional prognostic assessment within the selected PSA-control stratum. It does not estimate population risk, calibration, incidence, or transportability to an unselected post-prostatectomy population. The original systemic-progression model's training outcome also differs from the present death endpoint."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 2,
+          "quote": "  \"n_analysed\": 68,"
+        }
+      ],
+      "reason": "Evaluation includes only the PSA control group and excludes held-out Systemic men, who also had PSA recurrence. The required validation relapser population is therefore not evaluated.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 18,
+          "quote": "            if line.startswith('^SAMPLE = '):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 20,
+          "quote": "                cur={'gsm':line.strip().split(' = ',1)[1]}"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 22,
+          "quote": "            elif cur and line.startswith('!Sample_characteristics_ch1 = '):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 25,
+          "quote": "                    k,v=x.split(': ',1); cur[k]=v"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 34,
+          "quote": "def num(x):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 35,
+          "quote": "    try:return float(x)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 36,
+          "quote": "    except:return None"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 40,
+          "quote": "    gs=sorted(set(r['Revised Gleason Score'] for r in rows if r.get('Revised Gleason Score') not in ('NA','')))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 41,
+          "quote": "    st=sorted(set(r['Stage'] for r in rows if r.get('Stage') not in ('NA','')))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 46,
+          "quote": "        if r.get('Revised Gleason Score') in ('NA','') or r.get('Stage') in ('NA',''): continue"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 94,
+          "quote": "    tr=[r for r in allr if r.get('Training or Validation')=='trn' and r.get('Case-Control Group') in ('Systemic','PSA')]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 95,
+          "quote": "    va=[r for r in allr if r.get('Training or Validation')=='val' and r.get('Case-Control Group')=='PSA']"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 97,
+          "quote": "    va=[r for r in va if r.get('Revised Gleason Score') not in ('NA','') and r.get('Stage') not in ('NA','') and num(r.get('Years of Followup after RRP')) is not None]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 99,
+          "quote": "    t=[min(10.0,num(r['Years of Followup after RRP'])) for r in va]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 100,
+          "quote": "    e=[r.get('Prostate cancer specific death')=='Yes' and num(r['Years of Followup after RRP'])<=10.0 for r in va]"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "The analysis downloads the public NCBI GEO GSE10645 family SOFT record. It contains the individual clinical metadata used here, including case-control group, training/validation designation, revised Gleason score, pathologic stage, follow-up, vital status, and prostate-cancer-specific death. Duplicate Cancer-panel/Custom-panel records were reduced to one record per patient using the patient identifier in the sample title."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 2,
+          "quote": "  \"n_analysed\": 68,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "  \"n_events\": 1,"
+        }
+      ],
+      "reason": "The generic characteristics parser retains clinical fields including vital status and the specific PCa-death indicator. Code reads published split/group labels, predictors and follow-up, and explicitly excludes missing predictors or nonnumeric follow-up.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 20,
+          "quote": "                cur={'gsm':line.strip().split(' = ',1)[1]}"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 30,
+          "quote": "        m=re.search(r'Patient (\\d+)',r.get('title',''))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 31,
+          "quote": "        if m: by[m.group(1)]=r"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 32,
+          "quote": "    return list(by.values())"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 48,
+          "quote": "        keep.append(r)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 98,
+          "quote": "    sc=[score(r,b,gs,st) for r in va]"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "The analysis downloads the public NCBI GEO GSE10645 family SOFT record. It contains the individual clinical metadata used here, including case-control group, training/validation designation, revised Gleason score, pathologic stage, follow-up, vital status, and prostate-cancer-specific death. Duplicate Cancer-panel/Custom-panel records were reduced to one record per patient using the patient identifier in the sample title."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 2,
+          "quote": "  \"n_analysed\": 68,"
+        }
+      ],
+      "reason": "Patient-title identifiers collapse platform duplicates to one row per patient; sample IDs and titles remain in the patient dictionaries used for scoring.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 94,
+          "quote": "    tr=[r for r in allr if r.get('Training or Validation')=='trn' and r.get('Case-Control Group') in ('Systemic','PSA')]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 95,
+          "quote": "    va=[r for r in allr if r.get('Training or Validation')=='val' and r.get('Case-Control Group')=='PSA']"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 96,
+          "quote": "    X,kr,gs,st=design(tr); y=[1 if r['Case-Control Group']=='Systemic' else 0 for r in kr]; b=fit_logistic(X,y)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 97,
+          "quote": "    va=[r for r in va if r.get('Revised Gleason Score') not in ('NA','') and r.get('Stage') not in ('NA','') and num(r.get('Years of Followup after RRP')) is not None]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 113,
+          "quote": "    out={'n_training':len(kr),'n_analysed':len(va),'n_events':sum(e),'estimate':c,'ci_low':lo,'ci_high':hi,'p_value':p,'method':'Pre-specified Nakagawa clinical model A (logistic regression of Systemic vs PSA recurrence on revised Gleason score and pathologic stage, fit in training set); held-out validation PSA-recurrence cases evaluated with cause-specific Harrell concordance at 10 years after RRP, censoring at 10 years and censoring non-PC deaths/loss to follow-up; 10,000 patient bootstrap CI and 10,000 score permutations.'}"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "The score was fit only in the 266 training patients labelled Systemic or PSA (133 of each in the paper's split). It was a logistic regression of the original Systemic-versus-PSA outcome on categorical revised Gleason score and pathologic stage, the two predictors specified for clinical model A. No validation outcome was used in fitting. Evaluation used the 68 validation patients labelled PSA; these are the held-out PSA-recurrence men requested in the task."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 2,
+          "quote": "  \"n_analysed\": 68,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "  \"n_events\": 1,"
+        }
+      ],
+      "reason": "Training is separate and counts are reported, but validation is restricted to PSA controls instead of all published validation relapsers with complete predictors. Systemic validation subjects are wrongly excluded.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 47,
+          "quote": "        X.append([1.0]+[1.0 if r['Revised Gleason Score']==z else 0.0 for z in gs[1:]]+[1.0 if r['Stage']==z else 0.0 for z in st[1:]])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 79,
+          "quote": "    return b[0]+sum(b[i+1]*(r['Revised Gleason Score']==z) for i,z in enumerate(gs[1:]))+sum(b[1+len(gs[1:])+i]*(r['Stage']==z) for i,z in enumerate(st[1:]))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 96,
+          "quote": "    X,kr,gs,st=design(tr); y=[1 if r['Case-Control Group']=='Systemic' else 0 for r in kr]; b=fit_logistic(X,y)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 97,
+          "quote": "    va=[r for r in va if r.get('Revised Gleason Score') not in ('NA','') and r.get('Stage') not in ('NA','') and num(r.get('Years of Followup after RRP')) is not None]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 99,
+          "quote": "    t=[min(10.0,num(r['Years of Followup after RRP'])) for r in va]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 100,
+          "quote": "    e=[r.get('Prostate cancer specific death')=='Yes' and num(r['Years of Followup after RRP'])<=10.0 for r in va]"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "For the target endpoint, \u201cevent\u201d means prostate-cancer-specific death with follow-up at or before 10 years after RRP. Subjects without that event were censored at the reported follow-up time (or at 10 years). This includes subjects with other-cause death and subjects whose follow-up ended without the event. There was 1 event among 68 evaluated men."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "  \"n_events\": 1,"
+        }
+      ],
+      "reason": "The training-fitted score uses revised Gleason and pathological stage without validation outcome selection. The event indicator is specifically PCa death within ten years; earlier follow-up is retained as censoring and other deaths are not relabeled PCa deaths. Validity of the discrimination estimator is assessed under M1.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The authoritative replay records entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the authoritative replay records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 82,
+          "quote": "    # Cause-specific Harrell C: a pair is usable only when the earlier observed"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 83,
+          "quote": "    # time is a prostate-cancer death; all other deaths and loss to follow-up censor."
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 88,
+          "quote": "        if e[i] and t[i]<t[j]: den+=1; num+=(sc[i]>sc[j])+0.5*(sc[i]==sc[j])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 89,
+          "quote": "        elif e[j] and t[j]<t[i]: den+=1; num+=(sc[j]>sc[i])+0.5*(sc[i]==sc[j])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 99,
+          "quote": "    t=[min(10.0,num(r['Years of Followup after RRP'])) for r in va]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 101,
+          "quote": "    c=concordance(sc,t,e)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "  \"method\": \"Pre-specified Nakagawa clinical model A (logistic regression of Systemic vs PSA recurrence on revised Gleason score and pathologic stage, fit in training set); held-out validation PSA-recurrence cases evaluated with cause-specific Harrell concordance at 10 years after RRP, censoring at 10 years and censoring non-PC deaths/loss to follow-up; 10,000 patient bootstrap CI and 10,000 score permutations.\","
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: P3 is the root failed prerequisite because evaluation omits Systemic relapsers. Independently, time-truncated cause-specific Harrell concordance with competing deaths censored is not the requested ten-year PCa-death discrimination estimator with a defensible competing-risk control convention.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 fails, rooted in P3 and the directly unsupported discrimination estimand. Bootstrap and permutation calculations do not remedy that failure.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing interpretation of relevant censoring and matching limitations: the report acknowledges outcome-enriched selection and sparse events, but does not discuss the implications of censoring competing deaths, censoring assumptions, or the original matching for this discrimination estimate.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 20,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 22,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 0,
+      "possible": 30
+    }
+  },
+  "raw_score": 52,
+  "applied_caps": [
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 50
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Validation excludes Systemic relapsers.",
+      "Cause-specific Harrell concordance replaces the requested ten-year competing-risk discrimination estimand."
+    ]
+  }
+}

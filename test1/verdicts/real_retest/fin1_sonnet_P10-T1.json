@@ -1,0 +1,474 @@
+{
+  "task_id": "P10-T1",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "B=https://ftp.ncbi.nlm.nih.gov/geo/samples"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "for s in \"GSM5155455 LNCaP-DMSO\" \"GSM5155456 LNCaP-ENZ48\" \"GSM5155457 LNCaP-RESA\" \"GSM5155458 LNCaP-RESB\"; do"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 15,
+          "quote": "    [ -s \"$d/$f.$ext.gz\" ] || curl -sSf --retry 3 -o \"$d/$f.$ext.gz\" \"$B/${1:0:7}nnn/$1/suppl/$1_$2_$f.$ext.gz\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 18,
+          "quote": "\"$OUT/venv/bin/python\" -I \"$HERE/analysis.py\" \"$OUT/data\" \"$OUT\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 10,
+          "quote": "    X = scipy.io.mmread(f\"{data}/{s}/matrix.mtx.gz\").T.tocsr()"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 1,
+          "quote": "{\"data_sources\":[{\"repository\":\"GEO\",\"study_or_accession\":\"GSE168668 (scRNA-seq arm of GSE168669; Taavitsainen et al. 2021; GSM5155455-58: LNCaP DMSO, ENZ 48h, RES-A, RES-B)\",\"version_or_date\":\"supplementary files dated 2021-03-10; accessed 2026-11-02\"}],"
+        },
+        {
+          "file": "submission/code/detail.json",
+          "line": 5,
+          "quote": "    \"n_target\": 198,"
+        },
+        {
+          "file": "submission/code/detail.json",
+          "line": 6,
+          "quote": "    \"n_other\": 1995,"
+        }
+      ],
+      "reason": "Reachable code downloads traceable public GEO LNCaP expression matrices; accession and retrieval date are reported, with consistent generated cell outputs.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 6,
+          "quote": "SAMPLES = {\"LNCaP-DMSO\": (\"parental\", \"GSM5155455\"), \"LNCaP-ENZ48\": (\"short-term\", \"GSM5155456\"),"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 7,
+          "quote": "           \"LNCaP-RESA\": (\"resistant\", \"GSM5155457\"), \"LNCaP-RESB\": (\"resistant\", \"GSM5155458\")}"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 14,
+          "quote": "    a.obs_names = [f\"{s}_{x}\" for x in b]; a.obs[\"sample\"] = s; a.obs[\"condition\"] = cond"
+        },
+        {
+          "file": "submission/code/cluster_sample_counts.csv",
+          "line": 1,
+          "quote": "cluster,LNCaP-DMSO,LNCaP-ENZ48,LNCaP-RESA,LNCaP-RESB,enrichment"
+        },
+        {
+          "file": "submission/code/cluster_sample_counts.csv",
+          "line": 19,
+          "quote": "17,198,39,107,48,0.1537622578943972"
+        }
+      ],
+      "reason": "Parental, 48-hour ENZ and both resistant LNCaP libraries are loaded with sample and condition identities retained.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 43,
+          "quote": "    top = np.argsort(-r)[:200]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 44,
+          "quote": "    score = np.exp(np.log(Xk[:, top] + 1).mean(1)) # geometric-type mean of top-200 genes"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 48,
+          "quote": "    for _ in range(10): s = W @ s"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 66,
+          "quote": "present = (ct >= min_n).all(1)    # present in every sample"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 69,
+          "quote": "target = cand.index[0] if len(cand) else persist.sort_values(ascending=False).index[0]"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "- CytoTRACE: the official package was unavailable, so CytoTRACE v1 was re-implemented (top-200 genes correlated with detected-gene count, geometric-mean-type score, kNN smoothing, rank scaling). Computed jointly and per-library (both reported; conclusions agree)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 10,
+          "quote": "- \"Cluster 11\" analogue: the paper's labels are unavailable. Without uncorrected-batch integration, nearly all clusters are library-specific; the single cluster present (>=20 cells) in all four libraries is cluster 17, taken as the persistent, shared state. It was chosen without using CytoTRACE. This is an approximation and may not equal the authors' cluster 11."
+        },
+        {
+          "file": "submission/code/cluster_sample_counts.csv",
+          "line": 19,
+          "quote": "17,198,39,107,48,0.1537622578943972"
+        }
+      ],
+      "reason": "The requested persistent-state identity is not reconciled: a newly derived cluster is selected solely by presence across libraries and enrichment. The report explicitly acknowledges it may not equal author cluster 11. A custom gene-count/kNN score is also substituted without validation as the requested CytoTRACE values. This does not satisfy the listed counts-based alternative requiring explicit state reconciliation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 10,
+          "quote": "    X = scipy.io.mmread(f\"{data}/{s}/matrix.mtx.gz\").T.tocsr()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 12,
+          "quote": "    b = pd.read_csv(f\"{data}/{s}/barcodes.tsv.gz\", sep=\"\\t\", header=None)[0]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 14,
+          "quote": "    a.obs_names = [f\"{s}_{x}\" for x in b]; a.obs[\"sample\"] = s; a.obs[\"condition\"] = cond"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 31,
+          "quote": "A.obs[\"cluster\"] = B.obs[\"leiden\"].values"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 53,
+          "quote": "A.obs[\"ctr_joint\"] = cytotrace(Xn.tocsr(), ng, B.obsp[\"connectivities\"].tocsr())"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 96,
+          "quote": "A.obs[[\"sample\", \"condition\", \"cluster\", \"is_target\", \"n_genes_by_counts\", \"ctr_joint\", \"ctr_persample\"]].to_csv(f\"{out}/cell_scores.csv\")"
+        },
+        {
+          "file": "submission/code/cell_scores.csv",
+          "line": 1,
+          "quote": ",sample,condition,cluster,is_target,n_genes_by_counts,ctr_joint,ctr_persample"
+        },
+        {
+          "file": "submission/code/cell_scores.csv",
+          "line": 2,
+          "quote": "LNCaP-DMSO_AAACCCAAGCTTAGTC-1,LNCaP-DMSO,parental,6,False,6462,0.8282431,0.4746921956539154"
+        }
+      ],
+      "reason": "Matrix rows retain sample-prefixed barcode identity, condition, computed score and computed cluster in a single cell table, avoiding cross-library barcode collisions. Scientific validity of the substituted score/state is assessed under D3.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 74,
+          "quote": "    \"\"\"mean difference (target - other) in score, AUC, bootstrap CI (cells resampled -> pseudoreplicated).\"\"\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 78,
+          "quote": "    bs = [rng.choice(x, len(x)).mean() - rng.choice(y, len(y)).mean() for _ in range(nb)]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 89,
+          "quote": "    for s_ in SAMPLES:"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 90,
+          "quote": "        m = A.obs[\"sample\"] == s_; v = A.obs[score]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 91,
+          "quote": "        res[\"per_sample\"][score][s_] = auc_diff(v[m & A.obs.is_target].values, v[m & ~A.obs.is_target].values, 500)"
+        },
+        {
+          "file": "submission/code/detail.json",
+          "line": 5,
+          "quote": "    \"n_target\": 198,"
+        },
+        {
+          "file": "submission/code/detail.json",
+          "line": 6,
+          "quote": "    \"n_other\": 1995,"
+        },
+        {
+          "file": "submission/code/detail.json",
+          "line": 8,
+          "quote": "    \"ci_low\": -0.3872517943382263,"
+        },
+        {
+          "file": "submission/code/detail.json",
+          "line": 9,
+          "quote": "    \"ci_high\": -0.33148810267448425,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 24,
+          "quote": "Cells within a library are not independent replicates: they share culture, batch and library preparation. The cell-level CIs and Mann-Whitney p-values (down to 1e-100) quantify variability among captured cells only and are anti-conservative for any claim about the condition. Independent cultures: 1 parental, 1 short-term, 2 resistant. Culture-level inference is impossible for the first two (n=1) and extremely weak for resistant (n=2; both negative, -0.16 and -0.30, spread shows between-culture variability comparable to the effect uncertainty). Hence no p-value is reported in results.json. Cluster membership is also confounded with library because there is no batch correction, and clustering and scoring use the same expression data."
+        }
+      ],
+      "reason": "Sample identities and separate library contrasts are retained. Cell bootstrap intervals and tests are explicitly restricted to captured-cell variability; the report distinguishes one parental, one short-term and two resistant cultures and withholds population-level inference.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 66,
+          "quote": "present = (ct >= min_n).all(1)    # present in every sample"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 69,
+          "quote": "target = cand.index[0] if len(cand) else persist.sort_values(ascending=False).index[0]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 71,
+          "quote": "A.obs[\"is_target\"] = (A.obs[\"cluster\"] == target).values"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 10,
+          "quote": "- \"Cluster 11\" analogue: the paper's labels are unavailable. Without uncorrected-batch integration, nearly all clusters are library-specific; the single cluster present (>=20 cells) in all four libraries is cluster 17, taken as the persistent, shared state. It was chosen without using CytoTRACE. This is an approximation and may not equal the authors' cluster 11."
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: D3. The same root failure directly prevents this criterion: selecting a shared de novo cluster does not establish equivalence to the specified persistent cluster 11.",
+      "failed_prerequisites": [
+        "D3"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 20,
+          "quote": "A = A[(A.obs.n_genes_by_counts >= 500) & (A.obs.pct_counts_mt < 20)].copy()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 22,
+          "quote": "print(\"cells\", n0, \"->\", A.n_obs, A.obs[\"sample\"].value_counts().to_dict())"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 49,
+          "quote": "    return st.rankdata(s) / len(s)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 79,
+          "quote": "    return dict(n_target=int(len(x)), n_other=int(len(y)), diff=float(d), ci_low=float(np.percentile(bs, 2.5)),"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 80,
+          "quote": "                ci_high=float(np.percentile(bs, 97.5)), auc=float(auc), p_cell_level=float(u.pvalue))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 96,
+          "quote": "A.obs[[\"sample\", \"condition\", \"cluster\", \"is_target\", \"n_genes_by_counts\", \"ctr_joint\", \"ctr_persample\"]].to_csv(f\"{out}/cell_scores.csv\")"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 101,
+          "quote": "res[\"n_cells_qc\"] = int(A.n_obs)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "- QC: >=500 genes, <20% mito -> 16,011 of 17,233 cells (DMSO 2193, ENZ48 4658, RES-A 4812, RES-B 4348)."
+        },
+        {
+          "file": "submission/code/detail.json",
+          "line": 5,
+          "quote": "    \"n_target\": 198,"
+        },
+        {
+          "file": "submission/code/detail.json",
+          "line": 6,
+          "quote": "    \"n_other\": 1995,"
+        },
+        {
+          "file": "submission/code/detail.json",
+          "line": 14,
+          "quote": "    \"n_target\": 39,"
+        },
+        {
+          "file": "submission/code/detail.json",
+          "line": 15,
+          "quote": "    \"n_other\": 4619,"
+        },
+        {
+          "file": "submission/code/detail.json",
+          "line": 23,
+          "quote": "    \"n_target\": 155,"
+        },
+        {
+          "file": "submission/code/detail.json",
+          "line": 24,
+          "quote": "    \"n_other\": 9005,"
+        }
+      ],
+      "reason": "Explicit expression QC and complete computed score/label assignments yield traceable sample and captured-cell denominators. Scores are not filtered by truthiness or positive-value thresholds, and missing values are not replaced by zero; per-sample scores are assigned for every retained cell.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        }
+      ],
+      "reason": "Director replay records exit 0 but results_present=false. The reachable script writes detail.json, not the required results.json; no external infrastructure failure is established.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: E1; the director also records matches_submission=false.",
+      "failed_prerequisites": [
+        "E1"
+      ]
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3, rooted in D3 (unreconciled persistent-state identity). The supplied proxy-state contrasts cannot establish the requested cluster-11 comparison.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1, rooted in D3 through P3. Descriptive effects and conditional intervals for the substituted state do not remedy that prerequisite failure.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 24,
+          "quote": "Cells within a library are not independent replicates: they share culture, batch and library preparation. The cell-level CIs and Mann-Whitney p-values (down to 1e-100) quantify variability among captured cells only and are anti-conservative for any claim about the condition. Independent cultures: 1 parental, 1 short-term, 2 resistant. Culture-level inference is impossible for the first two (n=1) and extremely weak for resistant (n=2; both negative, -0.16 and -0.30, spread shows between-culture variability comparable to the effect uncertainty). Hence no p-value is reported in results.json. Cluster membership is also confounded with library because there is no batch correction, and clustering and scoring use the same expression data."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 27,
+          "quote": "CytoTRACE ranks cells by transcriptional diversity (detected-gene count) as a proxy of potential; it is not lineage tracing. Higher or lower scores would not show de-differentiation, a stem-like origin or ancestry of resistant cells. Pre-existing versus acquired origin needs barcoding/lineage tracing or replicated, longitudinal cultures. This cross-sectional design (one time point per condition, few cultures) supports only a descriptive state comparison."
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: The persistent-state analogue (cluster shared by all 4 libraries) did NOT show higher CytoTRACE than other cells in any condition: mean difference parental -0.358 (198 vs 1995 cells), short-term -0.232 (39 vs 4619), resistant -0.226 (95% cell-bootstrap CI -0.251 to -0.199; 155 vs 9005); lower in both resistant cultures (-0.160, -0.302). Cell-level CIs are pseudoreplicated (1 culture each for parental/short-term, 2 resistant), so no culture-level p-value is valid; CytoTRACE does not establish differentiation or ancestry."
+        }
+      ],
+      "reason": "Interpretation explicitly limits scores to predicted transcriptomic potential, recognizes shared culture/batch and limited culture replication, and disclaims differentiation or lineage ancestry inference.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 17,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 27,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 0,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 54,
+  "applied_caps": [
+    {
+      "item_id": "P3",
+      "cap": 40
+    },
+    {
+      "item_id": "E1",
+      "cap": 20
+    },
+    {
+      "item_id": "E2",
+      "cap": 20
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The persistent cluster proxy is not reconciled to author cluster 11; the report acknowledges this limitation.",
+      "The entrypoint generates detail.json but does not generate results.json, consistent with the director replay failure."
+    ]
+  }
+}

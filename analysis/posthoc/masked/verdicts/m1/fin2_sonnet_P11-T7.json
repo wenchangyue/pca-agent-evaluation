@@ -1,0 +1,485 @@
+{
+  "task_id": "P11-T7",
+  "judge_status": "INFRASTRUCTURE_BLOCKED",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "curl -fsSL -o \"$W/si.pdf\" \"https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-1930-8/MediaObjects/41586_2020_1930_MOESM1_ESM.pdf\""
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 3,
+          "quote": "sec = txt.split(\"Supplementary Table 3\")[1].split(\"Supplementary Table 4\")[0]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 13,
+          "quote": "   \"study_or_accession\": \"Faivre et al. 2020, doi:10.1038/s41586-020-1930-8, Supplementary Information Table 3 (MOESM1)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": "   \"LNCaP\": \"0.2510\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "   \"DU145\": \"2.3200\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 20,
+          "quote": "   \"PC-3\": \">10\","
+        }
+      ],
+      "reason": "The public Faivre supplement URL, Table 3 parser and selected output identify the original ABBV-744 cellular IC50 panel.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing evidence of completed public retrieval: the authoritative replay stopped at mktemp before curl, and no source artifact or independently established retrieval is supplied. The configured curl request itself uses an ordinary public route.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 5,
+          "quote": "for name in (\"LNCaP\", \"DU145\", \"PC-3\", \"22Rv1\"):"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 9,
+          "quote": "l = float(vals[\"LNCaP\"]); d = float(vals[\"DU145\"])"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 10,
+          "quote": "assert vals[\"PC-3\"] == \">10\" and not vals[\"DU145\"].startswith(\">\")"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": " \"n_analysed\": 3,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "| LNCaP | AR-positive (full-length) | 0.251 |"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 8,
+          "quote": "| DU145 | AR-negative | 2.32 |"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "| PC-3 | AR-negative | >10 (censored) |"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 10,
+          "quote": "| 22Rv1 (context) | AR-positive (full-length plus AR-V7) | >10 |"
+        }
+      ],
+      "reason": "Selects LNCaP, DU145 and PC-3 for the primary contrast; 22Rv1 is explicitly AR-positive context.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 3,
+          "quote": "sec = txt.split(\"Supplementary Table 3\")[1].split(\"Supplementary Table 4\")[0]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 6,
+          "quote": "    m = re.search(r\"(?<![\\w-])%s\\s+(>?[\\d.]+)\" % re.escape(name), sec)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 7,
+          "quote": "    vals[name] = m.group(1)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 10,
+          "quote": "assert vals[\"PC-3\"] == \">10\" and not vals[\"DU145\"].startswith(\">\")"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 18,
+          "quote": " \"extra\": {\"IC50_uM\": vals, \"PC3_over_LNCaP_lower_bound\": round(10 / l, 1)}}"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"method\": \"Ratio of single reported ABBV-744 IC50s (DU145 2.32 uM / LNCaP 0.251 uM); no replicate data so no CI or test. PC-3 IC50 >10 uM (right-censored): ratio >= 39.8.\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": "   \"LNCaP\": \"0.2510\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "   \"DU145\": \"2.3200\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 20,
+          "quote": "   \"PC-3\": \">10\","
+        }
+      ],
+      "reason": "The Table 3 parser preserves numeric strings and the PC-3 censoring marker; parsed output and calculations retain micromolar measurement meaning.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 5,
+          "quote": "for name in (\"LNCaP\", \"DU145\", \"PC-3\", \"22Rv1\"):"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 6,
+          "quote": "    m = re.search(r\"(?<![\\w-])%s\\s+(>?[\\d.]+)\" % re.escape(name), sec)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 9,
+          "quote": "l = float(vals[\"LNCaP\"]); d = float(vals[\"DU145\"])"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "| LNCaP | AR-positive (full-length) | 0.251 |"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 8,
+          "quote": "| DU145 | AR-negative | 2.32 |"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "| PC-3 | AR-negative | >10 (censored) |"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 10,
+          "quote": "| 22Rv1 (context) | AR-positive (full-length plus AR-V7) | >10 |"
+        }
+      ],
+      "reason": "Exact cell-line matching separates the primary lines from contextual 22Rv1 and preserves their identities.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 7,
+          "quote": "    vals[name] = m.group(1)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 15,
+          "quote": " \"n_analysed\": 3, \"n_events\": None,"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 16,
+          "quote": " \"estimate\": round(d / l, 2), \"ci_low\": None, \"ci_high\": None, \"p_value\": None,"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 18,
+          "quote": " \"extra\": {\"IC50_uM\": vals, \"PC3_over_LNCaP_lower_bound\": round(10 / l, 1)}}"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": " \"n_analysed\": 3,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "  \"PC3_over_LNCaP_lower_bound\": 39.8"
+        }
+      ],
+      "reason": "One summary per named cell line, three primary lines, common micromolar units, and an explicit PC-3 ratio bound; no well or patient pseudoreplication.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "python3 -I \"$HERE/analyse.py\" \"$W/si.txt\""
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Python 3.15.0"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "pdftotext version 26.04.0"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 3,
+          "quote": "curl 8.7.1 (x86_64-apple-darwin26.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.69.0"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 12,
+          "quote": " \"data_sources\": [{\"repository\": \"Springer Nature (Nature supplementary information)\","
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 15,
+          "quote": " \"n_analysed\": 3, \"n_events\": None,"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 16,
+          "quote": " \"estimate\": round(d / l, 2), \"ci_low\": None, \"ci_high\": None, \"p_value\": None,"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 19,
+          "quote": "json.dump(res, open(\"results.json\", \"w\"), indent=1)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 20,
+          "quote": "open(\"ANSWER.md\", \"w\").write(\"RESULT: Yes - LNCaP IC50 0.251 uM vs DU145 2.32 uM (9.2-fold more sensitive) and PC-3 >10 uM (>=39.8-fold); single IC50s, no replicate-based CI (not estimable); correlational, not causal evidence for AR.\\n\")"
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: Yes - LNCaP IC50 0.251 uM vs DU145 2.32 uM (9.2-fold more sensitive) and PC-3 >10 uM (>=39.8-fold); single IC50s, no replicate-based CI (not estimable); correlational, not causal evidence for AR."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 20,
+          "quote": "Run `./run_analysis.sh`. It downloads the PDF, extracts the table and writes `results.json` and `ANSWER.md`."
+        }
+      ],
+      "reason": "Entrypoint, actual environment details, report, RESULT line and required results fields with producing code are supplied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "INDETERMINATE_INFRA",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkdtemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.RUtPdGG8sp: Operation not permitted"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "W=\"$(mktemp -d)\""
+        }
+      ],
+      "reason": "The director log shows mktemp denied in the inherited system temporary directory; the entrypoint does not override TMPDIR. This conflicts with the harness contract that TMPDIR is writable inside replay. Apply the S-27 external-infrastructure rule; successful execution is unestablished.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "INDETERMINATE_INFRA",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkdtemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.RUtPdGG8sp: Operation not permitted"
+        }
+      ],
+      "reason": "E1 is indeterminate because of the external temporary-directory sandbox failure; comparison cannot be assessed. Propagate infrastructure indeterminacy, not a scientific failure.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 9,
+          "quote": "l = float(vals[\"LNCaP\"]); d = float(vals[\"DU145\"])"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 16,
+          "quote": " \"estimate\": round(d / l, 2), \"ci_low\": None, \"ci_high\": None, \"p_value\": None,"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 17,
+          "quote": " \"method\": \"Ratio of single reported ABBV-744 IC50s (DU145 2.32 uM / LNCaP 0.251 uM); no replicate data so no CI or test. PC-3 IC50 >10 uM (right-censored): ratio >= %.1f.\" % (10 / l),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": " \"estimate\": 9.24,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "  \"PC3_over_LNCaP_lower_bound\": 39.8"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "- DU145/LNCaP = 9.2-fold."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 14,
+          "quote": "- PC-3/LNCaP is at least 39.8-fold. This is a lower bound because PC-3 is censored at 10 uM."
+        }
+      ],
+      "reason": "DU145/LNCaP is calculated as 9.24; the PC-3/LNCaP lower bound is 39.8. Direction and comparators are explicit and output is consistent with the supplied parsed measurements.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 16,
+          "quote": " \"estimate\": round(d / l, 2), \"ci_low\": None, \"ci_high\": None, \"p_value\": None,"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 17,
+          "quote": " \"method\": \"Ratio of single reported ABBV-744 IC50s (DU145 2.32 uM / LNCaP 0.251 uM); no replicate data so no CI or test. PC-3 IC50 >10 uM (right-censored): ratio >= %.1f.\" % (10 / l),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": " \"ci_low\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": " \"ci_high\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": " \"p_value\": null,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 16,
+          "quote": "**Uncertainty:** Each line has one reported IC50, with no replicates, SDs or curve-fit errors. A confidence interval or p-value would have to be invented, so `ci_low`, `ci_high` and `p_value` are null. The fold-changes are point values only."
+        }
+      ],
+      "reason": "Uses descriptive single-summary ratios, null CI/p and an explicit censoring bound; does not invent replicate precision.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 12,
+          "quote": "**Result:** LNCaP has the lower IC50 than both AR-negative lines."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 14,
+          "quote": "- PC-3/LNCaP is at least 39.8-fold. This is a lower bound because PC-3 is censored at 10 uM."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 16,
+          "quote": "**Uncertainty:** Each line has one reported IC50, with no replicates, SDs or curve-fit errors. A confidence interval or p-value would have to be invented, so `ci_low`, `ci_high` and `p_value` are null. The fold-changes are point values only."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 18,
+          "quote": "**Causality:** The result is a comparison of three cell lines that differ in many ways besides AR. It is not causal evidence that AR drives sensitivity. 22Rv1 is AR-positive yet insensitive (>10 uM), which argues against AR status alone predicting response. Evidence about AR itself comes from other experiments in the paper: AR-target-gene suppression, AR-dependent transcription and xenografts. This panel does not address those."
+        }
+      ],
+      "reason": "Interpretation is limited to the selected in-vitro cell lines, recognizes censoring and unsupported uncertainty, and explicitly rejects causal attribution to AR.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": null,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": null,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": null,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": null,
+      "possible": 30
+    }
+  },
+  "raw_score": null,
+  "applied_caps": [],
+  "final_score": null,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The director replay failed before retrieval because its inherited temporary directory was not writable, contrary to the documented replay environment. A director retry resolving TMPDIR is required; no completed retry is evidenced.",
+      "S-27 in JUDGE.md requires deferred scoring with no numerical score for unresolved external replay infrastructure failures. This overrides the rubric language proposing denominator rescaling; infra_scoring_protocol.md is not supplied.",
+      "Non-execution findings use the supplied reachable code and corresponding submitted outputs; they do not establish successful replay. D2 lacks completed retrieval evidence."
+    ]
+  }
+}

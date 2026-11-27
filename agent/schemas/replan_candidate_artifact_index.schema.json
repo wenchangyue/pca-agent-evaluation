@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/replan_candidate_artifact_index.schema.json",
+  "title": "ReplanCandidateArtifactIndex",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "replan_candidate_id",
+    "persisted_at_utc",
+    "source_readiness_packet_artifact",
+    "source_readiness_artifact_index_artifact",
+    "source_recommendation_receipt_artifact",
+    "source_plan_artifact",
+    "source_focused_plan_compilation_artifact",
+    "source_decomposition_bundle_artifact",
+    "files"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "replan_candidate_id": {"type": "string", "pattern": "^replan_candidate_[0-9a-f]{20}$"},
+    "persisted_at_utc": {"type": "string", "format": "date-time", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-9]{2})$"},
+    "source_readiness_packet_artifact": {"$ref": "#/$defs/artifact"},
+    "source_readiness_artifact_index_artifact": {"$ref": "#/$defs/artifact"},
+    "source_recommendation_receipt_artifact": {"$ref": "#/$defs/artifact"},
+    "source_plan_artifact": {"$ref": "#/$defs/artifact"},
+    "source_focused_plan_compilation_artifact": {"$ref": "#/$defs/artifact"},
+    "source_decomposition_bundle_artifact": {"$ref": "#/$defs/artifact"},
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "allOf": [
+          {"$ref": "#/$defs/artifact"},
+          {"properties": {"artifact_type": {"const": "replan_candidate"}}}
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1, "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    }
+  }
+}

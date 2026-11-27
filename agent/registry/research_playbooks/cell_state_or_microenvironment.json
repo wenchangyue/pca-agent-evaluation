@@ -1,0 +1,176 @@
+{
+  "id": "pca.cell_state_or_microenvironment",
+  "version": "0.1.0",
+  "status": "EXPERIMENTAL",
+  "title": "Cell state and prostate tumor microenvironment",
+  "applies_to": {
+    "subject_types": ["cell_state", "gene_or_protein", "disease_entity"],
+    "question_types": ["cell_state", "mechanism", "characteristics", "treatment_resistance", "analysis"]
+  },
+  "triggers": ["The question concerns cell identity, cell state, immune/stromal context, or spatial organization."],
+  "exclusions": ["A bulk-only claim with no cell or microenvironment interpretation."],
+  "axes": [
+    {
+      "id": "compartment_question",
+      "dedupe_key": "biological_compartment",
+      "question_templates": {
+        "zh": "研究对象是整体肿瘤微环境、特定非恶性细胞，还是肿瘤细胞内在状态？",
+        "en": "Is the research object the whole tumor microenvironment, a non-malignant cell population, or a tumor-intrinsic state?"
+      },
+      "why_templates": {
+        "zh": "三类问题的 purity 处理、分析单位和允许结论不同。",
+        "en": "These questions require different purity handling, analysis units, and claim boundaries."
+      },
+      "priority": 100,
+      "question_types": ["cell_state", "mechanism", "characteristics", "analysis"],
+      "evidence_needs": ["compartment_definition", "specimen_context"],
+      "candidate_capability_classes": ["terminology_resolution", "study_design"],
+      "pca_context_requirements": ["biological_compartment", "specimen_site"],
+      "dependencies": [],
+      "ambiguity_gates": ["The task conflates whole-TME and tumor-intrinsic expression."],
+      "skip_conditions": [],
+      "stop_conditions": ["Compartment and analysis unit are explicitly defined."],
+      "allowed_claim_level": "DEFINITION_ONLY"
+    },
+    {
+      "id": "cell_composition",
+      "dedupe_key": "cell_composition",
+      "question_templates": {
+        "zh": "不同疾病阶段、亚型和治疗背景中的细胞组成如何变化？",
+        "en": "How does cell composition vary across disease stages, subtypes, and treatment contexts?"
+      },
+      "why_templates": {
+        "zh": "组成变化可能解释 bulk 信号，但不能自动证明单个细胞发生状态改变。",
+        "en": "Composition changes may explain bulk signals but do not prove a state change within individual cells."
+      },
+      "priority": 90,
+      "question_types": ["cell_state", "characteristics", "treatment_resistance", "analysis"],
+      "evidence_needs": ["single_cell_data", "bulk_deconvolution_inputs", "cohort_metadata"],
+      "candidate_capability_classes": ["single_cell_analysis", "immune_deconvolution"],
+      "pca_context_requirements": ["disease_stage", "treatment_context", "analysis_unit"],
+      "dependencies": ["compartment_question"],
+      "ambiguity_gates": [],
+      "skip_conditions": ["No composition-resolving data exists."],
+      "stop_conditions": ["Composition estimates, patient replication, method agreement, and limits are reported."],
+      "allowed_claim_level": "COMPOSITION_ASSOCIATION_ONLY"
+    },
+    {
+      "id": "cell_identity_malignancy",
+      "dedupe_key": "cell_identity_malignancy",
+      "question_templates": {
+        "zh": "关键细胞群的身份、恶性状态和谱系归属由哪些独立证据支持？",
+        "en": "Which independent evidence supports the identity, malignant status, and lineage assignment of key cell populations?"
+      },
+      "why_templates": {
+        "zh": "marker 表达或聚类名称本身不足以证明细胞身份和恶性状态。",
+        "en": "Marker expression or a cluster label alone does not establish cell identity or malignant status."
+      },
+      "priority": 94,
+      "question_types": ["cell_state", "mechanism", "characteristics", "analysis"],
+      "evidence_needs": ["marker_evidence", "cnv_or_genotype_evidence", "reference_mapping", "pathology_evidence"],
+      "candidate_capability_classes": ["cell_identity_mapping", "single_cell_analysis"],
+      "pca_context_requirements": ["analysis_unit", "species_model"],
+      "dependencies": ["compartment_question"],
+      "ambiguity_gates": ["The main claim depends on an unvalidated cell identity."],
+      "skip_conditions": [],
+      "stop_conditions": ["Identity evidence, malignant-status evidence, alternatives, and uncertainty are explicit."],
+      "allowed_claim_level": "CELL_IDENTITY_ONLY_WHEN_ORTHOGONALLY_SUPPORTED"
+    },
+    {
+      "id": "cell_states_programs",
+      "dedupe_key": "cell_states_programs",
+      "question_templates": {
+        "zh": "关键细胞状态和调控程序是什么，它们是否在患者之间重复出现？",
+        "en": "Which cell states and regulatory programs are present, and do they recur across patients?"
+      },
+      "why_templates": {
+        "zh": "大量细胞不能代替多个独立患者，统计单位必须回到患者或样本。",
+        "en": "Many cells do not replace independent patients; inference must return to the patient or sample level."
+      },
+      "priority": 84,
+      "question_types": ["cell_state", "mechanism", "analysis"],
+      "evidence_needs": ["single_cell_expression", "patient_metadata", "state_markers"],
+      "candidate_capability_classes": ["single_cell_analysis", "pseudobulk_analysis", "regulatory_program_analysis"],
+      "pca_context_requirements": ["analysis_unit", "disease_stage", "treatment_context"],
+      "dependencies": ["cell_identity_malignancy"],
+      "ambiguity_gates": [],
+      "skip_conditions": ["Patient-level replication cannot be assessed."],
+      "stop_conditions": ["State definition, patient recurrence, differential framework, and uncertainty are reported."],
+      "allowed_claim_level": "STATE_ASSOCIATION_UNLESS_FUNCTIONALLY_VALIDATED"
+    },
+    {
+      "id": "cell_interactions",
+      "dedupe_key": "cell_interactions",
+      "question_templates": {
+        "zh": "哪些细胞间配体—受体或空间关系与研究表型相关，哪些只是计算预测？",
+        "en": "Which ligand-receptor or spatial cell relationships are associated with the phenotype, and which remain computational predictions?"
+      },
+      "why_templates": {
+        "zh": "共表达和数据库匹配不能直接证明真实细胞通讯。",
+        "en": "Co-expression and database matching do not directly prove cell-cell communication."
+      },
+      "priority": 76,
+      "question_types": ["cell_state", "mechanism", "treatment_resistance"],
+      "evidence_needs": ["single_cell_data", "interaction_database", "spatial_evidence", "functional_validation"],
+      "candidate_capability_classes": ["cell_communication_analysis", "spatial_analysis", "evidence_synthesis"],
+      "pca_context_requirements": ["specimen_site", "analysis_unit"],
+      "dependencies": ["cell_identity_malignancy"],
+      "ambiguity_gates": [],
+      "skip_conditions": ["Cell identities are not sufficiently supported."],
+      "stop_conditions": ["Predicted, spatially supported, and functionally validated interactions are separated."],
+      "allowed_claim_level": "INTERACTION_HYPOTHESIS_UNLESS_VALIDATED"
+    },
+    {
+      "id": "bulk_tme_crosscheck",
+      "dedupe_key": "bulk_tme_crosscheck",
+      "question_templates": {
+        "zh": "bulk 队列中的微环境信号如何独立计算、交叉验证，并避免把 purity 当成普通批次变量删除？",
+        "en": "How should microenvironment signals be estimated and cross-validated in bulk cohorts without treating purity as an ordinary nuisance variable?"
+      },
+      "why_templates": {
+        "zh": "整体微环境问题中，purity 本身是研究信号的一部分。",
+        "en": "For whole-microenvironment questions, purity is part of the biological signal."
+      },
+      "priority": 72,
+      "question_types": ["cell_state", "analysis", "characteristics"],
+      "evidence_needs": ["bulk_expression", "deconvolution_inputs", "purity_metadata"],
+      "candidate_capability_classes": ["immune_deconvolution", "signature_scoring", "cross_cohort_validation"],
+      "pca_context_requirements": ["biological_compartment", "data_modality", "disease_stage"],
+      "dependencies": ["compartment_question"],
+      "ambiguity_gates": ["The analysis goal does not establish whether purity is signal or confounder."],
+      "skip_conditions": ["No bulk validation is relevant to the task."],
+      "stop_conditions": ["At least two suitable approaches, cohort-specific processing, and limitations are documented."],
+      "allowed_claim_level": "RELATIVE_TME_ASSOCIATION_ONLY"
+    },
+    {
+      "id": "clinical_treatment_context",
+      "dedupe_key": "tme_clinical_context",
+      "question_templates": {
+        "zh": "细胞或微环境特征与疾病阶段、治疗、反应和临床结局的关系可以评价到什么程度？",
+        "en": "To what extent can cell or microenvironment features be related to disease state, treatment, response, and clinical outcomes?"
+      },
+      "why_templates": {
+        "zh": "微环境特征高度依赖取样位置、治疗和时间，不能跨语境直接外推。",
+        "en": "Microenvironment features depend strongly on site, treatment, and time and cannot be silently generalized."
+      },
+      "priority": 66,
+      "question_types": ["cell_state", "treatment_resistance", "prognosis", "biomarker"],
+      "evidence_needs": ["clinical_annotations", "treatment_metadata", "outcome_data"],
+      "candidate_capability_classes": ["biomarker_analysis", "survival_analysis", "treatment_response_analysis"],
+      "pca_context_requirements": ["disease_stage", "specimen_site", "treatment_context", "clinical_endpoint"],
+      "dependencies": ["cell_identity_malignancy"],
+      "ambiguity_gates": ["Sampling site or treatment differs across comparison groups."],
+      "skip_conditions": ["No eligible clinical annotations exist."],
+      "stop_conditions": ["Population, site, treatment, endpoint, and claim boundary are explicit."],
+      "allowed_claim_level": "CLINICAL_ASSOCIATION_ONLY"
+    }
+  ],
+  "global_skip_conditions": [
+    "The axis is unrelated to the stated cell or microenvironment question.",
+    "Required cell identity or specimen metadata is unavailable."
+  ],
+  "global_stop_conditions": [
+    "The subquestion meets its declared acceptance criteria.",
+    "Further work requires new spatial, lineage, or functional evidence."
+  ]
+}

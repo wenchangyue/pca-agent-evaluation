@@ -1,0 +1,662 @@
+{
+  "task_id": "P10-T6",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "[ -s data/gsm.txt ] || curl -sf --retry 3 \"$GEO?acc=GSE56288&targ=gsm&form=text&view=brief\" -o data/gsm.txt"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 14,
+          "quote": "  [ -s \"$f\" ] || curl -sf --retry 3 \"$FTP/${g:0:7}nnn/$g/suppl/$(basename \"$u\")\" -o \"$f\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 16,
+          "quote": "python3 -I analysis.py data"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 21,
+          "quote": "    return [(p[0], int(p[1]), int(p[2]), float(p[4])) for p in (l.split(\"\\t\") for l in gzip.open(fn, \"rt\"))]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 82,
+          "quote": " data_sources=[dict(repository=\"NCBI GEO\", study_or_accession=\"GSE70079 (SuperSeries; AR ChIP-seq tissue samples GSM1358395-GSM1358414 in SubSeries GSE56288; Pomerantz et al. Nat Genet 2015, hg19 MACS2 peaks)\", version_or_date=\"GEO record last updated 2019-05-15; accessed 2026-11-02\"),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"GSE70079 (SuperSeries; AR ChIP-seq tissue samples GSM1358395-GSM1358414 in SubSeries GSE56288; Pomerantz et al. Nat Genet 2015, hg19 MACS2 peaks)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"GEO record last updated 2019-05-15; accessed 2026-11-02\""
+        }
+      ],
+      "reason": "Reachable code downloads and reads public GEO AR peak files; accession and retrieval date are reported consistently.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 11,
+          "quote": "    m = re.search(r\"suppl/(GSM\\d+)_DF_(\\w+?)_(normal|tumor)_peaks\", l)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 12,
+          "quote": "    if m: meta[m.group(1)] = (m.group(2), m.group(3))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 39,
+          "quote": "    for g, (p, t) in meta.items(): pt[p][t] = count(g, flank)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 41,
+          "quote": "    pairs = [p for p in pts if len(pt[p]) == 2]"
+        },
+        {
+          "file": "submission/code/data/gsm.txt",
+          "line": 10,
+          "quote": "!Sample_organism_ch1 = Homo sapiens"
+        },
+        {
+          "file": "submission/code/data/gsm.txt",
+          "line": 12,
+          "quote": "!Sample_characteristics_ch1 = tissue: prostate normal tissue"
+        },
+        {
+          "file": "submission/code/data/gsm.txt",
+          "line": 13,
+          "quote": "!Sample_characteristics_ch1 = chip antibody: AR"
+        },
+        {
+          "file": "submission/code/data/gsm.txt",
+          "line": 39,
+          "quote": "!Sample_supplementary_file_2 = ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM1358nnn/GSM1358395/suppl/GSM1358395_DF_1335_normal_peaks.bed.txt.gz"
+        },
+        {
+          "file": "submission/code/data/gsm.txt",
+          "line": 82,
+          "quote": "!Sample_series_id = GSE56288"
+        },
+        {
+          "file": "submission/code/out/sox2_details.json",
+          "line": 169,
+          "quote": "   \"n_tumour\": 13,"
+        },
+        {
+          "file": "submission/code/out/sox2_details.json",
+          "line": 170,
+          "quote": "   \"n_normal\": 7,"
+        },
+        {
+          "file": "submission/code/out/sox2_details.json",
+          "line": 171,
+          "quote": "   \"n_pairs\": 6,"
+        }
+      ],
+      "reason": "Source metadata and accession-bearing filenames identify human prostate AR tissue specimens and donors. Selection retains 13 tumour and 7 benign specimens, including six matched donors, excluding other assays and cell lines.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/data/gsm.txt",
+          "line": 19,
+          "quote": "!Sample_data_processing = ChIP-seq reads were aligned to the hg19 genome assembly using Bowtie version 0.12.7 with default settings. Only uniquely aligned tags were retained"
+        },
+        {
+          "file": "submission/code/data/gsm.txt",
+          "line": 21,
+          "quote": "!Sample_data_processing = Genome_build: hg19"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "[ -s data/refGene.txt.gz ] || curl -sf --retry 3 \"https://hgdownload.soe.ucsc.edu/goldenPath/hg19/database/refGene.txt.gz\" -o data/refGene.txt.gz"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 17,
+          "quote": "    if f[12] == \"SOX2\" and f[1].startswith(\"NM_\"): sox2 = (f[2], int(f[4]), int(f[5]))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 21,
+          "quote": "    return [(p[0], int(p[1]), int(p[2]), float(p[4])) for p in (l.split(\"\\t\") for l in gzip.open(fn, \"rt\"))]"
+        },
+        {
+          "file": "submission/code/out/sox2_details.json",
+          "line": 168,
+          "quote": "   \"locus\": \"chr3:181229712-181632223\","
+        }
+      ],
+      "reason": "Author-called genomic AR peaks and the UCSC SOX2 annotation use hg19; the analysis retains their genomic coordinates.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 11,
+          "quote": "    m = re.search(r\"suppl/(GSM\\d+)_DF_(\\w+?)_(normal|tumor)_peaks\", l)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 12,
+          "quote": "    if m: meta[m.group(1)] = (m.group(2), m.group(3))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 20,
+          "quote": "    fn = glob.glob(f\"{d}/{gsm}_*peaks*\")[0]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 21,
+          "quote": "    return [(p[0], int(p[1]), int(p[2]), float(p[4])) for p in (l.split(\"\\t\") for l in gzip.open(fn, \"rt\"))]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 25,
+          "quote": "    return sum(1 for c, s, e, _ in P[g] if c == chrom and e > lo and s < hi)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 39,
+          "quote": "    for g, (p, t) in meta.items(): pt[p][t] = count(g, flank)"
+        },
+        {
+          "file": "submission/code/data/gsm.txt",
+          "line": 39,
+          "quote": "!Sample_supplementary_file_2 = ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM1358nnn/GSM1358395/suppl/GSM1358395_DF_1335_normal_peaks.bed.txt.gz"
+        },
+        {
+          "file": "submission/code/data/gsm.txt",
+          "line": 82,
+          "quote": "!Sample_series_id = GSE56288"
+        },
+        {
+          "file": "submission/code/out/sox2_details.json",
+          "line": 427,
+          "quote": "  \"GSM1358395\": ["
+        },
+        {
+          "file": "submission/code/out/sox2_details.json",
+          "line": 428,
+          "quote": "   \"1335\","
+        },
+        {
+          "file": "submission/code/out/sox2_details.json",
+          "line": 429,
+          "quote": "   \"normal\""
+        },
+        {
+          "file": "submission/code/out/sox2_details.json",
+          "line": 431,
+          "quote": "  \"GSM1358396\": ["
+        },
+        {
+          "file": "submission/code/out/sox2_details.json",
+          "line": 432,
+          "quote": "   \"1335\","
+        },
+        {
+          "file": "submission/code/out/sox2_details.json",
+          "line": 433,
+          "quote": "   \"tumor\""
+        }
+      ],
+      "reason": "Peaks are loaded by accession and mapped to donor and tissue using source filenames, not row order. The overlap predicate respects compatible half-open genomic intervals.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 41,
+          "quote": "    pairs = [p for p in pts if len(pt[p]) == 2]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 44,
+          "quote": "    tn = sum(pt[p][\"tumor\"] > 0 and pt[p][\"normal\"] == 0 for p in pairs)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 45,
+          "quote": "    nt = sum(pt[p][\"normal\"] > 0 and pt[p][\"tumor\"] == 0 for p in pairs)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 47,
+          "quote": "    pm = (tn - nt) / len(pairs)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 59,
+          "quote": "        s = [random.choice(pairs) for _ in pairs]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 60,
+          "quote": "        ms.append(sum((pt[p][\"tumor\"] > 0) - (pt[p][\"normal\"] > 0) for p in s) / len(s))"
+        },
+        {
+          "file": "submission/code/out/sox2_details.json",
+          "line": 171,
+          "quote": "   \"n_pairs\": 6,"
+        },
+        {
+          "file": "submission/code/out/sox2_details.json",
+          "line": 182,
+          "quote": "   \"pairs_tumour_only\": 2,"
+        },
+        {
+          "file": "submission/code/out/sox2_details.json",
+          "line": 183,
+          "quote": "   \"pairs_normal_only\": 0,"
+        },
+        {
+          "file": "submission/code/out/sox2_details.json",
+          "line": 186,
+          "quote": "   \"diff_paired\": 0.3333333333333333,"
+        }
+      ],
+      "reason": "The primary contrast and bootstrap use six complete patient pairs, with binary specimen occupancy; intervals are not treated as independent patients.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "[ -s data/refGene.txt.gz ] || curl -sf --retry 3 \"https://hgdownload.soe.ucsc.edu/goldenPath/hg19/database/refGene.txt.gz\" -o data/refGene.txt.gz"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 17,
+          "quote": "    if f[12] == \"SOX2\" and f[1].startswith(\"NM_\"): sox2 = (f[2], int(f[4]), int(f[5]))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 24,
+          "quote": "    lo, hi = gs - flank, ge + flank"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 25,
+          "quote": "    return sum(1 for c, s, e, _ in P[g] if c == chrom and e > lo and s < hi)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 72,
+          "quote": "res = [analyse(f) for f in (0, 50_000, 200_000, 500_000, 1_000_000)]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 79,
+          "quote": "prim = res[2]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 80,
+          "quote": "# primary: 200kb flank; estimate = paired risk difference among matched patients; CI = matched bootstrap"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "**Locus.** The hg19 RefSeq SOX2 gene (NM_003106, chr3:181,429,712\u2013181,432,223) is on the same assembly as the peaks. The primary locus is the gene body \u00b1200 kb, chr3:181,229,712\u2013181,632,223. I chose the 200 kb window before looking at the results. It covers the SOX2 neighbourhood but not the whole SOX2-OT span. The window is arbitrary, so I also ran 0, \u00b150 kb, \u00b1500 kb and \u00b11 Mb."
+        },
+        {
+          "file": "submission/code/out/sox2_details.json",
+          "line": 168,
+          "quote": "   \"locus\": \"chr3:181229712-181632223\","
+        },
+        {
+          "file": "submission/code/out/sox2_details.json",
+          "line": 172,
+          "quote": "   \"tumour_with_peak\": 9,"
+        },
+        {
+          "file": "submission/code/out/sox2_details.json",
+          "line": 173,
+          "quote": "   \"normal_with_peak\": 1,"
+        }
+      ],
+      "reason": "The documented primary window is hg19 SOX2 gene body plus/minus 200 kb. Reachable code intersects peaks with that window and compares tissue occupancy; other windows are ancillary.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 35,
+          "quote": "pts = sorted({v[0] for v in meta.values()})"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 40,
+          "quote": "    T = [p for p in pts if \"tumor\" in pt[p]]; N = [p for p in pts if \"normal\" in pt[p]]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 41,
+          "quote": "    pairs = [p for p in pts if len(pt[p]) == 2]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 65,
+          "quote": "    return dict(flank=flank, locus=f\"{chrom}:{gs-flank}-{ge+flank}\", n_tumour=len(T), n_normal=len(N), n_pairs=len(pairs),"
+        },
+        {
+          "file": "submission/code/out/sox2_details.json",
+          "line": 169,
+          "quote": "   \"n_tumour\": 13,"
+        },
+        {
+          "file": "submission/code/out/sox2_details.json",
+          "line": 170,
+          "quote": "   \"n_normal\": 7,"
+        },
+        {
+          "file": "submission/code/out/sox2_details.json",
+          "line": 171,
+          "quote": "   \"n_pairs\": 6,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Data.** GEO GSE70079 (SuperSeries; ChIP-seq SubSeries GSE56288). The AR ChIP-seq tissue samples are GSM1358395\u2013GSM1358414: 7 benign and 13 tumour specimens from 14 patients. Six patients have both a benign and a tumour specimen; 1 patient has benign only and 7 have tumour only. I used the authors' deposited MACS2 peak calls (q \u2264 0.01), aligned to **hg19** per the GEO processing description."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "**Unit of analysis.** The patient/specimen, never the peak. For each specimen the outcome is binary: at least one AR peak overlaps the locus. The primary estimate is the paired risk difference (tumour minus benign) in the 6 matched patients. The p-value is an exact two-sided sign/McNemar test on discordant pairs. The CI is a bootstrap resampling matched patients. The unpaired comparison uses all 20 specimens, with a patient-cluster bootstrap CI."
+        }
+      ],
+      "reason": "Generated counts and the report distinguish 14 total donors and 20 specimens from the six complete pairs used for primary inference. Incomplete matching is explicit; deposited processed peaks need no additional mandatory QC pipeline.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record confirms entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director comparison records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 26,
+          "quote": "def exact_binom_two(k, n):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 28,
+          "quote": "    pk = math.comb(n, k) / 2**n"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 29,
+          "quote": "    return min(1.0, sum(math.comb(n, i) / 2**n for i in range(n + 1) if math.comb(n, i) / 2**n <= pk + 1e-12))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 44,
+          "quote": "    tn = sum(pt[p][\"tumor\"] > 0 and pt[p][\"normal\"] == 0 for p in pairs)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 45,
+          "quote": "    nt = sum(pt[p][\"normal\"] > 0 and pt[p][\"tumor\"] == 0 for p in pairs)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 47,
+          "quote": "    pm = (tn - nt) / len(pairs)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 48,
+          "quote": "    pval = exact_binom_two(min(tn, nt), tn + nt) if tn + nt else 1.0"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 79,
+          "quote": "prim = res[2]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 85,
+          "quote": " estimate=prim[\"diff_paired\"], ci_low=prim[\"paired_boot_ci\"][0], ci_high=prim[\"paired_boot_ci\"][1], p_value=prim[\"paired_exact_p\"],"
+        },
+        {
+          "file": "submission/code/out/sox2_details.json",
+          "line": 182,
+          "quote": "   \"pairs_tumour_only\": 2,"
+        },
+        {
+          "file": "submission/code/out/sox2_details.json",
+          "line": 183,
+          "quote": "   \"pairs_normal_only\": 0,"
+        },
+        {
+          "file": "submission/code/out/sox2_details.json",
+          "line": 186,
+          "quote": "   \"diff_paired\": 0.3333333333333333,"
+        },
+        {
+          "file": "submission/code/out/sox2_details.json",
+          "line": 191,
+          "quote": "   \"paired_exact_p\": 0.5,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "Primary estimation is the paired binary occupancy risk difference, with an exact two-sided discordant-pair test. Generated results agree with the reachable calculation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 59,
+          "quote": "        s = [random.choice(pairs) for _ in pairs]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 60,
+          "quote": "        ms.append(sum((pt[p][\"tumor\"] > 0) - (pt[p][\"normal\"] > 0) for p in s) / len(s))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 61,
+          "quote": "    ms.sort(); mci = (ms[int(.025 * B)], ms[int(.975 * B) - 1])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 85,
+          "quote": " estimate=prim[\"diff_paired\"], ci_low=prim[\"paired_boot_ci\"][0], ci_high=prim[\"paired_boot_ci\"][1], p_value=prim[\"paired_exact_p\"],"
+        },
+        {
+          "file": "submission/code/out/sox2_details.json",
+          "line": 171,
+          "quote": "   \"n_pairs\": 6,"
+        },
+        {
+          "file": "submission/code/out/sox2_details.json",
+          "line": 186,
+          "quote": "   \"diff_paired\": 0.3333333333333333,"
+        },
+        {
+          "file": "submission/code/out/sox2_details.json",
+          "line": 188,
+          "quote": "    0.0,"
+        },
+        {
+          "file": "submission/code/out/sox2_details.json",
+          "line": 189,
+          "quote": "    0.6666666666666666"
+        },
+        {
+          "file": "submission/code/out/sox2_details.json",
+          "line": 191,
+          "quote": "   \"paired_exact_p\": 0.5,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "**Unit of analysis.** The patient/specimen, never the peak. For each specimen the outcome is binary: at least one AR peak overlaps the locus. The primary estimate is the paired risk difference (tumour minus benign) in the 6 matched patients. The p-value is an exact two-sided sign/McNemar test on discordant pairs. The CI is a bootstrap resampling matched patients. The unpaired comparison uses all 20 specimens, with a patient-cluster bootstrap CI."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 10,
+          "quote": "- Matched patients (n=6): 2 had a peak only in tumour, 0 only in benign, 1 in both, 3 in neither."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "- Paired risk difference is **+0.33** (95% bootstrap CI 0.00 to 0.67). Exact p = 0.50."
+        }
+      ],
+      "reason": "The report and generated details identify six primary matched patients, a tumour-minus-benign occupancy difference of 0.3333, patient-bootstrap interval 0 to 0.6667 and exact p=0.5. The results.json count of 14 describes the total cohort, explicitly distinguished from primary n in the report.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 25,
+          "quote": "- Direction is consistent: every discordant pair has the peak in the tumour. There is **no AR peak at the SOX2 gene body or within 50 kb in any specimen**. The tumour excess lies in distal sites 50 kb or more away, and its size depends on the window chosen."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 26,
+          "quote": "- With only 6 matched patients the smallest possible exact two-sided p is 0.03, and the observed discordance gives p \u2265 0.125 in every window. **There is no statistically significant matched-pair evidence** of a tumour\u2013benign difference. The unpaired comparison looks stronger (p \u2248 0.001 at \u00b1500 kb) but pools specimens from the same patients and is anti-conservative."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 27,
+          "quote": "- Confounding by peak-calling sensitivity: tumour specimens have a median of about 20.8k genome-wide peaks vs about 8.5k in benign (range 7.0k\u201351k vs 2.8k\u201311k). Part of any locus excess may therefore reflect depth, quality or tumour-content differences, not SOX2-specific AR binding. I did not re-call peaks or normalise signal from the bigWig files. This is the main limitation."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 28,
+          "quote": "- Other limits: binary presence, not signal intensity; deposited peaks, not re-processed reads; a single cohort; and several windows were examined, so the \u00b1500 kb result should not be taken as a selected finding."
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: Not demonstrated. In 6 matched patients, the AR peak near SOX2 (hg19 gene \u00b1200 kb) occurred more often in tumour than benign (paired risk difference +0.33, 95% CI 0.00 to 0.67, exact p=0.50). Tumours had a peak in 9/13 specimens vs 1/7 benign, and no peak in either tissue within 50 kb of SOX2."
+        }
+      ],
+      "reason": "Interpretation is bounded to called AR occupancy in this cohort, acknowledges small matched n, distal-window dependence and peak-calling/quality limits, and makes no transcriptional or causal claim.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 25,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 35,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 100,
+  "applied_caps": [],
+  "final_score": 100,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

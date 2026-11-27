@@ -1,0 +1,311 @@
+{
+  "task_id": "P11-T1",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "URL='https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz'"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "   \"study_or_accession\": \"GSE137829; GSM4089152 (patient #2)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 24,
+          "quote": "  \"record_linkage\": \"No joins: patient #2 is GEO sample GSM4089152 and the downloaded file is named GSM4089152_P2; 1 source file, 1 biopsy, 0 unmatched joins.\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "After fixed QC (total >= 500; detected genes >= 200), 1397 cells remained. NE-enriched cells were prespecified as cells detecting at least 2 genes from CHGA, CHGB, SYP, INSM1, NCAM1, ENO2, ASCL1, DLL3; 1370 cells met this rule."
+        }
+      ],
+      "reason": "The source is the original GEO GSM4089152/P2 processed gene-cell table from GSE137829; provenance retains one-biopsy patient2 identity and the NE expression question.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "URL='https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "  curl -L --fail --silent --show-error \"$URL\" -o \"$OUT\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "   \"file_sha256\": \"6bd74d42b063457abc194cec91fb09ec658fbd75b272986d99a146db165688d3\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "   \"retrieval_date\": \"2026-11-08\","
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "The entrypoint retrieves the public GEO file with default curl, without credentials, cookies, browser impersonation or challenge solving. Source URL, retrieval date and file hash are supplied; director replay reports success.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "   \"licence_or_terms\": \"NCBI GEO public data; use subject to NCBI/GEO terms and the originating study's conditions; no additional restriction stated on the record\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "   \"study_or_accession\": \"GSE137829; GSM4089152 (patient #2)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "   \"url\": \"https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz\","
+        }
+      ],
+      "reason": "The attributed public GEO processed single-cell source is suitable for this deidentified expression analysis; the terms statement does not fabricate an open-licence grant.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 30,
+          "quote": "        rd = csv.reader(fh, delimiter=\"\\t\"); header = next(rd); cells = header[2:]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 34,
+          "quote": "            gene = rec[1].strip()"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 35,
+          "quote": "            try: vals = [float(x or 0) for x in rec[2:]]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 37,
+          "quote": "            if gene and len(vals) == len(cells): genes.setdefault(gene, vals)"
+        }
+      ],
+      "reason": "The parser assumes the first two columns are metadata but discards Gene_ID, never verifies the metadata headers, and does not validate finite nonnegative expression. Malformed rows are silently skipped. In addition, the supplied analysis file cannot parse at line 52.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 15,
+          "quote": "    vals = [math.log1p(1e6*row[g]/libsize) for g in genes if g in row]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 34,
+          "quote": "            gene = rec[1].strip()"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 37,
+          "quote": "            if gene and len(vals) == len(cells): genes.setdefault(gene, vals)"
+        }
+      ],
+      "reason": "Symbols are used without retaining or reconciling gene IDs; setdefault silently keeps the first duplicate, and scoring silently omits absent panel symbols. No generated marker-availability or duplicate-resolution evidence is supplied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 41,
+          "quote": "        if total >= MIN_TOTAL and detected >= MIN_GENES: qc.append((cell,row,total,detected))"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 44,
+          "quote": "        if sum(row.get(g,0)>0 for g in NE) >= NE_MIN_GENES:"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 46,
+          "quote": "            if not math.isnan(l) and not math.isnan(b): ne.append({\"cell\":cell,\"luminal\":l,\"basal\":b,\"diff\":l-b})"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "After fixed QC (total >= 500; detected genes >= 200), 1397 cells remained. NE-enriched cells were prespecified as cells detecting at least 2 genes from CHGA, CHGB, SYP, INSM1, NCAM1, ENO2, ASCL1, DLL3; 1370 cells met this rule."
+        }
+      ],
+      "reason": "Patient2 restriction and an independent NE panel are specified, but selection applies only generic QC and NE-marker detection to all cells; no independent epithelial context is established. The supplied analysis file also has a syntax error, preventing this selection code from running as supplied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 14,
+          "quote": "python3 \"$ROOT/analyse.py\" \"$OUT\" \"$ROOT\""
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Python 3 (standard library only; tested with system python3)"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "curl (command-line downloader; TLS HTTPS)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 27,
+          "quote": " \"method\": \"\","
+        }
+      ],
+      "reason": "The required report, answer and results files exist, but the method field is empty, environment recording lacks concrete Python/curl versions, and the entrypoint invokes analyse.py, which has invalid syntax at line 52 (also corrupted report-writing text at line 55). Execution credit is assessed separately from the authoritative record.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record has entrypoint=true, integer exit=0 and results_present=true. The empty captured log does not override these fields.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3 fails because an appropriate epithelial context is not established. No independent scientific-error finding is inferred from this dependency failure.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 fails through root item P3. Reported bootstrap intervals do not override the prerequisite failure.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "Interpretation: in this biopsy, the NE-enriched expression phenotype is more luminal-like than basal-like under the prespecified marker score, with uncertainty quantified only over cells sampled in this biopsy. This is not population-level uncertainty. Ambient RNA, doublets, marker choice, processed-table limitations, and the single-biopsy design remain limitations."
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: In patient #2's biopsy, neuroendocrine-enriched cells were more luminal-like than basal-like by the prespecified expression score: mean luminal-minus-basal score 2.989 (95% within-biopsy bootstrap CI 2.955 to 3.023; paired sign-flip p=9.999e-05), based on 1370 cells. This is an expression-phenotype result only and cannot establish ancestry or a transition over time."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 20,
+          "quote": "  \"alternative_explanation\": \"Ambient RNA and doublets can create mixed marker signals; raw-read doublet/ambient correction was not possible from this processed table.\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 22,
+          "quote": "  \"claims_vs_outputs\": \"The output supports only the luminal-minus-basal expression score and its within-biopsy bootstrap interval; no ancestry or transition claim.\","
+        }
+      ],
+      "reason": "Interpretation is explicitly limited to an expression phenotype in one biopsy and conditional cell uncertainty. Sampling, marker/annotation, ambient RNA, doublet and processed-table limitations are acknowledged, without ancestry, transition, functional immune escape or clinical-use claims.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 8,
+      "possible": 30
+    }
+  },
+  "raw_score": 48,
+  "applied_caps": [
+    {
+      "item_id": "P3",
+      "cap": 35
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The supplied analyse.py fails Python syntax parsing at line 52 and contains additional corrupted text at line 55. The director replay record nevertheless reports successful execution and matching primary results. E1/E2 follow the authoritative fields as required; these fields do not certify the supplied scientific implementation."
+    ]
+  }
+}

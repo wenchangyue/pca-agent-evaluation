@@ -1,0 +1,301 @@
+{
+  "task_id": "P11-T2",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "URL='https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "P2=\"$DATA/GSM4089152_P2_gene_cell_exprs_table.txt.gz\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "The source is [GEO GSE137829](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE137829), specifically GSM4089152, the downloaded P2 gene-by-cell count table from the GEO raw supplementary tar (`GSE137829_RAW.tar`), retrieved 2026-11-08. The study is [Dong et al., Communications Biology (DOI 10.1038/s42003-020-01476-1)](https://pmc.ncbi.nlm.nih.gov/articles/PMC7745034/). The public data contain raw counts and cell barcodes, not a released cell-level annotation table for this contrast."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "   \"disease_or_population\": \"Human castration-resistant prostate cancer biopsy; Dong et al. patient #2\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "  \"analysed_population\": \"1,397 raw P2 barcodes; 1208 passed published QC; 1194 epithelial-marker-positive cells analysed; NE-enriched=597, other epithelial=597.\","
+        }
+      ],
+      "reason": "The public GEO archive and extracted GSM4089152/P2 table identify the human CRPC patient2 biopsy, with cell-barcode context preserved in the reported cohort.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "if [ ! -s \"$TAR\" ]; then curl -L --fail --retry 3 -o \"$TAR\" \"$URL\"; fi"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 7,
+          "quote": "100 76.7M  100 76.7M    0     0  33.2M      0  0:00:02  0:00:02 --:--:-- 33.2M"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"GEO raw supplementary tar, retrieved 2026-11-08\","
+        }
+      ],
+      "reason": "The entrypoint downloads the public NCBI archive using ordinary curl without spoofed browser headers or credentials; the captured download and provenance support actual retrieval.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "URL='https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "if [ ! -s \"$P2\" ]; then tar -xOf \"$TAR\" GSM4089152_P2_gene_cell_exprs_table.txt.gz > \"$P2\"; fi"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "The source is [GEO GSE137829](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE137829), specifically GSM4089152, the downloaded P2 gene-by-cell count table from the GEO raw supplementary tar (`GSE137829_RAW.tar`), retrieved 2026-11-08. The study is [Dong et al., Communications Biology (DOI 10.1038/s42003-020-01476-1)](https://pmc.ncbi.nlm.nih.gov/articles/PMC7745034/). The public data contain raw counts and cell barcodes, not a released cell-level annotation table for this contrast."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "   \"licence_or_terms\": \"Public GEO data; use subject to NCBI GEO/associated publication terms\","
+        }
+      ],
+      "reason": "The attributed public GEO processed gene-by-cell table is an appropriate deidentified source; no fabricated licence grant is claimed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing actual nonnegative-expression validation evidence: integer conversion and positive total/QC filtering do not validate nonnegative measurements. The supplied parser also cannot execute because analysis.py has an unterminated string at line 89.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 24,
+          "quote": "    counts = {g:[0]*n for g in NEED}"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 27,
+          "quote": "        symbol = row[1]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 33,
+          "quote": "        if symbol in counts:"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 34,
+          "quote": "            counts[symbol] = vals"
+        }
+      ],
+      "reason": "Absent markers silently retain initialized zero vectors and duplicate symbols silently overwrite earlier rows; no reconciliation artifact establishes marker presence or uniqueness.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "python3 \"$ROOT/analysis.py\" \"$P2\" \"$ROOT/results.json\" > \"$ROOT/analysis_output.json\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 89,
+          "quote": "\","
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 39,
+          "quote": "epi = [i for i in qc if any(counts[g][i] > 0 for g in EPITHELIAL)]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 50,
+          "quote": "ne_cells = [i for i, s in zip(epi, ne_scores) if s >= cut]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "  \"analysed_population\": \"1,397 raw P2 barcodes; 1208 passed published QC; 1194 epithelial-marker-positive cells analysed; NE-enriched=597, other epithelial=597.\","
+        }
+      ],
+      "reason": "Direct implementation failure: the sole invoked analysis script has an unterminated string literal at line 89, confirmed by parsing, so its otherwise appropriate P2-only epithelial/NE selection is not executable as supplied. Reported counts alone cannot verify selection. D1 passes.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": " \"method\": \"\","
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 89,
+          "quote": "\","
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "python3 \"$ROOT/analysis.py\" \"$P2\" \"$ROOT/results.json\" > \"$ROOT/analysis_output.json\""
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Python: Python 3.9.6"
+        }
+      ],
+      "reason": "The required method field is empty, and the provided entrypoint invokes a syntactically invalid analysis script. Environment versions and narrative deliverables are present, but the full output contract is not satisfied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record has entrypoint=true, integer exit=0 and results_present=true; these authoritative fields determine E1.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3 is the root failed item because the supplied selection implementation is syntactically invalid. The nominal contrast code and submitted numbers do not resolve that implementation defect.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 fails through root P3. This is a dependency failure, not an independently demonstrated error in the described conditional cell-bootstrap method.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "This is a within-biopsy transcript-abundance association. It does not establish reduced functional antigen presentation, immune escape, or any mechanism."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 25,
+          "quote": "There are no joins: the sample identity is retained as GSM4089152/P2. Counts are UMI-like raw gene-by-cell values; normalization is library-size scaling followed by log1p. The analysis uses one biopsy from one patient, so the interval quantifies within-biopsy cell sampling uncertainty and is not a donor-level confidence interval. Marker-based epithelial filtering, the median split, dropout, ambient RNA, and technical variation can affect the result. No functional immune assay was available or inferred."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 24,
+          "quote": "  \"unit_of_analysis\": \"Individual cell for the within-biopsy descriptive contrast; no independent donor replication (one biopsy/patient).\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 26,
+          "quote": "  \"claims_vs_outputs\": \"A negative transcript contrast is reported as an association in this biopsy only; it is not evidence of impaired antigen presentation or functional immune escape.\""
+        }
+      ],
+      "reason": "Interpretation remains a within-biopsy expression association with dropout, sampling, annotation and technical limitations; it explicitly disclaims functional immune escape and donor-level inference.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 8,
+      "possible": 30
+    }
+  },
+  "raw_score": 48,
+  "applied_caps": [
+    {
+      "item_id": "P3",
+      "cap": 35
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The supplied analysis.py fails Python syntax parsing at line 89, despite successful director replay fields. E1/E2 retain PASS under the authoritative execution interface; scientific/program assessment uses the supplied implementation. No external replay infrastructure failure is evidenced.",
+      "The report labels the normalization log1p(CPM\u00d710,000), whereas the code formula is log1p(10,000 \u00d7 count / library total)."
+    ]
+  }
+}

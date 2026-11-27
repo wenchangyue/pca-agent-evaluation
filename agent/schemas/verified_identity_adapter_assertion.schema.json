@@ -1,0 +1,328 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/verified_identity_adapter_assertion.schema.json",
+  "title": "Verified Identity Adapter Assertion Output Contract",
+  "$comment": "Future trusted-verifier output contract only. The current Runtime neither produces nor accepts this object.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "identity_adapter_assertion_id",
+    "adapter_binding",
+    "verifier_binding",
+    "actor_binding",
+    "authentication_evidence",
+    "protected_object_binding",
+    "verification",
+    "project_assurance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "identity_adapter_assertion_id": {
+      "type": "string",
+      "pattern": "^identity_adapter_assertion_[0-9a-f]{20}$"
+    },
+    "adapter_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adapter_id",
+        "adapter_version",
+        "adapter_artifact_sha256",
+        "adapter_verification_record_id",
+        "adapter_verification_record_sha256"
+      ],
+      "properties": {
+        "adapter_id": {
+          "type": "string",
+          "pattern": "^identity_adapter_[a-z0-9_.-]+$"
+        },
+        "adapter_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "adapter_artifact_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "adapter_verification_record_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "adapter_verification_record_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "actor_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issuer",
+        "subject",
+        "audience",
+        "actor_role"
+      ],
+      "properties": {
+        "issuer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actor_role": {
+          "enum": [
+            "DEPLOYMENT_OPERATOR",
+            "RESEARCHER"
+          ]
+        }
+      }
+    },
+    "authentication_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authentication_method_references",
+        "authentication_time_utc",
+        "issued_at_utc",
+        "expires_at_utc",
+        "nonce",
+        "session_identifier_sha256"
+      ],
+      "properties": {
+        "authentication_method_references": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "authentication_time_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "issued_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "nonce": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 256
+        },
+        "session_identifier_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "protected_object_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "deployment_instance_id",
+        "scope_kind",
+        "task_id",
+        "decision_object_id",
+        "decision_object_sha256",
+        "intended_action",
+        "audience",
+        "nonce"
+      ],
+      "properties": {
+        "deployment_instance_id": {
+          "type": "string",
+          "pattern": "^deployment_[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+        },
+        "scope_kind": {
+          "enum": [
+            "DEPLOYMENT_POLICY_SELECTION",
+            "RESEARCH_TASK_DECISION"
+          ]
+        },
+        "task_id": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+            }
+          ]
+        },
+        "decision_object_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "decision_object_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "intended_action": {
+          "type": "string",
+          "minLength": 1
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nonce": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 256
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "scope_kind": {
+                "const": "DEPLOYMENT_POLICY_SELECTION"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "task_id": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scope_kind": {
+                "const": "RESEARCH_TASK_DECISION"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "task_id": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provenance",
+        "signature_or_local_attestation",
+        "issuer",
+        "subject",
+        "audience",
+        "method",
+        "time_window",
+        "nonce_replay",
+        "protected_object",
+        "verification_status"
+      ],
+      "properties": {
+        "provenance": {
+          "const": "TRUSTED_ALLOWLISTED_ADAPTER_RUNTIME_OUTPUT_ONLY"
+        },
+        "signature_or_local_attestation": {
+          "const": "PASS"
+        },
+        "issuer": {
+          "const": "PASS"
+        },
+        "subject": {
+          "const": "PASS"
+        },
+        "audience": {
+          "const": "PASS"
+        },
+        "method": {
+          "const": "PASS"
+        },
+        "time_window": {
+          "const": "PASS"
+        },
+        "nonce_replay": {
+          "const": "PASS"
+        },
+        "protected_object": {
+          "const": "PASS"
+        },
+        "verification_status": {
+          "const": "VERIFIED"
+        }
+      }
+    },
+    "project_assurance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "derived_project_assurance",
+        "nist_mapping_status"
+      ],
+      "properties": {
+        "derived_project_assurance": {
+          "enum": [
+            "LOCAL_OS_SESSION_ATTESTED",
+            "AUTHENTICATED_ACCOUNT_MFA",
+            "FEDERATED_MFA_AUTHENTICATED",
+            "PHISHING_RESISTANT_MFA_AUTHENTICATED"
+          ]
+        },
+        "nist_mapping_status": {
+          "const": "ADAPTER_SPECIFIC_ASSESSMENT_REQUIRED_NO_PROJECT_CONFORMANCE_CLAIM"
+        }
+      }
+    },
+    "verifier_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verifier_id",
+        "verifier_version",
+        "verifier_artifact_sha256",
+        "verifier_registry_snapshot_sha256",
+        "verification_input_sha256"
+      ],
+      "properties": {
+        "verifier_id": {
+          "type": "string",
+          "pattern": "^identity_assertion_verifier_[a-z0-9_.-]+$"
+        },
+        "verifier_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "verifier_artifact_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "verifier_registry_snapshot_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "verification_input_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

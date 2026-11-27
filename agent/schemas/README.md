@@ -1,0 +1,55 @@
+# Schemas
+
+本目录保存任务、计划、证据、队列、运行、验证和报告的机器可读 schema。
+
+- `dispatch_request.schema.json`：Dispatcher 输入；
+- `dispatch_decision.schema.json`：Dispatcher 路由结果；
+- `research_intent.schema.json`：科研意图和前列腺癌语境；
+- `research_question_graph.schema.json`：候选科研问题图；
+- `experimental_model_resource.schema.json`：实验模型官方发现目录或固定资源描述；首批目录强制 `analysis_ready = false`；
+- `cross_species_translation_assessment.schema.json`：参考性跨物种 Gate 的结构化事实输入，不授予 Runtime 或临床结论权限；
+- `question_graph_candidate.schema.json`：Provider 只可返回节点选择与三个受限解释字段的严格候选；
+- `scientific_review.schema.json`：独立科研审阅；
+- `provider_call_receipt.schema.json`：ResearchIntent、QuestionGraph 和 ScientificReview 调用的终态回执；
+- `task_decomposition_bundle_manifest.schema.json`：兼容 v1.0–v1.3 的拆解 bundle 清单，v1.3 可绑定三类 Provider 调用；
+- `task_decomposition_bundle_artifact_index.schema.json`：拆解 bundle 的闭合 Artifact Index；
+- `capability_class_catalog.schema.json`：能力类别目录；
+- `capability_descriptor.schema.json`：具体可执行能力；
+- `capability_retrieval.schema.json`：问题节点与真实能力的匹配结果；
+- `capability_update_candidate.schema.json`：固定来源、版本、wheel 和 verifier 身份的候选提案；
+- `capability_update_evaluation.schema.json`：隔离安装、公开/隐藏/回归/安全 verifier 结果；
+- `capability_update_review_v1.schema.json`：保留首个含本机安装路径的历史 review；
+- `capability_update_review.schema.json`：去路径化的只读候选比较和人工检查清单；
+- `capability_update_decision.schema.json`：同时绑定 evaluation 和 review 哈希的人工决定；
+- `capability_promotion_manifest.schema.json`：人工批准落实到独立 Descriptor、Workflow、Tool 和真实按需运行后的审计记录；
+- `capability_promotion_manifest_v1_1.schema.json`：加固版 Promotion，要求完整依赖锁、vendor wheel、真实验证 Index 和深校验结果；
+- `capability_update_milestone.schema.json`：受控能力更新任务的当前 gate 和被替代 Artifact；
+- `research_plan_graph.schema.json`：问题节点、精确 Capability 版本、WorkNode、依赖、覆盖度、审批和执行 gate；
+- `work_node_event.schema.json`：计划级 append-only 执行、失败和科研审阅事件；
+- `work_node_completion.schema.json`：绑定 plan、attempt、stage、final 和 final index 的 WorkNode 完成证明；
+- `evidence_search_manifest.schema.json`：规范化文献检索结果及原始响应引用；
+- `citation_verification_manifest.schema.json`：PMID、题名、DOI、PMCID 身份核对及后续 gate；
+- `evidence_artifact_index.schema.json`：本地 Evidence Artifact 文件、哈希和凭据扫描结果；
+- `run_event.schema.json`：append-only 工作流事件及哈希链；
+- `robins_e_domain_contract.schema.json`：绑定官方材料字节的 ROBINS-E D1–D7 中性结构合同；
+- `domain_appraisal_index.schema.json`：E2c1 target、E2b section 和 domain contract 的绑定索引；
+- `domain_section_selection.schema.json`：按 D1–D7 选择稀疏全文 section；
+- `domain_appraisal_context.schema.json`：受预算约束的 E2c2 全文 Context Packet；
+- `robins_e_method_context.schema.json`：单域临时官方方法内容，不进入 run Artifact；
+- `robins_e_method_context_receipt.schema.json`：不含方法正文的评估者/域哈希收据；
+- `domain_assessor_draft.schema.json`：完整或阻断的独立 D1–D7 评估草案；
+- `domain_assessor_check.schema.json`：第一份草案的确定性检查记录；
+- `domain_appraisal_comparison.schema.json`：两份草案的逐字段差异；
+- `domain_appraisal_manifest.schema.json`：E2c2 terminal 草案清单与 E2c3 gate；
+- `relevance_abstract_snapshot.schema.json`：与问题绑定的 immutable PubMed 摘要快照；
+- `relevance_proposal.schema.json`：模型提出的逐条相关性判断及 model provenance；
+- `relevance_scientific_review.schema.json`：独立相关性审阅；
+- `relevance_screening_manifest.schema.json`：terminal relevance 结果、Artifact 引用和下游 gate；
+- `analysis_stage_manifest.schema.json`：数据、统计、图和确定性 QC 阶段；
+- `analysis_scientific_review.schema.json`：独立结构化分析审阅；
+- `analysis_final_manifest.schema.json`：分析批准、修订或阻断的 terminal 记录；
+- `analysis_report_manifest.schema.json`：从已批准分析生成的可追溯报告；
+- `optional_cox_verifier_manifest.schema.json`：按需 lifelines 交叉复核及其不可改写主要结果的边界；
+- `optional_cox_verifier_manifest_v1_1.schema.json`：固定完整依赖闭包、精确环境清单和写入前 Schema 校验的按需复核记录；
+- `research_task_milestone_manifest.schema.json`：M2 的 SPOP–ERG 专用 v1 任务清单，保留用于历史兼容；
+- `research_task_milestone_manifest_v2.schema.json`：不绑定具体基因或统计方法的通用任务级里程碑记录。

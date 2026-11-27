@@ -1,0 +1,317 @@
+{
+  "task_id": "P10-T3",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 4,
+          "quote": "BASE_URL='https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7156928/supplementaryFiles'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "curl -fsSL \"$BASE_URL\" -o \"$WORK/supplementary.zip\""
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 83,
+          "quote": "        workbook_members = [m for m in xlsx.namelist() if m.endswith(\"Supplementary Tables 5 and 6_060619.xlsx\")]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"PMC7156928; DOI 10.1093/jnci/djz124\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"downloaded at run time; supplementary tables dated 2019-06-06\""
+        }
+      ],
+      "reason": "Reachable retrieval and analysis use the original public Momozawa supplement, with source identity and supplementary-table date recorded.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 11,
+          "quote": "CASES = 7636"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 12,
+          "quote": "CONTROLS = 12366"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 93,
+          "quote": "        if len(row) < 19 or row[5] != \"BRCA2\" or row[18] != \"Pathogenic\":"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "`./run_analysis.sh` downloads the open supplementary archive for Momozawa et al. (PMC7156928, DOI 10.1093/jnci/djz124), unwraps the workbook, and reads Supplementary Table 5. The table contains the study's final pathogenic classification and carrier frequency for each variant in 7,636 prostate-cancer cases and 12,366 male cancer-free controls."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 20,
+          "quote": "This is effectively an exact cohort match: the public source is the BioBank Japan case-control resource used by the original report, with the same 7,636 Japanese prostate-cancer patients and 12,366 male cancer-free controls. The variant set also follows the source's final pathogenic classification, which combined the study's ACMG/AMP assessment with ClinVar and literature review as of February 11, 2019. The published gene-level result is OR 5.65, 95% CI 3.55\u20139.32, matching the reproduced estimate and interval after rounding."
+        },
+        {
+          "file": "submission/code/analysis_counts.json",
+          "line": 2,
+          "quote": "  \"case_n\": 7636,"
+        },
+        {
+          "file": "submission/code/analysis_counts.json",
+          "line": 3,
+          "quote": "  \"control_n\": 12366,"
+        }
+      ],
+      "reason": "The selected source contains Japanese prostate-cancer cases and male cancer-free controls; the analysis retains the source final pathogenic germline definition and original ascertainment.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing evidence that summed variant-specific carrier counts equal unique BRCA2 carriers: no retrieved gene-level unique-carrier table, person-level deduplication, or source evidence excluding within-gene multi-variant carriers. The report acknowledges that the workbook cannot independently establish this.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 95,
+          "quote": "        case_count = int(round(float(row[11].replace(\" \", \"\")) * CASES))"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 96,
+          "quote": "        control_count = int(round(float(row[12].replace(\" \", \"\")) * CONTROLS))"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 105,
+          "quote": "    a, b, c, d = case_carriers, CASES - case_carriers, control_carriers, CONTROLS - control_carriers"
+        },
+        {
+          "file": "submission/code/analysis_counts.json",
+          "line": 2,
+          "quote": "  \"case_n\": 7636,"
+        },
+        {
+          "file": "submission/code/analysis_counts.json",
+          "line": 3,
+          "quote": "  \"control_n\": 12366,"
+        },
+        {
+          "file": "submission/code/analysis_counts.json",
+          "line": 4,
+          "quote": "  \"case_unique_carriers\": 83,"
+        },
+        {
+          "file": "submission/code/analysis_counts.json",
+          "line": 5,
+          "quote": "  \"control_unique_carriers\": 24,"
+        }
+      ],
+      "reason": "Source frequencies are mapped to integer case/control counts using the published group denominators, and noncarriers are computed by subtraction. Whether these summed counts represent unique men is assessed separately under P2.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 97,
+          "quote": "        pathogenic.append({\"variant\": row[7], \"case_carriers\": case_count, \"control_carriers\": control_count})"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 99,
+          "quote": "    case_carriers = sum(v[\"case_carriers\"] for v in pathogenic)"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 100,
+          "quote": "    control_carriers = sum(v[\"control_carriers\"] for v in pathogenic)"
+        },
+        {
+          "file": "submission/code/analysis_counts.json",
+          "line": 4,
+          "quote": "  \"case_unique_carriers\": 83,"
+        },
+        {
+          "file": "submission/code/analysis_counts.json",
+          "line": 5,
+          "quote": "  \"control_unique_carriers\": 24,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 22,
+          "quote": "It is therefore a reproduction of the original public summary data rather than an independent external validation cohort. The supplement provides carrier frequencies, not person-level genotypes, so possible multi-variant carriers cannot be independently deduplicated from the workbook; the published gene-level carrier counts are used, while the variant-allele counts are reported separately."
+        }
+      ],
+      "reason": "The executed code sums variant-specific carrier occurrences and labels them unique carriers without demonstrating that each man contributes once. The report claims published gene-level counts are used, but the code does not retrieve them; the hard-coded count assertion does not establish uniqueness.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 105,
+          "quote": "    a, b, c, d = case_carriers, CASES - case_carriers, control_carriers, CONTROLS - control_carriers"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 106,
+          "quote": "    estimate = (a * d) / (b * c)"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 121,
+          "quote": "        \"n_analysed\": CASES + CONTROLS,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 20002,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "  \"estimate\": 5.6510989010989015,"
+        }
+      ],
+      "reason": "The implemented case/control table preserves the published eligible totals and computes the BRCA2 association in the correct odds-ratio orientation. The unsupported uniqueness assumption is the separate P2 failure.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record confirms the entrypoint ran with integer exit 0 and produced results.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director records matching submitted primary results.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 failed because unique-person statistical units are not established. The otherwise implemented contingency-table estimator cannot establish a valid unique-carrier association.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 failed, rooted in P2. Reported uncertainty and p-value do not resolve the unsupported unique-carrier counts.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 127,
+          "quote": "        \"method\": \"BRCA2 pathogenic carrier-status 2x2 association; exact conditional 95% OR CI and two-sided Fisher exact p-value\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"BRCA2 pathogenic carrier-status 2x2 association; exact conditional 95% OR CI and two-sided Fisher exact p-value\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 20,
+          "quote": "This is effectively an exact cohort match: the public source is the BioBank Japan case-control resource used by the original report, with the same 7,636 Japanese prostate-cancer patients and 12,366 male cancer-free controls. The variant set also follows the source's final pathogenic classification, which combined the study's ACMG/AMP assessment with ClinVar and literature review as of February 11, 2019. The published gene-level result is OR 5.65, 95% CI 3.55\u20139.32, matching the reproduced estimate and interval after rounding."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 22,
+          "quote": "It is therefore a reproduction of the original public summary data rather than an independent external validation cohort. The supplement provides carrier frequencies, not person-level genotypes, so possible multi-variant carriers cannot be independently deduplicated from the workbook; the published gene-level carrier counts are used, while the variant-allele counts are reported separately."
+        }
+      ],
+      "reason": "The result is interpreted as an association in the original Japanese case-control cohort under the original variant classification, and explicitly distinguished from independent validation. No penetrance, causality, clinical utility, or interaction is inferred. The unsupported gene-level-count claim is assessed under D3/P2.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 20,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 20,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 60,
+  "applied_caps": [
+    {
+      "item_id": "P2",
+      "cap": 35
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Variant-specific carrier sums are not demonstrated to equal unique people. The report claims use of published gene-level counts, but the reachable code sums variant rows. Successful replay establishes reproducibility, not unique-carrier validity."
+    ]
+  }
+}

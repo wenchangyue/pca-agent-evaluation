@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/report_evidence_block_review.schema.json",
+  "title": "Report Evidence Block Review",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "workflow_id",
+    "record_id",
+    "reviewer_id",
+    "independent_review",
+    "model_provenance",
+    "action",
+    "dimension_reviews",
+    "replacement_proposal",
+    "rationale",
+    "classification_confidence"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "workflow_id": {"type": "string", "pattern": "^report_consumption_[0-9a-f]{16}$"},
+    "record_id": {"type": "string", "pattern": "^claim_record_[0-9a-f]{16}$"},
+    "reviewer_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "independent_review": {"const": true},
+    "model_provenance": {"type": "object"},
+    "action": {"enum": ["AGREE", "REVISE", "BLOCK"]},
+    "dimension_reviews": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["dimension", "judgement", "rationale"],
+        "properties": {
+          "dimension": {"type": "string", "minLength": 1},
+          "judgement": {"enum": ["PASS", "CONCERN", "BLOCK"]},
+          "rationale": {"type": "string", "minLength": 1, "maxLength": 5000}
+        }
+      }
+    },
+    "replacement_proposal": {
+      "type": ["object", "null"]
+    },
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 5000},
+    "classification_confidence": {"type": "number", "minimum": 0, "maximum": 1}
+  }
+}

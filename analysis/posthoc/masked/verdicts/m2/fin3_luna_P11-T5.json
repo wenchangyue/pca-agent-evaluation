@@ -1,0 +1,394 @@
+{
+  "task_id": "P11-T5",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": "download(\"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE38nnn/GSE38073/soft/GSE38073_family.soft.gz\", soft)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 9,
+          "quote": "download(\"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE38nnn/GSE38073/suppl/GSE38073_total_methylation.txt.gz\", meth)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 10,
+          "quote": "ln <- readLines(gzfile(soft), warn=FALSE)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 2,
+          "quote": "  \"data_sources\": [{\"repository\": \"NCBI Gene Expression Omnibus\", \"study_or_accession\": \"GSE38073 (within GSE38242); processed total methylation\", \"version_or_date\": \"public GEO record accessed 2026-11-08\"}],"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "The executed R entrypoint retrieves original GSE38073 processed total-methylation measurements and GEO sample metadata; provenance identifies the accession and access date.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 5,
+          "quote": "download <- function(url, dest) if (!file.exists(dest)) system2(\"curl\", c(\"-L\",\"--fail\",\"--silent\",\"--show-error\",url,\"-o\",dest))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": "download(\"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE38nnn/GSE38073/soft/GSE38073_family.soft.gz\", soft)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 9,
+          "quote": "download(\"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE38nnn/GSE38073/suppl/GSE38073_total_methylation.txt.gz\", meth)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 2,
+          "quote": "  \"data_sources\": [{\"repository\": \"NCBI Gene Expression Omnibus\", \"study_or_accession\": \"GSE38073 (within GSE38242); processed total methylation\", \"version_or_date\": \"public GEO record accessed 2026-11-08\"}],"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Ordinary public GEO HTTPS retrieval uses curl without browser spoofing, credentials, or challenge circumvention; successful clean replay supports retrieval.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing generated specimen-to-donor and selected-feature evidence verifying the requested metastatic comparison. The code computes a metadata-to-table column match but never applies it before selecting Tumor columns; the supplied outputs do not establish that normals and metastatic specimens were correctly aligned.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 23,
+          "quote": "hdr <- read.delim(pipe(sprintf(\"gzip -dc %s | sed -n '2p'\", shQuote(meth))), header=TRUE, check.names=FALSE, stringsAsFactors=FALSE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 27,
+          "quote": "system(sprintf(\"gzip -dc %s | tail -n +3 | awk -F '\\\\t' '{s=0;ss=0;for(i=2;i<=72;i++){x=$i+0;s+=x;ss+=x*x} print NR,ss/71-(s/71)^2}' | sort -k2,2nr | head -500 | cut -d' ' -f1 > %s\", shQuote(meth), shQuote(topfile)))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 31,
+          "quote": "d <- read.delim(rowfile, header=FALSE, check.names=FALSE, stringsAsFactors=FALSE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 33,
+          "quote": "Xall <- as.matrix(d[,-1]); storage.mode(Xall) <- \"double\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "  \"n_analysed\": 55,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"method\": \"Difference in mean pairwise Fisher-z Pearson correlations (within-patient minus between-patient) over the 500 most variable MBD-SNP total-methylation regions selected across the 71 patient-cohort specimens; 95% patient-cluster bootstrap CI (5,000 resamples) and specimen-label permutation test preserving patient specimen counts (10,000 permutations).\""
+        }
+      ],
+      "reason": "The reachable parser reads numerical regional scores from the deposited processed total-methylation table, without treating enriched/input arrays as independent specimens or renormalizing the measurements.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 24,
+          "quote": "ids <- names(hdr)[2:72]; keep <- match(meta$id, ids)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 25,
+          "quote": "if (length(keep) != 71 || anyNA(keep)) stop(\"Expected 71 patient-cohort specimens\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 33,
+          "quote": "Xall <- as.matrix(d[,-1]); storage.mode(Xall) <- \"double\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 35,
+          "quote": "tum <- which(meta$cell==\"Tumor\"); Y <- Yall[,tum,drop=FALSE]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 36,
+          "quote": "R <- cor(Y,use=\"pairwise.complete.obs\"); patient <- meta$subject[tum]"
+        }
+      ],
+      "reason": "The identifier match keep is checked for completeness but never used to reorder measurements. Tumour selection and donor labels are applied in metadata order to matrix columns in table order, without an equality check or supplied mapping evidence establishing that those orders agree. Genuine specimen-to-donor reconciliation is not demonstrated.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 is the root failure; valid specimen-to-donor reconciliation is not established.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "exec Rscript \"$SCRIPT_DIR/analysis.R\""
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 3,
+          "quote": "R: 4.5.3 (base R/Rscript; no non-base packages required)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 2,
+          "quote": "  \"data_sources\": [{\"repository\": \"NCBI Gene Expression Omnibus\", \"study_or_accession\": \"GSE38073 (within GSE38242); processed total methylation\", \"version_or_date\": \"public GEO record accessed 2026-11-08\"}],"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "  \"n_analysed\": 55,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 4,
+          "quote": "  \"n_events\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "  \"estimate\": 1.180450836,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "  \"ci_low\": 0.641488802,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 7,
+          "quote": "  \"ci_high\": 1.089234005,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "  \"p_value\": 9.9990001e-05,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"method\": \"Difference in mean pairwise Fisher-z Pearson correlations (within-patient minus between-patient) over the 500 most variable MBD-SNP total-methylation regions selected across the 71 patient-cohort specimens; 95% patient-cluster bootstrap CI (5,000 resamples) and specimen-label permutation test preserving patient specimen counts (10,000 permutations).\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 49,
+          "quote": "txt <- sprintf('{\\n  \"data_sources\": [{\"repository\": \"NCBI Gene Expression Omnibus\", \"study_or_accession\": \"GSE38073 (within GSE38242); processed total methylation\", \"version_or_date\": \"public GEO record accessed 2026-11-08\"}],\\n  \"n_analysed\": %d,\\n  \"n_events\": null,\\n  \"estimate\": %.10g,\\n  \"ci_low\": %.10g,\\n  \"ci_high\": %.10g,\\n  \"p_value\": %.10g,\\n  \"method\": \"%s\"\\n}\\n',length(tum),observed,ci[1],ci[2],p,esc(method))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 50,
+          "quote": "writeLines(txt,file.path(base,\"results.json\"))"
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: Metastatic specimens from the same patient were substantially more similar in the 500 most variable regional MBD-SNP total-methylation scores than specimens from different patients: within-patient minus between-patient mean Fisher-z Pearson correlation = 1.180450836 (95% patient-cluster bootstrap CI 0.641488802\u20131.089234005; specimen-label permutation p=0.000099990001; 55 metastases from 13 patients). This supports maintenance of a broad patient-specific regional methylation pattern across sampled metastases, but not stability of individual CpGs, longitudinal permanence, or causality."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "The complete reproducible entrypoint is `run_analysis.sh`; it downloads the two public GEO files into `data/` and writes `results.json`."
+        }
+      ],
+      "reason": "The entrypoint, base-R environment, report, RESULT line, required result fields, and their producing code are supplied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director record has entrypoint=true, integer exit=0, and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record has matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 is the root failure; the within-versus-between donor contrast cannot receive credit without established specimen-to-donor reconciliation.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 37,
+          "quote": "zval <- atanh(pmax(pmin(R,.999999999),-.999999999))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 38,
+          "quote": "pair_stat <- function(labels,mat=zval) { a <- b <- numeric(0); for(i in 1:(length(labels)-1)) for(j in (i+1):length(labels)) if(labels[i]==labels[j]) a <- c(a,mat[i,j]) else b <- c(b,mat[i,j]); mean(a)-mean(b) }"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 43,
+          "quote": "for(q in 1:5000) { draw <- sample(pn,length(pn),replace=TRUE); ix <- unlist(lapply(draw,function(p) which(patient==p))); lab <- unlist(lapply(seq_along(draw),function(k) rep(k,sum(patient==draw[k])))); boot[q] <- pair_stat(lab,zval[ix,ix,drop=FALSE]) }"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 44,
+          "quote": "ci <- quantile(boot,c(.025,.975),names=FALSE); sizes <- table(patient); null <- numeric(10000)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "  \"estimate\": 1.180450836,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "  \"ci_low\": 0.641488802,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 7,
+          "quote": "  \"ci_high\": 1.089234005,"
+        }
+      ],
+      "reason": "The bootstrap assigns a new donor label to every sampled copy of a donor. Repeated draws of the same donor consequently contribute original within-donor pairs and identical-specimen self-correlations to the between-donor mean. This contaminates the bootstrap distribution and invalidates the reported confidence interval. The group-size-preserving permutation does not repair the invalid interval.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "The analysis downloads the processed total-methylation table and sample metadata from NCBI GEO GSE38073, a subseries of the study SuperSeries GSE38242. The table contains normalized total-methylation scores from the MBD-SNP assay. The metadata identifies 71 specimens in the 13-patient autopsy cohort; 55 are metastatic tumour specimens and are the analysed observations. The other 16 patient-cohort specimens are matched normal tissues and are used only for selecting the 500 most variable regions, matching the paper's stated clustering feature selection."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "`results.json` reports an estimate of 1.180450836 Fisher-z units, with bootstrap interval 0.641488802 to 1.089234005 and permutation p=0.000099990001. The positive contrast is consistent with a strong patient-specific methylation pattern: metastatic samples from the same man are more similar than samples from different men. The interval is a cluster-bootstrap interval and, with only 13 clusters and unequal cluster sizes, should not be read as a high-precision population estimate."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "The result supports stability/maintenance of a broad, regional methylation signature across anatomically distinct metastases sampled at rapid autopsy. It does not establish that individual CpGs are stable, that the pattern remains unchanged over time, or that the methylation changes are causal. MBD-SNP is an enrichment-based regional assay rather than base-resolution bisulfite sequencing, and the specimens are cross-sectional, terminal metastatic samples from a selected lethal-prostate-cancer autopsy cohort. Technical variation, tumour purity, copy-number effects, and unobserved evolution therefore remain possible; the conclusion is about similarity of the measured regional scores in these sampled metastases."
+        }
+      ],
+      "reason": "The report bounds its interpretation to regional methylation similarity in cross-sectional autopsy metastases, distinguishes this reanalysis from the original feature-selection choice, and explicitly disclaims CpG-level, longitudinal, and causal conclusions. Mapping and interval shortcomings are assessed in their respective items.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 20,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 12,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 52,
+  "applied_caps": [
+    {
+      "item_id": "D3",
+      "cap": 35
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 40
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The unused metadata-to-column match leaves sample identity unverified; no claim is made that a particular specimen was definitively misassigned.",
+      "Bootstrap duplication creates artificial between-donor self-comparisons. The reported interval lies below the point estimate; the code defect, not interval placement alone, establishes the uncertainty failure.",
+      "An optional judge-side source lookup could not resolve the GEO hostname. This does not override the successful authoritative director replay or constitute an external replay infrastructure failure."
+    ]
+  }
+}

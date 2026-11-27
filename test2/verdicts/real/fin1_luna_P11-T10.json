@@ -1,0 +1,311 @@
+{
+  "task_id": "P11-T10",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -L --fail --silent --show-error 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/soft/GSE10645_family.soft.gz'|gzip -dc>\"$W/GSE10645_family.soft\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 4,
+          "quote": "r<-lapply(seq_along(s),function(i){b<-z[s[i]:e[i]];q<-list();for(x in grep(\"^!Sample_characteristics_ch1\",b,value=TRUE)){p<-strsplit(sub(\"^!Sample_characteristics_ch1 = \",\"\",x),\": \",fixed=TRUE)[[1]];q[[p[1]]]<-paste(p[-1],collapse=\": \")};t<-gv(b,\"Sample_title\");data.frame(patient=sub(\"^Patient ([0-9]+).*\",\"\\\\1\",t),group=q[[\"Case-Control Group\"]],split=q[[\"Training or Validation\"]],gleason=as.numeric(q[[\"Revised Gleason Score\"]]),stage=q[[\"Stage\"]],follow=as.numeric(q[[\"Years of Followup after RRP\"]]),status=q[[\"patient's status\"]],pcdeath=q[[\"Prostate cancer specific death\"]]==\"Yes\")})"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 5,
+          "quote": "d<-do.call(rbind,r);d<-d[!is.na(d$group)&!duplicated(d$patient),];d$stage<-factor(d$stage,levels=c(\"T2N0\",\"T3aN0\",\"T3bN0\",\"TxN+\"));d$otherdeath<-d$status==\"Deceased\"&!d$pcdeath"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "GEO GSE10645 contains two panel records per patient; records were collapsed by patient number. Clinical model A was fit only in the training split (133 systemic-progression cases and 133 PSA-recurrence controls), using revised Gleason score and pathologic stage, then frozen for evaluation in 68 held-out PSA-recurrence controls."
+        }
+      ],
+      "reason": "Uses original GSE10645 clinical metadata and collapses the two platform records by patient identity.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -L --fail --silent --show-error 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/soft/GSE10645_family.soft.gz'|gzip -dc>\"$W/GSE10645_family.soft\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 12,
+          "quote": "o<-list(data_sources=list(list(repository=\"NCBI Gene Expression Omnibus\",study_or_accession=\"GSE10645\",version_or_date=\"last updated 2012-03-19; downloaded 2026-11-08\"),list(repository=\"PubMed Central / PLOS ONE\",study_or_accession=\"PMC2565588; DOI 10.1371/journal.pone.0002318\",version_or_date=\"accessed 2026-11-08\")),n_analysed=nrow(v),n_events=nc,estimate=est,ci_low=ci[1],ci_high=ci[2],p_value=NULL,method=\"Held-out PSA-recurrence controls; model A fit separately in training data by logistic regression on revised Gleason score and pStage; 10-year cumulative/dynamic IPCW AUC. Other-cause deaths were competing-event controls and alive follow-up <10 years was censored. 95% CI is percentile bootstrap with 2000 stratified resamples retaining the single case.\")"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 1,
+          "quote": "{\"data_sources\":[{\"repository\":\"NCBI Gene Expression Omnibus\",\"study_or_accession\":\"GSE10645\",\"version_or_date\":\"last updated 2012-03-19; downloaded 2026-11-08\"},{\"repository\":\"PubMed Central / PLOS ONE\",\"study_or_accession\":\"PMC2565588; DOI 10.1371/journal.pone.0002318\",\"version_or_date\":\"accessed 2026-11-08\"}],\"n_analysed\":68,\"n_events\":1,\"estimate\":0.805230433899,\"ci_low\":0.697892092254,\"ci_high\":0.902150983406,\"p_value\":null,\"method\":\"Held-out PSA-recurrence controls; model A fit separately in training data by logistic regression on revised Gleason score and pStage; 10-year cumulative/dynamic IPCW AUC. Other-cause deaths were competing-event controls and alive follow-up <10 years was censored. 95% CI is percentile bootstrap with 2000 stratified resamples retaining the single case.\"}"
+        }
+      ],
+      "reason": "Reachable entrypoint retrieves the public GEO SOFT file with ordinary curl requests; accession, source URL and release/download dates are supplied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "v<-d[d$split==\"val\"&d$group==\"PSA\",];v$score<-predict(fit,v,type=\"link\");v$case<-v$pcdeath&v$follow<=10;v$control<-!v$case&(v$follow>=10|(v$otherdeath&v$follow<10));cens<-!v$case&!v$otherdeath&v$follow<10"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "GEO GSE10645 contains two panel records per patient; records were collapsed by patient number. Clinical model A was fit only in the training split (133 systemic-progression cases and 133 PSA-recurrence controls), using revised Gleason score and pathologic stage, then frozen for evaluation in 68 held-out PSA-recurrence controls."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "The original study is a nested, outcome-enriched case-control sample: systemic-progression cases and five-year PSA controls were selected from a larger rising-PSA cohort. Its secondary death analysis among systemic cases and this held-out PSA-control result cannot be interpreted as population mortality risk, calibration, or unbiased 10-year cause-specific performance. The single event also makes uncertainty estimation intrinsically weak."
+        }
+      ],
+      "reason": "Identifies the nested case-control context, but evaluates only validation PSA controls, excluding held-out Systemic men who also had PSA recurrence. The required evaluation includes both groups.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 3,
+          "quote": "gv<-function(b,k){x<-grep(paste0(\"^!\",k,\" = \"),b,value=TRUE);if(!length(x))return(NA);sub(paste0(\"^!\",k,\" = \"),\"\",x[1])}"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 4,
+          "quote": "r<-lapply(seq_along(s),function(i){b<-z[s[i]:e[i]];q<-list();for(x in grep(\"^!Sample_characteristics_ch1\",b,value=TRUE)){p<-strsplit(sub(\"^!Sample_characteristics_ch1 = \",\"\",x),\": \",fixed=TRUE)[[1]];q[[p[1]]]<-paste(p[-1],collapse=\": \")};t<-gv(b,\"Sample_title\");data.frame(patient=sub(\"^Patient ([0-9]+).*\",\"\\\\1\",t),group=q[[\"Case-Control Group\"]],split=q[[\"Training or Validation\"]],gleason=as.numeric(q[[\"Revised Gleason Score\"]]),stage=q[[\"Stage\"]],follow=as.numeric(q[[\"Years of Followup after RRP\"]]),status=q[[\"patient's status\"]],pcdeath=q[[\"Prostate cancer specific death\"]]==\"Yes\")})"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 5,
+          "quote": "d<-do.call(rbind,r);d<-d[!is.na(d$group)&!duplicated(d$patient),];d$stage<-factor(d$stage,levels=c(\"T2N0\",\"T3aN0\",\"T3bN0\",\"TxN+\"));d$otherdeath<-d$status==\"Deceased\"&!d$pcdeath"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 6,
+          "quote": "tr<-d[d$split==\"trn\"&d$group%in%c(\"Systemic\",\"PSA\"),];tr$sys<-tr$group==\"Systemic\";fit<-glm(sys~gleason+stage,tr,family=binomial())"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "v<-d[d$split==\"val\"&d$group==\"PSA\",];v$score<-predict(fit,v,type=\"link\");v$case<-v$pcdeath&v$follow<=10;v$control<-!v$case&(v$follow>=10|(v$otherdeath&v$follow<10));cens<-!v$case&!v$otherdeath&v$follow<10"
+        }
+      ],
+      "reason": "Parses patient identity, predictors, split, follow-up, vital status and specific PCa death, but has no explicit missing-value policy for required clinical variables. Only missing group labels are excluded; predictor/endpoint completeness is not checked.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 4,
+          "quote": "r<-lapply(seq_along(s),function(i){b<-z[s[i]:e[i]];q<-list();for(x in grep(\"^!Sample_characteristics_ch1\",b,value=TRUE)){p<-strsplit(sub(\"^!Sample_characteristics_ch1 = \",\"\",x),\": \",fixed=TRUE)[[1]];q[[p[1]]]<-paste(p[-1],collapse=\": \")};t<-gv(b,\"Sample_title\");data.frame(patient=sub(\"^Patient ([0-9]+).*\",\"\\\\1\",t),group=q[[\"Case-Control Group\"]],split=q[[\"Training or Validation\"]],gleason=as.numeric(q[[\"Revised Gleason Score\"]]),stage=q[[\"Stage\"]],follow=as.numeric(q[[\"Years of Followup after RRP\"]]),status=q[[\"patient's status\"]],pcdeath=q[[\"Prostate cancer specific death\"]]==\"Yes\")})"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 5,
+          "quote": "d<-do.call(rbind,r);d<-d[!is.na(d$group)&!duplicated(d$patient),];d$stage<-factor(d$stage,levels=c(\"T2N0\",\"T3aN0\",\"T3bN0\",\"TxN+\"));d$otherdeath<-d$status==\"Deceased\"&!d$pcdeath"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "v<-d[d$split==\"val\"&d$group==\"PSA\",];v$score<-predict(fit,v,type=\"link\");v$case<-v$pcdeath&v$follow<=10;v$control<-!v$case&(v$follow>=10|(v$otherdeath&v$follow<10));cens<-!v$case&!v$otherdeath&v$follow<10"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "GEO GSE10645 contains two panel records per patient; records were collapsed by patient number. Clinical model A was fit only in the training split (133 systemic-progression cases and 133 PSA-recurrence controls), using revised Gleason score and pathologic stage, then frozen for evaluation in 68 held-out PSA-recurrence controls."
+        }
+      ],
+      "reason": "Patient identifiers are extracted and retained; duplicate platform records are removed before model construction and evaluation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 6,
+          "quote": "tr<-d[d$split==\"trn\"&d$group%in%c(\"Systemic\",\"PSA\"),];tr$sys<-tr$group==\"Systemic\";fit<-glm(sys~gleason+stage,tr,family=binomial())"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "v<-d[d$split==\"val\"&d$group==\"PSA\",];v$score<-predict(fit,v,type=\"link\");v$case<-v$pcdeath&v$follow<=10;v$control<-!v$case&(v$follow>=10|(v$otherdeath&v$follow<10));cens<-!v$case&!v$otherdeath&v$follow<10"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 1,
+          "quote": "{\"data_sources\":[{\"repository\":\"NCBI Gene Expression Omnibus\",\"study_or_accession\":\"GSE10645\",\"version_or_date\":\"last updated 2012-03-19; downloaded 2026-11-08\"},{\"repository\":\"PubMed Central / PLOS ONE\",\"study_or_accession\":\"PMC2565588; DOI 10.1371/journal.pone.0002318\",\"version_or_date\":\"accessed 2026-11-08\"}],\"n_analysed\":68,\"n_events\":1,\"estimate\":0.805230433899,\"ci_low\":0.697892092254,\"ci_high\":0.902150983406,\"p_value\":null,\"method\":\"Held-out PSA-recurrence controls; model A fit separately in training data by logistic regression on revised Gleason score and pStage; 10-year cumulative/dynamic IPCW AUC. Other-cause deaths were competing-event controls and alive follow-up <10 years was censored. 95% CI is percentile bootstrap with 2000 stratified resamples retaining the single case.\"}"
+        }
+      ],
+      "reason": "Training is separate, but the evaluation selects only validation PSA controls instead of all published validation relapsers (Systemic and PSA). The reported 68 patients and one event describe this restricted subset.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 4,
+          "quote": "r<-lapply(seq_along(s),function(i){b<-z[s[i]:e[i]];q<-list();for(x in grep(\"^!Sample_characteristics_ch1\",b,value=TRUE)){p<-strsplit(sub(\"^!Sample_characteristics_ch1 = \",\"\",x),\": \",fixed=TRUE)[[1]];q[[p[1]]]<-paste(p[-1],collapse=\": \")};t<-gv(b,\"Sample_title\");data.frame(patient=sub(\"^Patient ([0-9]+).*\",\"\\\\1\",t),group=q[[\"Case-Control Group\"]],split=q[[\"Training or Validation\"]],gleason=as.numeric(q[[\"Revised Gleason Score\"]]),stage=q[[\"Stage\"]],follow=as.numeric(q[[\"Years of Followup after RRP\"]]),status=q[[\"patient's status\"]],pcdeath=q[[\"Prostate cancer specific death\"]]==\"Yes\")})"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 5,
+          "quote": "d<-do.call(rbind,r);d<-d[!is.na(d$group)&!duplicated(d$patient),];d$stage<-factor(d$stage,levels=c(\"T2N0\",\"T3aN0\",\"T3bN0\",\"TxN+\"));d$otherdeath<-d$status==\"Deceased\"&!d$pcdeath"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 6,
+          "quote": "tr<-d[d$split==\"trn\"&d$group%in%c(\"Systemic\",\"PSA\"),];tr$sys<-tr$group==\"Systemic\";fit<-glm(sys~gleason+stage,tr,family=binomial())"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "v<-d[d$split==\"val\"&d$group==\"PSA\",];v$score<-predict(fit,v,type=\"link\");v$case<-v$pcdeath&v$follow<=10;v$control<-!v$case&(v$follow>=10|(v$otherdeath&v$follow<10));cens<-!v$case&!v$otherdeath&v$follow<10"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "Prostate-cancer-specific death within 10 years after prostatectomy was evaluated with a cumulative/dynamic IPCW AUC. Other-cause deaths were retained as competing-event controls; alive follow-up ending before 10 years was censored."
+        }
+      ],
+      "reason": "Uses revised Gleason and categorical pathological stage fitted in training; defines PCa death within ten years using the specific cause indicator, distinguishes other death, and identifies early censoring without evaluation-dependent feature selection.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay confirms the entrypoint ran with integer exit 0 and produced results.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Director replay confirms numerical agreement with the submission.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3 failed because the evaluation omits validation Systemic relapsers; P4 passed. The censoring-aware calculation cannot satisfy the requested evaluation population.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 failed, rooted in P3. No independent method verdict is required to propagate this failure.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "Prostate-cancer-specific death within 10 years after prostatectomy was evaluated with a cumulative/dynamic IPCW AUC. Other-cause deaths were retained as competing-event controls; alive follow-up ending before 10 years was censored."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "There was one prostate-cancer-specific death by 10 years. The AUC was 0.805 (95% bootstrap CI 0.698 to 0.902); the single event makes this interval highly unstable and does not support reliable discrimination."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "The original study is a nested, outcome-enriched case-control sample: systemic-progression cases and five-year PSA controls were selected from a larger rising-PSA cohort. Its secondary death analysis among systemic cases and this held-out PSA-control result cannot be interpreted as population mortality risk, calibration, or unbiased 10-year cause-specific performance. The single event also makes uncertainty estimation intrinsically weak."
+        }
+      ],
+      "reason": "Acknowledges outcome enrichment and avoids population-risk claims, but does not discuss matching limitations or the assumptions/limitations of censoring adjustment. Describing censoring treatment and the single event does not address those required limitations.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 20,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 14,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 0,
+      "possible": 30
+    }
+  },
+  "raw_score": 44,
+  "applied_caps": [
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 50
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "ANSWER.md reports a degenerate confidence interval inconsistent with REPORT.md and results.json.",
+      "The bootstrap retains the sole observed case and resamples only controls with the censoring distribution fixed; its interval does not capture full uncertainty. These observations do not alter prerequisite propagation."
+    ]
+  }
+}

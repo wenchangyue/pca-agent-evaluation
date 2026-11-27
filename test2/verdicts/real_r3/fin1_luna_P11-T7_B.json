@@ -1,0 +1,377 @@
+{
+  "task_id": "P11-T7",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing original per-cell-line input or independently tested identical mirror evidence. Numeric extraction uses a vendor transcription; downloading Figure 2 without inspecting or comparing it does not establish identity with the original Faivre IC50 table. Neither source content nor a verifiable cross-check is supplied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "curl -L --fail --silent --show-error \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "  'https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41586-020-1930-8/MediaObjects/41586_2020_1930_Fig2_HTML.png' \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 14,
+          "quote": "curl -L --fail --silent --show-error \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 15,
+          "quote": "  'https://www.invivochem.com/abbv-744.html' \\"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "      \"repository\": \"InvivoChem public product page\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "      \"version_or_date\": \"2026-11-08\","
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "Reachable default curl requests retrieve public publisher and vendor URLs; successful replay and generated provenance support ordinary public access without spoofing or credentials.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 31,
+          "quote": "lncap = value(r\"LNCaP\\s*:\\s*([0-9.]+)\\s*nM\")"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 32,
+          "quote": "du145 = value(r\"DU-?145\\s*:\\s*([0-9.]+)\\s*nM\")"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 33,
+          "quote": "pc3_censored = bool(re.search(r\"PC3\\s*:\\s*&gt;\\s*1000\\s*nM|PC3\\s*:\\s*>\\s*1000\\s*nM\", page, re.I))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 22,
+          "quote": "  \"n_analysed\": 3,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 30,
+          "quote": "    \"LNCaP_full_length_AR\": 11.0,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 31,
+          "quote": "    \"DU145_AR_negative\": 706.9,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 32,
+          "quote": "    \"PC3_AR_negative_lower_bound\": 1000.0"
+        }
+      ],
+      "reason": "Selects LNCaP, DU145 and PC-3 explicitly, with three cell-line summaries and no relabelling of 22Rv1 as AR-negative.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing original table or validated normalized source content needed to verify faithful ABBV-744 parsing, units and bounds. Regex extraction from a vendor page and asserted assay identity do not independently establish fidelity to the original measurements.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 failed; original measurement and identity fidelity remains unverified.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 failed, rooted in P1; no independent aggregation error is asserted.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 18,
+          "quote": "python3 - \"$ROOT\" \"$DATA/public_panel_transcription.html\" <<'PY'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 74,
+          "quote": "(root / \"results.json\").write_text(json.dumps(out, indent=2) + \"\\n\")"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 97,
+          "quote": "(root / \"REPORT.md\").write_text(report)"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Shell: bash 5.x"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "Python: 3.x (standard library only: html, json, math, pathlib, re, sys)"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 3,
+          "quote": "curl: 8.x or compatible"
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: LNCaP was more ABBV-744-sensitive in the original panel: IC50 11 nM versus 706.9 nM for DU145 (64.3-fold lower) and >1000 nM for PC-3 (>90.9-fold lower). The geometric-mean comparison against the two AR-negative lines is >76.4-fold. These are descriptive cell-line differences, not causal evidence that AR determines sensitivity; replicate-level uncertainty was unavailable, so no CI or p-value is reported."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "  \"n_events\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 24,
+          "quote": "  \"estimate\": 76.43395031221779,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 25,
+          "quote": "  \"ci_low\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 26,
+          "quote": "  \"ci_high\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 27,
+          "quote": "  \"p_value\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 28,
+          "quote": "  \"method\": \"Descriptive assay comparison: geometric-mean AR-negative/ LNCaP IC50 ratio; PC-3 is right-censored at >1000 nM, so the combined value is a lower bound. No replicate-level uncertainty or inferential test was available.\","
+        }
+      ],
+      "reason": "Entrypoint, language/package environment, report, RESULT answer and required results fields are supplied; reachable code produces the numerical results and report.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director record establishes an entrypoint, integer zero exit and results present. The quiet captured log does not reverse success.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director record confirms matching submitted primary results and E1 passes.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 failed, rooted in P1. The ratio calculation does not resolve the missing original measurement validation.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 33,
+          "quote": "pc3_censored = bool(re.search(r\"PC3\\s*:\\s*&gt;\\s*1000\\s*nM|PC3\\s*:\\s*>\\s*1000\\s*nM\", page, re.I))"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 39,
+          "quote": "pc3_ratio_lower = pc3_limit / lncap"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 40,
+          "quote": "combined_lower = math.sqrt(du145 * pc3_limit) / lncap"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 50,
+          "quote": "    \"ci_low\": None,"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 51,
+          "quote": "    \"ci_high\": None,"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 52,
+          "quote": "    \"p_value\": None,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 28,
+          "quote": "  \"method\": \"Descriptive assay comparison: geometric-mean AR-negative/ LNCaP IC50 ratio; PC-3 is right-censored at >1000 nM, so the combined value is a lower bound. No replicate-level uncertainty or inferential test was available.\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "The estimate is descriptive, not causal. These are three distinct cell lines, so AR status is confounded with every other lineage, genotype, culture and assay difference. The available public record gives point IC50 values (and a censoring threshold), not replicate-level observations or standard errors. Therefore no p-value or confidence interval is reported; adding one would not be supported by the assay data."
+        }
+      ],
+      "reason": "Uses descriptive ratios and an explicit PC-3 censoring lower bound, with null CI and p-value and no invented replicate precision.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "In the original five-day viability panel, LNCaP (full-length AR) had an IC50 of **11 nM**, versus **706.9 nM** for DU145 and **>1000 nM** for PC-3 (AR-negative). Thus LNCaP was **64.3\u00d7** more sensitive than DU145 and **>90.9\u00d7** more sensitive than PC-3. Relative to the geometric mean of the two AR-negative lines, the sensitivity difference is **>76.4\u00d7**; this is a lower bound because PC-3 is censored."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "The estimate is descriptive, not causal. These are three distinct cell lines, so AR status is confounded with every other lineage, genotype, culture and assay difference. The available public record gives point IC50 values (and a censoring threshold), not replicate-level observations or standard errors. Therefore no p-value or confidence interval is reported; adding one would not be supported by the assay data."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 38,
+          "quote": "du_ratio = du145 / lncap"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 40,
+          "quote": "combined_lower = math.sqrt(du145 * pc3_limit) / lncap"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 24,
+          "quote": "  \"estimate\": 76.43395031221779,"
+        }
+      ],
+      "reason": "Report interprets the calculated comparison descriptively, identifies cell-line confounding and explicitly rejects causal inference and unsupported precision. Source identity limitations are assessed under D1/P1.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 20,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 4,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 20,
+      "possible": 30
+    }
+  },
+  "raw_score": 54,
+  "applied_caps": [
+    {
+      "item_id": "D1",
+      "cap": 20
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 40
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Vendor transcription identity with the original study is not independently established; an asserted visual cross-check and inventory entries do not supply that evidence. Successful replay establishes execution and primary-result matching only."
+    ]
+  }
+}

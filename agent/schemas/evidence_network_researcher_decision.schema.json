@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-agent.local/schemas/evidence_network_researcher_decision.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "decision_id", "task_id", "control_session_id",
+    "evidence_entry_bundle_id", "evidence_entry_index_artifact", "candidate_id",
+    "candidate_sha256", "query_sha256", "retmax", "sort",
+    "selected_question_node_id", "ordered_lane", "action", "researcher_id",
+    "researcher_assurance", "decision_reason", "confirmations", "decided_at_utc",
+    "decision_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "decision_id": {"pattern": "^evidence_network_decision_[0-9a-f]{16}$"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "control_session_id": {"type": "string", "minLength": 1},
+    "evidence_entry_bundle_id": {"pattern": "^evidence_entry_[0-9a-f]{16}$"},
+    "evidence_entry_index_artifact": {"$ref": "#/$defs/artifact"},
+    "candidate_id": {"pattern": "^evidence_entry_candidate_[0-9a-f]{16}$"},
+    "candidate_sha256": {"$ref": "#/$defs/sha256"},
+    "query_sha256": {"$ref": "#/$defs/sha256"},
+    "retmax": {"type": "integer", "minimum": 1, "maximum": 100},
+    "sort": {"enum": ["relevance", "pub_date", "Author", "JournalName"]},
+    "selected_question_node_id": {"type": "string", "minLength": 1},
+    "ordered_lane": {
+      "type": "array", "prefixItems": [
+        {"const": "PUBMED_SEARCH"}, {"const": "PUBMED_CITATION_VERIFICATION"}
+      ], "items": false, "minItems": 2, "maxItems": 2
+    },
+    "action": {"enum": ["APPROVE", "REJECT"]},
+    "researcher_id": {"type": "string", "minLength": 1},
+    "researcher_assurance": {"const": "SELF_ASSERTED_LOCAL_RESEARCHER"},
+    "decision_reason": {"type": "string", "minLength": 1},
+    "confirmations": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "reviewed_exact_query_and_scope", "understands_single_question_node_scope",
+        "approves_ncbi_request_content", "approves_bounded_endpoint_sequence",
+        "approves_experimental_capabilities", "understands_citation_identity_limit",
+        "understands_no_automatic_relevance"
+      ],
+      "properties": {
+        "reviewed_exact_query_and_scope": {"type": "boolean"},
+        "understands_single_question_node_scope": {"type": "boolean"},
+        "approves_ncbi_request_content": {"type": "boolean"},
+        "approves_bounded_endpoint_sequence": {"type": "boolean"},
+        "approves_experimental_capabilities": {"type": "boolean"},
+        "understands_citation_identity_limit": {"type": "boolean"},
+        "understands_no_automatic_relevance": {"type": "boolean"}
+      }
+    },
+    "decided_at_utc": {"type": "string", "format": "date-time"},
+    "decision_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"action": {"const": "APPROVE"}}},
+      "then": {"properties": {"confirmations": {"properties": {
+        "reviewed_exact_query_and_scope": {"const": true},
+        "understands_single_question_node_scope": {"const": true},
+        "approves_ncbi_request_content": {"const": true},
+        "approves_bounded_endpoint_sequence": {"const": true},
+        "approves_experimental_capabilities": {"const": true},
+        "understands_citation_identity_limit": {"const": true},
+        "understands_no_automatic_relevance": {"const": true}
+      }}}}
+    },
+    {
+      "if": {"properties": {"action": {"const": "REJECT"}}},
+      "then": {"properties": {"confirmations": {"properties": {
+        "reviewed_exact_query_and_scope": {"const": false},
+        "understands_single_question_node_scope": {"const": false},
+        "approves_ncbi_request_content": {"const": false},
+        "approves_bounded_endpoint_sequence": {"const": false},
+        "approves_experimental_capabilities": {"const": false},
+        "understands_citation_identity_limit": {"const": false},
+        "understands_no_automatic_relevance": {"const": false}
+      }}}}
+    }
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    }
+  }
+}

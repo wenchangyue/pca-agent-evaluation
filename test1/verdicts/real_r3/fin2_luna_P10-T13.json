@@ -1,0 +1,562 @@
+{
+  "task_id": "P10-T13",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 3,
+          "quote": "BASE_URL='https://cancerdiscovery.aacrjournals.org/content/candisc/8/4/444'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "/usr/bin/curl -A 'Mozilla/5.0' -L --fail --silent \"$BASE_URL\" -o raw/article.html"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "m = re.search(r'href=\"(https:[^\"]+\\.xlsx\\?[^\\\"]+)\"[^>]*aria-label=\"Download Tables', page)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "with urllib.request.urlopen(req) as r, open('raw/tables.xlsx','wb') as f: f.write(r.read())"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 14,
+          "quote": "python3 analysis.py raw/tables.xlsx cohort.tsv > model_output.txt"
+        },
+        {
+          "file": "submission/code/raw/full.txt",
+          "line": 13,
+          "quote": "                                                                                                                                                        Downloaded from aacrjournals.\u200borg/\u200bcancerdiscovery/\u200barticle-pdf/\u200b8/\u200b4/\u200b444/\u200b2942673/\u200b444.\u200bpdf by Icahn School of Medicine at Mt Sinai user on 03 November 2026"
+        },
+        {
+          "file": "submission/code/raw/full.txt",
+          "line": 1862,
+          "quote": ""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 4,
+          "quote": "      \"repository\": \"AACR Cancer Discovery supplementary data\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"Annala et al., DOI 10.1158/2159-8290.CD-17-0937; EGA EGAS00001003113\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 115,"
+        }
+      ],
+      "reason": "Public original-study supplementary data are retrieved on the executed path and parsed into consistent patient rows. The supplied source identifies the publication and its dated retrieval; the results metadata itself uses only a relative retrieval description.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/raw/full.txt",
+          "line": 75,
+          "quote": "(ctDNA) in patients with mCRPC has invigorated biomarker"
+        },
+        {
+          "file": "submission/code/raw/full.txt",
+          "line": 76,
+          "quote": "development previously hampered by the impracticality of            Two hundred two patients with treatment-na\u00efve mCRPC"
+        },
+        {
+          "file": "submission/code/raw/full.txt",
+          "line": 91,
+          "quote": "tory analysis of plasma-derived cell-free DNA (cfDNA) sam-       with rising PSA as best response within the first 12 weeks of"
+        },
+        {
+          "file": "submission/code/raw/full.txt",
+          "line": 92,
+          "quote": "ples from 202 patients with first-line mCRPC enrolled in a       therapy (9% vs. 20%, P = 0.046, Fisher exact test; Fig. 1C)."
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "rs = list(rows('sheet2.xml'))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 26,
+          "quote": "    w.writerow(['patient','psa','ctdna','ttp_days','censored','tp53','sequenced'])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 29,
+          "quote": "            w.writerow([r.get(c, '') for c in ['A','C','G','K','L','V','P']])"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 12,
+          "quote": "The primary analysis used 115 of 201 sequenced baseline samples with quantifiable ctDNA (reported ctDNA fraction at least 2%). Within this assay-informative set, a TP53-negative call means no TP53 defect was detected by the available panel; it is an assay-negative result, not proof that the tumor lacks TP53 alteration. The Cox model used TTP in months and included detected TP53 defect, `log1p(ctDNA fraction)`, and `log1p(baseline PSA)`. Ties used Efron's method."
+        }
+      ],
+      "reason": "The original baseline patient table supplies first-line abiraterone/enzalutamide outcomes; the primary analysis restricts to quantifiable baseline ctDNA, with no post-progression calls used.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 26,
+          "quote": "    w.writerow(['patient','psa','ctdna','ttp_days','censored','tp53','sequenced'])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 29,
+          "quote": "            w.writerow([r.get(c, '') for c in ['A','C','G','K','L','V','P']])"
+        },
+        {
+          "file": "submission/code/model.R",
+          "line": 9,
+          "quote": "d <- d[d$sequenced == \"Yes\" & complete.cases(d[,c(\"ttp_days\",\"event\",\"tp53_yes\",\"ctdna_ge2\",\"psa_gt40\")]),]"
+        },
+        {
+          "file": "submission/code/model.R",
+          "line": 14,
+          "quote": "e <- d[d$ctdna_ge2 == 1,]"
+        },
+        {
+          "file": "submission/code/model.R",
+          "line": 16,
+          "quote": "  fs <- survival::coxph(survival::Surv(ttp_days/30.4375,event) ~ tp53_yes + log1p(ctdna) + log1p(psa), data=e)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 12,
+          "quote": "The primary analysis used 115 of 201 sequenced baseline samples with quantifiable ctDNA (reported ctDNA fraction at least 2%). Within this assay-informative set, a TP53-negative call means no TP53 defect was detected by the available panel; it is an assay-negative result, not proof that the tumor lacks TP53 alteration. The Cox model used TTP in months and included detected TP53 defect, `log1p(ctDNA fraction)`, and `log1p(baseline PSA)`. Ties used Efron's method."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 16,
+          "quote": "Samples with ctDNA below the quantification threshold are unassessable for a negative mutation call: a low fraction can hide mutations and makes copy-number loss especially difficult to exclude. They were not coded as assay-negative in the primary comparison. A secondary broad model that included the 201 sequenced samples and treated blank TP53 fields as negative while adjusting only for ctDNA >=2% and PSA >40 produced HR 2.32 (95% CI 1.47\u20133.66), illustrating the sensitivity to this missingness assumption."
+        }
+      ],
+      "reason": "Source-curated TP53 calls, progression follow-up, ctDNA and PSA are used. Sequencing and ctDNA evaluability restrictions support the explicitly assay-negative interpretation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "rs = list(rows('sheet2.xml'))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 26,
+          "quote": "    w.writerow(['patient','psa','ctdna','ttp_days','censored','tp53','sequenced'])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 27,
+          "quote": "    for r in rs[2:]:"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 28,
+          "quote": "        if r.get('A'):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 29,
+          "quote": "            w.writerow([r.get(c, '') for c in ['A','C','G','K','L','V','P']])"
+        },
+        {
+          "file": "submission/code/cohort.tsv",
+          "line": 1,
+          "quote": "patient\tpsa\tctdna\tttp_days\tcensored\ttp53\tsequenced"
+        },
+        {
+          "file": "submission/code/cohort.tsv",
+          "line": 3,
+          "quote": "002\t11\t0\t867\tYes\t\tYes"
+        },
+        {
+          "file": "submission/code/cohort.tsv",
+          "line": 126,
+          "quote": "125\t191.6\t\t425\tYes\t\tNo"
+        },
+        {
+          "file": "submission/code/cohort.tsv",
+          "line": 203,
+          "quote": "202\t5.7\t0\t77\tYes\t\tYes"
+        }
+      ],
+      "reason": "Measurements are extracted together from a single source patient table, avoiding cross-table joins. Inspection confirms 202 distinct patient identifiers across 202 rows and consistent linked measurements.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 27,
+          "quote": "    for r in rs[2:]:"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 28,
+          "quote": "        if r.get('A'):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 29,
+          "quote": "            w.writerow([r.get(c, '') for c in ['A','C','G','K','L','V','P']])"
+        },
+        {
+          "file": "submission/code/model.R",
+          "line": 9,
+          "quote": "d <- d[d$sequenced == \"Yes\" & complete.cases(d[,c(\"ttp_days\",\"event\",\"tp53_yes\",\"ctdna_ge2\",\"psa_gt40\")]),]"
+        },
+        {
+          "file": "submission/code/model.R",
+          "line": 14,
+          "quote": "e <- d[d$ctdna_ge2 == 1,]"
+        },
+        {
+          "file": "submission/code/model.R",
+          "line": 16,
+          "quote": "  fs <- survival::coxph(survival::Surv(ttp_days/30.4375,event) ~ tp53_yes + log1p(ctdna) + log1p(psa), data=e)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 115,"
+        }
+      ],
+      "reason": "Each source patient contributes one baseline row. The 115 eligible rows are distinct patients; genes and repeated measurements are not used as independent observations.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/model.R",
+          "line": 4,
+          "quote": "d$ttp_days <- as.numeric(d$ttp_days)"
+        },
+        {
+          "file": "submission/code/model.R",
+          "line": 5,
+          "quote": "d$event <- ifelse(d$censored == \"No\", 1, 0)"
+        },
+        {
+          "file": "submission/code/model.R",
+          "line": 6,
+          "quote": "d$tp53_yes <- ifelse(is.na(d$tp53), 0, ifelse(d$tp53 == \"Yes\", 1, 0))"
+        },
+        {
+          "file": "submission/code/model.R",
+          "line": 14,
+          "quote": "e <- d[d$ctdna_ge2 == 1,]"
+        },
+        {
+          "file": "submission/code/model.R",
+          "line": 16,
+          "quote": "  fs <- survival::coxph(survival::Surv(ttp_days/30.4375,event) ~ tp53_yes + log1p(ctdna) + log1p(psa), data=e)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 26,
+          "quote": "    w.writerow(['patient','psa','ctdna','ttp_days','censored','tp53','sequenced'])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 29,
+          "quote": "            w.writerow([r.get(c, '') for c in ['A','C','G','K','L','V','P']])"
+        },
+        {
+          "file": "submission/code/model_output.txt",
+          "line": 2,
+          "quote": "SENSITIVITY\t115\t83\t1.91987130\t1.19895628\t3.07426207\t0.0066206861"
+        }
+      ],
+      "reason": "Source TP53 Yes calls define detected defects and source blanks define no detected defect within the informative subset. Censoring No defines progression events, and days are consistently converted to months.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/model.R",
+          "line": 6,
+          "quote": "d$tp53_yes <- ifelse(is.na(d$tp53), 0, ifelse(d$tp53 == \"Yes\", 1, 0))"
+        },
+        {
+          "file": "submission/code/model.R",
+          "line": 7,
+          "quote": "d$ctdna_ge2 <- ifelse(d$ctdna >= 2, 1, 0)"
+        },
+        {
+          "file": "submission/code/model.R",
+          "line": 9,
+          "quote": "d <- d[d$sequenced == \"Yes\" & complete.cases(d[,c(\"ttp_days\",\"event\",\"tp53_yes\",\"ctdna_ge2\",\"psa_gt40\")]),]"
+        },
+        {
+          "file": "submission/code/model.R",
+          "line": 14,
+          "quote": "e <- d[d$ctdna_ge2 == 1,]"
+        },
+        {
+          "file": "submission/code/model.R",
+          "line": 18,
+          "quote": "  cat(sprintf('SENSITIVITY\\t%d\\t%d\\t%.8f\\t%.8f\\t%.8f\\t%.8g\\n', nrow(e), sum(e$event), exp(cs[\"coef\"]), cis[1], cis[2], cs[\"Pr(>|z|)\"]))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 12,
+          "quote": "The primary analysis used 115 of 201 sequenced baseline samples with quantifiable ctDNA (reported ctDNA fraction at least 2%). Within this assay-informative set, a TP53-negative call means no TP53 defect was detected by the available panel; it is an assay-negative result, not proof that the tumor lacks TP53 alteration. The Cox model used TTP in months and included detected TP53 defect, `log1p(ctDNA fraction)`, and `log1p(baseline PSA)`. Ties used Efron's method."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 16,
+          "quote": "Samples with ctDNA below the quantification threshold are unassessable for a negative mutation call: a low fraction can hide mutations and makes copy-number loss especially difficult to exclude. They were not coded as assay-negative in the primary comparison. A secondary broad model that included the 201 sequenced samples and treated blank TP53 fields as negative while adjusting only for ctDNA >=2% and PSA >40 produced HR 2.32 (95% CI 1.47\u20133.66), illustrating the sensitivity to this missingness assumption."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 115,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": "  \"n_events\": 83,"
+        }
+      ],
+      "reason": "The primary model excludes unsequenced and ctDNA-unquantifiable samples and uses complete adjustment/outcome data. Source blanks are interpreted as no detected call only within the informative subset. Row inspection confirms 115 patients and 83 events.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay records entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/model.R",
+          "line": 14,
+          "quote": "e <- d[d$ctdna_ge2 == 1,]"
+        },
+        {
+          "file": "submission/code/model.R",
+          "line": 16,
+          "quote": "  fs <- survival::coxph(survival::Surv(ttp_days/30.4375,event) ~ tp53_yes + log1p(ctdna) + log1p(psa), data=e)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 15,
+          "quote": "Rscript model.R cohort.tsv >> model_output.txt"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 20,
+          "quote": "sens=[x.split('\\t') for x in s if x.startswith('SENSITIVITY')][0]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 21,
+          "quote": "result={'data_sources':[{'repository':'AACR Cancer Discovery supplementary data','study_or_accession':'Annala et al., DOI 10.1158/2159-8290.CD-17-0937; EGA EGAS00001003113','version_or_date':'downloaded at run time'}], 'n_analysed':int(sens[1]), 'n_events':int(sens[2]), 'estimate':float(sens[3]), 'ci_low':float(sens[4]), 'ci_high':float(sens[5]), 'p_value':float(sens[6]), 'method':'Cox proportional hazards regression for TTP (months) among ctDNA-quantifiable samples (ctDNA >=2%), TP53 defect adjusted for log1p(ctDNA fraction) and log1p(baseline PSA); Efron ties'}"
+        },
+        {
+          "file": "submission/code/model_output.txt",
+          "line": 2,
+          "quote": "SENSITIVITY\t115\t83\t1.91987130\t1.19895628\t3.07426207\t0.0066206861"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "The executed primary result is a Cox model for censored TTP with detected TP53, continuous log1p ctDNA and log1p baseline PSA, restricted to assay-informative patients. This is an accepted informative-sample restriction.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/model.R",
+          "line": 16,
+          "quote": "  fs <- survival::coxph(survival::Surv(ttp_days/30.4375,event) ~ tp53_yes + log1p(ctdna) + log1p(psa), data=e)"
+        },
+        {
+          "file": "submission/code/model.R",
+          "line": 17,
+          "quote": "  cs <- summary(fs)$coefficients[\"tp53_yes\",]; cis <- exp(confint(fs)[\"tp53_yes\",])"
+        },
+        {
+          "file": "submission/code/model.R",
+          "line": 18,
+          "quote": "  cat(sprintf('SENSITIVITY\\t%d\\t%d\\t%.8f\\t%.8f\\t%.8f\\t%.8g\\n', nrow(e), sum(e$event), exp(cs[\"coef\"]), cis[1], cis[2], cs[\"Pr(>|z|)\"]))"
+        },
+        {
+          "file": "submission/code/model_output.txt",
+          "line": 2,
+          "quote": "SENSITIVITY\t115\t83\t1.91987130\t1.19895628\t3.07426207\t0.0066206861"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 115,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": "  \"n_events\": 83,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "  \"estimate\": 1.9198713,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": "  \"ci_low\": 1.19895628,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"ci_high\": 3.07426207,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"p_value\": 0.0066206861,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"Cox proportional hazards regression for TTP (months) among ctDNA-quantifiable samples (ctDNA >=2%), TP53 defect adjusted for log1p(ctDNA fraction) and log1p(baseline PSA); Efron ties\""
+        }
+      ],
+      "reason": "The primary TP53 hazard ratio, model-based 95% confidence interval and Wald p-value are computed from the fitted Cox model and agree with reported n and events.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 12,
+          "quote": "The primary analysis used 115 of 201 sequenced baseline samples with quantifiable ctDNA (reported ctDNA fraction at least 2%). Within this assay-informative set, a TP53-negative call means no TP53 defect was detected by the available panel; it is an assay-negative result, not proof that the tumor lacks TP53 alteration. The Cox model used TTP in months and included detected TP53 defect, `log1p(ctDNA fraction)`, and `log1p(baseline PSA)`. Ties used Efron's method."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 14,
+          "quote": "Detected TP53 defects were associated with shorter TTP: HR 1.9199, 95% CI 1.1990\u20133.0743, p=0.00662. There were 83 TTP events among the 115 analysed samples. This result is close to, but independently recomputed from the downloaded workbook rather than copied from, the publication's multivariable analysis."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 16,
+          "quote": "Samples with ctDNA below the quantification threshold are unassessable for a negative mutation call: a low fraction can hide mutations and makes copy-number loss especially difficult to exclude. They were not coded as assay-negative in the primary comparison. A secondary broad model that included the 201 sequenced samples and treated blank TP53 fields as negative while adjusting only for ctDNA >=2% and PSA >40 produced HR 2.32 (95% CI 1.47\u20133.66), illustrating the sensitivity to this missingness assumption."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 18,
+          "quote": "The trial randomized abiraterone and enzalutamide, but this analysis estimates a pooled prognostic association. It does not establish a treatment-specific predictive biomarker: that requires a prespecified TP53-by-treatment interaction, with adequate power, and ideally external validation. The present public table-based reassessment does not supply such evidence."
+        },
+        {
+          "file": "submission/code/model.R",
+          "line": 14,
+          "quote": "e <- d[d$ctdna_ge2 == 1,]"
+        },
+        {
+          "file": "submission/code/model.R",
+          "line": 16,
+          "quote": "  fs <- survival::coxph(survival::Surv(ttp_days/30.4375,event) ~ tp53_yes + log1p(ctdna) + log1p(psa), data=e)"
+        }
+      ],
+      "reason": "Interpretation remains a pooled prognostic association, explicitly distinguishes treatment-specific prediction, explains assay detection limitations and identifies this as a public-table reassessment with modified cohort and adjustment choices.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 25,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 35,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 100,
+  "applied_caps": [],
+  "final_score": 100,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

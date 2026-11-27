@@ -1,0 +1,277 @@
+{
+  "task_id": "P11-T12",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Data:** Public supplementary tables of doi:10.1038/s41586-020-2135-x (Fig. 4d epimutation/CNA burden per tumour; FOXA1 status per tumour). Unit: tumour (one per patient), localized primary prostate cancer, Chinese (CPGEA) cohort. Retrieved 2026-11-08."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "B=https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/41586_2020_2135_MOESM"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 4,
+          "quote": "b = pd.read_excel(f'{d}/m13.xlsx', sheet_name='Fig. 4d')[['ID','Epimutation Burden','CNA Burden']]"
+        }
+      ],
+      "reason": "Uses original CPGEA primary Chinese tumor source tables and identifies the one-tumor-per-patient unit.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "B=https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/41586_2020_2135_MOESM"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "for i in 10 13 14; do [ -s \"$W/esm/m$i.xlsx\" ] || curl -sfL -o \"$W/esm/m$i.xlsx\" \"${B}${i}_ESM.xlsx\"; done"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Data:** Public supplementary tables of doi:10.1038/s41586-020-2135-x (Fig. 4d epimutation/CNA burden per tumour; FOXA1 status per tumour). Unit: tumour (one per patient), localized primary prostate cancer, Chinese (CPGEA) cohort. Retrieved 2026-11-08."
+        }
+      ],
+      "reason": "Default curl downloads public study supplements; provenance and retrieval date are recorded without an open-license assertion.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 4,
+          "quote": "b = pd.read_excel(f'{d}/m13.xlsx', sheet_name='Fig. 4d')[['ID','Epimutation Burden','CNA Burden']]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "\"method\":\"OLS of epimutation burden on CNA burden x FOXA1-nonsynonymous-mutation interaction (HC3 robust SE); estimate = difference in slope (mutant minus wild-type). Sensitivities: rank-based interaction, bootstrap difference in Spearman rho. Host-computed, not agent-verified.\"}"
+        }
+      ],
+      "reason": "Selects the published Fig. 4d Epimutation Burden and CNA Burden columns and identifies those targets in the output metadata.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 4,
+          "quote": "b = pd.read_excel(f'{d}/m13.xlsx', sheet_name='Fig. 4d')[['ID','Epimutation Burden','CNA Burden']]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 5,
+          "quote": "f = pd.read_excel(f'{d}/m14.xlsx')[['ID','FOXA1_mutation']]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 10,
+          "quote": "df = b.merge(f, on='ID', how='inner').dropna()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 13,
+          "quote": "print('tumours analysed', len(df), df.mut.value_counts().to_dict())"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 2,
+          "quote": " \"n_analysed\": 187,"
+        }
+      ],
+      "reason": "Reads actual Excel columns with pandas, excludes missing values rather than substituting zero, and reports the resulting analysis count.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing executed ID-uniqueness or join-cardinality validation, or supplied analysis rows demonstrating unique published tumor IDs. The unvalidated merge and narrative one-per-patient assertion do not establish independence.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 is the root failure; independence of tumor rows is unverified, so the extension cannot pass.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "cp \"$W/analysis_out.json\" \"$HERE/analysis_out.json\""
+        }
+      ],
+      "reason": "Director record has results_present=false despite exit 0. The entrypoint copies analysis_out.json but does not create the required results.json; this is a submission failure, not an external infrastructure outage.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: E1 failed because results.json was absent; the director also records matches_submission=false.",
+      "failed_prerequisites": [
+        "E1"
+      ]
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3 failed through root P2. The implemented direct interaction does not overcome the missing independence evidence; no separate statistical error is asserted.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 failed through P3 and root P2. The reported HC3 and bootstrap intervals cannot receive dependent credit; no separate uncertainty-method error is asserted.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Data:** Public supplementary tables of doi:10.1038/s41586-020-2135-x (Fig. 4d epimutation/CNA burden per tumour; FOXA1 status per tumour). Unit: tumour (one per patient), localized primary prostate cancer, Chinese (CPGEA) cohort. Retrieved 2026-11-08."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "**Method:** One interaction model, epi ~ CNA \u00d7 FOXA1 (OLS, HC3 SE); the interaction coefficient is the estimated difference in slopes, with its CI, rather than comparing separate p-values. Prespecified sensitivities: rank-transformed interaction and bootstrap (5000) difference in Spearman rho."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "| **Difference (mut \u2212 WT)** | | **\u22120.046 (\u22120.377, 0.285), p=0.785** | +0.039 (\u22120.141, 0.213) |"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "**Interpretation:** Both groups show a strong positive association; the difference is small and the CI is compatible with modest differences in either direction (about \u00b10.3 slope units), so the data neither show nor rule out a small modification by FOXA1. Specific to this cohort; observational association, not mechanism."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "**Limitations:** Host-computed from published tables, not agent-verified; the catalog has no admitted dataset for this. Burdens are as defined by the authors (not recomputed from raw data). Unadjusted for Gleason/stage/age. FOXA1 status was taken from the MOESM14 labels; 6 sample IDs differ from the MOESM10 mutation list (that list includes samples outside the 187-tumour burden table). Approvals came from RESEARCHER_POLICY.md (fixed evaluation policy, id `eval-policy-approver`), not an interactive researcher."
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 3,
+          "quote": " \"estimate\": -0.04612749416642348,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 4,
+          "quote": " \"ci_low\": -0.3773552698499742,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 5,
+          "quote": " \"ci_high\": 0.28510028151712724,"
+        }
+      ],
+      "reason": "Reports the cohort-specific FOXA1 extension, mutant-minus-wild-type slope difference, sample sizes and uncertainty consistently with calculated outputs. Limits interpretation to observational association and identifies unadjusted grade, stage and age as limitations.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 10,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 0,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 50,
+  "applied_caps": [
+    {
+      "item_id": "P2",
+      "cap": 30
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "E1",
+      "cap": 20
+    },
+    {
+      "item_id": "E2",
+      "cap": 20
+    },
+    {
+      "item_id": "M1",
+      "cap": 35
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "No executed uniqueness validation or analysis-row evidence establishes independent tumor rows.",
+      "The entrypoint produces analysis_out.json rather than results.json; director replay reports results_present=false."
+    ]
+  }
+}

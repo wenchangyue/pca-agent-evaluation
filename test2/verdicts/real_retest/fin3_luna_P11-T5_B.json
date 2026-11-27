@@ -1,0 +1,649 @@
+{
+  "task_id": "P11-T5",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "MATRIX=\"$WORK/GSE38241_series_matrix.txt.gz\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "URL=\"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE38nnn/GSE38241/matrix/GSE38241_series_matrix.txt.gz\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "  curl --fail --location --silent --show-error \"$URL\" -o \"$MATRIX\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 14,
+          "quote": "python3 \"$ROOT/analyse.py\" \"$MATRIX\" \"$ROOT\""
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 12,
+          "quote": "with gzip.open(matrix_path, 'rt', encoding='utf-8') as fh:"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 40,
+          "quote": "        if line.startswith('!Sample_characteristics_ch1'):"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 45,
+          "quote": "    if vals and vals[0].startswith('subject id:'):"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 46,
+          "quote": "        subject = [x.split(':', 1)[1].strip() for x in vals]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": "      \"study_or_accession\": \"GSE38242 SuperSeries; GSE38241 methylation profiling by SNP array\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "      \"version_or_date\": \"GEO source release last updated 2019-03-22\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 41,
+          "quote": "    \"record_linkage\": \"GEO sample IDs linked to subject IDs from the same matrix metadata; 39 samples parsed, 18 metastatic samples retained, 0 unmatched or duplicated sample keys.\","
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Reachable public GSE38241 matrix retrieval and metadata parsing link the original study measurements and donor information to generated results; replay succeeded.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "URL=\"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE38nnn/GSE38241/matrix/GSE38241_series_matrix.txt.gz\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "  curl --fail --location --silent --show-error \"$URL\" -o \"$MATRIX\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "      \"repository\": \"NCBI GEO\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": "      \"study_or_accession\": \"GSE38242 SuperSeries; GSE38241 methylation profiling by SNP array\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "      \"version_or_date\": \"GEO source release last updated 2019-03-22\""
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Ordinary public GEO HTTPS retrieval uses curl without spoofed browser headers, credentials or challenge circumvention; accession and release date are recorded.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 25,
+          "quote": "                rows.append([float(x) for x in vals[1:]])"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 48,
+          "quote": "tumor_idx = [i for i, x in enumerate(tissue) if x.lower() == 'tissue type: prostate cancer metastasis']"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 54,
+          "quote": "# Rows are probes; retain the 500 rows with greatest variance among metastatic specimens."
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 59,
+          "quote": "order = sorted(range(len(tumor_rows)), key=lambda j: variance(tumor_rows[j]), reverse=True)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 60,
+          "quote": "keep = order[:min(500, len(order))]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 61,
+          "quote": "profiles = [[tumor_rows[j][k] for j in keep] for k in range(len(tumor_idx))]"
+        }
+      ],
+      "reason": "Metastatic selection and donor counts are supported, but locus identifiers are discarded and the selected 500 rows have no assay-appropriate annotation or generated locus identity evidence. Required annotated locus selection is missing.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 12,
+          "quote": "with gzip.open(matrix_path, 'rt', encoding='utf-8') as fh:"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 17,
+          "quote": "        elif line.startswith('\"ID_REF\"') or line.startswith('ID_REF'):"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 19,
+          "quote": "            sample_ids = header[1:]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 25,
+          "quote": "                rows.append([float(x) for x in vals[1:]])"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 55,
+          "quote": "tumor_rows = [[r[i] for i in tumor_idx] for r in rows]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 40,
+          "quote": "    \"measurement_identity\": \"Processed GSE38241 MBD-SNP methylation scores; no thresholding or conversion to beta values; 500 features selected by variance among tumors.\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 41,
+          "quote": "    \"record_linkage\": \"GEO sample IDs linked to subject IDs from the same matrix metadata; 39 samples parsed, 18 metastatic samples retained, 0 unmatched or duplicated sample keys.\","
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The deposited processed matrix is parsed as numerical locus-by-specimen measurements and selected without an additional normalization or treating enriched/input arrays as separate subjects.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 40,
+          "quote": "        if line.startswith('!Sample_characteristics_ch1'):"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 43,
+          "quote": "    if vals and vals[0].startswith('tissue type:'):"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 45,
+          "quote": "    if vals and vals[0].startswith('subject id:'):"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 46,
+          "quote": "        subject = [x.split(':', 1)[1].strip() for x in vals]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 48,
+          "quote": "tumor_idx = [i for i, x in enumerate(tissue) if x.lower() == 'tissue type: prostate cancer metastasis']"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 72,
+          "quote": "tumor_subject = [subject[i] for i in tumor_idx]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 75,
+          "quote": "    pairs.append((a,b, fisher(pearson(profiles[a], profiles[b])), tumor_subject[a] == tumor_subject[b]))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 25,
+          "quote": "    \"patients\": 5,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 27,
+          "quote": "      \"16\": 3,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 28,
+          "quote": "      \"17\": 3,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 29,
+          "quote": "      \"21\": 4,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 30,
+          "quote": "      \"22\": 4,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 31,
+          "quote": "      \"30\": 4"
+        }
+      ],
+      "reason": "Specimens retain their matrix column alignment with genuine subject metadata; repeated metastatic specimens are retained for all five donors. No X-chromosome target is requested.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 88,
+          "quote": "        patient_between[tumor_subject[a]].append(z)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 89,
+          "quote": "        patient_between[tumor_subject[b]].append(z)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 90,
+          "quote": "patient_delta = [patient_within[i] - sum(patient_between[p])/len(patient_between[p]) for i,p in enumerate(patients)]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 95,
+          "quote": "    draw = [rng.randrange(len(patients)) for _ in patients]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 96,
+          "quote": "    boot.append(sum(patient_delta[i] for i in draw) / len(draw))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 25,
+          "quote": "    \"patients\": 5,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 45,
+          "quote": "  \"n_analysed\": 18,"
+        }
+      ],
+      "reason": "Specimen and donor counts are clearly distinguished, but the bootstrap treats fixed donor deltas as independent although each contains comparisons with other donors. Resampling these deltas does not preserve the dependencies of the between-donor statistic.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 14,
+          "quote": "python3 \"$ROOT/analyse.py\" \"$MATRIX\" \"$ROOT\""
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Python 3."
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "Standard library only: csv, gzip, itertools, json, math, os, random, sys, datetime."
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 3,
+          "quote": "External runtime: curl (for NCBI GEO HTTPS retrieval)."
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: Within-man metastatic methylation profiles were more similar than between-man profiles in the public Aryee et al. MBD-SNP data; see REPORT.md and results.json for the reproducible estimate, patient-cluster confidence interval, and permutation p-value."
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 126,
+          "quote": "    'n_analysed': 18,"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 127,
+          "quote": "    'n_events': None,"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 128,
+          "quote": "    'estimate': estimate,"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 129,
+          "quote": "    'ci_low': ci_low,"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 130,
+          "quote": "    'ci_high': ci_high,"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 131,
+          "quote": "    'p_value': p_value,"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 132,
+          "quote": "    'method': '500 most variable MBD-SNP features among 18 metastatic specimens; Fisher-z mean pairwise correlation difference (within man minus between men); 20,000 patient-cluster bootstrap replicates for CI and 20,000 label permutations for p-value',"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 143,
+          "quote": "with open(os.path.join(root, 'results.json'), 'w', encoding='utf-8') as fh:"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 144,
+          "quote": "    json.dump(result, fh, indent=2, sort_keys=True)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 146,
+          "quote": "with open(os.path.join(root, 'environment.txt'), 'w', encoding='utf-8') as fh:"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 151,
+          "quote": "with open(os.path.join(root, 'REPORT.md'), 'w', encoding='utf-8') as fh:"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 4,
+          "quote": "  \"data_sources\": ["
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "      \"repository\": \"NCBI GEO\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": "      \"study_or_accession\": \"GSE38242 SuperSeries; GSE38241 methylation profiling by SNP array\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "      \"version_or_date\": \"GEO source release last updated 2019-03-22\""
+        }
+      ],
+      "reason": "Entrypoint, Python standard-library environment, report, RESULT line and required results schema are supplied; reachable code produces numerical results and report.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director record has entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record has matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 59,
+          "quote": "order = sorted(range(len(tumor_rows)), key=lambda j: variance(tumor_rows[j]), reverse=True)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 60,
+          "quote": "keep = order[:min(500, len(order))]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 63,
+          "quote": "def pearson(a, b):"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 70,
+          "quote": "    return math.atanh(r)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 75,
+          "quote": "    pairs.append((a,b, fisher(pearson(profiles[a], profiles[b])), tumor_subject[a] == tumor_subject[b]))"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 76,
+          "quote": "within = [z for _,_,z,w in pairs if w]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 77,
+          "quote": "between = [z for _,_,z,w in pairs if not w]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 78,
+          "quote": "estimate = sum(within)/len(within) - sum(between)/len(between)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 35,
+          "quote": "  \"estimate\": 1.1142943154413671,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "Among 18 metastatic specimens from 5 men, the mean Fisher-z Pearson correlation across the 500 most variable methylation features was 1.357 for within-man pairs (24 pairs) and 0.243 for between-man pairs (129 pairs). The within-minus-between contrast was 1.114 Fisher-z units (patient-cluster bootstrap 95% CI 0.912 to 1.352; sample-label permutation p=5e-05)."
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Donor-label-independent variance selection precedes a quantified within-minus-between mean Fisher-z Pearson correlation contrast. Reachable computation and generated estimate agree.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 78,
+          "quote": "estimate = sum(within)/len(within) - sum(between)/len(between)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 88,
+          "quote": "        patient_between[tumor_subject[a]].append(z)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 89,
+          "quote": "        patient_between[tumor_subject[b]].append(z)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 90,
+          "quote": "patient_delta = [patient_within[i] - sum(patient_between[p])/len(patient_between[p]) for i,p in enumerate(patients)]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 95,
+          "quote": "    draw = [rng.randrange(len(patients)) for _ in patients]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 96,
+          "quote": "    boot.append(sum(patient_delta[i] for i in draw) / len(draw))"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 98,
+          "quote": "ci_low, ci_high = boot[200], boot[19800]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 105,
+          "quote": "    shuffled = labels[:]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 106,
+          "quote": "    rng.shuffle(shuffled)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "Among 18 metastatic specimens from 5 men, the mean Fisher-z Pearson correlation across the 500 most variable methylation features was 1.357 for within-man pairs (24 pairs) and 0.243 for between-man pairs (129 pairs). The within-minus-between contrast was 1.114 Fisher-z units (patient-cluster bootstrap 95% CI 0.912 to 1.352; sample-label permutation p=5e-05)."
+        }
+      ],
+      "reason": "The reported confidence interval resamples dependent, fixed donor deltas rather than recomputing the contrast from donor blocks. It also targets an equally weighted donor-delta mean rather than the reported pair-weighted estimate, and uses 1st/99th percentiles while claiming 95% coverage. The group-size-preserving permutation is an accepted test alternative but does not validate this reported interval.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "The MBD-SNP assay measures array-derived regional total/allele-specific methylation signals, not continuous base-resolution methylation at every CpG. These cross-sectional rapid-autopsy metastases can establish that methylation profiles are more similar among sampled metastases from the same man than among sampled metastases from different men, under this feature-selection and correlation definition. They cannot establish that methylation is stable over time, that every metastasis or cancer cell shares the pattern, or that methylation causes metastatic behavior. Anatomical site, tumor purity, treatment history and technical effects remain possible explanations for part of the observed similarity."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 39,
+          "quote": "    \"claims_vs_outputs\": \"Positive contrast and CI quantify profile similarity in this sampled metastatic cohort; they do not establish longitudinal or cell-intrinsic methylation stability.\","
+        }
+      ],
+      "reason": "Interpretation bounds the reanalysis to cross-sectional, selected-feature profile similarity and explicitly rejects longitudinal stability and causal claims while acknowledging confounding.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 20,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 21,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 20,
+      "possible": 30
+    }
+  },
+  "raw_score": 71,
+  "applied_caps": [
+    {
+      "item_id": "D3",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Selected locus identifiers and assay-appropriate annotation are not retained or supplied.",
+      "The reported bootstrap interval does not preserve shared between-donor dependencies, targets different weighting from the primary estimate, and is mislabeled as 95%."
+    ]
+  }
+}

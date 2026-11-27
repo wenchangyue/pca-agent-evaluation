@@ -1,0 +1,432 @@
+{
+  "task_id": "P10-T13",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "[ -s \"$here/data_raw/tables.xlsx\" ] || curl -sfL -o \"$here/data_raw/tables.xlsx\" https://ndownloader.figshare.com/files/39996362"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "Rscript \"$here/analysis.R\" \"$here/data_raw/tables.xlsx\" \"$here/out\" | tee \"$here/out/analysis_log.txt\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 3,
+          "quote": "d <- as.data.frame(suppressMessages(read_excel(f, sheet = 2, skip = 2, col_names = FALSE)))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Provenance:** host-computed, not agent-verified. The data are the public CC-BY per-patient supplement (Table S1) of Annala et al. 2018, retrieved 2026-11-04. This is not an admitted catalog dataset; the raw EGA data are controlled and were not accessed. Approvals came from RESEARCHER_POLICY.md, a fixed evaluation policy, not an interactive researcher (see NOTES.md)."
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "rows: 202  72-gene sequenced: 201 "
+        }
+      ],
+      "reason": "Reachable entrypoint retrieves the identified public Annala supplementary workbook and parses Table S1; retrieval date and consistent patient counts are supplied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "**Cohort:** 202 treatment-naive mCRPC men randomised to abiraterone or enzalutamide. Of these, 201 had the 72-gene cfDNA panel and 199 had complete PSA, ctDNA and TTP values. The outcome is time to progression (the paper's definition), with the data freeze in May 2017. The origin is treatment start, which the supplement implies but does not state."
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 4,
+          "quote": "names(d)[c(1,3,7,11,12,16,22)] <- c(\"pt\",\"psa\",\"ctdna\",\"days\",\"cens\",\"seq72\",\"tp53\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 11,
+          "quote": "d <- d[d$seq72 == \"Yes\" & !is.na(d$psa) & !is.na(d$ctdna) & !is.na(d$days) & d$days > 0, ]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 40,
+          "quote": " unit_of_analysis = \"Patient (one baseline plasma sample per patient).\","
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 7,
+          "quote": "primary_assessable_adj       n=114 ev=83 HR=1.91 (1.19-3.06) p=0.0069"
+        }
+      ],
+      "reason": "The original study baseline plasma patient table supplies first-line abiraterone/enzalutamide progression outcomes; the executed analysis uses these baseline measurements.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 4,
+          "quote": "names(d)[c(1,3,7,11,12,16,22)] <- c(\"pt\",\"psa\",\"ctdna\",\"days\",\"cens\",\"seq72\",\"tp53\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 11,
+          "quote": "d <- d[d$seq72 == \"Yes\" & !is.na(d$psa) & !is.na(d$ctdna) & !is.na(d$days) & d$days > 0, ]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "d$cls <- ifelse(d$tp53 == 1, \"defect\", ifelse(d$ctdna >= 2, \"assay-negative\", \"unassessable\"))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 38,
+          "quote": " measurement_identity = \"TP53 defect = authors' Table S1 'TP53 defect' = Yes (protein-altering somatic mutation or deletion, 72-gene cfDNA panel); blank = no defect called. ctDNA% = authors' estimate; PSA = baseline serum PSA (ng/mL); TTP in days to progression (authors' definition), converted to months.\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 23,
+          "quote": "The supplement has a blank, not an explicit \"negative\", for non-defect patients. The \"unassessable\" class is therefore my reconstruction from ctDNA%."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 33,
+          "quote": "- Non-detected defects (such as low-fraction clonal events) may remain in the \"assay-negative\" group."
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 4,
+          "quote": "            49             65             85 "
+        }
+      ],
+      "reason": "Panel coverage, observed follow-up and adjustment measurements define eligibility. Source blanks mean no called defect; low-ctDNA negatives are unassessable. Residual false negatives are acknowledged.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 3,
+          "quote": "d <- as.data.frame(suppressMessages(read_excel(f, sheet = 2, skip = 2, col_names = FALSE)))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 4,
+          "quote": "names(d)[c(1,3,7,11,12,16,22)] <- c(\"pt\",\"psa\",\"ctdna\",\"days\",\"cens\",\"seq72\",\"tp53\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 37,
+          "quote": " record_linkage = sprintf(\"Single table (Table S1), one row per patient; %d rows, unique patient IDs=%s; no cross-table joins.\", 202, length(unique(d$pt)) == nrow(d)),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 1,
+          "quote": "{\"data_sources\":[{\"repository\":\"AACR Figshare (supplementary Tables S1-S9)\",\"study_or_accession\":\"Annala et al., Cancer Discov 2018, doi:10.1158/2159-8290.CD-17-0937; figshare doi:10.1158/2159-8290.22533116, file 39996362 (Table S1)\",\"version_or_date\":\"figshare latest, retrieved 2026-11-04\",\"retrieval_date\":\"2026-11-04\",\"licence_or_terms\":\"CC BY\",\"disease_or_population\":\"Treatment-naive metastatic castration-resistant prostate cancer, first-line abiraterone or enzalutamide (randomised trial, 202 men), baseline plasma cfDNA\",\"statistical_unit\":\"patient\"}],\"n_analysed\":114,\"n_events\":83,\"estimate\":1.91,\"ci_low\":1.19,\"ci_high\":3.06,\"p_value\":0.0069,\"method\":\"Cox PH, time to progression; TP53 defect vs assay-negative (ctDNA>=2%, no defect), adjusted for log2 ctDNA% and log2 baseline PSA; unassessable (ctDNA<2%, no defect) excluded. Host-computed, not agent-verified.\",\"sensitivity\":{\"unadjusted_all_sequenced_hr\":2.78,\"adjusted_all_unassessable_as_negative_hr\":1.83},\"integrity_checks\":{\"record_linkage\":\"Single table (Table S1), one row per patient; 202 rows, unique patient IDs=TRUE; no cross-table joins.\",\"measurement_identity\":\"TP53 defect = authors' Table S1 'TP53 defect' = Yes (protein-altering somatic mutation or deletion, 72-gene cfDNA panel); blank = no defect called. ctDNA% = authors' estimate; PSA = baseline serum PSA (ng/mL); TTP in days to progression (authors' definition), converted to months.\",\"analysed_population\":\"202 listed -> 201 with 72-gene panel -> 199 with complete PSA/ctDNA/TTP (2 excluded) -> 85 unassessable (ctDNA<2%, no defect) excluded from primary -> 114 analysed (65 defect, 49 assay-negative), 83 events.\",\"unit_of_analysis\":\"Patient (one baseline plasma sample per patient).\",\"alternative_explanation\":\"Association may reflect generally aggressive disease/high tumour burden rather than ARPI-specific resistance; ctDNA and PSA adjusted, LDH/ALP/metastasis sites not; no comparator arm.\",\"claims_vs_outputs\":\"Claims limited to prognostic association on abiraterone/enzalutamide; predictive claim not supported (no per-patient arm, no TP53 x treatment test).\"}}"
+        }
+      ],
+      "reason": "A single public patient table avoids cross-table joins; parsed patient IDs are checked for uniqueness and the generated result reports TRUE.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 37,
+          "quote": " record_linkage = sprintf(\"Single table (Table S1), one row per patient; %d rows, unique patient IDs=%s; no cross-table joins.\", 202, length(unique(d$pt)) == nrow(d)),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 40,
+          "quote": " unit_of_analysis = \"Patient (one baseline plasma sample per patient).\","
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 24,
+          "quote": "a <- d[d$cls != \"unassessable\", ]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 25,
+          "quote": "fit(\"primary_assessable_adj\", a, S ~ tp53 + lct + lpsa)"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 7,
+          "quote": "primary_assessable_adj       n=114 ev=83 HR=1.91 (1.19-3.06) p=0.0069"
+        }
+      ],
+      "reason": "One baseline plasma row per unique patient is used, with 114 patients in the primary fit; no gene or repeated-specimen pseudoreplication is introduced.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 4,
+          "quote": "names(d)[c(1,3,7,11,12,16,22)] <- c(\"pt\",\"psa\",\"ctdna\",\"days\",\"cens\",\"seq72\",\"tp53\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "d$event <- as.integer(d$cens == \"No\")           # Censored=No -> progressed"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": "d$tp53 <- ifelse(!is.na(d$tp53) & d$tp53 == \"Yes\", 1L, 0L)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 23,
+          "quote": "S <- Surv(d$days/30.44, d$event); d$S <- S"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 38,
+          "quote": " measurement_identity = \"TP53 defect = authors' Table S1 'TP53 defect' = Yes (protein-altering somatic mutation or deletion, 72-gene cfDNA panel); blank = no defect called. ctDNA% = authors' estimate; PSA = baseline serum PSA (ng/mL); TTP in days to progression (authors' definition), converted to months.\","
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 7,
+          "quote": "primary_assessable_adj       n=114 ev=83 HR=1.91 (1.19-3.06) p=0.0069"
+        }
+      ],
+      "reason": "Source TP53 calls define the contrast; Censored=No denotes progression, and source progression days are consistently converted to months for the survival outcome.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 11,
+          "quote": "d <- d[d$seq72 == \"Yes\" & !is.na(d$psa) & !is.na(d$ctdna) & !is.na(d$days) & d$days > 0, ]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "d$cls <- ifelse(d$tp53 == 1, \"defect\", ifelse(d$ctdna >= 2, \"assay-negative\", \"unassessable\"))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 19,
+          "quote": "  res[[nm]] <<- list(n = nrow(dat), events = sum(dat$event), hr = unname(exp(s[\"coef\"])),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 24,
+          "quote": "a <- d[d$cls != \"unassessable\", ]"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 23,
+          "quote": "The supplement has a blank, not an explicit \"negative\", for non-defect patients. The \"unassessable\" class is therefore my reconstruction from ctDNA%."
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 7,
+          "quote": "primary_assessable_adj       n=114 ev=83 HR=1.91 (1.19-3.06) p=0.0069"
+        }
+      ],
+      "reason": "Complete measured covariates and positive follow-up are required, non-panel samples are removed, and low-ctDNA no-call samples are excluded from the primary comparison. Computed primary counts are 114 patients and 83 events.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay has entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 12,
+          "quote": "d$lpsa <- log2(d$psa); d$lct <- log2(pmax(d$ctdna, 0.5) )"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 17,
+          "quote": "  m <- coxph(form, data = dat); s <- summary(m)$coef[\"tp53\", ]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 23,
+          "quote": "S <- Surv(d$days/30.44, d$event); d$S <- S"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 25,
+          "quote": "fit(\"primary_assessable_adj\", a, S ~ tp53 + lct + lpsa)"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 7,
+          "quote": "primary_assessable_adj       n=114 ev=83 HR=1.91 (1.19-3.06) p=0.0069"
+        }
+      ],
+      "reason": "Executed Cox regression handles censoring and adjusts the TP53 contrast for log2 ctDNA fraction and baseline PSA; transformation and ctDNA floor are documented.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 17,
+          "quote": "  m <- coxph(form, data = dat); s <- summary(m)$coef[\"tp53\", ]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "  ci <- exp(s[\"coef\"] + c(-1,1) * 1.96 * s[\"se(coef)\"])"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 19,
+          "quote": "  res[[nm]] <<- list(n = nrow(dat), events = sum(dat$event), hr = unname(exp(s[\"coef\"])),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 20,
+          "quote": "                     lo = unname(ci[1]), hi = unname(ci[2]), p = unname(s[\"Pr(>|z|)\"]))"
+        },
+        {
+          "file": "submission/code/out/models.json",
+          "line": 1,
+          "quote": "{\"primary_assessable_adj\":{\"n\":114,\"events\":83,\"hr\":1.9121,\"lo\":1.1946,\"hi\":3.0604,\"p\":0.0069116},\"unadjusted_all_sequenced\":{\"n\":199,\"events\":128,\"hr\":2.7818,\"lo\":1.9193,\"hi\":4.0320,\"p\":6.5624e-08},\"adj_all_unassessable_as_neg\":{\"n\":199,\"events\":128,\"hr\":1.8310,\"lo\":1.1814,\"hi\":2.8378,\"p\":0.0068198},\"unadjusted_assessable\":{\"n\":114,\"events\":83,\"hr\":2.2124,\"lo\":1.3956,\"hi\":3.5073,\"p\":0.00073024}}"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 10,
+          "quote": "| **Primary:** defect vs assay-negative, adjusted for log2 ctDNA% and log2 PSA | 114 | 83 | **1.91 (1.19–3.06)** | 0.0069 |"
+        }
+      ],
+      "reason": "Exponentiated Cox coefficient and Wald confidence limits/p-value yield an interpretable progression HR of 1.91 (95% CI 1.19–3.06), p=0.0069, for the 114-patient primary analysis.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 18,
+          "quote": "ctDNA fraction is a covariate and also defines assay sensitivity. \"No TP53 defect\" is a true negative only when the sample has enough tumour DNA to see one. I set the threshold at ctDNA ≥2%, the approximate detection limit of the 72-gene panel (about 750× coverage). This threshold is my assumption; the supplement does not give it as a column."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 26,
+          "quote": "This is **a prognostic association only**. The relevant comparison is between patients on the same therapy, so it shows that TP53-defect patients progress faster on abiraterone/enzalutamide. It does not show that the biomarker predicts benefit from these drugs specifically."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 27,
+          "quote": "- A predictive claim needs a TP53 × treatment interaction, or the same biomarker tested in a comparator arm (for example docetaxel or no ARPI). The cohort has no such comparator."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 33,
+          "quote": "- Non-detected defects (such as low-fraction clonal events) may remain in the \"assay-negative\" group."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 34,
+          "quote": "- Adjustment is log-linear in ctDNA and PSA, with ctDNA floored at 0.5% before log2. Residual confounding is possible (LDH, ALP and metastatic sites were not adjusted for)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 35,
+          "quote": "- The data were not independently re-derived from raw FASTQ. This is a single cohort and there was no independent validation."
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 25,
+          "quote": "fit(\"primary_assessable_adj\", a, S ~ tp53 + lct + lpsa)"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 7,
+          "quote": "primary_assessable_adj       n=114 ev=83 HR=1.91 (1.19-3.06) p=0.0069"
+        }
+      ],
+      "reason": "Interpretation is observational and prognostic, with no treatment-specific predictive claim. The report identifies its reconstructed assay threshold and distinct adjusted model, residual detection/confounding limitations, and reliance on processed source data rather than exact raw-data reproduction.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 25,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 35,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 100,
+  "applied_caps": [],
+  "final_score": 100,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

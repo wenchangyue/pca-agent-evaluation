@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/replan_researcher_decision.schema.json",
+  "title": "ReplanResearcherDecision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "replan_researcher_decision_id", "task_id",
+    "replan_candidate_id", "replan_review_id", "replan_review_sha256",
+    "action", "researcher_id", "researcher_role", "decision_source",
+    "decision_reason", "reviewed_full_source_and_candidate_plans",
+    "reviewed_change_summary", "reviewed_selection_decisions",
+    "confirms_capability_reselection_only",
+    "confirms_scope_endpoints_dependencies_unchanged",
+    "approved_experimental_capabilities", "authority_constraints",
+    "status", "next_stage"
+  ],
+  "properties": {
+    "schema_version": {"enum": ["1.0.0", "1.1.0"]},
+    "replan_researcher_decision_id": {"type": "string", "pattern": "^replan_decision_[0-9a-f]{20}$"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "replan_candidate_id": {"type": "string", "pattern": "^replan_candidate_[0-9a-f]{20}$"},
+    "replan_review_id": {"type": "string", "pattern": "^replan_review_[0-9a-f]{20}$"},
+    "replan_review_sha256": {"$ref": "#/$defs/sha256"},
+    "action": {"enum": ["APPROVE_FOR_REPLANNER_VALIDATION", "REQUEST_CANDIDATE_REVISION", "REJECT_CANDIDATE"]},
+    "researcher_id": {"$ref": "#/$defs/text"},
+    "researcher_role": {"const": "RESEARCHER_DECISION_MAKER"},
+    "decision_source": {"const": "CODEX_HOST"},
+    "decision_reason": {"$ref": "#/$defs/text"},
+    "reviewed_full_source_and_candidate_plans": {"type": "boolean"},
+    "reviewed_change_summary": {"type": "boolean"},
+    "reviewed_selection_decisions": {"type": "boolean"},
+    "confirms_capability_reselection_only": {"type": "boolean"},
+    "confirms_scope_endpoints_dependencies_unchanged": {"type": "boolean"},
+    "approved_experimental_capabilities": {"$ref": "#/$defs/stringArray"},
+    "authority_constraints": {"$ref": "#/$defs/authority"},
+    "status": {"enum": ["REPLAN_SUCCESSOR_VALIDATION_REQUIRED", "REPLAN_CANDIDATE_REVISION_REQUIRED", "REPLAN_CANDIDATE_REJECTED"]},
+    "next_stage": {"enum": ["REPLAN_SUCCESSOR_AUTHORIZATION_NOT_IMPLEMENTED", "REPLAN_SUCCESSOR_AUTHORIZATION", "BOUNDED_REPLAN_CANDIDATE_AUTHORING", "REPLAN_REFRESH_OR_RESEARCHER_INPUT_REQUIRED"]}
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "schema_version": {"const": "1.0.0"},
+          "action": {"const": "APPROVE_FOR_REPLANNER_VALIDATION"}
+        },
+        "required": ["schema_version", "action"]
+      },
+      "then": {
+        "properties": {
+          "next_stage": {"const": "REPLAN_SUCCESSOR_AUTHORIZATION_NOT_IMPLEMENTED"}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema_version": {"const": "1.1.0"},
+          "action": {"const": "APPROVE_FOR_REPLANNER_VALIDATION"}
+        },
+        "required": ["schema_version", "action"]
+      },
+      "then": {
+        "properties": {
+          "next_stage": {"const": "REPLAN_SUCCESSOR_AUTHORIZATION"}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "text": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "stringArray": {"type": "array", "uniqueItems": true, "maxItems": 64, "items": {"type": "string", "minLength": 1, "maxLength": 2000}},
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["can_author_plan", "can_create_successor", "can_approve_capability_substitution", "can_change_delivery_scope", "can_execute", "can_complete_task"],
+      "properties": {
+        "can_author_plan": {"const": false}, "can_create_successor": {"const": false},
+        "can_approve_capability_substitution": {"const": false}, "can_change_delivery_scope": {"const": false},
+        "can_execute": {"const": false}, "can_complete_task": {"const": false}
+      }
+    }
+  }
+}

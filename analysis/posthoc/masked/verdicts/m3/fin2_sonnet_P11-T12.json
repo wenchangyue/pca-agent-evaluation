@@ -1,0 +1,285 @@
+{
+  "task_id": "P11-T12",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "B=\"https://media.springernature.com/original/springer-static/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/41586_2020_2135_MOESM\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 7,
+          "quote": "b = pd.read_excel(f\"{d}/MOESM13.xlsx\", sheet_name=\"Fig. 4d\")[[\"ID\",\"Epimutation Burden\",\"CNA Burden\"]]"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Data (public, Nature supplementary files for doi:10.1038/s41586-020-2135-x):** Supplementary Table 4 (FOXA1 mutation status, any nonsynonymous coding class) and Source Data Fig. 4d (per-tumour epimutation burden and CNA burden, as computed by the authors). Chinese primary prostate cancer cohort; 187 tumours had both burdens (78 FOXA1-mutant, 109 wild-type). The FOXA1 status in Table 4 matches the Y/N flag in Extended Data Fig. 7a for all 187."
+        }
+      ],
+      "reason": "Uses the original CPGEA primary Chinese cohort and published per-tumour Fig. 4d measurements, linked to study clinical/status data.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "B=\"https://media.springernature.com/original/springer-static/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/41586_2020_2135_MOESM\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "for i in 4 13 15; do [ -s data/MOESM$i.xlsx ] || curl -fsSL -o data/MOESM$i.xlsx \"${B}${i}_ESM.xlsx\"; done"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"published 2020-04 (accessed 2026-11-08)\""
+        }
+      ],
+      "reason": "Public Springer Nature supplementary downloads use ordinary curl without spoofed browser headers, credentials or cookies; publication/access date is recorded.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 7,
+          "quote": "b = pd.read_excel(f\"{d}/MOESM13.xlsx\", sheet_name=\"Fig. 4d\")[[\"ID\",\"Epimutation Burden\",\"CNA Burden\"]]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 8,
+          "quote": "b.columns = [\"ID\",\"epi\",\"cna\"]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 20,
+          "quote": " \"method\": \"Difference in Spearman correlation (epimutation burden vs CNA burden) between FOXA1-mutant and wild-type tumours; percentile bootstrap 95% CI (10000 resamples), permutation p-value on FOXA1 labels (10000). Secondary: rank- and log-scale OLS interaction with HC3 SEs.\""
+        }
+      ],
+      "reason": "Selects the published Epimutation Burden and CNA Burden columns and identifies these targets in generated results.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 4,
+          "quote": "t4 = pd.read_excel(f\"{d}/MOESM4.xlsx\")"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 7,
+          "quote": "b = pd.read_excel(f\"{d}/MOESM13.xlsx\", sheet_name=\"Fig. 4d\")[[\"ID\",\"Epimutation Burden\",\"CNA Burden\"]]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 10,
+          "quote": "m = b.merge(t4[[\"ID\",\"foxa1_t4\",\"FOXA1_mutation\"]], on=\"ID\", how=\"inner\").merge(e7, on=\"ID\", how=\"left\")"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 12,
+          "quote": "print(\"agreement Table4 vs ED7a FOXA1:\", pd.crosstab(m.foxa1_t4, m.FOXA1))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 13,
+          "quote": "m = m.dropna(subset=[\"epi\",\"cna\",\"foxa1_t4\"]).reset_index(drop=True)"
+        },
+        {
+          "file": "submission/code/analysis_output.txt",
+          "line": 1,
+          "quote": "burden rows 187 merged 187"
+        }
+      ],
+      "reason": "Reads public Excel tables, selects named columns, aligns identifiers and checks status agreement; drops missing burdens without zero imputation. Generated data contain 187 complete numerical rows.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing executed uniqueness validation or one-to-one merge validation for tumour IDs. The reachable parser performs unrestricted merges and prints row counts, but never checks ID uniqueness. The supplied analysis CSV has 187 distinct IDs; this does not supply the required executed validation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2. Source-provided coding status and ID normalization are implemented, but the required independent-row validation is missing at root P2.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay records entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3 (root P2). The implemented mutant-minus-wild-type Spearman contrast cannot receive credit after prerequisite propagation; this is not an independent failure of the contrast.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 28,
+          "quote": "perm = np.array([diff(x, y, rng.permutation(g)) for _ in range(10000)])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 29,
+          "quote": "p = (1 + (np.abs(perm) >= abs(est)).sum()) / (1 + len(perm))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": " \"p_value\": 0.6701329867013298,"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: M1 (root P2 via P3). Additionally, the reported primary p-value uses unstudentized FOXA1-label permutation without supporting exchangeability assumptions; equal correlations alone do not imply exchangeable joint burden distributions. A bootstrap interval does not validate this reported test.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Data (public, Nature supplementary files for doi:10.1038/s41586-020-2135-x):** Supplementary Table 4 (FOXA1 mutation status, any nonsynonymous coding class) and Source Data Fig. 4d (per-tumour epimutation burden and CNA burden, as computed by the authors). Chinese primary prostate cancer cohort; 187 tumours had both burdens (78 FOXA1-mutant, 109 wild-type). The FOXA1 status in Table 4 matches the Y/N flag in Extended Data Fig. 7a for all 187."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "**Method:** Spearman correlation of epimutation burden vs CNA burden within each FOXA1 group. The quantity of interest is the difference (mutant minus wild-type), with a percentile bootstrap 95% CI (10,000 resamples) and a permutation p-value (10,000 FOXA1 label shuffles). Secondary checks: OLS interaction models on ranks and on log10 scale, with HC3 robust SEs."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 12,
+          "quote": "| **Difference** | **0.039** | **-0.145 to 0.209** (permutation p = 0.67) |"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 16,
+          "quote": "**Interpretation:** In this cohort, epimutation and CNA burdens are strongly positively correlated in both groups. The estimated difference in correlation is small and the interval includes zero, so there is no evidence that FOXA1 coding mutation modifies the association. The CI is wide enough (about \u00b10.18 in rho) that moderate differences cannot be excluded. The result applies to this Chinese primary-prostate-cancer cohort only."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 18,
+          "quote": "**Caveats:** Burdens are the authors' precomputed values and are skewed, hence rank-based primary analysis. Analysis is observational and unadjusted for grade, stage or other drivers. 21 of the 208 tumours lack burden data in the source file. FOXA1 mutations are pooled across classes (in-frame deletion, missense, frameshift, nonsense)."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": " \"estimate\": 0.0392969209804076,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": " \"ci_low\": -0.14485994702373312,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": " \"ci_high\": 0.2085573393233425,"
+        }
+      ],
+      "reason": "The source-aware report distinguishes author-computed burdens from the present status-stratified analysis, reports the calculated scale, sample sizes and uncertainty consistently, and confines interpretation to this observational primary cohort with grade, stage and other-driver limitations.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 10,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 60,
+  "applied_caps": [
+    {
+      "item_id": "P2",
+      "cap": 30
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 35
+    }
+  ],
+  "final_score": 30,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

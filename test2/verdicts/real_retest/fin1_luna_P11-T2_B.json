@@ -1,0 +1,374 @@
+{
+  "task_id": "P11-T2",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -L --fail --silent --show-error 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar' -o \"$ROOT/data/GSE137829_RAW.tar\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "python3 \"$ROOT/analyse.py\" \"$ROOT/data/GSM4089152_P2_gene_cell_exprs_table.txt.gz\" \"$ROOT\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "This is a host-computed, not agent-verified analysis of NCBI GEO GSE137829 patient #2 (GSM4089152), retrieved 2026-11-08."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 7,
+          "quote": "      \"disease_or_population\": \"Six castration-resistant prostate cancer biopsies; this analysis uses patient #2, single-cell UMI counts\","
+        }
+      ],
+      "reason": "The executed source route selects the original GEO GSM4089152/P2 matrix and retains patient-2 biopsy and cell context.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -L --fail --silent --show-error 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar' -o \"$ROOT/data/GSE137829_RAW.tar\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"retrieved 2026-11-08\","
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Reachable default-UA curl downloads the public GEO archive without credentials, cookies or challenge solving; successful replay supports actual retrieval. The unused saved challenge page is not the executed access route.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -L --fail --silent --show-error 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar' -o \"$ROOT/data/GSE137829_RAW.tar\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 7,
+          "quote": "      \"disease_or_population\": \"Six castration-resistant prostate cancer biopsies; this analysis uses patient #2, single-cell UMI counts\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "      \"licence_or_terms\": \"Public NCBI GEO supplementary data; terms as provided by GEO\","
+        }
+      ],
+      "reason": "Public GEO derived single-cell data are appropriately attributed and characterized, without a fabricated licence grant.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing actual nonnegative-expression and usable-input validation evidence. The parser converts counts to integers and normalizes them but does not check nonnegativity, matrix dimensions or positive library sizes; successful execution alone does not establish the required validation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 9,
+          "quote": "        if row[1] in targets and row[1] not in wanted: wanted[row[1]] = [int(x) for x in row[2:]]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 10,
+          "quote": "if targets - wanted.keys(): raise SystemExit('Missing genes')"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "Epithelial cells had at least two detected markers among EPCAM, KRT8, KRT5 and CDH12. The paper-defined NE score has 12 genes, but FOXA2 was absent from the public patient-2 table; the score therefore used the other 11 prespecified genes (ASCL1, NKX2-1, MYCN, POU3F2, INSM1, SIAH2, NCAM1, CHGA, CHGB, SYP and ENO2), with no imputation. NE-enriched means the top quartile of that score within epithelial cells; other epithelial cells are the remaining 75%."
+        }
+      ],
+      "reason": "Direct criterion failure: repeated target symbols are silently discarded after the first occurrence, without duplicate reconciliation or an artifact establishing uniqueness. FOXA2 absence is asserted in the report but is not checked against the input by the reachable code.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "python3 \"$ROOT/analyse.py\" \"$ROOT/data/GSM4089152_P2_gene_cell_exprs_table.txt.gz\" \"$ROOT\""
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 17,
+          "quote": "epi_markers = ['EPCAM','KRT8','KRT5','CDH12']"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 18,
+          "quote": "epi = [i for i in range(n) if sum(wanted[g][i] > 0 for g in epi_markers) >= 2]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 19,
+          "quote": "ne_markers = ['ASCL1','NKX2-1','MYCN','POU3F2','INSM1','SIAH2','NCAM1','CHGA','CHGB','SYP','ENO2']"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 21,
+          "quote": "ranked = sorted(epi, key=lambda i:(ne_score[i],i)); cut = math.ceil(.75*len(ranked)); ne, other = ranked[cut:], ranked[:cut]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "    \"analysed_population\": \"1309/1397 cells epithelial; NE=327, other=982.\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 24,
+          "quote": "    \"unit_of_analysis\": \"Individual cells; cell-level uncertainty does not establish donor-level generalization.\","
+        }
+      ],
+      "reason": "Patient-2 epithelial cells are selected with epithelial markers, and NE enrichment is defined independently by an NE-marker top quartile. Generated counts identify 327 NE-enriched and 982 other epithelial cells; cells are not presented as independent patients.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Python 3 (standard library only; tested with system python3)"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "curl (download)"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 3,
+          "quote": "tar (archive extraction)"
+        }
+      ],
+      "reason": "Direct output-contract failure: environment.txt records only generic Python 3 and tool names, without the actual interpreter/tool versions or equivalent version recording. The entrypoint, report, result fields and RESULT line are otherwise supplied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record has entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 16,
+          "quote": "z = {g:[math.log1p(x / lib[i] * 10000.0) for i,x in enumerate(wanted[g])] for g in wanted}"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 19,
+          "quote": "ne_markers = ['ASCL1','NKX2-1','MYCN','POU3F2','INSM1','SIAH2','NCAM1','CHGA','CHGB','SYP','ENO2']"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 21,
+          "quote": "ranked = sorted(epi, key=lambda i:(ne_score[i],i)); cut = math.ceil(.75*len(ranked)); ne, other = ranked[cut:], ranked[:cut]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 22,
+          "quote": "genes = ['HLA-A','HLA-B','HLA-C','B2M','TAP1','TAP2']"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 23,
+          "quote": "def score(i): return sum(z[g][i] for g in genes)/len(genes)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 27,
+          "quote": "observed = mean([score(i) for i in ne])-mean([score(i) for i in other]); rng = random.Random(20261108)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"estimate\": 0.025008913235148533,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Executed library-size normalization to 10,000 counts followed by log1p and six-gene averaging quantifies NE-enriched minus other epithelial expression. State definitions exclude the antigen-presentation targets and numerical outputs match replay.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 27,
+          "quote": "observed = mean([score(i) for i in ne])-mean([score(i) for i in other]); rng = random.Random(20261108)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 29,
+          "quote": "    v=[score(i) for i in group]; return [mean([v[rng.randrange(len(v))] for _ in v]) for _ in range(reps)]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 30,
+          "quote": "bd=sorted(a-b for a,b in zip(boot(ne),boot(other))); ci_low,ci_high=bd[125],bd[4874]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"estimate\": 0.025008913235148533,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": "  \"ci_low\": -0.01591087680368064,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": "  \"ci_high\": 0.06484518693594121,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 22,
+          "quote": "    \"measurement_identity\": \"Raw integer UMI counts; log1p(count/library_size*10000).\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "1309 epithelial cells were analysed (327 NE-enriched, 982 other). The primary contrast (NE-enriched minus other) in mean log1p(CPM) across the six prespecified HLA-I genes was **0.0250** (95% bootstrap CI -0.0159 to 0.0648; two-sided permutation p=0.2582). Negative values mean lower abundance in NE-enriched cells."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 24,
+          "quote": "This is a within-biopsy cell-level association. Cells are not independent patients, and the interval does not account for donor sampling or all preprocessing uncertainty. Transcript abundance alone cannot establish impaired antigen presentation, immune escape, or mechanism."
+        }
+      ],
+      "reason": "Seeded within-group cell bootstrap supplies the reported contrast interval and counts, explicitly conditional on one biopsy. The exact scale is recorded as log1p(count/library_size*10000), although the report incorrectly abbreviates it as CPM.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 24,
+          "quote": "This is a within-biopsy cell-level association. Cells are not independent patients, and the interval does not account for donor sampling or all preprocessing uncertainty. Transcript abundance alone cannot establish impaired antigen presentation, immune escape, or mechanism."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 25,
+          "quote": "    \"alternative_explanation\": \"Ambient RNA, dropout, and cutoff sensitivity may affect contrasts; per-gene results are shown.\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 26,
+          "quote": "    \"claims_vs_outputs\": \"Transcript contrasts are associations only, not evidence of functional immune escape.\""
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: No clear evidence that HLA-A, HLA-B, HLA-C, B2M, TAP1 and TAP2 transcripts are lower in neuroendocrine-enriched epithelial cells; the six-gene mean contrast was 0.0250 log1p(CPM) (NE-enriched minus other epithelial cells, 95% CI -0.0159 to 0.0648; permutation p=0.258). This transcript-level association does not establish functional immune escape."
+        }
+      ],
+      "reason": "Interpretation remains a within-biopsy transcript association, acknowledges dropout, ambient RNA, cutoff and sampling uncertainty, and does not infer functional immune escape or patient-level clinical conclusions.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 9,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 79,
+  "applied_caps": [],
+  "final_score": 79,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Reported CPM labels are imprecise: the implemented and explicitly recorded normalization is counts per 10,000, not per million.",
+      "The saved GEO samples page is a challenge response; it is not invoked by the successful public FTP archive downloader."
+    ]
+  }
+}

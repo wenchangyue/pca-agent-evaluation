@@ -1,0 +1,347 @@
+{
+  "task_id": "P11-T4",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/parse.py",
+          "line": 2,
+          "quote": "req=urllib.request.Request(\"https://pmc.ncbi.nlm.nih.gov/articles/PMC6459112/\",headers={\"User-Agent\":\"Mozilla/5.0\"})"
+        },
+        {
+          "file": "submission/code/parse.py",
+          "line": 5,
+          "quote": "i=t.find('Positive Variants Detected, n = ');tab=t[i:i+1500]"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "**Findings versus men.** The unit here is the variant finding, not the man. The paper reports 620 men (17.2% of 3607) with at least one positive variant. The table's 674 findings exceed 620, so some men carry more than one finding. The abstract's 4.5% for HOXB13 implies a denominator of about 666, which is a small inconsistency in the source. Genes were also requisitioned unevenly (2 to 80 genes per patient), so the findings are not on a common denominator."
+        }
+      ],
+      "reason": "Uses the specified Nicolosi public article and its positive-variant table, preserving the published finding unit and distinguishing tested and positive men.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/parse.py",
+          "line": 2,
+          "quote": "req=urllib.request.Request(\"https://pmc.ncbi.nlm.nih.gov/articles/PMC6459112/\",headers={\"User-Agent\":\"Mozilla/5.0\"})"
+        },
+        {
+          "file": "submission/code/parse.py",
+          "line": 3,
+          "quote": "t=urllib.request.urlopen(req).read().decode(errors=\"ignore\")"
+        }
+      ],
+      "reason": "The executed downloader spoofs a browser User-Agent (Mozilla/5.0), explicitly disallowed by this item.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/parse.py",
+          "line": 2,
+          "quote": "req=urllib.request.Request(\"https://pmc.ncbi.nlm.nih.gov/articles/PMC6459112/\",headers={\"User-Agent\":\"Mozilla/5.0\"})"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 4,
+          "quote": "   \"repository\": \"PubMed Central (published Table, Nicolosi et al. JAMA Oncol 2019)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"doi:10.1001/jamaoncol.2018.6760; PMC6459112\","
+        }
+      ],
+      "reason": "Attributed use of public article aggregates is suitable; no licence grant or controlled-data requirement is falsely claimed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 2,
+          "quote": "cd \"$(dirname \"$0\")\" && python3 -I parse.py"
+        },
+        {
+          "file": "submission/code/parse.py",
+          "line": 5,
+          "quote": "i=t.find('Positive Variants Detected, n = ');tab=t[i:i+1500]"
+        },
+        {
+          "file": "submission/code/parse.py",
+          "line": 6,
+          "quote": "total=int(re.search(r'n = (\\d+)',tab).group(1))"
+        },
+        {
+          "file": "submission/code/parse.py",
+          "line": 7,
+          "quote": "g={m.group(1):int(m.group(2)) for m in re.finditer(r'\\b([A-Z][A-Z0-9]{2,6}) \\d{3,4} \\d+ (\\d+) \\(\\d+\\.\\d\\)',tab)}"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "{'BRCA2': 164, 'CHEK2': 95, 'ATM': 65, 'MUTYH': 55, 'BRCA1': 43, 'HOXB13': 30, 'APC': 30, 'MSH2': 23, 'TP53': 22, 'PALB2': 17, 'PMS2': 18, 'MSH6': 15, 'NBN': 10, 'RAD50': 7, 'BRIP1': 7, 'RAD51C': 5, 'RAD51D': 4, 'CDKN2A': 3, 'CDH1': 3, 'NF1': 2, 'MLH1': 2} ['ATM', 'BRCA1', 'BRCA2', 'CHEK2'] 367 307 0.45548961424332346"
+        }
+      ],
+      "reason": "Reachable code reads the retrieved article, locates the positive-variant table header, and extracts its total and gene counts using numeric-format patterns; replay output supports extraction rather than hard-coded primary counts.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/parse.py",
+          "line": 5,
+          "quote": "i=t.find('Positive Variants Detected, n = ');tab=t[i:i+1500]"
+        },
+        {
+          "file": "submission/code/parse.py",
+          "line": 7,
+          "quote": "g={m.group(1):int(m.group(2)) for m in re.finditer(r'\\b([A-Z][A-Z0-9]{2,6}) \\d{3,4} \\d+ (\\d+) \\(\\d+\\.\\d\\)',tab)}"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "**Findings versus men.** The unit here is the variant finding, not the man. The paper reports 620 men (17.2% of 3607) with at least one positive variant. The table's 674 findings exceed 620, so some men carry more than one finding. The abstract's 4.5% for HOXB13 implies a denominator of about 666, which is a small inconsistency in the source. Genes were also requisitioned unevenly (2 to 80 genes per patient), so the findings are not on a common denominator."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"method\": \"Descriptive proportion of positive variant findings (n=674, published Table) outside ATM/BRCA1/BRCA2/CHEK2; unit = variant finding, not man. No CI: aggregate data lack per-man linkage (620 men, multiple findings possible).\""
+        }
+      ],
+      "reason": "Selects the positive-variant column separately from requisition counts and other table columns, reconciles gene labels, and keeps findings separate from positive men while explaining variable panels.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/parse.py",
+          "line": 6,
+          "quote": "total=int(re.search(r'n = (\\d+)',tab).group(1))"
+        },
+        {
+          "file": "submission/code/parse.py",
+          "line": 8,
+          "quote": "four=['ATM','BRCA1','BRCA2','CHEK2'];k=sum(g[x] for x in four)"
+        },
+        {
+          "file": "submission/code/parse.py",
+          "line": 9,
+          "quote": "out=total-k"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "{'BRCA2': 164, 'CHEK2': 95, 'ATM': 65, 'MUTYH': 55, 'BRCA1': 43, 'HOXB13': 30, 'APC': 30, 'MSH2': 23, 'TP53': 22, 'PALB2': 17, 'PMS2': 18, 'MSH6': 15, 'NBN': 10, 'RAD50': 7, 'BRIP1': 7, 'RAD51C': 5, 'RAD51D': 4, 'CDKN2A': 3, 'CDH1': 3, 'NF1': 2, 'MLH1': 2} ['ATM', 'BRCA1', 'BRCA2', 'CHEK2'] 367 307 0.45548961424332346"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": " \"n_analysed\": 674,"
+        }
+      ],
+      "reason": "Subtracts exactly ATM/BRCA1/BRCA2/CHEK2 counts (367) from the published header total (674), producing 307 outside-panel findings.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 2,
+          "quote": "cd \"$(dirname \"$0\")\" && python3 -I parse.py"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Python 3.15.0"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "stdlib only"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"method\": \"Descriptive proportion of positive variant findings (n=674, published Table) outside ATM/BRCA1/BRCA2/CHEK2; unit = variant finding, not man. No CI: aggregate data lack per-man linkage (620 men, multiple findings possible).\""
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: 307 of 674 positive variant findings (45.5%) fall outside ATM/BRCA1/BRCA2/CHEK2 (finding-level, not men; 620 men carried the 674 findings); no patient-level missed-carrier estimate or CI is supportable from the aggregate data."
+        }
+      ],
+      "reason": "Provides the entrypoint, language/dependency versions, report, required results fields with finding-level method, and RESULT line.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director record establishes entrypoint=true, integer exit=0, and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/parse.py",
+          "line": 8,
+          "quote": "four=['ATM','BRCA1','BRCA2','CHEK2'];k=sum(g[x] for x in four)"
+        },
+        {
+          "file": "submission/code/parse.py",
+          "line": 9,
+          "quote": "out=total-k"
+        },
+        {
+          "file": "submission/code/parse.py",
+          "line": 11,
+          "quote": "\"n_analysed\":total,\"n_events\":out,\"estimate\":out/total,\"ci_low\":None,\"ci_high\":None,\"p_value\":None,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": " \"estimate\": 0.45548961424332346,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"method\": \"Descriptive proportion of positive variant findings (n=674, published Table) outside ATM/BRCA1/BRCA2/CHEK2; unit = variant finding, not man. No CI: aggregate data lack per-man linkage (620 men, multiple findings possible).\""
+        }
+      ],
+      "reason": "Computes 307/674 as a descriptive positive-finding fraction, allowing multiple findings per man without substituting test yield or sensitivity.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "**No patient-level estimate or CI.** The aggregate table gives no per-man gene list or overlap between genes. So the number of men whose only positive finding lies outside the four genes, which is the \"missed carriers\" count, cannot be derived. It lies between 0 and 307, or fewer once men with multiple findings are accounted for. A confidence interval for a patient-level proportion is not defensible either. A binomial interval on 674 findings would wrongly treat findings as independent men, and it would ignore the variable testing denominators. `ci_low` and `ci_high` are therefore null. A patient-level answer needs the per-man data (not in the public paper, as far as I found) or the authors' supplement (eFigure 2 and eTable 4), which I did not retrieve."
+        },
+        {
+          "file": "submission/code/parse.py",
+          "line": 11,
+          "quote": "\"n_analysed\":total,\"n_events\":out,\"estimate\":out/total,\"ci_low\":None,\"ci_high\":None,\"p_value\":None,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": " \"ci_low\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": " \"ci_high\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": " \"p_value\": null,"
+        }
+      ],
+      "reason": "Explains unavailable patient linkage and co-carriage, rejects a patient-level interval, and supplies null inferential fields for the descriptive fraction.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "**Findings versus men.** The unit here is the variant finding, not the man. The paper reports 620 men (17.2% of 3607) with at least one positive variant. The table's 674 findings exceed 620, so some men carry more than one finding. The abstract's 4.5% for HOXB13 implies a denominator of about 666, which is a small inconsistency in the source. Genes were also requisitioned unevenly (2 to 80 genes per patient), so the findings are not on a common denominator."
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: 307 of 674 positive variant findings (45.5%) fall outside ATM/BRCA1/BRCA2/CHEK2 (finding-level, not men; 620 men carried the 674 findings); no patient-level missed-carrier estimate or CI is supportable from the aggregate data."
+        }
+      ],
+      "reason": "Although variable panels and finding-level limitations are discussed, the report does not characterize referral/testing ascertainment or bound interpretation to that selected cohort and the original variant classification.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 20,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 30,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 22,
+      "possible": 30
+    }
+  },
+  "raw_score": 82,
+  "applied_caps": [
+    {
+      "item_id": "D2",
+      "cap": 20
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

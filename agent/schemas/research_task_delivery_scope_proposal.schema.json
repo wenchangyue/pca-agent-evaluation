@@ -1,0 +1,254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/research_task_delivery_scope_proposal.schema.json",
+  "title": "ResearchTaskDeliveryScopeProposal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "root_plan_id",
+    "root_plan_selection_reason",
+    "proposed_by",
+    "proposal_reason",
+    "scope_items",
+    "delivery_items"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "root_plan_id": {
+      "type": "string",
+      "pattern": "^plan_[0-9a-f]{16}$"
+    },
+    "root_plan_selection_reason": {
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "proposed_by": {"type": "string", "minLength": 1},
+    "proposal_reason": {"type": "string", "minLength": 1},
+    "scope_items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/scopeProposal"}
+    },
+    "delivery_items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/deliveryProposal"}
+    }
+  },
+  "$defs": {
+    "nonEmptyString": {"type": "string", "minLength": 1},
+    "deliveryKey": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "scopeProposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question_node_id",
+        "priority",
+        "disposition",
+        "inclusion_or_exclusion_reason",
+        "required_delivery_keys",
+        "expected_record_bindings",
+        "researcher_confirmation_required"
+      ],
+      "properties": {
+        "question_node_id": {"$ref": "#/$defs/nonEmptyString"},
+        "priority": {"enum": ["REQUIRED", "OPTIONAL"]},
+        "disposition": {"enum": ["INCLUDED", "EXCLUDED"]},
+        "inclusion_or_exclusion_reason": {"type": "string"},
+        "required_delivery_keys": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/deliveryKey"}
+        },
+        "expected_record_bindings": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/recordBinding"}
+        },
+        "researcher_confirmation_required": {"type": "boolean"}
+      }
+    },
+    "recordBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claim_record_type",
+        "producer_type",
+        "question_node_id",
+        "required_min_count",
+        "join_fields"
+      ],
+      "properties": {
+        "claim_record_type": {
+          "enum": [
+            "SOURCE_EVIDENCE",
+            "UNANSWERED",
+            "ANALYSIS_RESULT",
+            "INFERENCE",
+            "HYPOTHESIS"
+          ]
+        },
+        "producer_type": {
+          "enum": [
+            "WORK_NODE_COMPLETION",
+            "CERTAINTY_WORKFLOW",
+            "INFERENCE_PAIR"
+          ]
+        },
+        "question_node_id": {"$ref": "#/$defs/nonEmptyString"},
+        "required_min_count": {"type": "integer", "minimum": 1},
+        "join_fields": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/nonEmptyString"}
+        }
+      }
+    },
+    "deliveryProposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "delivery_key",
+        "delivery_type",
+        "description",
+        "required_for_task_completion",
+        "source_question_node_ids",
+        "required_artifact_types",
+        "required_validator_ids",
+        "acceptance_criteria",
+        "human_acceptance_required"
+      ],
+      "properties": {
+        "delivery_key": {"$ref": "#/$defs/deliveryKey"},
+        "delivery_type": {
+          "enum": [
+            "STRUCTURED_RESEARCH_REPORT",
+            "HUMAN_READABLE_REPORT",
+            "EVIDENCE_SYNTHESIS",
+            "ANALYSIS_RESULT_SET",
+            "FIGURE_AND_SOURCE_DATA_SET",
+            "METHODS_AND_REPRODUCIBILITY_BUNDLE",
+            "LIMITATIONS_AND_UNANSWERED_QUESTIONS"
+          ]
+        },
+        "description": {"$ref": "#/$defs/nonEmptyString"},
+        "required_for_task_completion": {"type": "boolean"},
+        "source_question_node_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/nonEmptyString"}
+        },
+        "required_artifact_types": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/nonEmptyString"}
+        },
+        "required_validator_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/nonEmptyString"}
+        },
+        "acceptance_criteria": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/criterionProposal"}
+        },
+        "human_acceptance_required": {"type": "boolean"}
+      }
+    },
+    "criterionProposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "criterion_key",
+        "criterion_type",
+        "target",
+        "operator",
+        "expected_value"
+      ],
+      "properties": {
+        "criterion_key": {"$ref": "#/$defs/deliveryKey"},
+        "criterion_type": {
+          "enum": [
+            "ARTIFACT_PRESENT",
+            "VALIDATOR_PASS",
+            "MINIMUM_COUNT",
+            "RESEARCHER_CONFIRMATION"
+          ]
+        },
+        "target": {"$ref": "#/$defs/nonEmptyString"},
+        "operator": {"enum": ["EXISTS", "EQ", "GTE", "PASS"]},
+        "expected_value": {"type": ["boolean", "integer"]}
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {"criterion_type": {"const": "ARTIFACT_PRESENT"}},
+            "required": ["criterion_type"]
+          },
+          "then": {
+            "properties": {
+              "operator": {"const": "EXISTS"},
+              "expected_value": {"const": true}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {"criterion_type": {"const": "VALIDATOR_PASS"}},
+            "required": ["criterion_type"]
+          },
+          "then": {
+            "properties": {
+              "operator": {"const": "PASS"},
+              "expected_value": {"const": true}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {"criterion_type": {"const": "MINIMUM_COUNT"}},
+            "required": ["criterion_type"]
+          },
+          "then": {
+            "properties": {
+              "target": {
+                "enum": [
+                  "SOURCE_EVIDENCE",
+                  "UNANSWERED",
+                  "ANALYSIS_RESULT",
+                  "INFERENCE",
+                  "HYPOTHESIS"
+                ]
+              },
+              "operator": {"const": "GTE"},
+              "expected_value": {"type": "integer", "minimum": 1}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "criterion_type": {"const": "RESEARCHER_CONFIRMATION"}
+            },
+            "required": ["criterion_type"]
+          },
+          "then": {
+            "properties": {
+              "target": {"const": "DELIVERY_ITEM_ACCEPTED"},
+              "operator": {"const": "EQ"},
+              "expected_value": {"const": true}
+            }
+          }
+        }
+      ]
+    }
+  }
+}

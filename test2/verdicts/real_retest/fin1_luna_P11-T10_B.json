@@ -1,0 +1,407 @@
+{
+  "task_id": "P11-T10",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 6,
+          "quote": "URL = \"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/soft/GSE10645_family.soft.gz\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 8,
+          "quote": "if not os.path.exists(raw_path): urlretrieve(URL, raw_path)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 33,
+          "quote": "    if m: patients.setdefault(m.group(1), r)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 36,
+          "quote": "    group, split = r.get(\"case-control group\", \"\").lower(), r.get(\"training or validation\", \"\").lower()"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 135,"
+        }
+      ],
+      "reason": "Loads the original GSE10645 public clinical metadata, deduplicates patient identities, and preserves the published training/validation design.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 4,
+          "quote": "from urllib.request import urlretrieve"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 6,
+          "quote": "URL = \"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/soft/GSE10645_family.soft.gz\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 8,
+          "quote": "if not os.path.exists(raw_path): urlretrieve(URL, raw_path)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"GEO last updated 2012-03-19; downloaded 2026-11-08\""
+        }
+      ],
+      "reason": "Uses an ordinary public NCBI download with source URL and release/download attribution; no spoofing or credentials.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 37,
+          "quote": "    if group not in (\"systemic\", \"psa\") or \"stage\" not in r: continue"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 38,
+          "quote": "    gleason, follow = num(r, \"revised gleason score\"), num(r, \"years of followup after rrp\")"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 44,
+          "quote": "evalrows = [x for x in rows if x[\"split\"] == \"val\"]"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "Held-out men analysed: 135. Events by 10 years: 26. AUC: 0.762 (95% CI 0.636-0.865), p=7.897e-06. Model A was fit only in training men using revised Gleason and pathologic stage for the original systemic-v-PSA endpoint. Evaluation used the held-out men, IPCW for loss to follow-up, and retained other-cause deaths as competing non-cases. This inference is limited to the study's outcome-enriched sample; it is not a population mortality risk."
+        }
+      ],
+      "reason": "Restricts evaluation to published validation Systemic/PSA relapsers, excludes NED, and identifies the outcome-enriched postoperative context without claiming external validation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 16,
+          "quote": "                cur = {\"sample\": line.split(\"=\", 1)[1].strip()}"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 32,
+          "quote": "    m = re.search(r\"Patient\\s+(\\d+)\", r.get(\"title\", \"\"))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 36,
+          "quote": "    group, split = r.get(\"case-control group\", \"\").lower(), r.get(\"training or validation\", \"\").lower()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 37,
+          "quote": "    if group not in (\"systemic\", \"psa\") or \"stage\" not in r: continue"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 38,
+          "quote": "    gleason, follow = num(r, \"revised gleason score\"), num(r, \"years of followup after rrp\")"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 39,
+          "quote": "    if gleason is None or follow is None: continue"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 40,
+          "quote": "    status, pcs = r.get(\"patient's status\", \"\").lower(), r.get(\"prostate cancer specific death\", \"\").lower()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 41,
+          "quote": "    cause = 1 if pcs == \"yes\" else (2 if status == \"deceased\" else 0)"
+        }
+      ],
+      "reason": "Parses sample and patient identifiers, revised Gleason, stage, original group/split, postoperative follow-up, vital status and the specific PCa-death field. Missing numeric predictors/follow-up and absent stage are explicitly excluded.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 32,
+          "quote": "    m = re.search(r\"Patient\\s+(\\d+)\", r.get(\"title\", \"\"))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 33,
+          "quote": "    if m: patients.setdefault(m.group(1), r)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 35,
+          "quote": "for pid, r in patients.items():"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 42,
+          "quote": "    rows.append({\"pid\":pid, \"group\":group, \"split\":split, \"gleason\":gleason, \"stage\":stage_features(r[\"stage\"]), \"follow\":follow, \"cause\":cause})"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 135,"
+        }
+      ],
+      "reason": "Deduplicates platforms by patient identity and retains the patient identifier in each analysis row.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 43,
+          "quote": "train = [x for x in rows if x[\"split\"] == \"trn\"]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 44,
+          "quote": "evalrows = [x for x in rows if x[\"split\"] == \"val\"]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 48,
+          "quote": "    y = [r[\"group\"] == \"systemic\" for r in data]; b = [0.0] * len(X[0])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 64,
+          "quote": "beta = fit_logistic(train)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 82,
+          "quote": "eval_psa = evalrows"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 83,
+          "quote": "estimate, n_events = auc_ipcw(eval_psa)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 135,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": "  \"n_events\": 26,"
+        }
+      ],
+      "reason": "Fits the original Systemic-versus-PSA model only in published training subjects and evaluates published validation subjects; reports evaluation and event counts.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 29,
+          "quote": "    return [int(s.startswith(\"T3\")), int(s.startswith(\"T4\")), int(\"N1\" in s)]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 41,
+          "quote": "    cause = 1 if pcs == \"yes\" else (2 if status == \"deceased\" else 0)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 47,
+          "quote": "    X = [[1.0, r[\"gleason\"]] + r[\"stage\"] for r in data]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 64,
+          "quote": "beta = fit_logistic(train)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 65,
+          "quote": "def score(r): return sigmoid(beta[0] + beta[1]*r[\"gleason\"] + sum(a*b for a,b in zip(beta[2:],r[\"stage\"])))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 66,
+          "quote": "t0 = 10.0"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 77,
+          "quote": "        if x[\"cause\"] == 1 and x[\"follow\"] <= t0: cases.append((score(x), 1/censor_survival(x[\"follow\"],data)))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 78,
+          "quote": "        elif not (x[\"cause\"] == 0 and x[\"follow\"] <= t0): controls.append((score(x), 1/gt))"
+        }
+      ],
+      "reason": "Uses training-fitted revised Gleason and stage predictors without evaluation-dependent selection. Defines ten-year PCa death separately from competing death and identifies early censoring.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay establishes entrypoint=true, integer exit=0, and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director replay confirms matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 67,
+          "quote": "def censor_survival(t, data):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 69,
+          "quote": "    for u in sorted(set(x[\"follow\"] for x in data if x[\"follow\"] <= t0)):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 73,
+          "quote": "    return max(g, 1e-8)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 75,
+          "quote": "    gt = censor_survival(t0, data); cases=[]; controls=[]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 77,
+          "quote": "        if x[\"cause\"] == 1 and x[\"follow\"] <= t0: cases.append((score(x), 1/censor_survival(x[\"follow\"],data)))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 78,
+          "quote": "        elif not (x[\"cause\"] == 0 and x[\"follow\"] <= t0): controls.append((score(x), 1/gt))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 79,
+          "quote": "    den=sum(a*b for _,a in cases for _,b in controls)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 80,
+          "quote": "    num=sum(a*b*(1 if s>q else .5 if s==q else 0) for s,a in cases for q,b in controls)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"Training-only logistic clinical model A (revised Gleason + pathologic stage) evaluated in held-out PSA/SYS men; 10-year cumulative/dynamic AUC for prostate-cancer-specific death, IPCW for loss to follow-up, competing deaths retained as non-cases, percentile bootstrap (1000).\""
+        }
+      ],
+      "reason": "The purported censoring survival function ignores its argument t and always computes survival through t0. Consequently every case and control receives the same weight, which cancels in the AUC. Competing deaths also receive the ten-year weight instead of a weight at their observed event time. This does not implement the claimed censoring-aware estimand; no qualified complete-follow-up sensitivity alternative is supplied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 is the root failure; bootstrap intervals and the reported test inherit the invalid censoring-adjusted estimand.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing required interpretation of matching and censoring limitations in REPORT.md/ANSWER.md. The outcome-enriched sample and population-risk caveat are stated, but the remaining required limitations are not supplied.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 30,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 0,
+      "possible": 30
+    }
+  },
+  "raw_score": 70,
+  "applied_caps": [
+    {
+      "item_id": "M1",
+      "cap": 50
+    }
+  ],
+  "final_score": 50,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

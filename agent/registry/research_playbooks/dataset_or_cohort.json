@@ -1,0 +1,154 @@
+{
+  "id": "pca.dataset_or_cohort",
+  "version": "0.2.0",
+  "status": "EXPERIMENTAL",
+  "title": "Dataset or cohort applicability",
+  "applies_to": {
+    "subject_types": ["cohort", "open_concept"],
+    "question_types": ["analysis", "prognosis", "biomarker", "treatment_resistance", "characteristics"]
+  },
+  "triggers": ["The input names or requests a public dataset or cohort."],
+  "exclusions": ["The request is only a dataset download with no research purpose."],
+  "axes": [
+    {
+      "id": "dataset_identity",
+      "dedupe_key": "dataset_identity",
+      "question_templates": {
+        "zh": "如何核实所选队列的项目身份、版本、疾病、样本和数据文件？",
+        "en": "How should project identity, version, disease, samples, and data files of the selected cohort be verified?"
+      },
+      "why_templates": {
+        "zh": "下载到错误项目、错误样本或错误数据单位会直接破坏后续分析。",
+        "en": "Downloading the wrong project, sample type, or data unit invalidates downstream analysis."
+      },
+      "priority": 100,
+      "question_types": ["analysis", "prognosis", "biomarker", "treatment_resistance", "characteristics"],
+      "evidence_needs": ["official_dataset_metadata", "version_metadata", "file_manifest"],
+      "candidate_capability_classes": ["dataset_discovery", "dataset_identity_validation"],
+      "pca_context_requirements": ["disease_stage", "specimen_site", "data_modality"],
+      "dependencies": [],
+      "ambiguity_gates": ["The dataset name maps to multiple studies or versions."],
+      "skip_conditions": [],
+      "stop_conditions": ["Dataset, version, files, checksums, and official source are verified."],
+      "allowed_claim_level": "IDENTITY_ONLY"
+    },
+    {
+      "id": "cohort_eligibility",
+      "dedupe_key": "cohort_eligibility",
+      "question_templates": {
+        "zh": "队列的疾病阶段、治疗、取样部位、纳排标准和人群是否适合原问题？",
+        "en": "Are disease stage, treatment, sampling site, eligibility, and population suitable for the original question?"
+      },
+      "why_templates": {
+        "zh": "数据库名称不能代替队列适用性判断。",
+        "en": "A database name does not establish cohort applicability."
+      },
+      "priority": 94,
+      "question_types": ["analysis", "prognosis", "biomarker", "treatment_resistance", "characteristics"],
+      "evidence_needs": ["cohort_metadata", "publication_methods", "treatment_annotations"],
+      "candidate_capability_classes": ["cohort_validation", "evidence_search", "citation_verification"],
+      "pca_context_requirements": ["disease_stage", "treatment_context", "specimen_site"],
+      "dependencies": ["dataset_identity"],
+      "ambiguity_gates": ["Disease or treatment context is missing but changes eligibility."],
+      "skip_conditions": [],
+      "stop_conditions": ["Eligibility, exclusions, missing contexts, and generalizability are documented."],
+      "allowed_claim_level": "APPLICABILITY_ONLY"
+    },
+    {
+      "id": "analysis_unit_endpoint",
+      "dedupe_key": "analysis_unit_endpoint",
+      "question_templates": {
+        "zh": "数据中的患者、样本、病灶或细胞如何对应，临床终点和时间起点是否可用？",
+        "en": "How do patients, samples, lesions, or cells map to each other, and are endpoints and time origins usable?"
+      },
+      "why_templates": {
+        "zh": "把重复样本当成独立患者或混用终点会产生错误统计结果。",
+        "en": "Treating repeated samples as independent patients or mixing endpoints produces invalid statistics."
+      },
+      "priority": 90,
+      "question_types": ["analysis", "prognosis", "biomarker", "treatment_resistance"],
+      "evidence_needs": ["sample_map", "patient_map", "endpoint_dictionary", "followup_metadata"],
+      "candidate_capability_classes": ["cohort_validation", "endpoint_validation"],
+      "pca_context_requirements": ["analysis_unit", "clinical_endpoint", "time_origin"],
+      "dependencies": ["dataset_identity", "cohort_eligibility"],
+      "ambiguity_gates": ["Analysis unit or endpoint mapping is unresolved."],
+      "skip_conditions": ["The task does not use clinical or repeated-sample information."],
+      "stop_conditions": ["Analysis unit, duplicates, endpoints, missingness, and time origin are verified."],
+      "allowed_claim_level": "DATA_STRUCTURE_ONLY"
+    },
+    {
+      "id": "method_input_fit",
+      "dedupe_key": "method_input_fit",
+      "question_templates": {
+        "zh": "实际数据单位、预处理和设计能支持哪些分析，哪些方法明确不适用？",
+        "en": "Which analyses are supported by the actual data units, preprocessing, and design, and which methods are invalid?"
+      },
+      "why_templates": {
+        "zh": "工具能运行不等于输入和研究设计适合该方法。",
+        "en": "A tool running successfully does not mean its input and study design are valid."
+      },
+      "priority": 84,
+      "question_types": ["analysis", "prognosis", "biomarker", "treatment_resistance"],
+      "evidence_needs": ["data_units", "preprocessing_history", "study_design", "method_requirements"],
+      "candidate_capability_classes": ["method_applicability_validation", "analysis_planning"],
+      "pca_context_requirements": ["data_modality", "disease_stage", "treatment_context"],
+      "dependencies": ["dataset_identity", "cohort_eligibility"],
+      "ambiguity_gates": ["Data unit or preprocessing history is unknown."],
+      "skip_conditions": [],
+      "stop_conditions": ["Allowed and forbidden analyses, assumptions, and alternatives are documented."],
+      "allowed_claim_level": "METHOD_FEASIBILITY_ONLY"
+    },
+    {
+      "id": "requested_analysis",
+      "dedupe_key": "requested_analysis",
+      "question_templates": {
+        "zh": "执行研究者指定的分析并报告结果与限制",
+        "en": "Run the researcher-specified analysis and report results with limits"
+      },
+      "why_templates": {
+        "zh": "确认方法适用后，需要执行指定分析才能回答研究问题。",
+        "en": "Once method applicability is established, the requested analysis is needed to answer the research question."
+      },
+      "priority": 80,
+      "question_types": ["analysis"],
+      "evidence_needs": ["data_units", "preprocessing_history", "study_design", "method_requirements", "analysis_outputs"],
+      "candidate_capability_classes": ["cohort_validation", "genomic_analysis", "survival_analysis", "bulk_analysis", "enrichment_analysis", "single_cell_analysis"],
+      "pca_context_requirements": ["data_modality", "analysis_unit"],
+      "dependencies": ["method_input_fit"],
+      "ambiguity_gates": ["Requested analysis method, groups or endpoint is not specified."],
+      "skip_conditions": [],
+      "stop_conditions": ["Analysis outputs, n per unit and limitations are reported."],
+      "allowed_claim_level": "ASSOCIATION_ONLY"
+    },
+    {
+      "id": "access_license_provenance",
+      "dedupe_key": "access_license_provenance",
+      "question_templates": {
+        "zh": "数据的访问、许可、下载、缓存、版本和 provenance 应如何记录？",
+        "en": "How should access, license, download, cache, version, and provenance be recorded?"
+      },
+      "why_templates": {
+        "zh": "可访问不等于可再分发，无法追溯的输入也无法复现。",
+        "en": "Accessible data are not necessarily redistributable, and untraceable input is not reproducible."
+      },
+      "priority": 76,
+      "question_types": ["analysis", "characteristics"],
+      "evidence_needs": ["access_terms", "license_metadata", "download_manifest"],
+      "candidate_capability_classes": ["resource_resolution", "provenance_capture"],
+      "pca_context_requirements": [],
+      "dependencies": ["dataset_identity"],
+      "ambiguity_gates": ["Access or redistribution terms are unclear."],
+      "skip_conditions": [],
+      "stop_conditions": ["Access mode, license, version, checksum, and local path are recorded."],
+      "allowed_claim_level": "RESOURCE_STATUS_ONLY"
+    }
+  ],
+  "global_skip_conditions": [
+    "The axis is unrelated to the intended analysis.",
+    "The dataset fails an upstream identity or eligibility gate."
+  ],
+  "global_stop_conditions": [
+    "The subquestion meets its declared acceptance criteria.",
+    "The dataset is rejected or further access requires researcher action."
+  ]
+}

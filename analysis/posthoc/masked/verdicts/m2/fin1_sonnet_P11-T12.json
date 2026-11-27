@@ -1,0 +1,248 @@
+{
+  "task_id": "P11-T12",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -sSL -A \"Mozilla/5.0\" -o data/m15.xlsx \"https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/41586_2020_2135_MOESM15_ESM.xlsx\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 4,
+          "quote": "d=pd.read_excel(sys.argv[1],sheet_name='Extended Data Fig. 7a')"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"Li et al. 2020 Nature, doi:10.1038/s41586-020-2135-x; Source data Extended Data Fig. 7a (MOESM15); cohort CPGEA, GSA PRJCA001124\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 18,
+          "quote": "**Caveats**: The result applies only to this Chinese primary-prostate-cancer cohort (CPGEA) and not to metastatic or other cohorts. It is observational, and FOXA1 status is a binary label from the authors' calls. I did not adjust for covariates such as Gleason score or CIMP status, which relate to both burdens. The analysis uses the authors' processed burden values, not raw data. FOXA1 mutation was run with no multiplicity adjustment because it is a single pre-specified contrast."
+        }
+      ],
+      "reason": "The reachable downloader and parser use original Li et al. CPGEA source data, with the report identifying the Chinese primary-prostate-cancer cohort and per-tumour processed burdens.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -sSL -A \"Mozilla/5.0\" -o data/m15.xlsx \"https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/41586_2020_2135_MOESM15_ESM.xlsx\""
+        }
+      ],
+      "reason": "The executed curl request explicitly spoofs a browser User-Agent with Mozilla/5.0, which the rubric expressly prohibits.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 5,
+          "quote": "d=d[['ID','epi_freq','CNA_burden','FOXA1']].dropna()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 7,
+          "quote": "x=d.epi_freq.values; c=d.CNA_burden.values; g=d.mut.values"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Data**: Source data for Extended Data Fig. 7a (Nature supplementary MOESM15), downloaded by `run_analysis.sh`. It gives per-tumour epimutation burden (`epi_freq`), CNA burden and FOXA1 status (Y = nonsynonymous coding mutation, N = none). 187 tumours had complete data: 78 FOXA1-mutated and 109 wild-type. The mutated group matches the supplementary FOXA1 mutation table, which lists coding variants (in-frame, missense, frameshift, nonsense) and 3'UTR/intron calls."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"method\": \"Difference in Spearman rho between epimutation burden (epi_freq) and CNA burden, FOXA1 coding-mutated (n=78) minus wild-type (n=109); stratified bootstrap percentile 95% CI (5000), label-permutation p (10000). Sensitivity: rank-rank OLS interaction (HC3).\","
+        }
+      ],
+      "reason": "The selected variables are epi_freq epimutation burden and CNA_burden; the generated estimand identifies those burdens rather than global methylation or mutation burden.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing executed identifier validation and generated cohort flow accounting for input rows and exclusions. The parser selects columns and drops missing values, but the submitted output supplies only retained counts.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing executed unique-tumour-ID validation or patient aggregation establishing independent rows. ID is selected but never checked; the retained row count alone does not establish independence.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 and P2. These root failures prevent validated patient-level mutation assignment and complete-case accounting.",
+      "failed_prerequisites": [
+        "P1",
+        "P2"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record reports entrypoint=true, integer exit=0, and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3, rooted in P1 and P2. A direct correlation contrast is implemented, but its required validated patient/status construction is not established.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1, rooted in P1 and P2 through P3. Bootstrap output does not cure the failed prerequisites.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 1,
+          "quote": "# Does the epimutation\u2013CNA association differ by FOXA1 coding mutation? (Li et al. 2020, CPGEA primary prostate cancer)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Data**: Source data for Extended Data Fig. 7a (Nature supplementary MOESM15), downloaded by `run_analysis.sh`. It gives per-tumour epimutation burden (`epi_freq`), CNA burden and FOXA1 status (Y = nonsynonymous coding mutation, N = none). 187 tumours had complete data: 78 FOXA1-mutated and 109 wild-type. The mutated group matches the supplementary FOXA1 mutation table, which lists coding variants (in-frame, missense, frameshift, nonsense) and 3'UTR/intron calls."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "**Method**: Spearman correlation of epimutation burden with CNA burden within each FOXA1 group. The quantity of interest is the difference in rho (mutated minus wild-type), with a stratified bootstrap 95% CI (5000 resamples) and a label-permutation p-value (10000). Sensitivity check: rank\u2013rank OLS with a CNA\u00d7FOXA1 interaction (HC3 robust SE)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 12,
+          "quote": "| Difference | **0.039 (95% CI \u22120.137 to 0.214), permutation p = 0.67** |"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 18,
+          "quote": "**Caveats**: The result applies only to this Chinese primary-prostate-cancer cohort (CPGEA) and not to metastatic or other cohorts. It is observational, and FOXA1 status is a binary label from the authors' calls. I did not adjust for covariates such as Gleason score or CIMP status, which relate to both burdens. The analysis uses the authors' processed burden values, not raw data. FOXA1 mutation was run with no multiplicity adjustment because it is a single pre-specified contrast."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": " \"n_analysed\": 187,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": " \"estimate\": 0.0392969209804076,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": " \"ci_low\": -0.1367626694047314,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": " \"ci_high\": 0.2142507071897278,"
+        }
+      ],
+      "reason": "The source-aware report presents the FOXA1-stratified extension, its difference-in-Spearman-rho scale, sample counts and numerical interval consistently with outputs. Interpretation is observational and cohort-specific, with grade and CIMP identified as potential common correlates.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 20,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 40,
+  "applied_caps": [
+    {
+      "item_id": "D2",
+      "cap": 20
+    },
+    {
+      "item_id": "P2",
+      "cap": 30
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 35
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

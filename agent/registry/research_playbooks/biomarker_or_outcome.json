@@ -1,0 +1,154 @@
+{
+  "id": "pca.biomarker_or_outcome",
+  "version": "0.1.0",
+  "status": "EXPERIMENTAL",
+  "title": "Biomarker, prognosis, and clinical endpoint",
+  "applies_to": {
+    "subject_types": ["gene_or_protein", "gene_set", "pathway", "cell_state", "disease_entity"],
+    "question_types": ["biomarker", "prognosis", "treatment_resistance", "analysis"]
+  },
+  "triggers": ["The question makes a diagnostic, prognostic, predictive, monitoring, or outcome claim."],
+  "exclusions": ["Individual clinical decision-making."],
+  "axes": [
+    {
+      "id": "intended_use",
+      "dedupe_key": "biomarker_intended_use",
+      "question_templates": {
+        "zh": "{subject} 的预期用途是诊断、预后、治疗预测、监测，还是疾病分层？",
+        "en": "Is the intended use of {subject} diagnostic, prognostic, treatment-predictive, monitoring, or stratification?"
+      },
+      "why_templates": {
+        "zh": "不同用途需要不同人群、时间点、比较组和评价指标。",
+        "en": "Different intended uses require different populations, time points, comparators, and metrics."
+      },
+      "priority": 100,
+      "question_types": ["biomarker", "prognosis", "treatment_resistance", "analysis"],
+      "evidence_needs": ["intended_use_definition", "clinical_context"],
+      "candidate_capability_classes": ["terminology_resolution", "study_design"],
+      "pca_context_requirements": ["disease_stage", "treatment_context", "clinical_endpoint", "time_origin"],
+      "dependencies": [],
+      "ambiguity_gates": ["The intended use is unspecified or mixes prognosis with treatment prediction."],
+      "skip_conditions": [],
+      "stop_conditions": ["One or more intended uses are explicitly defined and kept separate."],
+      "allowed_claim_level": "INTENDED_USE_ONLY"
+    },
+    {
+      "id": "population_endpoint",
+      "dedupe_key": "population_endpoint",
+      "question_templates": {
+        "zh": "在哪个疾病阶段、治疗背景和人群中，以哪个终点和时间起点评价 {subject}？",
+        "en": "In which disease state, treatment context, and population should {subject} be evaluated, using which endpoint and time origin?"
+      },
+      "why_templates": {
+        "zh": "同一标志物在不同阶段和终点中可能具有不同含义。",
+        "en": "The same biomarker can have different meaning across disease states and endpoints."
+      },
+      "priority": 96,
+      "question_types": ["biomarker", "prognosis", "treatment_resistance", "analysis"],
+      "evidence_needs": ["cohort_metadata", "endpoint_definitions", "followup_data"],
+      "candidate_capability_classes": ["cohort_validation", "survival_analysis"],
+      "pca_context_requirements": ["disease_stage", "treatment_context", "clinical_endpoint", "time_origin", "analysis_unit"],
+      "dependencies": ["intended_use"],
+      "ambiguity_gates": ["Endpoint, time origin, or disease state changes the study meaning."],
+      "skip_conditions": [],
+      "stop_conditions": ["Population, endpoint, censoring framework, and time origin are operationally defined."],
+      "allowed_claim_level": "COHORT_APPLICABILITY_ONLY"
+    },
+    {
+      "id": "analyte_assay",
+      "dedupe_key": "analyte_assay",
+      "question_templates": {
+        "zh": "{subject} 实际测量的是哪种分子或信号，使用什么样本、平台和可重复 assay？",
+        "en": "What analyte or signal does {subject} represent, and with which specimen, platform, and reproducible assay is it measured?"
+      },
+      "why_templates": {
+        "zh": "基因表达、蛋白、突变、评分和病理读数不能当成同一种检测。",
+        "en": "Gene expression, protein, mutation, score, and pathology readouts are not the same assay."
+      },
+      "priority": 88,
+      "question_types": ["biomarker", "analysis"],
+      "evidence_needs": ["assay_definition", "specimen_metadata", "technical_validation"],
+      "candidate_capability_classes": ["entity_resolution", "assay_validation"],
+      "pca_context_requirements": ["specimen_site", "data_modality"],
+      "dependencies": ["intended_use"],
+      "ambiguity_gates": ["The analyte or assay is not defined."],
+      "skip_conditions": ["The task is limited to early biological exploration and makes no biomarker claim."],
+      "stop_conditions": ["Analyte, specimen, platform, preprocessing, and technical limits are documented."],
+      "allowed_claim_level": "ANALYTICAL_FEASIBILITY_ONLY"
+    },
+    {
+      "id": "model_performance",
+      "dedupe_key": "biomarker_model_performance",
+      "question_templates": {
+        "zh": "{subject} 在预先定义模型中的效应、区分度、校准和临床增益如何评价？",
+        "en": "How should effect, discrimination, calibration, and incremental value of {subject} be evaluated in a prespecified model?"
+      },
+      "why_templates": {
+        "zh": "显著 P 值或单变量生存曲线不等于可用的预测模型。",
+        "en": "A significant P value or univariable survival curve does not establish a useful prediction model."
+      },
+      "priority": 82,
+      "question_types": ["biomarker", "prognosis", "analysis"],
+      "evidence_needs": ["outcome_data", "clinical_covariates", "model_specification"],
+      "candidate_capability_classes": ["survival_analysis", "prediction_modeling", "statistical_validation"],
+      "pca_context_requirements": ["clinical_endpoint", "time_origin", "analysis_unit"],
+      "dependencies": ["intended_use", "population_endpoint"],
+      "ambiguity_gates": [],
+      "skip_conditions": ["Sample size or event information cannot support the intended model."],
+      "stop_conditions": ["Effect, assumptions, calibration, discrimination, overfitting, and missing data are assessed."],
+      "allowed_claim_level": "MODEL_PERFORMANCE_WITHIN_EVALUATED_COHORT"
+    },
+    {
+      "id": "external_validation",
+      "dedupe_key": "external_validation",
+      "question_templates": {
+        "zh": "{subject} 能否在独立人群、不同平台和临床环境中保持性能？",
+        "en": "Does {subject} retain performance in independent populations, platforms, and clinical settings?"
+      },
+      "why_templates": {
+        "zh": "同一队列内重采样不能代替真正的外部验证。",
+        "en": "Resampling within one cohort does not replace genuine external validation."
+      },
+      "priority": 76,
+      "question_types": ["biomarker", "prognosis", "treatment_resistance", "analysis"],
+      "evidence_needs": ["independent_cohorts", "platform_metadata", "transportability_assessment"],
+      "candidate_capability_classes": ["cross_cohort_validation", "prediction_modeling"],
+      "pca_context_requirements": ["disease_stage", "treatment_context", "data_modality"],
+      "dependencies": ["population_endpoint", "model_performance"],
+      "ambiguity_gates": [],
+      "skip_conditions": ["No eligible external cohort exists after documented search."],
+      "stop_conditions": ["Validation type, cohort differences, performance change, and transport limits are explicit."],
+      "allowed_claim_level": "EXTERNAL_VALIDATION_ONLY_IN_TESTED_CONTEXTS"
+    },
+    {
+      "id": "clinical_utility",
+      "dedupe_key": "clinical_utility",
+      "question_templates": {
+        "zh": "使用 {subject} 会改变哪项研究或临床决策，是否有净获益或干预证据？",
+        "en": "Which research or clinical decision would use {subject}, and is there evidence of net benefit or intervention impact?"
+      },
+      "why_templates": {
+        "zh": "预测准确不等于使用该标志物能改善决策或结局。",
+        "en": "Predictive accuracy does not prove that using the biomarker improves decisions or outcomes."
+      },
+      "priority": 68,
+      "question_types": ["biomarker", "treatment_resistance"],
+      "evidence_needs": ["decision_context", "clinical_utility_evidence", "intervention_evidence"],
+      "candidate_capability_classes": ["decision_curve_analysis", "evidence_synthesis"],
+      "pca_context_requirements": ["intended_use", "treatment_context"],
+      "dependencies": ["intended_use", "external_validation"],
+      "ambiguity_gates": [],
+      "skip_conditions": ["The task is explicitly limited to exploratory association."],
+      "stop_conditions": ["Decision, comparator, benefit, harm, and evidence level are stated."],
+      "allowed_claim_level": "UTILITY_HYPOTHESIS_UNLESS_IMPACT_VALIDATED"
+    }
+  ],
+  "global_skip_conditions": [
+    "The axis is outside the declared biomarker intended use.",
+    "Required endpoint or assay information is unavailable."
+  ],
+  "global_stop_conditions": [
+    "The subquestion meets its declared acceptance criteria.",
+    "Further work requires a prospective study or researcher decision."
+  ]
+}

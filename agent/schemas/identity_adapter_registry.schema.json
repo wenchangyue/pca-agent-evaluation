@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/identity_adapter_registry.schema.json",
+  "title": "Identity Adapter Descriptor Registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "registry_version",
+    "status",
+    "global_invariants",
+    "adapters"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "registry_version": {"const": "0.1.0"},
+    "status": {
+      "enum": [
+        "DESCRIPTORS_ONLY_NO_RUNTIME_ELIGIBLE_ADAPTER",
+        "VERIFIED_RUNTIME_ADAPTERS_PRESENT"
+      ]
+    },
+    "global_invariants": {
+      "type": "array",
+      "minItems": 5,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/nonempty"}
+    },
+    "adapters": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/adapter"}
+    }
+  },
+  "$defs": {
+    "nonempty": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9 _./:@()+-]*$"
+    },
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "contractReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "relative_path", "sha256"],
+      "properties": {
+        "schema_version": {"const": "0.1.0"},
+        "relative_path": {
+          "type": "string",
+          "pattern": "^schemas/[A-Za-z0-9_.-]+\\.json$"
+        },
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "verificationRecordReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["record_id", "relative_path", "record_sha256"],
+      "properties": {
+        "record_id": {
+          "type": "string",
+          "pattern": "^identity_adapter_verification_record_[a-z0-9_]+_0_1_0$"
+        },
+        "relative_path": {
+          "type": "string",
+          "pattern": "^registry/security/identity_adapter_verification_records/[a-z0-9_]+_0_1_0\\.json$"
+        },
+        "record_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "runtimeArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "relative_path",
+        "sha256",
+        "owner_uid",
+        "maximum_mode",
+        "code_signature_requirement"
+      ],
+      "properties": {
+        "relative_path": {
+          "type": "string",
+          "pattern": "^runtime/identity_adapters/(?:[A-Za-z0-9][A-Za-z0-9_.-]*/)*[A-Za-z0-9][A-Za-z0-9_.-]*$"
+        },
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "owner_uid": {"type": "integer", "minimum": 0},
+        "maximum_mode": {"const": "0755_NO_GROUP_OR_WORLD_WRITE"},
+        "code_signature_requirement": {"type": "string", "minLength": 1}
+      }
+    },
+    "adapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "descriptor_schema_version",
+        "adapter_id",
+        "adapter_version",
+        "title",
+        "allowlist_status",
+        "runtime_eligible",
+        "supported_profile_ids",
+        "supported_deployment_modes",
+        "maximum_project_assurance",
+        "implementation",
+        "contracts",
+        "verification_record",
+        "trust_boundary",
+        "required_verification_checks",
+        "stop_conditions",
+        "authority"
+      ],
+      "properties": {
+        "descriptor_schema_version": {"const": "0.1.0"},
+        "adapter_id": {
+          "type": "string",
+          "pattern": "^identity_adapter_[a-z0-9_.-]+$"
+        },
+        "adapter_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "title": {"$ref": "#/$defs/nonempty"},
+        "allowlist_status": {
+          "enum": [
+            "ALLOWLISTED_FOR_IMPLEMENTATION_AND_VERIFICATION_ONLY",
+            "ALLOWLISTED_VERIFIED_FOR_RUNTIME"
+          ]
+        },
+        "runtime_eligible": {"type": "boolean"},
+        "supported_profile_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^identity_profile_[a-z0-9_]+_0_1_0$"
+          }
+        },
+        "supported_deployment_modes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "LOCAL_SINGLE_USER",
+              "SHARED_WORKSTATION",
+              "INSTITUTIONAL_FEDERATED",
+              "REMOTE_MULTI_USER"
+            ]
+          }
+        },
+        "maximum_project_assurance": {
+          "enum": [
+            "LOCAL_OS_SESSION_ATTESTED",
+            "AUTHENTICATED_ACCOUNT_MFA",
+            "FEDERATED_MFA_AUTHENTICATED",
+            "PHISHING_RESISTANT_MFA_AUTHENTICATED"
+          ]
+        },
+        "implementation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "implementation_status",
+            "platform",
+            "planned_runtime_kind",
+            "planned_authentication_api",
+            "execution_transport",
+            "runtime_artifact"
+          ],
+          "properties": {
+            "implementation_status": {
+              "enum": ["NOT_IMPLEMENTED", "IMPLEMENTED_NOT_VERIFIED", "VERIFIED"]
+            },
+            "platform": {"enum": ["MACOS", "CROSS_PLATFORM", "REMOTE"]},
+            "planned_runtime_kind": {"$ref": "#/$defs/nonempty"},
+            "planned_authentication_api": {"$ref": "#/$defs/nonempty"},
+            "execution_transport": {
+              "const": "DIRECT_PROCESS_STDIN_STDOUT_NO_SHELL"
+            },
+            "runtime_artifact": {
+              "oneOf": [
+                {"type": "null"},
+                {"$ref": "#/$defs/runtimeArtifact"}
+              ]
+            }
+          }
+        },
+        "contracts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["verified_assertion"],
+          "properties": {
+            "verified_assertion": {"$ref": "#/$defs/contractReference"}
+          }
+        },
+        "verification_record": {"$ref": "#/$defs/verificationRecordReference"},
+        "trust_boundary": {
+          "type": "array",
+          "minItems": 3,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/nonempty"}
+        },
+        "required_verification_checks": {
+          "type": "array",
+          "minItems": 5,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/nonempty"}
+        },
+        "stop_conditions": {
+          "type": "array",
+          "minItems": 3,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/nonempty"}
+        },
+        "authority": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "can_emit_verified_assertion",
+            "can_accept_operator_decision",
+            "can_activate_policy",
+            "can_authorize_materialization"
+          ],
+          "properties": {
+            "can_emit_verified_assertion": {"type": "boolean"},
+            "can_accept_operator_decision": {"const": false},
+            "can_activate_policy": {"const": false},
+            "can_authorize_materialization": {"const": false}
+          }
+        }
+      }
+    }
+  }
+}

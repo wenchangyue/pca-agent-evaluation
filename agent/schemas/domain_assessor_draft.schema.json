@@ -1,0 +1,368 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/domain_assessor_draft.schema.json",
+  "title": "ROBINS-E Domain Assessor Draft",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "workflow_id",
+    "claim_id",
+    "assessor_role",
+    "assessor_id",
+    "assessment_context_id",
+    "independent_assessment",
+    "assessor_one_draft_seen",
+    "model_provenance",
+    "method_context_receipts",
+    "records"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "workflow_id": {"type": "string", "pattern": "^domain_[0-9a-f]{16}$"},
+    "claim_id": {"type": "string", "pattern": "^claim_[0-9a-f]{16}$"},
+    "assessor_role": {"enum": ["ASSESSOR_ONE", "ASSESSOR_TWO"]},
+    "assessor_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "assessment_context_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+    },
+    "independent_assessment": {"const": true},
+    "assessor_one_draft_seen": {"const": false},
+    "model_provenance": {"$ref": "#/$defs/provenance"},
+    "method_context_receipts": {
+      "type": "array",
+      "maxItems": 7,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/receipt_artifact"}
+    },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {"$ref": "#/$defs/record"}
+    }
+  },
+  "$defs": {
+    "receipt_artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_type",
+        "relative_path",
+        "sha256",
+        "byte_size",
+        "media_type"
+      ],
+      "properties": {
+        "artifact_type": {"const": "robins_e_method_context_receipt"},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "model", "mode", "reasoning_effort"],
+      "properties": {
+        "provider": {"type": "string", "minLength": 1, "maxLength": 200},
+        "model": {"type": "string", "minLength": 1, "maxLength": 200},
+        "mode": {"enum": ["CODEX_HOST", "PROVIDER_API", "LOCAL_FALLBACK"]},
+        "reasoning_effort": {"type": "string", "minLength": 1, "maxLength": 200}
+      }
+    },
+    "span": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "span_id",
+        "source_type",
+        "source_id",
+        "start_char",
+        "end_char",
+        "quote",
+        "quote_sha256"
+      ],
+      "properties": {
+        "span_id": {
+          "type": "string",
+          "pattern": "^span_[A-Za-z0-9._-]{1,80}$"
+        },
+        "source_type": {"enum": ["FULL_TEXT_SECTION", "TARGET_CLAIM"]},
+        "source_id": {"type": "string", "minLength": 1, "maxLength": 100},
+        "start_char": {"type": "integer", "minimum": 0},
+        "end_char": {"type": "integer", "minimum": 1},
+        "quote": {"type": "string", "minLength": 1, "maxLength": 1000},
+        "quote_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "confounder": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "evidence_span_ids", "rationale"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1, "maxLength": 500},
+        "evidence_span_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^span_[A-Za-z0-9._-]{1,80}$"
+          }
+        },
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 2000}
+      }
+    },
+    "preliminary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "domain_1_variant",
+        "domain_2_variant",
+        "variant_evidence_span_ids",
+        "important_confounders",
+        "rationale"
+      ],
+      "properties": {
+        "domain_1_variant": {"enum": ["A", "B"]},
+        "domain_2_variant": {"enum": ["A", "B", "C"]},
+        "variant_evidence_span_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^span_[A-Za-z0-9._-]{1,80}$"
+          }
+        },
+        "important_confounders": {
+          "type": "array",
+          "maxItems": 30,
+          "items": {"$ref": "#/$defs/confounder"}
+        },
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 3000}
+      }
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question_id",
+        "response_code",
+        "evidence_span_ids",
+        "rationale",
+        "official_option_compatibility_asserted"
+      ],
+      "properties": {
+        "question_id": {
+          "type": "string",
+          "pattern": "^[1-7]\\.[0-9]{1,2}$"
+        },
+        "response_code": {
+          "enum": ["Y", "PY", "PN", "N", "SY", "WY", "SN", "WN", "NA", "NI"]
+        },
+        "evidence_span_ids": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^span_[A-Za-z0-9._-]{1,80}$"
+          }
+        },
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 3000},
+        "official_option_compatibility_asserted": {"const": true}
+      }
+    },
+    "domain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "domain_id",
+        "variant_id",
+        "signalling_responses",
+        "algorithm_suggested_risk",
+        "algorithm_verification",
+        "runtime_algorithm_verified",
+        "proposed_risk",
+        "algorithm_override",
+        "algorithm_override_rationale",
+        "judgement_evidence_span_ids",
+        "predicted_direction",
+        "threatens_conclusions",
+        "domain_rationale",
+        "missing_information",
+        "classification_confidence"
+      ],
+      "properties": {
+        "domain_id": {"type": "string", "pattern": "^ROBINS_E_D[1-7]$"},
+        "variant_id": {"type": "string", "pattern": "^[A-Z0-9_]+$"},
+        "signalling_responses": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {"$ref": "#/$defs/response"}
+        },
+        "algorithm_suggested_risk": {
+          "enum": ["LOW", "SOME_CONCERNS", "HIGH", "VERY_HIGH"]
+        },
+        "algorithm_verification": {
+          "const": "ASSESSOR_READ_FROM_OFFICIAL_MATERIAL"
+        },
+        "runtime_algorithm_verified": {"const": false},
+        "proposed_risk": {
+          "enum": ["LOW", "SOME_CONCERNS", "HIGH", "VERY_HIGH"]
+        },
+        "algorithm_override": {"type": "boolean"},
+        "algorithm_override_rationale": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "judgement_evidence_span_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 30,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^span_[A-Za-z0-9._-]{1,80}$"
+          }
+        },
+        "predicted_direction": {
+          "enum": [
+            "TOWARDS_BENEFIT_HIGHER_EXPOSURE",
+            "TOWARDS_HARM_HIGHER_EXPOSURE",
+            "TOWARDS_NULL",
+            "AWAY_FROM_NULL",
+            "INSUFFICIENT_INFORMATION"
+          ]
+        },
+        "threatens_conclusions": {"enum": ["YES", "NO", "CANNOT_TELL"]},
+        "domain_rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        },
+        "missing_information": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {"type": "string", "minLength": 1, "maxLength": 1000}
+        },
+        "classification_confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {"algorithm_override": {"const": true}},
+            "required": ["algorithm_override"]
+          },
+          "then": {
+            "properties": {
+              "algorithm_override_rationale": {"type": "string"}
+            }
+          },
+          "else": {
+            "properties": {
+              "algorithm_override_rationale": {"const": null}
+            }
+          }
+        }
+      ]
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pmid",
+        "pmcid",
+        "method_id",
+        "method_version",
+        "domain_contract_id",
+        "domain_contract_version",
+        "status",
+        "blocking_reason",
+        "evidence_spans",
+        "preliminary_considerations",
+        "domains",
+        "limitations",
+        "classification_confidence"
+      ],
+      "properties": {
+        "pmid": {"type": "string", "pattern": "^[0-9]+$"},
+        "pmcid": {
+          "anyOf": [
+            {"type": "string", "pattern": "^PMC[0-9]+$"},
+            {"type": "null"}
+          ]
+        },
+        "method_id": {"const": "pca.method.robins_e_2024"},
+        "method_version": {"const": "0.1.0"},
+        "domain_contract_id": {"const": "pca.domain_contract.robins_e_2024"},
+        "domain_contract_version": {"const": "0.1.0"},
+        "status": {"enum": ["COMPLETE", "BLOCKED"]},
+        "blocking_reason": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "evidence_spans": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {"$ref": "#/$defs/span"}
+        },
+        "preliminary_considerations": {
+          "anyOf": [
+            {"$ref": "#/$defs/preliminary"},
+            {"type": "null"}
+          ]
+        },
+        "domains": {
+          "type": "array",
+          "maxItems": 7,
+          "items": {"$ref": "#/$defs/domain"}
+        },
+        "limitations": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {"type": "string", "minLength": 1, "maxLength": 1000}
+        },
+        "classification_confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {"status": {"const": "COMPLETE"}},
+            "required": ["status"]
+          },
+          "then": {
+            "properties": {
+              "blocking_reason": {"const": null},
+              "evidence_spans": {"minItems": 1},
+              "preliminary_considerations": {"$ref": "#/$defs/preliminary"},
+              "domains": {"minItems": 7, "maxItems": 7}
+            }
+          },
+          "else": {
+            "properties": {
+              "blocking_reason": {"type": "string"}
+            }
+          }
+        }
+      ]
+    }
+  }
+}

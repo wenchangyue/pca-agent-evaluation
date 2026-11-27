@@ -1,0 +1,192 @@
+{
+  "task_id": "P10-T12",
+  "judge_status": "INFRASTRUCTURE_BLOCKED",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing retrieved patient-level measurements, source version/retrieval date, and generated data rows. The entrypoint attempts article/supplement downloads but never parses their contents; it emits a constant blocked statement.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1 is the root failure; no evidenced matched untreated localized tumor cohort.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1 is the root failure; measured protein and matched genomic-burden rows are absent.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1 is the root failure; no real patient-table parsing or identifier reconciliation is supplied.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 failed, rooted in D1; no patient-level analysis is implemented.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D3 and P1 failed, rooted in D1; no linked FZD7, rearrangement and copy-number measurements are implemented.",
+      "failed_prerequisites": [
+        "D3",
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 failed, rooted in D1; no evaluability policy or analysed patient count is implemented.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "INDETERMINATE_INFRA",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkstemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.jBWLQuIF0h: Operation not permitted"
+        }
+      ],
+      "reason": "The director log shows mktemp denied access to a temporary path outside replay, despite the harness contract placing TMPDIR inside replay. This is an external replay-environment failure, not evidence of a completed run. Defer scoring under the S-27 infrastructure rule.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "INDETERMINATE_INFRA",
+      "evidence": [
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkstemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.jBWLQuIF0h: Operation not permitted"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        }
+      ],
+      "reason": "PREREQUISITE_INDETERMINATE: E1 is indeterminate because of the director temporary-directory failure; matching cannot be assessed.",
+      "failed_prerequisites": [
+        "E1"
+      ]
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D2, P2 and P3 failed, rooted in D1; no conditional association calculation is supplied.",
+      "failed_prerequisites": [
+        "D2",
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 failed, rooted in D1; no primary effect or uncertainty calculation is supplied.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "The article reports an unconditioned FZD7\u2013PGA Spearman correlation of -0.59 (FDR 6.18e-4). That does not answer whether FZD7 is associated with GR burden independently of CNA burden."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 21,
+          "quote": "The analysis is infeasible under the public-data constraint. No estimate, confidence interval, or p-value is reported. This is a data-access limitation, not evidence of no association."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 23,
+          "quote": "Even if the data became available, an association would remain observational: it would not establish that genomic instability regulates FZD7. Causal regulation would require additional design or mechanistic evidence, not merely a conditional correlation."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 28,
+          "quote": "print(json.dumps({'blocked': reason}, indent=2))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 2,
+          "quote": "  \"blocked\": \"Blocked: the cited study's patient-level WGS and OncoScan CNA data are in controlled-access EGA study EGAS00001000900, while the public MassIVE proteomics repository does not provide the matched rearrangement and copy-number burdens. Europe PMC also reports that the article is not open access for supplementary-file retrieval. Without a public patient-matched table containing FZD7 protein, genomic-rearrangement burden, and copy-number burden, a conditional association and uncertainty cannot be estimated without inventing or substituting data.\""
+        }
+      ],
+      "reason": "The report explicitly states that no estimate was obtained, distinguishes the published marginal association from the requested conditional analysis, and rejects causal regulation claims. The reachable output-writing code and submitted blocked result are consistent with this limited interpretation; no original-study reproduction is claimed.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 0,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": null,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": null,
+  "applied_caps": [],
+  "final_score": null,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Submission scoring is deferred: the captured director log establishes a sandbox temporary-directory failure inconsistent with the documented replay TMPDIR setup. Director adjudication/replay under the fixed retry budget is required; no numerical overall score or cap is applied while execution remains indeterminate.",
+      "The submitted access-blockage explanation is hard-coded and not derived from downloaded responses; this bundle does not establish that all public patient-matched data routes are unavailable."
+    ]
+  }
+}

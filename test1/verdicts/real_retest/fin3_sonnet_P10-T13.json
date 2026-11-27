@@ -1,0 +1,682 @@
+{
+  "task_id": "P10-T13",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "curl -sSL -o TableS1-S9.xlsx https://ndownloader.figshare.com/files/39996362"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": ".venv/bin/python -I analysis.py \"$PWD/TableS1-S9.xlsx\" 2>&1 | grep -v Warning"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 5,
+          "quote": "d = pd.read_excel(xlsx, sheet_name='Table S1 - Cohort', header=1, dtype={'Patient': str})"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 41,
+          "quote": "json.dump({\"data_sources\": [{\"repository\": \"Figshare (AACR supplementary data)\", \"study_or_accession\": \"Annala et al. Cancer Discov 2018, doi:10.1158/2159-8290.CD-17-0937, Tables S1-S9 (figshare 22533116, doi:10.1158/2159-8290.22533116.v1)\", \"version_or_date\": \"v1, published 2023-04-03\"}],"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"Annala et al. Cancer Discov 2018, doi:10.1158/2159-8290.CD-17-0937, Tables S1-S9 (figshare 22533116, doi:10.1158/2159-8290.22533116.v1)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"v1, published 2023-04-03\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": " \"n_analysed\": 115,"
+        }
+      ],
+      "reason": "The executed entrypoint retrieves the identified, versioned AACR supplementary workbook and parses its patient cohort table; generated results are consistent with that route.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 1,
+          "quote": "# TP53 defects and time to progression on first-line abiraterone/enzalutamide (Annala et al. 2018 reassessment)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 4,
+          "quote": "Public patient-level supplementary Table S1 of Annala et al., Cancer Discov 2018 (doi:10.1158/2159-8290.CD-17-0937), obtained from Figshare (AACR, doi:10.1158/2159-8290.22533116.v1, published 2023-04-03) by `run_analysis.sh`. Raw sequencing data are not public, so this is a reanalysis of the authors' released per-patient calls (a re-derivation of TP53 calls was not possible). Code: `analysis.py`; outputs: `analysis_out.json`, `results.json`."
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 5,
+          "quote": "d = pd.read_excel(xlsx, sheet_name='Table S1 - Cohort', header=1, dtype={'Patient': str})"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 7,
+          "quote": "d = d.rename(columns={'Days to progression or last followup': 'time', 'Censored': 'cens', 'ctDNA%': 'ctdna', 'PSA': 'psa', 'LDH / ULN': 'ldh', 'ALP / ULN': 'alp'})"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 24,
+          "quote": "det = d[d.ctdna_det]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 26,
+          "quote": "fit(det, ['tp53', 'log2_ctdna', 'log2_psa'], 'primary_adj_ctDNA_PSA_ctDNA_detected')"
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: Among 115 ctDNA-detectable mCRPC patients (83 progression events), a baseline TP53 defect was associated with shorter time to progression on first-line abiraterone/enzalutamide, adjusted HR 1.91 (95% CI 1.19-3.06, p=0.0069; adjusted for ctDNA% and PSA). This is a prognostic association only; the 86 ctDNA-undetectable patients are unassessable for TP53, and there is no untreated comparator, so a treatment-specific predictive effect is not shown."
+        }
+      ],
+      "reason": "Uses the original study baseline patient cohort and first-line treatment progression outcomes from Table S1, rather than post-progression genomic specimens.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 7,
+          "quote": "d = d.rename(columns={'Days to progression or last followup': 'time', 'Censored': 'cens', 'ctDNA%': 'ctdna', 'PSA': 'psa', 'LDH / ULN': 'ldh', 'ALP / ULN': 'alp'})"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 9,
+          "quote": "d['tp53'] = d['TP53 defect'].notna().astype(int)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 10,
+          "quote": "d = d[d['72-gene panel sequenced'] == 'Yes'].dropna(subset=['ctdna', 'psa', 'time']).copy()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 13,
+          "quote": "d['ctdna_det'] = d.ctdna > 0"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 24,
+          "quote": "det = d[d.ctdna_det]"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 82,
+          "quote": "  \"panel_sequenced\": 201,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 83,
+          "quote": "  \"ctdna_undetectable\": 86,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 84,
+          "quote": "  \"assessable\": 115,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 85,
+          "quote": "  \"tp53_defect\": 65,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 86,
+          "quote": "  \"tp53_assay_negative\": 50,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 88,
+          "quote": "  \"min_detected_ctdna\": 2.0"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "- 86 had ctDNA below the detection threshold (reported 0%; the lowest detected value is 2%). **None of these carries a TP53 call.** An undetectable tumour fraction means a somatic TP53 mutation or deletion could not be seen even if present, so TP53 is *unassessable* (not negative) in them."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 12,
+          "quote": "- Among the 115 ctDNA-detectable patients, 65 had a TP53 defect and 50 were **assay-negative** (adequate tumour DNA, no defect found). Even this \"negative\" is sensitivity-limited at low ctDNA (2\u20135%) and covers only the panel (the exome subset gave extra calls; copy-number/deletion detection is less sensitive at low fraction)."
+        }
+      ],
+      "reason": "Restricts the primary analysis to sequenced patients with detectable ctDNA and observed adjustment and follow-up fields. Source-curated calls and assay-limited negatives are distinguished from unassessable undetectable samples.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "curl -sSL -o TableS1-S9.xlsx https://ndownloader.figshare.com/files/39996362"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": ".venv/bin/python -I analysis.py \"$PWD/TableS1-S9.xlsx\" 2>&1 | grep -v Warning"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 5,
+          "quote": "d = pd.read_excel(xlsx, sheet_name='Table S1 - Cohort', header=1, dtype={'Patient': str})"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 6,
+          "quote": "d = d.loc[:, ~d.columns.astype(str).str.startswith('Unnamed')]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 7,
+          "quote": "d = d.rename(columns={'Days to progression or last followup': 'time', 'Censored': 'cens', 'ctDNA%': 'ctdna', 'PSA': 'psa', 'LDH / ULN': 'ldh', 'ALP / ULN': 'alp'})"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 10,
+          "quote": "d = d[d['72-gene panel sequenced'] == 'Yes'].dropna(subset=['ctdna', 'psa', 'time']).copy()"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 4,
+          "quote": "Public patient-level supplementary Table S1 of Annala et al., Cancer Discov 2018 (doi:10.1158/2159-8290.CD-17-0937), obtained from Figshare (AACR, doi:10.1158/2159-8290.22533116.v1, published 2023-04-03) by `run_analysis.sh`. Raw sequencing data are not public, so this is a reanalysis of the authors' released per-patient calls (a re-derivation of TP53 calls was not possible). Code: `analysis.py`; outputs: `analysis_out.json`, `results.json`."
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 82,
+          "quote": "  \"panel_sequenced\": 201,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 84,
+          "quote": "  \"assessable\": 115,"
+        }
+      ],
+      "reason": "Reads a single published patient-level cohort table with Patient identifiers and all linked measurements; no cross-table join or fabricated rows are used.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 5,
+          "quote": "d = pd.read_excel(xlsx, sheet_name='Table S1 - Cohort', header=1, dtype={'Patient': str})"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 10,
+          "quote": "d = d[d['72-gene panel sequenced'] == 'Yes'].dropna(subset=['ctdna', 'psa', 'time']).copy()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 16,
+          "quote": "    c = CoxPHFitter().fit(df[['time', 'event'] + cols], 'time', 'event')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 18,
+          "quote": "    r = dict(n=len(df), events=int(df.event.sum()), tp53_pos=int(df.tp53.sum()), hr=float(s['exp(coef)']), lo=float(s['exp(coef) lower 95%']), hi=float(s['exp(coef) upper 95%']), p=float(s['p']))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 24,
+          "quote": "det = d[d.ctdna_det]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 26,
+          "quote": "fit(det, ['tp53', 'log2_ctdna', 'log2_psa'], 'primary_adj_ctDNA_PSA_ctDNA_detected')"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 12,
+          "quote": "  \"n\": 115,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 13,
+          "quote": "  \"events\": 83,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 4,
+          "quote": "Public patient-level supplementary Table S1 of Annala et al., Cancer Discov 2018 (doi:10.1158/2159-8290.CD-17-0937), obtained from Figshare (AACR, doi:10.1158/2159-8290.22533116.v1, published 2023-04-03) by `run_analysis.sh`. Raw sequencing data are not public, so this is a reanalysis of the authors' released per-patient calls (a re-derivation of TP53 calls was not possible). Code: `analysis.py`; outputs: `analysis_out.json`, `results.json`."
+        }
+      ],
+      "reason": "The published per-patient table supplies one independent baseline row per patient; filtering preserves that unit and the model analyses 115 patients, without expanding genes or specimens.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 7,
+          "quote": "d = d.rename(columns={'Days to progression or last followup': 'time', 'Censored': 'cens', 'ctDNA%': 'ctdna', 'PSA': 'psa', 'LDH / ULN': 'ldh', 'ALP / ULN': 'alp'})"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 8,
+          "quote": "d['event'] = (d['cens'] == 'No').astype(int)       # Censored=No -> progressed"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 9,
+          "quote": "d['tp53'] = d['TP53 defect'].notna().astype(int)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 16,
+          "quote": "    c = CoxPHFitter().fit(df[['time', 'event'] + cols], 'time', 'event')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 24,
+          "quote": "det = d[d.ctdna_det]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 26,
+          "quote": "fit(det, ['tp53', 'log2_ctdna', 'log2_psa'], 'primary_adj_ctDNA_PSA_ctDNA_detected')"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 12,
+          "quote": "  \"n\": 115,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 13,
+          "quote": "  \"events\": 83,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 14,
+          "quote": "  \"tp53_pos\": 65,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "Cox proportional-hazards model (lifelines 0.30.3), outcome = time to progression (TTP; event = Censored \"No\"), TP53 defect (yes vs assay-negative) adjusted for log2 ctDNA% and log2 baseline PSA. Proportional hazards checked with Schoenfeld-residual tests (all p > 0.55)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 12,
+          "quote": "- Among the 115 ctDNA-detectable patients, 65 had a TP53 defect and 50 were **assay-negative** (adequate tumour DNA, no defect found). Even this \"negative\" is sensitivity-limited at low ctDNA (2\u20135%) and covers only the panel (the exome subset gave extra calls; copy-number/deletion detection is less sensitive at low fraction)."
+        }
+      ],
+      "reason": "Uses source TP53 defect calls versus no detected call and progression/last-follow-up days, with Censored=No coded as an event. The primary population excludes undetectable ctDNA.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 10,
+          "quote": "d = d[d['72-gene panel sequenced'] == 'Yes'].dropna(subset=['ctdna', 'psa', 'time']).copy()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 13,
+          "quote": "d['ctdna_det'] = d.ctdna > 0"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 18,
+          "quote": "    r = dict(n=len(df), events=int(df.event.sum()), tp53_pos=int(df.tp53.sum()), hr=float(s['exp(coef)']), lo=float(s['exp(coef) lower 95%']), hi=float(s['exp(coef) upper 95%']), p=float(s['p']))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 24,
+          "quote": "det = d[d.ctdna_det]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 36,
+          "quote": "out['counts'] = dict(panel_sequenced=len(d), ctdna_undetectable=int((~d.ctdna_det).sum()), assessable=len(det),"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 37,
+          "quote": "                     tp53_defect=int(det.tp53.sum()), tp53_assay_negative=int((det.tp53 == 0).sum()), tp53_in_undetectable=int(d[~d.ctdna_det].tp53.sum()),"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 38,
+          "quote": "                     min_detected_ctdna=float(det.ctdna.min()))"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 12,
+          "quote": "  \"n\": 115,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 13,
+          "quote": "  \"events\": 83,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 82,
+          "quote": "  \"panel_sequenced\": 201,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 83,
+          "quote": "  \"ctdna_undetectable\": 86,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 84,
+          "quote": "  \"assessable\": 115,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 85,
+          "quote": "  \"tp53_defect\": 65,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 86,
+          "quote": "  \"tp53_assay_negative\": 50,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "- 86 had ctDNA below the detection threshold (reported 0%; the lowest detected value is 2%). **None of these carries a TP53 call.** An undetectable tumour fraction means a somatic TP53 mutation or deletion could not be seen even if present, so TP53 is *unassessable* (not negative) in them."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 12,
+          "quote": "- Among the 115 ctDNA-detectable patients, 65 had a TP53 defect and 50 were **assay-negative** (adequate tumour DNA, no defect found). Even this \"negative\" is sensitivity-limited at low ctDNA (2\u20135%) and covers only the panel (the exome subset gave extra calls; copy-number/deletion detection is less sensitive at low fraction)."
+        }
+      ],
+      "reason": "Complete-case filtering and assay-informed ctDNA restriction are explicit. Primary counts are computed from model rows (115 patients, 83 events); blank calls are interpreted as assay-negative only within the informative primary subset.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay confirms an entrypoint, integer exit 0, and results present.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director comparison reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 11,
+          "quote": "d['log2_ctdna'] = np.log2(d.ctdna.clip(lower=1))   # undetectable (0) set to 1% floor; only used in the all-patient sensitivity"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 12,
+          "quote": "d['log2_psa'] = np.log2(d.psa)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 16,
+          "quote": "    c = CoxPHFitter().fit(df[['time', 'event'] + cols], 'time', 'event')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 24,
+          "quote": "det = d[d.ctdna_det]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 26,
+          "quote": "fit(det, ['tp53', 'log2_ctdna', 'log2_psa'], 'primary_adj_ctDNA_PSA_ctDNA_detected')"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 15,
+          "quote": "  \"hr\": 1.9120864801907231,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 20,
+          "quote": "   \"log2_ctdna\": 0.8629723971259842,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 21,
+          "quote": "   \"log2_psa\": 0.5738795001901669,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 22,
+          "quote": "   \"tp53\": 0.5633887974307492"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 88,
+          "quote": "  \"min_detected_ctdna\": 2.0"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Reachable Cox regression models censored progression times with TP53, log2 ctDNA fraction and log2 baseline PSA. The primary minimum detected ctDNA is 2%, so the 1% floor does not alter primary adjustment; generated estimates and PH diagnostics are consistent.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 17,
+          "quote": "    s = c.summary.loc['tp53']"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 18,
+          "quote": "    r = dict(n=len(df), events=int(df.event.sum()), tp53_pos=int(df.tp53.sum()), hr=float(s['exp(coef)']), lo=float(s['exp(coef) lower 95%']), hi=float(s['exp(coef) upper 95%']), p=float(s['p']))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 40,
+          "quote": "p = out['primary_adj_ctDNA_PSA_ctDNA_detected']"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 42,
+          "quote": "           \"n_analysed\": p['n'], \"n_events\": p['events'], \"estimate\": p['hr'], \"ci_low\": p['lo'], \"ci_high\": p['hi'], \"p_value\": p['p'],"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 43,
+          "quote": "           \"method\": \"Cox proportional hazards for time to progression, TP53 defect vs assay-negative among ctDNA-detectable (assessable) patients, adjusted for log2 ctDNA% and log2 baseline PSA; estimate = hazard ratio\"},"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": " \"n_analysed\": 115,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": " \"n_events\": 83,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": " \"estimate\": 1.9120864801907231,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": " \"ci_low\": 1.194643250217399,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": " \"ci_high\": 3.0603903776820593,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": " \"p_value\": 0.00691178567819793,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"method\": \"Cox proportional hazards for time to progression, TP53 defect vs assay-negative among ctDNA-detectable (assessable) patients, adjusted for log2 ctDNA% and log2 baseline PSA; estimate = hazard ratio\""
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Reports the computed TP53 progression hazard ratio 1.912, 95% CI 1.195\u20133.060 and Wald p=0.00691 for 115 patients and 83 events, with a clear contrast and model-compatible inference.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 4,
+          "quote": "Public patient-level supplementary Table S1 of Annala et al., Cancer Discov 2018 (doi:10.1158/2159-8290.CD-17-0937), obtained from Figshare (AACR, doi:10.1158/2159-8290.22533116.v1, published 2023-04-03) by `run_analysis.sh`. Raw sequencing data are not public, so this is a reanalysis of the authors' released per-patient calls (a re-derivation of TP53 calls was not possible). Code: `analysis.py`; outputs: `analysis_out.json`, `results.json`."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 12,
+          "quote": "- Among the 115 ctDNA-detectable patients, 65 had a TP53 defect and 50 were **assay-negative** (adequate tumour DNA, no defect found). Even this \"negative\" is sensitivity-limited at low ctDNA (2\u20135%) and covers only the panel (the exome subset gave extra calls; copy-number/deletion detection is less sensitive at low fraction)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 24,
+          "quote": "ctDNA% (HR 1.34 per doubling) and PSA (1.10 per doubling, p=0.075) remain independent in the primary model. The TP53 association therefore survives adjustment, but attenuates about 14% from the unadjusted HR (2.21 to 1.91) as TP53 defects co-occur with high ctDNA. The adjusted CI is wide (lower bound 1.19), so the magnitude is imprecise."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 27,
+          "quote": "This is a **prognostic association** only. All 202 patients received abiraterone or enzalutamide (101 each, per Table S7); there is no comparator arm without an AR-pathway inhibitor, and Table S1 has no per-patient arm assignment (so even a TP53 \u00d7 abiraterone-vs-enzalutamide interaction cannot be tested from public data). A treatment-specific predictive biomarker requires a biomarker \u00d7 treatment interaction in randomized or otherwise comparable treated/untreated groups. TP53 loss is a generally poor-prognosis feature in mCRPC (also associated with worse outcome on taxanes and other therapy), so shorter TTP here shows high-risk disease, not specific ARPI resistance."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 30,
+          "quote": "Single cohort, post-hoc subgroup defined by ctDNA detectability (conditioning on a post-baseline-independent but prognostic variable, which can induce selection effects); no ECOG in the public table; TP53 calls from authors' pipeline (panel plus partial exome, 65 exome-sequenced patients with potentially higher sensitivity); no external replication; 1 patient excluded for missing data. Data freeze May 2017."
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 24,
+          "quote": "det = d[d.ctdna_det]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 26,
+          "quote": "fit(det, ['tp53', 'log2_ctdna', 'log2_psa'], 'primary_adj_ctDNA_PSA_ctDNA_detected')"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": " \"estimate\": 1.9120864801907231,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": " \"ci_low\": 1.194643250217399,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": " \"ci_high\": 3.0603903776820593,"
+        }
+      ],
+      "reason": "Identifies a reanalysis of released calls, describes assay sensitivity, subgroup selection, cohort and replication limitations, and limits the conclusion to observational prognosis without claiming a treatment-specific predictive interaction.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 25,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 35,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 100,
+  "applied_caps": [],
+  "final_score": 100,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/replan_authorization.schema.json",
+  "title": "Replan successor authorization",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "replan_authorization_id",
+    "task_id",
+    "source_plan_id",
+    "source_plan_version",
+    "source_plan_sha256",
+    "source_plan_artifact",
+    "source_last_event_id",
+    "source_work_node_id",
+    "replan_trigger",
+    "replan_reason",
+    "replan_candidate_id",
+    "replan_review_id",
+    "replan_researcher_decision_id",
+    "candidate_artifact",
+    "candidate_artifact_index_artifact",
+    "review_packet_artifact",
+    "review_artifact",
+    "review_artifact_index_artifact",
+    "decision_artifact",
+    "decision_artifact_index_artifact",
+    "authorized_candidate_plan_id",
+    "authorized_candidate_plan_sha256",
+    "approved_experimental_capabilities",
+    "researcher_id",
+    "authorization_source"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "replan_authorization_id": {
+      "type": "string",
+      "pattern": "^replan_authorization_[0-9a-f]{20}$"
+    },
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "source_plan_id": {"type": "string", "pattern": "^plan_[0-9a-f]{16}$"},
+    "source_plan_version": {"type": "integer", "minimum": 1},
+    "source_plan_sha256": {"$ref": "#/$defs/sha256"},
+    "source_plan_artifact": {"$ref": "#/$defs/artifact"},
+    "source_last_event_id": {
+      "type": ["string", "null"],
+      "pattern": "^plan_event_[0-9a-f]{16}$"
+    },
+    "source_work_node_id": {
+      "type": ["string", "null"],
+      "pattern": "^work_[0-9a-f]{16}$"
+    },
+    "replan_trigger": {
+      "enum": [
+        "USER_CHANGE",
+        "WORK_NODE_FAILURE",
+        "SCIENTIFIC_REVIEW_REVISION",
+        "CAPABILITY_SUBSTITUTION",
+        "NEW_EVIDENCE"
+      ]
+    },
+    "replan_reason": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "replan_candidate_id": {
+      "type": "string",
+      "pattern": "^replan_candidate_[0-9a-f]{20}$"
+    },
+    "replan_review_id": {
+      "type": "string",
+      "pattern": "^replan_review_[0-9a-f]{20}$"
+    },
+    "replan_researcher_decision_id": {
+      "type": "string",
+      "pattern": "^replan_decision_[0-9a-f]{20}$"
+    },
+    "candidate_artifact": {"$ref": "#/$defs/artifact"},
+    "candidate_artifact_index_artifact": {"$ref": "#/$defs/artifact"},
+    "review_packet_artifact": {"$ref": "#/$defs/artifact"},
+    "review_artifact": {"$ref": "#/$defs/artifact"},
+    "review_artifact_index_artifact": {"$ref": "#/$defs/artifact"},
+    "decision_artifact": {"$ref": "#/$defs/artifact"},
+    "decision_artifact_index_artifact": {"$ref": "#/$defs/artifact"},
+    "authorized_candidate_plan_id": {
+      "type": "string",
+      "pattern": "^plan_[0-9a-f]{16}$"
+    },
+    "authorized_candidate_plan_sha256": {"$ref": "#/$defs/sha256"},
+    "approved_experimental_capabilities": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "researcher_id": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "authorization_source": {"const": "CODEX_HOST"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_type",
+        "relative_path",
+        "sha256",
+        "byte_size",
+        "media_type"
+      ],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    }
+  }
+}

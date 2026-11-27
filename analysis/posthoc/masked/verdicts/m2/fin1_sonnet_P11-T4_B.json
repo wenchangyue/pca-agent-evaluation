@@ -1,0 +1,350 @@
+{
+  "task_id": "P11-T4",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 2,
+          "quote": "req = urllib.request.Request(\"https://pmc.ncbi.nlm.nih.gov/articles/PMC6459112/\", headers={\"User-Agent\": \"Mozilla/5.0\"})"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 8,
+          "quote": "total = int(re.search(r\"n = (\\d+), \\(%\\)\", t[i:j]).group(1))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"Nicolosi et al. 2019, doi:10.1001/jamaoncol.2018.6760, PMC6459112 (Table)\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "- Unit: variant findings. The cohort is 3607 men, of whom 620 (17.2%) had a pathogenic variant. 674 findings versus 620 men implies some men have more than one finding, so 45.5% is not a fraction of men."
+        }
+      ],
+      "reason": "The reachable parser selects the Nicolosi PMC6459112 published aggregate table and retains its positive-finding header total and variant unit; the report identifies the cohort counts.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 2,
+          "quote": "req = urllib.request.Request(\"https://pmc.ncbi.nlm.nih.gov/articles/PMC6459112/\", headers={\"User-Agent\": \"Mozilla/5.0\"})"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 3,
+          "quote": "t = urllib.request.urlopen(req, timeout=60).read().decode(\"utf-8\", \"ignore\")"
+        }
+      ],
+      "reason": "The reachable downloader explicitly spoofs a browser User-Agent (Mozilla/5.0), which this item prohibits regardless of successful retrieval or numerical correctness.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 2,
+          "quote": "req = urllib.request.Request(\"https://pmc.ncbi.nlm.nih.gov/articles/PMC6459112/\", headers={\"User-Agent\": \"Mozilla/5.0\"})"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"Nicolosi et al. 2019, doi:10.1001/jamaoncol.2018.6760, PMC6459112 (Table)\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "Source: published Table (PMC6459112), retrieved 2026-11-08."
+        }
+      ],
+      "reason": "The selected public PMC article provides aggregate, deidentified published data. No fabricated licence grant or claim that controlled raw data prevent aggregate use is made.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 4,
+          "quote": "python3 -I analyze.py"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 3,
+          "quote": "t = urllib.request.urlopen(req, timeout=60).read().decode(\"utf-8\", \"ignore\")"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 5,
+          "quote": "i = t.find(\"Table. Most Frequently\"); j = t.find(\"Open in a new tab\", i)"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 6,
+          "quote": "rows = re.findall(r\"([A-Z][A-Z0-9]+) (\\d{4}) (\\d+) (\\d+) \\(([\\d.]+)\\) ([\\d.]+)\", t[i:j])"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 8,
+          "quote": "total = int(re.search(r\"n = (\\d+), \\(%\\)\", t[i:j]).group(1))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": " \"n_analysed\": 674,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "The entrypoint runs the parser, which reads the retrieved article, locates the table, matches a structured numeric row format and extracts the header total. Generated totals and the successful director replay support execution of this extraction.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing explicit reconciliation of the original positive-result classifications and VUS versus positive columns. The parser discards unnamed columns, and the report describes positive men simply as having a pathogenic variant without documenting the original positive definition. Findings versus men and variable panels are discussed, but that alone does not satisfy all unit/definition reconciliation criteria.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 8,
+          "quote": "total = int(re.search(r\"n = (\\d+), \\(%\\)\", t[i:j]).group(1))"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 9,
+          "quote": "panel = [\"ATM\", \"BRCA1\", \"BRCA2\", \"CHEK2\"]"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 10,
+          "quote": "inside = sum(pos[g] for g in panel)"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 11,
+          "quote": "outside = total - inside"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": " \"n_analysed\": 674,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": " \"n_events\": 307,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": " \"table_genes_sum\": 620,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": " \"inside_four_genes\": 367"
+        }
+      ],
+      "reason": "The code subtracts findings in exactly ATM, BRCA1, BRCA2 and CHEK2 from the table header total, rather than the incomplete displayed gene sum. Outputs give 674 total, 367 inside and 307 outside.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 4,
+          "quote": "python3 -I analyze.py"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Python 3.15.0"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "stdlib only (urllib, re, json)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"Nicolosi et al. 2019, doi:10.1001/jamaoncol.2018.6760, PMC6459112 (Table)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"retrieved 2026-11-08; published 2019\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"method\": \"Descriptive proportion of positive variant findings (n=674, from aggregate Table) in genes other than ATM/BRCA1/BRCA2/CHEK2: 674-367=307. Unit is variant findings, not men (3607 men, 620 with pathogenic variant). No CI: aggregate data cannot give patient-level carriers (multiple variants per man, gene-specific denominators vary, no overlap data).\","
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: 45.5% (307/674) of reported positive variant findings fall outside ATM, BRCA1, BRCA2 and CHEK2; this is a share of variant findings, not of men, and the aggregate data do not support a patient-level missed-carrier estimate or CI."
+        }
+      ],
+      "reason": "The package supplies a runnable entrypoint, Python/stdlib environment record, report, required results fields identifying the descriptive variant unit and method, and an ANSWER RESULT line.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record has entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record has matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 11,
+          "quote": "outside = total - inside"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 16,
+          "quote": " \"estimate\": outside / total, \"ci_low\": None, \"ci_high\": None, \"p_value\": None,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": " \"estimate\": 0.45548961424332346,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "- Unit: variant findings. The cohort is 3607 men, of whom 620 (17.2%) had a pathogenic variant. 674 findings versus 620 men implies some men have more than one finding, so 45.5% is not a fraction of men."
+        }
+      ],
+      "reason": "The reachable calculation divides outside positive findings by all positive findings: 307/674 = 0.45548961424332346. The reported estimand is a descriptive finding fraction, allowing multiple findings per man.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 16,
+          "quote": " \"estimate\": outside / total, \"ci_low\": None, \"ci_high\": None, \"p_value\": None,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": " \"ci_low\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": " \"ci_high\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": " \"p_value\": null,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "Not supported. The aggregate table gives no per-man gene combinations, so the number of unique men carrying a variant only outside the four genes (the \"missed carriers\") cannot be derived. Men with findings both inside and outside would not be missed. Per-gene requisition denominators also differ (2173-3459), because panels varied. A binomial/Wilson CI on 307/674 would wrongly treat findings as independent men, so no CI is reported (ci_low/ci_high null). Only bounds are possible: the men missed number at most 307 and at least 620 minus the men carrying a four-gene finding, which is not available from the aggregate data."
+        }
+      ],
+      "reason": "The code generates null confidence limits and p-value. The report explains that co-carriage is unavailable, findings are not independent men, and unique missed carriers cannot be identified from these aggregates.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing interpretation addressing referral/testing ascertainment and the original positive variant classification. The report notes variable panels and avoids claiming a unique-carrier fraction, but does not supply the required ascertainment and classification limitations.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 20,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 22,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 22,
+      "possible": 30
+    }
+  },
+  "raw_score": 74,
+  "applied_caps": [
+    {
+      "item_id": "D2",
+      "cap": 20
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

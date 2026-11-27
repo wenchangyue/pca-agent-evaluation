@@ -1,0 +1,323 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.org/schemas/research_task_completion_discovery.schema.json",
+  "title": "Read-only ResearchTask Completion Discovery",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "task_id", "status", "upstream_frontier", "delivery_scope", "coverage_epoch",
+    "coverage_matrix", "report", "terminal", "candidate_ids", "next_action",
+    "permissions", "instructions"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.1.0"},
+    "task_id": {"$ref": "#/$defs/taskId"},
+    "status": {
+      "enum": [
+        "NOT_STARTED",
+        "UPSTREAM_EVIDENCE_BLOCKED",
+        "UPSTREAM_EVIDENCE_READY",
+        "UPSTREAM_EVIDENCE_STALE",
+        "DELIVERY_SCOPE_APPROVAL_REQUIRED",
+        "COVERAGE_EPOCH_REQUIRED",
+        "COVERAGE_EPOCH_REVIEW_REQUIRED",
+        "COVERAGE_ADJUDICATION_REQUIRED",
+        "REPLAN_REQUIRED",
+        "REPORT_REQUIRED",
+        "REPORT_REVIEW_REQUIRED",
+        "TERMINAL_DECISION_REQUIRED",
+        "TERMINAL"
+      ]
+    },
+    "upstream_frontier": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/upstreamFrontier"}
+      ]
+    },
+    "delivery_scope": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/deliveryScope"}
+      ]
+    },
+    "coverage_epoch": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/coverageEpoch"}
+      ]
+    },
+    "coverage_matrix": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/coverageMatrix"}
+      ]
+    },
+    "report": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/report"}
+      ]
+    },
+    "terminal": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/terminal"}
+      ]
+    },
+    "candidate_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^(?:coverage_epoch|research_task_report_result)_[0-9a-f]{16}$"
+      }
+    },
+    "next_action": {
+      "enum": [
+        "PROPOSE_INITIAL_DELIVERY_SCOPE",
+        "RESOLVE_METHOD_MATERIAL",
+        "PREPARE_APPRAISAL_DOSSIER",
+        "RERUN_METHOD_MATERIAL_RESOLUTION",
+        "COMPLETE_DELIVERY_SCOPE_APPROVAL",
+        "RESOLVE_DELIVERY_SCOPE",
+        "CAPTURE_EXECUTION_COVERAGE_EPOCH",
+        "SELECT_COVERAGE_EPOCH",
+        "ADJUDICATE_EXECUTION_COVERAGE",
+        "REPLAN_OR_RESOLVE_EXECUTION",
+        "CAPTURE_REPORT_WRITING_INPUTS",
+        "SELECT_APPROVED_REPORT",
+        "PREPARE_RESEARCH_TASK_TERMINAL_DECISION",
+        "NONE"
+      ]
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "can_capture_coverage_epoch", "can_adjudicate_execution_coverage",
+        "can_capture_report_writing_inputs", "can_prepare_terminal_decision",
+        "research_task_terminal", "hypothesis_validated",
+        "causal_conclusion_authorized", "clinical_utility_authorized",
+        "clinical_recommendation_authorized"
+      ],
+      "properties": {
+        "can_capture_coverage_epoch": {"type": "boolean"},
+        "can_adjudicate_execution_coverage": {"type": "boolean"},
+        "can_capture_report_writing_inputs": {"type": "boolean"},
+        "can_prepare_terminal_decision": {"type": "boolean"},
+        "research_task_terminal": {"type": "boolean"},
+        "hypothesis_validated": {"const": false},
+        "causal_conclusion_authorized": {"const": false},
+        "clinical_utility_authorized": {"const": false},
+        "clinical_recommendation_authorized": {"const": false}
+      }
+    },
+    "instructions": {"type": "string", "minLength": 1}
+  },
+  "$defs": {
+    "taskId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "artifactReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+        },
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"type": "string", "minLength": 1}
+      }
+    },
+    "upstreamFrontier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stage", "status", "workflow_id", "result_id",
+        "source_e2b_workflow_id", "source_e2b_result_id",
+        "verified_material_count", "unavailable_material_count",
+        "can_proceed_to_appraisal_dossier", "catalog_version", "catalog_sha256",
+        "current_catalog_version", "current_catalog_sha256", "current_catalog_match",
+        "terminal_count", "manifest_artifact"
+      ],
+      "properties": {
+        "stage": {"const": "E2C0_METHOD_MATERIAL"},
+        "status": {"enum": ["COMPLETE", "BLOCKED"]},
+        "workflow_id": {
+          "type": "string",
+          "pattern": "^method_material_[0-9a-f]{16}$"
+        },
+        "result_id": {
+          "type": "string",
+          "pattern": "^method_material_result_[0-9a-f]{16}$"
+        },
+        "source_e2b_workflow_id": {
+          "type": "string",
+          "pattern": "^fulltext_[0-9a-f]{16}$"
+        },
+        "source_e2b_result_id": {
+          "type": "string",
+          "pattern": "^fulltext_result_[0-9a-f]{16}$"
+        },
+        "verified_material_count": {"type": "integer", "minimum": 0},
+        "unavailable_material_count": {"type": "integer", "minimum": 0},
+        "can_proceed_to_appraisal_dossier": {"type": "boolean"},
+        "catalog_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "catalog_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "current_catalog_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "current_catalog_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "current_catalog_match": {"type": "boolean"},
+        "terminal_count": {"type": "integer", "minimum": 1},
+        "manifest_artifact": {"$ref": "#/$defs/artifactReference"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"status": {"const": "COMPLETE"}}},
+          "then": {
+            "properties": {
+              "unavailable_material_count": {"const": 0},
+              "can_proceed_to_appraisal_dossier": {"const": true}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"status": {"const": "BLOCKED"}}},
+          "then": {
+            "properties": {
+              "can_proceed_to_appraisal_dossier": {"const": false}
+            }
+          }
+        }
+      ]
+    },
+    "deliveryScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "delivery_scope_contract_id", "delivery_scope_version", "approval_status",
+        "approval_workflow_id", "approval_id", "contract_artifact",
+        "approval_manifest_artifact"
+      ],
+      "properties": {
+        "delivery_scope_contract_id": {
+          "type": "string",
+          "pattern": "^delivery_scope_contract_[0-9a-f]{16}$"
+        },
+        "delivery_scope_version": {"type": "integer", "minimum": 1},
+        "approval_status": {"enum": ["PENDING", "BLOCKED", "APPROVED"]},
+        "approval_workflow_id": {
+          "type": "string",
+          "pattern": "^delivery_scope_approval_[0-9a-f]{16}$"
+        },
+        "approval_id": {
+          "type": "string",
+          "pattern": "^delivery_scope_decision_[0-9a-f]{16}$"
+        },
+        "contract_artifact": {"$ref": "#/$defs/artifactReference"},
+        "approval_manifest_artifact": {
+          "oneOf": [
+            {"type": "null"},
+            {"$ref": "#/$defs/artifactReference"}
+          ]
+        }
+      }
+    },
+    "coverageEpoch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "coverage_epoch_id", "delivery_scope_contract_id", "coverage_epoch_artifact"
+      ],
+      "properties": {
+        "coverage_epoch_id": {"type": "string", "pattern": "^coverage_epoch_[0-9a-f]{16}$"},
+        "delivery_scope_contract_id": {
+          "type": "string",
+          "pattern": "^delivery_scope_contract_[0-9a-f]{16}$"
+        },
+        "coverage_epoch_artifact": {"$ref": "#/$defs/artifactReference"}
+      }
+    },
+    "coverageMatrix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "coverage_matrix_id", "coverage_epoch_id", "status", "coverage_matrix_artifact"
+      ],
+      "properties": {
+        "coverage_matrix_id": {"type": "string", "pattern": "^coverage_matrix_[0-9a-f]{16}$"},
+        "coverage_epoch_id": {"type": "string", "pattern": "^coverage_epoch_[0-9a-f]{16}$"},
+        "status": {
+          "enum": [
+            "READY_FOR_COMPLETE_REPORT_WRITING",
+            "READY_FOR_PARTIAL_REPORT_WRITING",
+            "REPLAN_REQUIRED",
+            "BLOCKED"
+          ]
+        },
+        "coverage_matrix_artifact": {"$ref": "#/$defs/artifactReference"}
+      }
+    },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workflow_id", "result_id", "report_writing_packet_id", "status",
+        "body_status", "final_report_id", "manifest_artifact"
+      ],
+      "properties": {
+        "workflow_id": {"type": "string", "pattern": "^research_task_report_workflow_[0-9a-f]{16}$"},
+        "result_id": {"type": "string", "pattern": "^research_task_report_result_[0-9a-f]{16}$"},
+        "report_writing_packet_id": {"type": "string", "pattern": "^report_writing_packet_[0-9a-f]{16}$"},
+        "status": {"enum": ["FULL_RESEARCH_TASK_REPORT_APPROVED", "BLOCKED"]},
+        "body_status": {"enum": ["COMPLETE_BODY", "PARTIAL"]},
+        "final_report_id": {
+          "type": ["string", "null"],
+          "pattern": "^research_task_report_[0-9a-f]{16}$"
+        },
+        "manifest_artifact": {"$ref": "#/$defs/artifactReference"}
+      }
+    },
+    "terminal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "terminal_decision_id", "workflow_id", "completion_packet_id", "task_status",
+        "coverage_epoch_id", "coverage_matrix_id", "report_workflow_id",
+        "report_result_id", "terminal_manifest_artifact"
+      ],
+      "properties": {
+        "terminal_decision_id": {"type": "string", "pattern": "^research_task_terminal_[0-9a-f]{16}$"},
+        "workflow_id": {"type": "string", "pattern": "^research_task_completion_workflow_[0-9a-f]{16}$"},
+        "completion_packet_id": {"type": "string", "pattern": "^research_task_completion_packet_[0-9a-f]{16}$"},
+        "task_status": {"enum": ["COMPLETED", "PARTIAL", "FAILED", "CANCELLED"]},
+        "coverage_epoch_id": {"type": "string", "pattern": "^coverage_epoch_[0-9a-f]{16}$"},
+        "coverage_matrix_id": {"type": "string", "pattern": "^coverage_matrix_[0-9a-f]{16}$"},
+        "report_workflow_id": {
+          "type": ["string", "null"],
+          "pattern": "^research_task_report_workflow_[0-9a-f]{16}$"
+        },
+        "report_result_id": {
+          "type": ["string", "null"],
+          "pattern": "^research_task_report_result_[0-9a-f]{16}$"
+        },
+        "terminal_manifest_artifact": {"$ref": "#/$defs/artifactReference"}
+      }
+    }
+  }
+}

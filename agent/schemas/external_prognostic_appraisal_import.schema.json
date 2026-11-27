@@ -1,0 +1,356 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/external_prognostic_appraisal_import.schema.json",
+  "title": "External prognostic-factor appraisal import workflow artifacts",
+  "oneOf": [
+    {"$ref": "#/$defs/context"},
+    {"$ref": "#/$defs/submission"},
+    {"$ref": "#/$defs/comparison"},
+    {"$ref": "#/$defs/adjudication"},
+    {"$ref": "#/$defs/recheck"},
+    {"$ref": "#/$defs/review"},
+    {"$ref": "#/$defs/decision"},
+    {"$ref": "#/$defs/manifest"}
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "actor_id": {
+      "type": "string",
+      "pattern": "^actor_[0-9a-f]{16,32}$"
+    },
+    "span_id": {
+      "type": "string",
+      "pattern": "^span_[0-9a-f]{8,32}$"
+    },
+    "artifact_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1, "maxLength": 120},
+        "relative_path": {"type": "string", "minLength": 1, "maxLength": 1000},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "can_proceed_to_body_of_evidence_synthesis",
+        "grade_certainty_assessed",
+        "body_of_evidence_synthesized",
+        "can_enter_claim_ledger",
+        "can_release_report",
+        "can_complete_research_plan_node",
+        "can_train_model",
+        "can_run_external_validation"
+      ],
+      "properties": {
+        "can_proceed_to_body_of_evidence_synthesis": {"const": false},
+        "grade_certainty_assessed": {"const": false},
+        "body_of_evidence_synthesized": {"const": false},
+        "can_enter_claim_ledger": {"const": false},
+        "can_release_report": {"const": false},
+        "can_complete_research_plan_node": {"const": false},
+        "can_train_model": {"const": false},
+        "can_run_external_validation": {"const": false}
+      }
+    },
+    "attestations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lawful_method_access_attested",
+        "completed_outside_agent_attested",
+        "qualified_assessor_attested",
+        "independent_completion_attested"
+      ],
+      "properties": {
+        "lawful_method_access_attested": {"const": true},
+        "completed_outside_agent_attested": {"const": true},
+        "qualified_assessor_attested": {"const": true},
+        "independent_completion_attested": {"const": true}
+      }
+    },
+    "evidence_span": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "span_id",
+        "source_artifact_sha256",
+        "section_id",
+        "section_text_sha256",
+        "start_char",
+        "end_char",
+        "quote",
+        "quote_sha256"
+      ],
+      "properties": {
+        "span_id": {"$ref": "#/$defs/span_id"},
+        "source_artifact_sha256": {"$ref": "#/$defs/sha256"},
+        "section_id": {"type": "string", "pattern": "^section_[0-9a-f]{16}$"},
+        "section_text_sha256": {"$ref": "#/$defs/sha256"},
+        "start_char": {"type": "integer", "minimum": 0, "maximum": 5000000},
+        "end_char": {"type": "integer", "minimum": 1, "maximum": 5000000},
+        "quote": {"type": "string", "minLength": 1, "maxLength": 500},
+        "quote_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["slot_index", "judgement", "information_status", "evidence_spans"],
+      "properties": {
+        "slot_index": {"type": "integer", "minimum": 1, "maximum": 6},
+        "judgement": {"enum": ["LOW", "MODERATE", "HIGH", "UNCLEAR"]},
+        "information_status": {
+          "enum": ["ADEQUATE_INFORMATION", "PARTIAL_INFORMATION", "NO_REPORTED_INFORMATION"]
+        },
+        "evidence_spans": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {"$ref": "#/$defs/evidence_span"}
+        }
+      }
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version", "artifact_type", "workflow_id", "task_id", "claim_id", "pmid",
+        "target_claim", "source_full_text_workflow_id", "source_full_text_materialization_id",
+        "source_full_text_manifest", "source_section_snapshot", "source_file_sha256",
+        "local_file_sha256", "method_id", "method_execution_mode", "summary_policy_id",
+        "intended_use", "attempt_number", "slot_count", "runtime_method_content_available",
+        "identity_limitations", "permissions"
+      ],
+      "properties": {
+        "schema_version": {"const": "1.0.0"},
+        "artifact_type": {"const": "external_appraisal_context"},
+        "workflow_id": {"type": "string", "pattern": "^external_appraisal_[0-9a-f]{16}$"},
+        "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+        "claim_id": {"type": "string", "pattern": "^claim_[0-9a-f]{16}$"},
+        "pmid": {"type": "string", "pattern": "^[0-9]+$"},
+        "target_claim": {"type": "string", "minLength": 1, "maxLength": 5000},
+        "source_full_text_workflow_id": {"type": "string", "pattern": "^fulltext_[0-9a-f]{16}$"},
+        "source_full_text_materialization_id": {"type": "string", "pattern": "^fulltext_result_[0-9a-f]{16}$"},
+        "source_full_text_manifest": {"$ref": "#/$defs/artifact_reference"},
+        "source_section_snapshot": {"$ref": "#/$defs/artifact_reference"},
+        "source_file_sha256": {"$ref": "#/$defs/sha256"},
+        "local_file_sha256": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+        "method_id": {"const": "pca.method.quips_2013@0.1.0"},
+        "method_execution_mode": {"const": "EXTERNAL_HUMAN_APPRAISAL"},
+        "summary_policy_id": {"const": "pca.policy.external_prognostic_factor_import_summary@0.1.0"},
+        "intended_use": {"const": "PROGNOSTIC_FACTOR_EVIDENCE_APPRAISAL"},
+        "attempt_number": {"type": "integer", "minimum": 1, "maximum": 999},
+        "slot_count": {"const": 6},
+        "runtime_method_content_available": {"const": false},
+        "identity_limitations": {
+          "type": "array", "minItems": 3, "maxItems": 3, "uniqueItems": true,
+          "items": {"enum": ["ACTOR_IDENTITY_UNVERIFIED", "ASSESSOR_QUALIFICATION_UNVERIFIED", "ASSESSOR_INDEPENDENCE_UNVERIFIED"]}
+        },
+        "permissions": {"$ref": "#/$defs/permissions"}
+      }
+    },
+    "submission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version", "artifact_type", "workflow_id", "assessor_role", "assessor_id",
+        "assessment_date", "attestations", "slots"
+      ],
+      "properties": {
+        "schema_version": {"const": "1.0.0"},
+        "artifact_type": {"enum": ["external_assessor_one_submission", "external_assessor_two_submission"]},
+        "workflow_id": {"type": "string", "pattern": "^external_appraisal_[0-9a-f]{16}$"},
+        "assessor_role": {"enum": ["ASSESSOR_ONE", "ASSESSOR_TWO"]},
+        "assessor_id": {"$ref": "#/$defs/actor_id"},
+        "assessment_date": {"type": "string", "format": "date"},
+        "attestations": {"$ref": "#/$defs/attestations"},
+        "slots": {
+          "type": "array", "minItems": 6, "maxItems": 6,
+          "items": {"$ref": "#/$defs/slot"}
+        }
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "artifact_type", "workflow_id", "status", "agreements", "disagreements"],
+      "properties": {
+        "schema_version": {"const": "1.0.0"},
+        "artifact_type": {"const": "external_appraisal_comparison"},
+        "workflow_id": {"type": "string", "pattern": "^external_appraisal_[0-9a-f]{16}$"},
+        "status": {"enum": ["AGREEMENT", "ADJUDICATION_REQUIRED"]},
+        "agreements": {"type": "array", "uniqueItems": true, "items": {"type": "integer", "minimum": 1, "maximum": 6}},
+        "disagreements": {
+          "type": "array", "uniqueItems": true,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["slot_index", "assessor_one_judgement", "assessor_two_judgement", "assessor_one_information_status", "assessor_two_information_status", "disagreement_fields"],
+            "properties": {
+              "slot_index": {"type": "integer", "minimum": 1, "maximum": 6},
+              "assessor_one_judgement": {"enum": ["LOW", "MODERATE", "HIGH", "UNCLEAR"]},
+              "assessor_two_judgement": {"enum": ["LOW", "MODERATE", "HIGH", "UNCLEAR"]},
+              "assessor_one_information_status": {"enum": ["ADEQUATE_INFORMATION", "PARTIAL_INFORMATION", "NO_REPORTED_INFORMATION"]},
+              "assessor_two_information_status": {"enum": ["ADEQUATE_INFORMATION", "PARTIAL_INFORMATION", "NO_REPORTED_INFORMATION"]},
+              "disagreement_fields": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["judgement", "information_status"]}}
+            }
+          }
+        }
+      }
+    },
+    "adjudication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "artifact_type", "workflow_id", "adjudicator_id", "attestations", "resolutions"],
+      "properties": {
+        "schema_version": {"const": "1.0.0"},
+        "artifact_type": {"const": "external_appraisal_adjudication"},
+        "workflow_id": {"type": "string", "pattern": "^external_appraisal_[0-9a-f]{16}$"},
+        "adjudicator_id": {"$ref": "#/$defs/actor_id"},
+        "attestations": {"$ref": "#/$defs/attestations"},
+        "resolutions": {"type": "array", "minItems": 1, "maxItems": 6, "items": {"$ref": "#/$defs/slot"}}
+      }
+    },
+    "recheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version", "artifact_type", "workflow_id", "recheck_id", "status", "checks",
+        "final_slots", "project_summary_judgement", "summary_policy_id", "method_id",
+        "identity_limitations", "permissions"
+      ],
+      "properties": {
+        "schema_version": {"const": "1.0.0"},
+        "artifact_type": {"const": "external_appraisal_recheck"},
+        "workflow_id": {"type": "string", "pattern": "^external_appraisal_[0-9a-f]{16}$"},
+        "recheck_id": {"type": "string", "pattern": "^external_appraisal_recheck_[0-9a-f]{16}$"},
+        "status": {"const": "PASS"},
+        "checks": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 120}},
+        "final_slots": {"type": "array", "minItems": 6, "maxItems": 6, "items": {"$ref": "#/$defs/slot"}},
+        "project_summary_judgement": {"enum": ["LOW", "MODERATE", "HIGH", "UNCLEAR"]},
+        "summary_policy_id": {"const": "pca.policy.external_prognostic_factor_import_summary@0.1.0"},
+        "method_id": {"const": "pca.method.quips_2013@0.1.0"},
+        "identity_limitations": {
+          "type": "array", "minItems": 3, "maxItems": 3, "uniqueItems": true,
+          "items": {"enum": ["ACTOR_IDENTITY_UNVERIFIED", "ASSESSOR_QUALIFICATION_UNVERIFIED", "ASSESSOR_INDEPENDENCE_UNVERIFIED"]}
+        },
+        "permissions": {"$ref": "#/$defs/permissions"}
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "artifact_type", "workflow_id", "review_id", "reviewer_id", "source_recheck_id", "source_recheck_sha256", "action", "checklist", "accepted_limitations"],
+      "properties": {
+        "schema_version": {"const": "1.0.0"},
+        "artifact_type": {"const": "external_appraisal_scientific_review"},
+        "workflow_id": {"type": "string", "pattern": "^external_appraisal_[0-9a-f]{16}$"},
+        "review_id": {"type": "string", "pattern": "^external_appraisal_review_[0-9a-f]{16}$"},
+        "reviewer_id": {"$ref": "#/$defs/actor_id"},
+        "source_recheck_id": {"type": "string", "pattern": "^external_appraisal_recheck_[0-9a-f]{16}$"},
+        "source_recheck_sha256": {"$ref": "#/$defs/sha256"},
+        "action": {"enum": ["APPROVE_IMPORT", "BLOCK"]},
+        "checklist": {
+          "type": "object", "additionalProperties": false,
+          "required": ["scope_matches", "source_lineage_complete", "evidence_spans_resolve", "method_boundary_honest", "no_downstream_authority"],
+          "properties": {
+            "scope_matches": {"type": "boolean"},
+            "source_lineage_complete": {"type": "boolean"},
+            "evidence_spans_resolve": {"type": "boolean"},
+            "method_boundary_honest": {"type": "boolean"},
+            "no_downstream_authority": {"type": "boolean"}
+          }
+        },
+        "accepted_limitations": {
+          "type": "array", "minItems": 3, "maxItems": 3, "uniqueItems": true,
+          "items": {"enum": ["ACTOR_IDENTITY_UNVERIFIED", "ASSESSOR_QUALIFICATION_UNVERIFIED", "ASSESSOR_INDEPENDENCE_UNVERIFIED"]}
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"action": {"const": "APPROVE_IMPORT"}}, "required": ["action"]},
+          "then": {
+            "properties": {
+              "checklist": {
+                "properties": {
+                  "scope_matches": {"const": true},
+                  "source_lineage_complete": {"const": true},
+                  "evidence_spans_resolve": {"const": true},
+                  "method_boundary_honest": {"const": true},
+                  "no_downstream_authority": {"const": true}
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "artifact_type", "workflow_id", "decision_id", "researcher_id", "source_review_id", "source_review_sha256", "action", "confirmations"],
+      "properties": {
+        "schema_version": {"const": "1.0.0"},
+        "artifact_type": {"const": "external_appraisal_researcher_decision"},
+        "workflow_id": {"type": "string", "pattern": "^external_appraisal_[0-9a-f]{16}$"},
+        "decision_id": {"type": "string", "pattern": "^external_appraisal_decision_[0-9a-f]{16}$"},
+        "researcher_id": {"$ref": "#/$defs/actor_id"},
+        "source_review_id": {"type": "string", "pattern": "^external_appraisal_review_[0-9a-f]{16}$"},
+        "source_review_sha256": {"$ref": "#/$defs/sha256"},
+        "action": {"enum": ["APPROVE_IMPORT", "REJECT"]},
+        "confirmations": {
+          "type": "object", "additionalProperties": false,
+          "required": ["exact_claim_and_source", "two_external_assessments", "adjudication_if_required", "external_method_boundary", "identity_limitations", "no_automated_quips_claim", "no_downstream_authority"],
+          "properties": {
+            "exact_claim_and_source": {"const": true},
+            "two_external_assessments": {"const": true},
+            "adjudication_if_required": {"const": true},
+            "external_method_boundary": {"const": true},
+            "identity_limitations": {"const": true},
+            "no_automated_quips_claim": {"const": true},
+            "no_downstream_authority": {"const": true}
+          }
+        }
+      }
+    },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version", "artifact_type", "import_id", "workflow_id", "task_id", "claim_id", "pmid",
+        "status", "method_id", "method_execution_mode", "summary_policy_id", "project_summary_judgement",
+        "external_appraisal_import_complete", "automated_appraisal", "runtime_method_content_available",
+        "source_artifacts", "stage_artifacts", "artifact_index_relative_path", "identity_limitations", "permissions"
+      ],
+      "properties": {
+        "schema_version": {"const": "1.0.0"},
+        "artifact_type": {"const": "external_appraisal_import_manifest"},
+        "import_id": {"type": "string", "pattern": "^external_appraisal_import_[0-9a-f]{16}$"},
+        "workflow_id": {"type": "string", "pattern": "^external_appraisal_[0-9a-f]{16}$"},
+        "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+        "claim_id": {"type": "string", "pattern": "^claim_[0-9a-f]{16}$"},
+        "pmid": {"type": "string", "pattern": "^[0-9]+$"},
+        "status": {"const": "APPROVED_EXTERNAL_APPRAISAL"},
+        "method_id": {"const": "pca.method.quips_2013@0.1.0"},
+        "method_execution_mode": {"const": "EXTERNAL_HUMAN_APPRAISAL"},
+        "summary_policy_id": {"const": "pca.policy.external_prognostic_factor_import_summary@0.1.0"},
+        "project_summary_judgement": {"enum": ["LOW", "MODERATE", "HIGH", "UNCLEAR"]},
+        "external_appraisal_import_complete": {"const": true},
+        "automated_appraisal": {"const": false},
+        "runtime_method_content_available": {"const": false},
+        "source_artifacts": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/artifact_reference"}},
+        "stage_artifacts": {"type": "array", "minItems": 7, "maxItems": 8, "items": {"$ref": "#/$defs/artifact_reference"}},
+        "artifact_index_relative_path": {"type": "string", "minLength": 1, "maxLength": 1000},
+        "identity_limitations": {
+          "type": "array", "minItems": 3, "maxItems": 3, "uniqueItems": true,
+          "items": {"enum": ["ACTOR_IDENTITY_UNVERIFIED", "ASSESSOR_QUALIFICATION_UNVERIFIED", "ASSESSOR_INDEPENDENCE_UNVERIFIED"]}
+        },
+        "permissions": {"$ref": "#/$defs/permissions"}
+      }
+    }
+  }
+}

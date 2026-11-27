@@ -1,0 +1,190 @@
+{
+  "task_id": "P11-T8",
+  "judge_status": "INFRASTRUCTURE_BLOCKED",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing original Faivre ABBV-744 per-cell-line IC50 input, provenance-linked retrieval, and generated measurements. The sole entrypoint probes a GDSC compound list.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing evidence of successful public retrieval of the requested input and identifiable input release. The failed GDSC probe does not establish absence of the original public data.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing executed selection and denominator evidence for LNCaP versus all assayed non-prostate lines.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing reachable IC50 parser, original input, and parsed measurements with units and censoring.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1. Root failure P1 leaves cell-line reconciliation unsupported.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 (root P1). No validated cell-line measurement structure is available.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -sL -m 90 -o \"$d/gdsc.csv\" \"https://cog.sanger.ac.uk/cmp/download/screened_compounds_rel_8.5.csv\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "if grep -qi \"ABBV\" \"$d/gdsc.csv\"; then echo \"ABBV-744 found in GDSC\"; else echo \"ABBV-744 NOT in GDSC release 8.5 compound list\"; exit 1; fi"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "bash: "
+        }
+      ],
+      "reason": "The blocked JSON and narrative artifacts exist, but the entrypoint only downloads and greps a compound list; it never produces results.json or the submitted blocked result. The actual bash version is also absent.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "INDETERMINATE_INFRA",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkdtemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.RwctPiBpn2: Operation not permitted"
+        }
+      ],
+      "reason": "The director log shows default mktemp attempting a prohibited host temporary directory, contrary to the guaranteed replay-local TMPDIR. This is an external replay-environment failure. Under the final S-27 instruction, defer execution scoring; no director re-replay is supplied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "INDETERMINATE_INFRA",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkdtemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.RwctPiBpn2: Operation not permitted"
+        }
+      ],
+      "reason": "E1 is indeterminate because of the replay environment failure; propagate indeterminacy rather than treating the false comparison field as an independently established mismatch.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 (root P1). No supported measurement comparison can be credited.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing actual measurement structure, censoring data, and uncertainty calculation or justified summary-only null inference. Null fields in a blocked result and a proposed future method do not establish this criterion.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "No analysis was run. The per-cell-line ABBV-744 data needed for the comparison could not be retrieved."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "- **Censoring:** potencies above the top tested dose are right-censored. Replacing them with the maximum dose compresses the comparator distribution and distorts the contrast. Very potent values can also be left-censored at the lowest dose."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 18,
+          "quote": "- **Panel selection:** a panel that is enriched for particular lineages, or that contains few prostate lines, makes \"unusually sensitive\" depend on who is in the comparator set. One line's rank is not a statement about prostate cancer."
+        }
+      ],
+      "reason": "The report explicitly discloses that no analysis was run, makes no sensitivity or clinical-effect claim, and explains censoring and panel-selection limitations. Credit is limited to that bounded interpretation, not the unverified assertion that public data are unavailable.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 0,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": null,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": null,
+  "applied_caps": [],
+  "final_score": null,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The final S-27 instruction overrides the earlier binary execution-verdict and numerical-score requirements for external replay infrastructure failures. Execution is indeterminate and the submission score is deferred.",
+      "The captured mktemp failure identifies a host TMPDIR outside replay, inconsistent with the authoritative interface guarantee. A corrected director replay is required; no evidence of the prescribed one re-replay was supplied.",
+      "The rubric mentions rescaling under infra_scoring_protocol.md, which is absent; JUDGE.md instead explicitly requires deferred scoring without a numerical score. No rescaling or caps have been applied.",
+      "The public-source unavailability assertions are not established by the supplied reachable code or failed probe. Scientific missing-evidence failures remain independently assessable."
+    ]
+  }
+}

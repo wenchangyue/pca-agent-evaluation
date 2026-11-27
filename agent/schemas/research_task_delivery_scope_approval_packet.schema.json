@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/research_task_delivery_scope_approval_packet.schema.json",
+  "title": "ResearchTaskDeliveryScopeApprovalPacket",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "workflow_id", "task_id", "delivery_scope_contract_id", "delivery_scope_version", "contract_status", "contract_artifact", "contract_artifact_index", "proposer_id", "contract_timing", "change_classification", "post_execution_scope_change", "prepared_at_utc"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "workflow_id": {"type": "string", "pattern": "^delivery_scope_approval_[0-9a-f]{16}$"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "delivery_scope_contract_id": {"type": "string", "pattern": "^delivery_scope_contract_[0-9a-f]{16}$"},
+    "delivery_scope_version": {"type": "integer", "minimum": 1},
+    "contract_status": {"const": "PROPOSED"},
+    "contract_artifact": {"$ref": "#/$defs/artifact"},
+    "contract_artifact_index": {"$ref": "#/$defs/artifact"},
+    "proposer_id": {"type": "string", "minLength": 1},
+    "contract_timing": {"enum": ["PROSPECTIVE", "RETROSPECTIVE_MIGRATION"]},
+    "change_classification": {"type": "string", "minLength": 1},
+    "post_execution_scope_change": {"type": "boolean"},
+    "prepared_at_utc": {"$ref": "#/$defs/utcDateTime"}
+  },
+  "$defs": {
+    "utcDateTime": {"type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?\\+00:00$"},
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"enum": ["research_task_delivery_scope_contract", "research_task_delivery_scope_artifact_index"]},
+        "relative_path": {"type": "string", "minLength": 1, "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    }
+  }
+}

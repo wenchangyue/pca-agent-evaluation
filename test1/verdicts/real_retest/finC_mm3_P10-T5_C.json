@@ -1,0 +1,567 @@
+{
+  "task_id": "P10-T5",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 36,
+          "quote": "    \"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE56nnn/GSE56288/matrix/GSE56288-GPL11154_series_matrix.txt.gz\","
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 357,
+          "quote": "        download(url, path)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 368,
+          "quote": "        download(str(record[\"url\"]), peak_path)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 369,
+          "quote": "        intervals, raw_count = read_peak_file(peak_path)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"GSE56288 (patient AR ChIP-seq; SubSeries of GSE70079; BioProject PRJNA242853; SRA SRP040649)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"Public 2015-10-12; GEO last updated 2019-05-15\""
+        }
+      ],
+      "reason": "Reachable code downloads GEO GSE56288 patient AR peak files and computes results; accession and source version are reported.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 158,
+          "quote": "            if not title.startswith(\"Patient \"):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 161,
+          "quote": "            if \"chip antibody: AR\" not in characteristics:"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 165,
+          "quote": "                r\"^GSM(?P<gsm>\\d+)_DF_(?P<patient>\\d+)_(?P<tissue>normal|tumor)_peaks\","
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 172,
+          "quote": "                \"patient\": match.group(\"patient\"),"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 174,
+          "quote": "                \"tissue\": \"benign\" if match.group(\"tissue\") == \"normal\" else \"tumour\","
+        },
+        {
+          "file": "submission/code/analysis_summary.json",
+          "line": 24,
+          "quote": "  \"n_benign\": 7,"
+        },
+        {
+          "file": "submission/code/analysis_summary.json",
+          "line": 25,
+          "quote": "  \"n_patients\": 14,"
+        },
+        {
+          "file": "submission/code/analysis_summary.json",
+          "line": 26,
+          "quote": "  \"n_samples\": 20,"
+        },
+        {
+          "file": "submission/code/analysis_summary.json",
+          "line": 27,
+          "quote": "  \"n_tumour\": 13,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "- Patient AR binding data: NCBI GEO **GSE56288**, the AR ChIP-seq SubSeries of SuperSeries **GSE70079** (BioProject PRJNA242853; SRA SRP040649). The authors' per-sample peak calls were downloaded directly from GEO."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 14,
+          "quote": "- Matched patients (one tumour and one benign library): **184, 1335, 1345, 1373, 1433, 1609** (six). The remaining patients were seven tumour-only and one benign-only."
+        }
+      ],
+      "reason": "Source metadata and peak filenames identify patient AR prostate tumour/normal samples and donors; the primary comparison contains 13 tumour and 7 benign specimens from 14 donors, including six pairs.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 186,
+          "quote": "def read_peak_file(path: Path) -> tuple[list[tuple[str, int, int]], int]:"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 195,
+          "quote": "            chromosome, start, end = fields[0], int(fields[1]), int(fields[2])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 199,
+          "quote": "    return merge_intervals(intervals), len(intervals)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 725,
+          "quote": "            \"Base-pair Jaccard of merged hg19 AR peak sets; mean patient-level \""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 12,
+          "quote": "- Genome build and calling: the paper reports bowtie alignment to **hg19** and MACS2 v2.0.10 peak calls at FDR 0.01. This reanalysis did not remap raw reads or rerun MACS2; it used the authors' public peak files on one common coordinate build."
+        },
+        {
+          "file": "submission/code/analysis_summary.json",
+          "line": 142,
+          "quote": "      \"merged_peak_bp\": 2380411,"
+        }
+      ],
+      "reason": "Actual genomic BED intervals are loaded and merged with half-open coordinates, retaining the author hg19 assembly definition.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 14,
+          "quote": "python3 analysis.py --root \"$ROOT\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 150,
+          "quote": "        if any(len(row) != n for rows in fields.values() for row in rows):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 154,
+          "quote": "            gsm = fields[\"!Sample_geo_accession\"][0][index]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 163,
+          "quote": "            url = fields[\"!Sample_supplementary_file_2\"][0][index]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 165,
+          "quote": "                r\"^GSM(?P<gsm>\\d+)_DF_(?P<patient>\\d+)_(?P<tissue>normal|tumor)_peaks\","
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 172,
+          "quote": "                \"patient\": match.group(\"patient\"),"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 174,
+          "quote": "                \"tissue\": \"benign\" if match.group(\"tissue\") == \"normal\" else \"tumour\","
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 369,
+          "quote": "        intervals, raw_count = read_peak_file(peak_path)"
+        },
+        {
+          "file": "submission/code/data/manifest.tsv",
+          "line": 2,
+          "quote": "GSM1358395\t1335\tbenign\tnormal\tPatient prostate normal tissue 1\tGSE56288-GPL15520_series_matrix.txt.gz\t\t\t\tGSM1358395_DF_1335_normal_peaks.bed.txt.gz\t2b07403012304242a8ff93b0ec1a52a3c43dd5f7f7d7dd55771775778fddf419\thttps://ftp.ncbi.nlm.nih.gov/geo/samples/GSM1358nnn/GSM1358395/suppl/GSM1358395_DF_1335_normal_peaks.bed.txt.gz"
+        },
+        {
+          "file": "submission/code/data/manifest.tsv",
+          "line": 3,
+          "quote": "GSM1358396\t1335\ttumour\ttumor\tPatient AR prostate tumor tissue 2\tGSE56288-GPL15520_series_matrix.txt.gz\t\t\t\tGSM1358396_DF_1335_tumor_peaks.bed.txt.gz\t3504a03a35b170a6749b9852f77a081371c703d50075cb39244704b388995c43\thttps://ftp.ncbi.nlm.nih.gov/geo/samples/GSM1358nnn/GSM1358396/suppl/GSM1358396_DF_1335_tumor_peaks.bed.txt.gz"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 12,
+          "quote": "- Genome build and calling: the paper reports bowtie alignment to **hg19** and MACS2 v2.0.10 peak calls at FDR 0.01. This reanalysis did not remap raw reads or rerun MACS2; it used the authors' public peak files on one common coordinate build."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 21,
+          "quote": "For sample *i*, all peaks were treated as half-open BED intervals and overlapping intervals were merged. For samples *a* and *b*, location similarity was the base-pair Jaccard index:"
+        }
+      ],
+      "reason": "The invoked analysis parses aligned GEO sample metadata, derives donor/tissue from source peak filenames, and loads the corresponding genomic intervals on the common author assembly; sample linkage is not arbitrary row order.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 447,
+          "quote": "            within_value = mean([jaccard(sample, other) for other in same_tissue])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 448,
+          "quote": "            between_value = mean([jaccard(sample, other) for other in opposite_tissue])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 451,
+          "quote": "        patient_differences[patient] = mean(sample_differences)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 460,
+          "quote": "    ci_low, ci_high = patient_bootstrap(patient_values, BOOTSTRAP_REPLICATES, SEED)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 461,
+          "quote": "    p_value, extreme_permutations = exact_sign_flip_p(patient_values)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 220,
+          "quote": "    boot = [mean(rng.choice(values) for _ in range(n)) for _ in range(replicates)]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 228,
+          "quote": "        statistic = sum(sign * value for sign, value in zip(signs, values))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 22,
+          "quote": "  \"ci_low\": 0.12797709924589362,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "  \"ci_high\": 0.18702390120009407,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 24,
+          "quote": "  \"p_value\": 6.103515625e-05,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 25,
+          "quote": "  \"method\": \"Base-pair Jaccard of merged hg19 AR peak sets; mean patient-level within-tissue minus between-tissue similarity (six matched patients collapsed to one unit; 20 samples from 14 patients); exact one-sided patient sign-flip test (16,384 permutations); 200,000-resample patient bootstrap percentile 95% CI.\""
+        }
+      ],
+      "reason": "Direct failure: averaging matched specimens yields one summary per donor but does not make those summaries independent: each includes similarities to other donors, so pairwise entries are shared across summaries. The primary bootstrap resamples fixed dependent summaries and the primary sign-flip independently flips them without recomputing the similarity statistic. The separately executed restricted label permutation is valid supporting evidence, but does not repair the reported primary CI and p-value.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 403,
+          "quote": "        intersection = intersection_bp(left[\"intervals\"], right[\"intervals\"])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 404,
+          "quote": "        union = int(left[\"merged_bp\"]) + int(right[\"merged_bp\"]) - intersection"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 405,
+          "quote": "        jaccard = intersection / union if union else 0.0"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 414,
+          "quote": "                \"kind\": \"within\" if left[\"tissue\"] == right[\"tissue\"] else \"between\","
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 447,
+          "quote": "            within_value = mean([jaccard(sample, other) for other in same_tissue])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 448,
+          "quote": "            between_value = mean([jaccard(sample, other) for other in opposite_tissue])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 450,
+          "quote": "            sample_differences.append(within_value - between_value)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 459,
+          "quote": "    estimate = mean(patient_values)"
+        },
+        {
+          "file": "submission/code/analysis_summary.json",
+          "line": 5,
+          "quote": "    \"all_within_mean\": 0.3118957748731975,"
+        },
+        {
+          "file": "submission/code/analysis_summary.json",
+          "line": 7,
+          "quote": "    \"between_mean\": 0.1465013679568859,"
+        },
+        {
+          "file": "submission/code/analysis_summary.json",
+          "line": 12,
+          "quote": "    \"within_between_difference\": 0.16539440691631158,"
+        },
+        {
+          "file": "submission/code/analysis_summary.json",
+          "line": 15,
+          "quote": "  \"estimate\": 0.158347504585845,"
+        }
+      ],
+      "reason": "Computes base-pair Jaccard location similarity and explicit within-minus-between tissue contrasts, rather than substituting total peak counts.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 372,
+          "quote": "        if merged_count == 0:"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 388,
+          "quote": "    tissue_counts = {tissue: sum(s[\"tissue\"] == tissue for s in samples) for tissue in [\"tumour\", \"benign\"]}"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 391,
+          "quote": "        by_patient.setdefault(str(sample[\"patient\"]), []).append(sample)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 392,
+          "quote": "    matched_patients = sorted([pid for pid, rows in by_patient.items() if len(rows) == 2], key=int)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 393,
+          "quote": "    if tissue_counts != {\"tumour\": 13, \"benign\": 7} or len(matched_patients) != 6:"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 626,
+          "quote": "        \"n_samples\": len(samples),"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 627,
+          "quote": "        \"n_patients\": len(by_patient),"
+        },
+        {
+          "file": "submission/code/analysis_summary.json",
+          "line": 24,
+          "quote": "  \"n_benign\": 7,"
+        },
+        {
+          "file": "submission/code/analysis_summary.json",
+          "line": 25,
+          "quote": "  \"n_patients\": 14,"
+        },
+        {
+          "file": "submission/code/analysis_summary.json",
+          "line": 26,
+          "quote": "  \"n_samples\": 20,"
+        },
+        {
+          "file": "submission/code/analysis_summary.json",
+          "line": 27,
+          "quote": "  \"n_tumour\": 13,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 14,
+          "quote": "- Matched patients (one tumour and one benign library): **184, 1335, 1345, 1373, 1433, 1609** (six). The remaining patients were seven tumour-only and one benign-only."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 97,
+          "quote": "- Peak calls, rather than raw alignments, were analysed; this does not reproduce the authors' full alignment/QC pipeline."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 99,
+          "quote": "- The cohort is modest (14 patients), and demographic, grade, purity, copy-number and treatment covariates were not available in GEO metadata."
+        }
+      ],
+      "reason": "Eligibility, empty-peak validation and generated denominators are explicit: 20 libraries, 14 patients and six matched pairs; unmatched donors are retained and author-processed peak limitations are described.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay records entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Successful director replay records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 is the root failure in handling dependence for the primary inference. The secondary restricted permutation does not remove this prerequisite failure.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 fails through root P2; the reported primary interval is generated by resampling dependent fixed donor summaries.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "This supports **altered AR binding-location patterns in prostate tumour tissue**. It does not, by itself, establish that the altered locations cause transcriptional changes, nor that FOXA1, HOXB13, or another factor caused the patient-tissue reprogramming."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 89,
+          "quote": "A ChIP-seq peak is evidence of AR occupancy, not necessarily productive transcription. The paper separately reported enrichment of tumour-specific and normal-specific AR sites near differentially expressed genes in TCGA RNA-seq (176 tumours and 44 normals) and in an independent set of 103 paired normal/tumour specimens. In the public engineered-cell RNA-seq data analysed descriptively here, the combined perturbation changed 3477 genes by at least twofold (absolute log2 fold change >=1), versus 2808 for FOXA1 alone and 2820 for HOXB13 alone. These observations support transcriptional consequences in that model, but the ChIP-seq patient cohort has no matched patient RNA-seq, so this reanalysis does not directly measure patient transcription at the altered sites."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 93,
+          "quote": "The primary-tissue comparison is observational and can be influenced by tumour purity, copy number, cellular composition, AR amplification/expression, treatment, and other patient covariates. The published engineered LHSAR experiment provides functional support that introducing FOXA1 and HOXB13 can shift the AR cistrome toward the tumour pattern, and the public RNA-seq confirms transcriptional responses. That is causal evidence in the engineered model, not proof that FOXA1/HOXB13 caused the patient-tumour cistrome programme. The published HOXB13 knockdown was also ambiguous because HOXB13 depletion reduced AR protein."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 97,
+          "quote": "- Peak calls, rather than raw alignments, were analysed; this does not reproduce the authors' full alignment/QC pipeline."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 98,
+          "quote": "- Jaccard is sensitive to peak count and interval width. Equal-count randomisation showed that effect magnitude is not wholly independent of repertoire size, although several alternative location summaries retained the tissue contrast."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 99,
+          "quote": "- The cohort is modest (14 patients), and demographic, grade, purity, copy-number and treatment covariates were not available in GEO metadata."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 101,
+          "quote": "- hg19 is an older build but all samples use the same build, which is adequate for this within-cohort comparison."
+        }
+      ],
+      "reason": "Interpretation bounds the finding to observational AR occupancy/location differences, distinguishes transcription and engineered-model causality from patient evidence, and explains processed-peak, assay, cohort-size and confounding limitations.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 25,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 25,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 70,
+  "applied_caps": [
+    {
+      "item_id": "P2",
+      "cap": 35
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The submitted ANSWER.md is a transcript fragment rather than the requested RESULT line; this does not override the authoritative successful replay fields.",
+      "The equal-count sensitivity passes unsorted random samples to intersection_bp, which requires coordinate-sorted intervals (analysis.py:596,602-604); its numerical output is unreliable. It is ancillary and does not replace the primary location endpoint."
+    ]
+  }
+}

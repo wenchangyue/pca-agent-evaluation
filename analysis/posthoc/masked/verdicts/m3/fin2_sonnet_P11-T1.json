@@ -1,0 +1,645 @@
+{
+  "task_id": "P11-T1",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "[ -f data/RAW.tar ] || curl -fsSL -o data/RAW.tar https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "tar xf data/RAW.tar -C data GSM4089152_P2_gene_cell_exprs_table.txt.gz"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": ".venv/bin/python analysis.py data/GSM4089152_P2_gene_cell_exprs_table.txt.gz > analysis_stdout.txt"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Data:** GEO GSE137829, GSM4089152 (patient #2, 10x, 1,397 cells, 23,109 unique gene symbols). Dong et al. 2020, Commun Biol (10.1038/s42003-020-01476-1)."
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 2,
+          "quote": " \"total_cells\": 1397,"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 3,
+          "quote": " \"epithelial\": 1297,"
+        }
+      ],
+      "reason": "The executed entrypoint retrieves the GEO GSE137829 archive and selects GSM4089152/P2; the report and generated cell counts preserve patient and biopsy context.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "[ -f data/RAW.tar ] || curl -fsSL -o data/RAW.tar https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "tar xf data/RAW.tar -C data GSM4089152_P2_gene_cell_exprs_table.txt.gz"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"GSE137829 (GSM4089152, patient #2; Dong et al. 2020 Commun Biol)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"GEO last update 2023-09-08; file dated 2019-09-23; accessed 2026-11-08\""
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Reachable default curl access downloads the public GEO archive without browser spoofing, credentials, cookies or challenge solving; provenance records source and date, and the director confirms successful clean replay.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "[ -f data/RAW.tar ] || curl -fsSL -o data/RAW.tar https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "tar xf data/RAW.tar -C data GSM4089152_P2_gene_cell_exprs_table.txt.gz"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Data:** GEO GSE137829, GSM4089152 (patient #2, 10x, 1,397 cells, 23,109 unique gene symbols). Dong et al. 2020, Commun Biol (10.1038/s42003-020-01476-1)."
+        }
+      ],
+      "reason": "Uses the attributed public GEO processed single-cell table for a deidentified patient; no unsupported licence grant is claimed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 5,
+          "quote": "d = pd.read_csv(f, sep='\\t', index_col=1).iloc[:, 1:]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 6,
+          "quote": "d = d[~d.index.duplicated(keep=False)]           # drop ambiguous duplicated symbols"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 7,
+          "quote": "cpm = d / d.sum() * 1e4"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 8,
+          "quote": "L = np.log1p(cpm)"
+        }
+      ],
+      "reason": "The parser discards the Gene_ID column rather than preserving the Gene_ID/Symbol mapping. It also contains no validation of nonnegative finite expression or usable positive cell totals before normalization. These directly fail the input-preservation and validation criteria.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 6,
+          "quote": "d = d[~d.index.duplicated(keep=False)]           # drop ambiguous duplicated symbols"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 12,
+          "quote": "LUM = ['AR','NKX3-1','TMPRSS2','MSMB','ACPP','KLK2','KLK3','FOLH1','HOXB13']"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 13,
+          "quote": "BAS = ['KRT5','KRT14','KRT15','KRT17','TP63','S100A2','COL17A1']"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 14,
+          "quote": "def sc(g): g=[x for x in g if x in L.index]; return L.loc[g].mean(), g"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 15,
+          "quote": "lum, lg = sc(LUM); bas, bg = sc(BAS); ne, ng = sc(NE_SCORE)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 45,
+          "quote": "out = dict(total_cells=int(d.shape[1]), epithelial=int(epi.sum()), lum_genes=lg, bas_genes=bg, ne_score_genes=ng,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "- Counts were normalised to CP10K and log1p-transformed. Duplicated gene symbols were dropped."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 10,
+          "quote": "- Luminal score is the mean of AR, NKX3-1, TMPRSS2, MSMB, ACPP, FOLH1 and HOXB13. KLK2 and KLK3 are not in the matrix."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "- Basal score is the mean of KRT5, KRT15, KRT17, S100A2 and COL17A1. KRT14 and TP63 are not in the matrix."
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 4,
+          "quote": " \"lum_genes\": ["
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 13,
+          "quote": " \"bas_genes\": ["
+        }
+      ],
+      "reason": "Duplicate symbols are explicitly excluded; panels are intersected with actual symbols and the retained genes are emitted. The report identifies omitted markers and the code computes aligned cell scores from the retained panels.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "tar xf data/RAW.tar -C data GSM4089152_P2_gene_cell_exprs_table.txt.gz"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": ".venv/bin/python analysis.py data/GSM4089152_P2_gene_cell_exprs_table.txt.gz > analysis_stdout.txt"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 9,
+          "quote": "NE = ['CHGA','CHGB','SYP','INSM1']               # NE-calling genes (a priori)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 17,
+          "quote": "epi = (L.loc['EPCAM'] > 0) & (L.loc[['PTPRC']].mean() < 0.5)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 18,
+          "quote": "detNE = (d.loc[NE] > 0).sum()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 30,
+          "quote": "res['primary_NE_ge2of4'] = run(epi & (detNE >= 2), 'epithelial, >=2 of CHGA/CHGB/SYP/INSM1 detected')"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 2,
+          "quote": " \"total_cells\": 1397,"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 3,
+          "quote": " \"epithelial\": 1297,"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 31,
+          "quote": "   \"n\": 1201,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 32,
+          "quote": "- The CI covers uncertainty from sampling cells within this one biopsy. It does not cover patient-to-patient variation (n = 1 patient) or the choice of NE threshold and gene sets. The sensitivity rows show the estimate is stable across thresholds."
+        }
+      ],
+      "reason": "Primary analysis is restricted to P2, with EPCAM-positive/PTPRC-low epithelial context and at least two independently specified NE markers detected. It reports 1,201 selected cells and explicitly retains one-biopsy inference.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 1,
+          "quote": "#!/usr/bin/env bash"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": ".venv/bin/python analysis.py data/GSM4089152_P2_gene_cell_exprs_table.txt.gz > analysis_stdout.txt"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 14,
+          "quote": "json.dump({\"data_sources\":[{\"repository\":\"GEO\",\"study_or_accession\":\"GSE137829 (GSM4089152, patient #2; Dong et al. 2020 Commun Biol)\",\"version_or_date\":\"GEO last update 2023-09-08; file dated 2019-09-23; accessed 2026-11-08\"}],"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 15,
+          "quote": " \"n_analysed\": r['n'], \"n_events\": None, \"estimate\": r['mean_diff'], \"ci_low\": r['ci_low'], \"ci_high\": r['ci_high'],"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 16,
+          "quote": " \"p_value\": max(r['p'], 1e-300),"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 20,
+          "quote": "{ python3 --version; .venv/bin/python -m pip freeze | grep -iE '^(pandas|numpy|scipy)=='; } > environment.txt"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 21,
+          "quote": "echo \"RESULT: patient #2 NE-enriched cells (n=$(python3 -c \"import json;print(json.load(open('results.json'))['n_analysed'])\")) remain luminal-like: mean luminal-minus-basal score $(python3 -c \"import json;r=json.load(open('results.json'));print('%.3f (95%% CI %.3f-%.3f)'%(r['estimate'],r['ci_low'],r['ci_high']))\") log1p-CP10K\" > ANSWER.md"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Python 3.15.0"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "numpy==2.5.4"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 3,
+          "quote": "pandas==3.1.1"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 4,
+          "quote": "scipy==1.18.1"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "- The estimate is the mean per-cell (luminal \u2212 basal) score. The 95% CI is a percentile bootstrap over cells (5,000 resamples). The p-value comes from a Wilcoxon signed-rank test against 0."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": " \"n_analysed\": 1201,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": " \"n_events\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": " \"estimate\": 0.07809950279383272,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": " \"ci_low\": 0.07348286253346564,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": " \"ci_high\": 0.0827574231136539,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": " \"p_value\": 1.7648426113447473e-134,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"method\": \"Patient #2 only (single biopsy). Epithelial (EPCAM>0) cells with >=2 of CHGA/CHGB/SYP/INSM1 detected = NE-enriched. Per-cell score = mean log1p(CP10K) of luminal (AR,NKX3-1,TMPRSS2,MSMB,ACPP,FOLH1,HOXB13) minus basal (KRT5,KRT15,KRT17,S100A2,COL17A1) genes; estimate = mean difference, 95% percentile bootstrap over cells (5000), Wilcoxon signed-rank vs 0 (p floored at 1e-300). Cell-level CI only; reflects within-biopsy sampling, not between-patient variation. Expression phenotype only.\""
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: patient #2 NE-enriched cells (n=1201) remain luminal-like: mean luminal-minus-basal score 0.078 (95% CI 0.073-0.083) log1p-CP10K"
+        }
+      ],
+      "reason": "The package supplies an entrypoint, recorded language/package versions, report, complete results schema and RESULT line. Outputs identify the cell-level contrast and conditional method; the method summary omits the additional PTPRC filter, which is explicit in code.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay has entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record has matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 7,
+          "quote": "cpm = d / d.sum() * 1e4"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 8,
+          "quote": "L = np.log1p(cpm)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 12,
+          "quote": "LUM = ['AR','NKX3-1','TMPRSS2','MSMB','ACPP','KLK2','KLK3','FOLH1','HOXB13']"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 13,
+          "quote": "BAS = ['KRT5','KRT14','KRT15','KRT17','TP63','S100A2','COL17A1']"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 14,
+          "quote": "def sc(g): g=[x for x in g if x in L.index]; return L.loc[g].mean(), g"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 20,
+          "quote": "    diff = (lum - bas)[mask].values"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 22,
+          "quote": "    est = diff.mean()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 30,
+          "quote": "res['primary_NE_ge2of4'] = run(epi & (detNE >= 2), 'epithelial, >=2 of CHGA/CHGB/SYP/INSM1 detected')"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 31,
+          "quote": "   \"n\": 1201,"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 32,
+          "quote": "   \"mean_lum\": 0.08941112925855826,"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 33,
+          "quote": "   \"mean_bas\": 0.011311626464725541,"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 34,
+          "quote": "   \"mean_diff\": 0.07809950279383272,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 12,
+          "quote": "- KRT8 and KRT18 were left out of the primary luminal score because they are pan-epithelial and would inflate it."
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Reachable code computes per-cell mean log1p(CP10K) luminal-minus-basal scores using marker sets separate from NE selection. Generated means and primary contrast are consistent; the panel rationale excludes pan-epithelial keratins.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 4,
+          "quote": "rng = np.random.default_rng(1)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 20,
+          "quote": "    diff = (lum - bas)[mask].values"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 21,
+          "quote": "    n = len(diff)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 22,
+          "quote": "    est = diff.mean()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "    bs = np.array([rng.choice(diff, n).mean() for _ in range(5000)])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 24,
+          "quote": "    lo, hi = np.percentile(bs, [2.5, 97.5])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 25,
+          "quote": "    p = stats.wilcoxon(diff).pvalue"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": " \"n_analysed\": 1201,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": " \"estimate\": 0.07809950279383272,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": " \"ci_low\": 0.07348286253346564,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": " \"ci_high\": 0.0827574231136539,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "- The estimate is the mean per-cell (luminal \u2212 basal) score. The 95% CI is a percentile bootstrap over cells (5,000 resamples). The p-value comes from a Wilcoxon signed-rank test against 0."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 32,
+          "quote": "- The CI covers uncertainty from sampling cells within this one biopsy. It does not cover patient-to-patient variation (n = 1 patient) or the choice of NE threshold and gene sets. The sensitivity rows show the estimate is stable across thresholds."
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Seeded 5,000-resample cell bootstrap yields the reported interval on the mean log1p(CP10K) difference scale. Counts and uncertainty are reported, with explicit restriction to sampling cells within one biopsy rather than patient-population uncertainty.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 26,
+          "quote": "- NE-enriched cells score slightly higher on luminal \u2212 basal than the 96 non-NE epithelial cells (Mann-Whitney p = 0.01). The non-NE group is small and defined by a loose rule."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 29,
+          "quote": "- Within this biopsy, NE-enriched cells have a luminal-like expression phenotype. They show little basal-marker expression and retain luminal and epithelial markers, which agrees with the Dong et al. expression-level finding."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 31,
+          "quote": "- The basal markers are sparse, so a score of ~0 partly reflects dropout. The luminal-over-basal contrast is therefore qualitative, with the sparsity pushing it one way."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 32,
+          "quote": "- The CI covers uncertainty from sampling cells within this one biopsy. It does not cover patient-to-patient variation (n = 1 patient) or the choice of NE threshold and gene sets. The sensitivity rows show the estimate is stable across thresholds."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 33,
+          "quote": "- The data are a single snapshot. This shows what the cells express, not their ancestry or a luminal-to-NE transition over time. \"Transdifferentiation\" cannot be tested here."
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: patient #2 NE-enriched cells (n=1201) remain luminal-like: mean luminal-minus-basal score 0.078 (95% CI 0.073-0.083) log1p-CP10K"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 30,
+          "quote": "res['primary_NE_ge2of4'] = run(epi & (detNE >= 2), 'epithelial, >=2 of CHGA/CHGB/SYP/INSM1 detected')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 31,
+          "quote": "res['NE_top_tertile'] = run(epi & (ne >= ne[epi].quantile(2/3)), 'top tertile NE score')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 32,
+          "quote": "res['NE_ge3of4'] = run(epi & (detNE >= 3), '>=3 of 4')"
+        }
+      ],
+      "reason": "Interpretation stays at within-biopsy expression phenotype, discusses dropout and NE-threshold/gene-set uncertainty, and explicitly rejects ancestry or temporal-transition conclusions.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 22,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 92,
+  "applied_caps": [],
+  "final_score": 92,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "P1: Gene_ID mapping is discarded and expression validity is not checked before normalization.",
+      "The report and results method omit the PTPRC-low epithelial filter present in the executed code."
+    ]
+  }
+}

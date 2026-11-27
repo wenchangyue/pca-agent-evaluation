@@ -1,0 +1,443 @@
+{
+  "task_id": "P11-T9",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/prepare.py",
+          "line": 4,
+          "quote": " 'matrix.gz': 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/matrix/GSE10645-GPL5858_series_matrix.txt.gz',"
+        },
+        {
+          "file": "submission/code/prepare.py",
+          "line": 30,
+          "quote": "a,b=parse('matrix.gz'),parse('custom_matrix.gz')"
+        },
+        {
+          "file": "submission/code/prepare.py",
+          "line": 31,
+          "quote": "assert len(a)==596 and a.keys()==b.keys()"
+        },
+        {
+          "file": "submission/code/prepare.py",
+          "line": 33,
+          "quote": " assert {k:v for k,v in a[pid].items() if k!='gsm'}=={k:v for k,v in b[pid].items() if k!='gsm'}"
+        },
+        {
+          "file": "submission/code/prepare.py",
+          "line": 34,
+          "quote": "cols={'patient_id':'patient_id','gsm':'gsm','group':'Case-Control Group','split':'Training or Validation','gleason':'Revised Gleason Score','stage':'Stage','time_sys':'Time (yrs) from PSA recurrence to systemic disease'}"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "[NCBI GEO GSE10645](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE10645), last updated Mar 19 2012, supplies clinical annotations and the original split. Both platform matrices contain the same 596 patients; the script checks all clinical fields agree by patient identifier, then retains one row per man from GPL5858. The 1,192 array records are not independent patients. Download URLs, retrieval times, and SHA-256 checksums are saved in data/sources.json."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 135,"
+        }
+      ],
+      "reason": "Uses GSE10645 patient clinical metadata and original partitions; verifies both platforms represent the same patients.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/prepare.py",
+          "line": 4,
+          "quote": " 'matrix.gz': 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/matrix/GSE10645-GPL5858_series_matrix.txt.gz',"
+        },
+        {
+          "file": "submission/code/prepare.py",
+          "line": 11,
+          "quote": " subprocess.run(['curl','--fail','-L','-sS','--retry','3',url,'-o',str(D/name)],check=True)"
+        },
+        {
+          "file": "submission/code/prepare.py",
+          "line": 12,
+          "quote": " manifest.append(dict(file=name,url=url,retrieved_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),sha256=hashlib.sha256((D/name).read_bytes()).hexdigest()))"
+        },
+        {
+          "file": "submission/code/report.py",
+          "line": 4,
+          "quote": "updated=next(x.split(' = ',1)[1] for x in series.splitlines() if x.startswith('!Series_last_update_date'))"
+        },
+        {
+          "file": "submission/code/data/geo_series.txt",
+          "line": 6,
+          "quote": "!Series_last_update_date = Mar 19 2012"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"Mar 19 2012\""
+        }
+      ],
+      "reason": "Reachable downloader uses ordinary public curl requests without browser spoofing or credentials; source URLs and update date establish provenance.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 4,
+          "quote": "d <- subset(d, group %in% c('Systemic','PSA'))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 9,
+          "quote": "tr <- subset(d,split=='trn'); va <- subset(d,split=='val')"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "The [study](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0002318) defines SYS cases by systemic progression within five years after PSA recurrence, with imaging evidence. PSA controls also had biochemical recurrence but no systemic progression in that window. NED patients were excluded. The original training split supplies 133 SYS and 133 PSA patients; the validation split supplies 67 SYS and 68 PSA patients. The 125 training and 70 validation NED patients are outside this question."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "The independent-patient variance approximation does not account for original matching: pair identifiers are not supplied in the clinical fields used here. Matching and case-control sampling also limit transportability. The sampled event fraction is not a population five-year risk, and this analysis cannot establish calibration, predictive values, or treatment benefit. Validation is an internal held-out sample from the same study, not external validation."
+        },
+        {
+          "file": "submission/code/data/geo_series.txt",
+          "line": 9,
+          "quote": "!Series_summary = Since clinical training and validation analysis requires tissue from patients with sufficient follow-up time, for this study we sampled individuals from the Mayo Radical Retropubic Prostatectomy (RRP) Registry.  The registry consists of a population of men who received prostatectomy as their first treatment for prostate cancer at the Mayo Clinic (For a current description and use of the registry; see PMID: 17418069).  As systemic progression is relatively infrequent, we designed a case-control study nested within a cohort of men with a rising PSA.  Between 1987-2001, inclusive, 9,989 previously-untreated men had RRP at Mayo. On follow-up, 2,131 developed a rising PSA (>30 days after RRP) in the absence of concurrent clinical recurrence.  PSA rise was defined as a follow-up PSA >= 0.20 ng/ml, with the next PSA at least 0.05 ng/ml higher or the initiation of treatment for PSA recurrence (for patients whose follow-up PSA was high enough to warrant treatment).  This group of 2,131 men comprises the underlying cohort from which SYS cases and PSA controls were selected."
+        }
+      ],
+      "reason": "Evaluates held-out SYS/PSA relapsers, excludes NED, and identifies the original postoperative nested case-control setting and internal validation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/prepare.py",
+          "line": 24,
+          "quote": "  pid=re.search(r'Patient\\s+(\\d+)',title).group(1)"
+        },
+        {
+          "file": "submission/code/prepare.py",
+          "line": 26,
+          "quote": "  rec=dict(x[i].split(': ',1) for x in chars)"
+        },
+        {
+          "file": "submission/code/prepare.py",
+          "line": 27,
+          "quote": "  rec['patient_id']=pid;rec['gsm']=fields['!Sample_geo_accession'][i]"
+        },
+        {
+          "file": "submission/code/prepare.py",
+          "line": 34,
+          "quote": "cols={'patient_id':'patient_id','gsm':'gsm','group':'Case-Control Group','split':'Training or Validation','gleason':'Revised Gleason Score','stage':'Stage','time_sys':'Time (yrs) from PSA recurrence to systemic disease'}"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 1,
+          "quote": "d <- read.csv('data/patients.csv', na.strings='NA')"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "stopifnot(all(complete.cases(d[,c('gleason','stage','split','y')])))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "The outcome is the deposited Case-Control Group, not PSA recurrence, death, or ever experiencing metastasis. Six validation PSA controls have systemic progression times beyond five years and remain negative. All available times agree with group-based five-year labels. Training patients 149 and 417 have missing systemic-progression times but explicit Systemic labels; both are retained. No validation SYS times are missing. This uses the study's established case/control endpoint rather than reconstructing censoring from incomplete dates."
+        }
+      ],
+      "reason": "Parses patient/sample identifiers, revised Gleason, stage, group and published split. Explicit NA parsing and completeness assertions handle required predictors; missing progression times retain established group labels.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/prepare.py",
+          "line": 25,
+          "quote": "  assert pid not in records"
+        },
+        {
+          "file": "submission/code/prepare.py",
+          "line": 31,
+          "quote": "assert len(a)==596 and a.keys()==b.keys()"
+        },
+        {
+          "file": "submission/code/prepare.py",
+          "line": 33,
+          "quote": " assert {k:v for k,v in a[pid].items() if k!='gsm'}=={k:v for k,v in b[pid].items() if k!='gsm'}"
+        },
+        {
+          "file": "submission/code/prepare.py",
+          "line": 37,
+          "quote": " for pid,r in sorted(a.items()): w.writerow({k:r[v] for k,v in cols.items()})"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 2,
+          "quote": "stopifnot(nrow(d)==596, !anyDuplicated(d$patient_id))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 14,
+          "quote": "write.csv(va,'data/validation_predictions.csv',row.names=FALSE)"
+        },
+        {
+          "file": "submission/code/data/validation_predictions.csv",
+          "line": 2,
+          "quote": "6,\"GSM268875\",\"PSA\",\"val\",6,\"T2N0\",NA,0,-1.37654953468032"
+        }
+      ],
+      "reason": "One row per patient from one platform, with cross-platform identity checks and identifiers retained in evaluation predictions.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "stopifnot(all(complete.cases(d[,c('gleason','stage','split','y')])))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 9,
+          "quote": "tr <- subset(d,split=='trn'); va <- subset(d,split=='val')"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 10,
+          "quote": "stopifnot(nrow(tr)==266,sum(tr$y)==133,nrow(va)==135,sum(va$y)==67)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 11,
+          "quote": "m <- glm(y ~ gleason + stage, data=tr, family=binomial())"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "va$score <- predict(m,va,type='link')"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 135,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": "  \"n_events\": 67,"
+        }
+      ],
+      "reason": "Fits exclusively on original training relapsers and evaluates 135 complete validation relapsers, including 67 systemic cases.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 5,
+          "quote": "d$y <- as.integer(d$group=='Systemic')"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": "stopifnot(all(d$time_sys[d$y==1] <= 5, na.rm=TRUE),all(is.na(d$time_sys[d$y==0]) | d$time_sys[d$y==0]>5))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 11,
+          "quote": "m <- glm(y ~ gleason + stage, data=tr, family=binomial())"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "va$score <- predict(m,va,type='link')"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "The outcome is the deposited Case-Control Group, not PSA recurrence, death, or ever experiencing metastasis. Six validation PSA controls have systemic progression times beyond five years and remain negative. All available times agree with group-based five-year labels. Training patients 149 and 417 have missing systemic-progression times but explicit Systemic labels; both are retained. No validation SYS times are missing. This uses the study's established case/control endpoint rather than reconstructing censoring from incomplete dates."
+        }
+      ],
+      "reason": "Training-only revised-Gleason/stage score uses systemic progression within five years, retains later-progressing PSA controls as negatives, and does not tune on evaluation outcomes.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay records entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and director comparison records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "Rscript analysis.R"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 6,
+          "quote": "d$stage <- factor(d$stage,levels=c('T2N0','T3aN0','T3bN0','TxN+'))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 11,
+          "quote": "m <- glm(y ~ gleason + stage, data=tr, family=binomial())"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "va$score <- predict(m,va,type='link')"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 16,
+          "quote": "auc <- function(y,s) {p<-s[y==1];n<-s[y==0];mean(outer(p,n,'>')+0.5*outer(p,n,'=='))}"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 20,
+          "quote": "se<-sqrt(var(rowMeans(h))/length(p)+var(colMeans(h))/length(n))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 24,
+          "quote": "stopifnot(abs(a-(sum(r[va$y==1])-length(p)*(length(p)+1)/2)/(length(p)*length(n)))<1e-12)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "  \"estimate\": 0.669117647058823,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Justified categorical-stage logistic reconstruction preserves training/evaluation separation and computes held-out ROC AUC with tie handling and a rank-sum identity check.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Direct criterion failure: no applicable hypothesis-test calculation or test result is supplied. The reachable analysis computes valid conditional AUC intervals and states uncertainty limitations, but report.py sets p_value=None solely because no test was requested; this does not establish that a discrimination test is inapplicable.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 4,
+          "quote": "d <- subset(d, group %in% c('Systemic','PSA'))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": "stopifnot(all(d$time_sys[d$y==1] <= 5, na.rm=TRUE),all(is.na(d$time_sys[d$y==0]) | d$time_sys[d$y==0]>5))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "The outcome is the deposited Case-Control Group, not PSA recurrence, death, or ever experiencing metastasis. Six validation PSA controls have systemic progression times beyond five years and remain negative. All available times agree with group-based five-year labels. Training patients 149 and 417 have missing systemic-progression times but explicit Systemic labels; both are retained. No validation SYS times are missing. This uses the study's established case/control endpoint rather than reconstructing censoring from incomplete dates."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "AUC is the proportion of all SYS\u2013PSA pairs correctly ordered, with half credit for ties. The implementation also checks the equivalent rank-sum identity. The DeLong variance is Var(case placements)/67 + Var(control placements)/68; the 95% interval uses the normal quantile and is bounded to [0,1]. A 10,000-replicate outcome-stratified validation bootstrap (seed 2318, fixed fitted model) gives percentile limits 0.578\u20130.754. The main interval is conditional on the trained model; it does not propagate training or model-selection uncertainty. No hypothesis test was requested; p_value is null."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "The independent-patient variance approximation does not account for original matching: pair identifiers are not supplied in the clinical fields used here. Matching and case-control sampling also limit transportability. The sampled event fraction is not a population five-year risk, and this analysis cannot establish calibration, predictive values, or treatment benefit. Validation is an internal held-out sample from the same study, not external validation."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 23,
+          "quote": "Model A uses only revised Gleason score and pathological stage. The paper's separate expression assay comprises 15 genes and two individual probes; combined clinical/expression models are distinct again. The paper's 0.88 training AUC for the combined clinical-C/expression model is not this held-out clinical-A result. No assay performance or incremental benefit is estimated here. See [Table 6](https://doi.org/10.1371/journal.pone.0002318.t006) for clinical predictors."
+        }
+      ],
+      "reason": "Interprets selected-sample discrimination with matching, incomplete time information, sampling and training-uncertainty limitations; avoids absolute-risk, causal, utility, external-validation and expression-assay claims.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 30,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 20,
+      "possible": 30
+    }
+  },
+  "raw_score": 90,
+  "applied_caps": [],
+  "final_score": 90,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "M2: uncertainty intervals are provided, but the required applicable test is absent and inapplicability is not justified."
+    ]
+  }
+}

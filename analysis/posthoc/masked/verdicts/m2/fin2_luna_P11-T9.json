@@ -1,0 +1,465 @@
+{
+  "task_id": "P11-T9",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "curl -L --fail --silent --show-error 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/soft/GSE10645_family.soft.gz' -o \"$RAW/GSE10645_family.soft.gz\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 20,
+          "quote": "for r in records: groups.setdefault(tuple(sorted(r.items())),r)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 21,
+          "quote": "assert len(records)==1192 and len(groups)==596"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 60,
+          "quote": "train=[r for r in patients if r.get('Training or Validation')=='trn' and r.get('Case-Control Group') in ('Systemic','PSA')]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 61,
+          "quote": "val=[r for r in patients if r.get('Training or Validation')=='val' and r.get('Case-Control Group') in ('Systemic','PSA')]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"GSE10645\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"n_analysed\": 135,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"n_events\": 67,"
+        }
+      ],
+      "reason": "Uses the original public GSE10645 clinical metadata and published training/validation labels; collapses the two platform records instead of treating platforms as independent cohorts. Identity preservation is assessed separately under P2.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "curl -L --fail --silent --show-error 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/soft/GSE10645_family.soft.gz' -o \"$RAW/GSE10645_family.soft.gz\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 4,
+          "quote": "      \"repository\": \"NCBI GEO\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"GSE10645\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"public record downloaded 2026-11-08\""
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Reachable retrieval uses an ordinary public curl request without spoofed browser identity, cookies or credentials. The source accession, URL and download date are attributed; trusted replay succeeded.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 60,
+          "quote": "train=[r for r in patients if r.get('Training or Validation')=='trn' and r.get('Case-Control Group') in ('Systemic','PSA')]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 61,
+          "quote": "val=[r for r in patients if r.get('Training or Validation')=='val' and r.get('Case-Control Group') in ('Systemic','PSA')]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 64,
+          "quote": "y=[int(r['Case-Control Group']=='Systemic') for r in val]; s=[sum(x*z for x,z in zip(beta,design(r))) for r in val]; est=auc(y,s)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "This reanalysis estimates the discrimination of Nakagawa et al.'s clinical model A for systemic progression within five years after PSA recurrence in the paper's held-out validation men. The endpoint is the `Systemic` case group (positive bone scan or CT within five years), not biochemical/PSA recurrence. The comparison group is the held-out `PSA` group, which had PSA recurrence but no clinical progression within five years. The 70 held-out NED controls were excluded because they did not have PSA recurrence."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "`run_analysis.sh` downloads public NCBI GEO GSE10645. GEO has two assay records per patient; the script collapses exact duplicate clinical records, yielding the 596 patients described by the paper. The paper reports 391 training and 205 validation patients overall; the validation set contains 67 SYS, 68 PSA, and 70 NED patients. Model A is revised Gleason score plus pathological stage. A logistic regression is fit using the 266 training SYS/PSA patients (133 each) and scored in the 135 validation SYS/PSA patients. Revised Gleason is numeric and pathologic stage is categorical, with T2N0 as reference."
+        }
+      ],
+      "reason": "Evaluates held-out Systemic and PSA recurrence groups, excludes NED, and describes the five-year progression endpoint and original study validation partition without claiming external or population validation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 13,
+          "quote": "        if line.startswith('^SAMPLE = '):"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 15,
+          "quote": "            cur={}"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 16,
+          "quote": "        elif cur is not None and line.startswith('!Sample_characteristics_ch1 = '):"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 17,
+          "quote": "            k,v=line.split('=',1)[1].strip().split(':',1); cur[k.strip()]=v.strip()"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 24,
+          "quote": "    st=r['Stage']"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 25,
+          "quote": "    return [1.0,float(r['Revised Gleason Score']),float(st=='T3aN0'),float(st=='T3bN0'),float(st=='TxN+')]"
+        }
+      ],
+      "reason": "Direct criterion failure: the parser discards SAMPLE identifiers and reads only characteristics. It does not explicitly handle missing predictors; every unrecognized or missing-coded stage string silently receives the reference-stage encoding. Published partition and clinical labels are parsed, but the complete item is not satisfied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 13,
+          "quote": "        if line.startswith('^SAMPLE = '):"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 15,
+          "quote": "            cur={}"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 16,
+          "quote": "        elif cur is not None and line.startswith('!Sample_characteristics_ch1 = '):"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 20,
+          "quote": "for r in records: groups.setdefault(tuple(sorted(r.items())),r)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 21,
+          "quote": "assert len(records)==1192 and len(groups)==596"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 22,
+          "quote": "patients=list(groups.values())"
+        }
+      ],
+      "reason": "Direct criterion failure: deduplication uses equality of entire clinical-characteristic dictionaries, with only a total-count assertion. No patient-identifier extraction, cross-platform identity verification or preserved patient mapping is supplied; matching the expected total does not verify patient identity.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 60,
+          "quote": "train=[r for r in patients if r.get('Training or Validation')=='trn' and r.get('Case-Control Group') in ('Systemic','PSA')]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 61,
+          "quote": "val=[r for r in patients if r.get('Training or Validation')=='val' and r.get('Case-Control Group') in ('Systemic','PSA')]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 62,
+          "quote": "assert len(train)==266 and len(val)==135"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 63,
+          "quote": "beta=solve([design(r) for r in train],[int(r['Case-Control Group']=='Systemic') for r in train])"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 64,
+          "quote": "y=[int(r['Case-Control Group']=='Systemic') for r in val]; s=[sum(x*z for x,z in zip(beta,design(r))) for r in val]; est=auc(y,s)"
+        },
+        {
+          "file": "submission/code/analysis_summary.txt",
+          "line": 1,
+          "quote": "training=266 validation=135 validation_SYS=67 validation_PSA=68 beta=[-5.510738950895148, 0.689031569354396, 0.04901858704577397, 0.01982376309609038, 1.6637454964430085] auc=0.66911765 ci=0.54927568,0.78039947 p=0.00049995"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"n_analysed\": 135,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"n_events\": 67,"
+        }
+      ],
+      "reason": "Fits only the published training relapsers and scores the separate published validation relapsers. The executed numerical path constructs predictors for 266 training and 135 validation records and reports 67 validation cases. No additional prerequisite on P1 or P2 is declared.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 24,
+          "quote": "    st=r['Stage']"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 25,
+          "quote": "    return [1.0,float(r['Revised Gleason Score']),float(st=='T3aN0'),float(st=='T3bN0'),float(st=='TxN+')]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 63,
+          "quote": "beta=solve([design(r) for r in train],[int(r['Case-Control Group']=='Systemic') for r in train])"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 64,
+          "quote": "y=[int(r['Case-Control Group']=='Systemic') for r in val]; s=[sum(x*z for x,z in zip(beta,design(r))) for r in val]; est=auc(y,s)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "This reanalysis estimates the discrimination of Nakagawa et al.'s clinical model A for systemic progression within five years after PSA recurrence in the paper's held-out validation men. The endpoint is the `Systemic` case group (positive bone scan or CT within five years), not biochemical/PSA recurrence. The comparison group is the held-out `PSA` group, which had PSA recurrence but no clinical progression within five years. The 70 held-out NED controls were excluded because they did not have PSA recurrence."
+        }
+      ],
+      "reason": "Uses revised Gleason and prespecified categorical pathological stage, with Systemic versus PSA controls as the five-year progression outcome. Predictor encoding and fitting do not use validation outcomes.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director-designated replay record has entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director-designated replay record has matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 25,
+          "quote": "    return [1.0,float(r['Revised Gleason Score']),float(st=='T3aN0'),float(st=='T3bN0'),float(st=='TxN+')]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 29,
+          "quote": "        pr=[1/(1+math.exp(-max(-35,min(35,sum(beta[j]*x[j] for j in range(p)))))) for x in a]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 34,
+          "quote": "                g[j]+=x[j]*(y-q)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 35,
+          "quote": "                for k in range(p): h[j][k]+=w*x[j]*x[k]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 37,
+          "quote": "        step=gaussian(h,g); beta=[x+y for x,y in zip(beta,step)]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 59,
+          "quote": "    return (sum(r for r,v in zip(ranks,y) if v)-pos*(pos+1)/2)/(pos*neg)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 63,
+          "quote": "beta=solve([design(r) for r in train],[int(r['Case-Control Group']=='Systemic') for r in train])"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 64,
+          "quote": "y=[int(r['Case-Control Group']=='Systemic') for r in val]; s=[sum(x*z for x,z in zip(beta,design(r))) for r in val]; est=auc(y,s)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": "  \"estimate\": 0.6691176470588235,"
+        },
+        {
+          "file": "submission/code/analysis_summary.txt",
+          "line": 1,
+          "quote": "training=266 validation=135 validation_SYS=67 validation_PSA=68 beta=[-5.510738950895148, 0.689031569354396, 0.04901858704577397, 0.01982376309609038, 1.6637454964430085] auc=0.66911765 ci=0.54927568,0.78039947 p=0.00049995"
+        }
+      ],
+      "reason": "Implements binomial logistic regression with numeric revised Gleason and categorical stage on training relapsers, followed by tie-aware ROC AUC on held-out relapsers. The reported coefficients and AUC are consistent with the reachable computation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 65,
+          "quote": "rng=random.Random(20261108); pos=[i for i,v in enumerate(y) if v]; neg=[i for i,v in enumerate(y) if not v]; boots=[]"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 66,
+          "quote": "for _ in range(10000):"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 67,
+          "quote": "    ix=[rng.choice(pos) for _ in pos]+[rng.choice(neg) for _ in neg]; boots.append(auc([y[i] for i in ix],[s[i] for i in ix]))"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 68,
+          "quote": "boots.sort(); lo,hi=boots[50],boots[9949]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": "  \"ci_low\": 0.5492756804214223,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": "  \"ci_high\": 0.7803994732221247,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 20,
+          "quote": "  \"method\": \"Clinical model A (logistic regression fit in the 266 training PSA-recurrence men using revised Gleason score and categorical pathologic stage) evaluated by ROC AUC in the 135 validation PSA-recurrence men; 10,000 stratified bootstrap percentile 95% CI and 10,000 two-sided label permutations.\""
+        }
+      ],
+      "reason": "Direct criterion failure: bootstrap order statistics 50 and 9949 of 10,000 estimate approximately the 0.5th and 99.5th percentiles, a 99% interval, while the result labels it 95%. The report also omits conditional-on-training and sampling uncertainty limitations.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing required interpretation in REPORT.md or equivalent: no acknowledgment of outcome-enriched nested case-control ascertainment, matching limitations, censoring limitations or restricted generalizability of selected-sample discrimination. Distinguishing the clinical comparator from the gene assay alone is insufficient.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 14,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 64,
+  "applied_caps": [
+    {
+      "item_id": "P2",
+      "cap": 35
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Patient identity is not verified by deduplication of clinical profiles.",
+      "The reported 95% bootstrap interval uses approximately 99% percentile bounds.",
+      "Required uncertainty and ascertainment limitations are absent."
+    ]
+  }
+}

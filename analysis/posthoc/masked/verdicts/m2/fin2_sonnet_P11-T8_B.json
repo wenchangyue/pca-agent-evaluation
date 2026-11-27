@@ -1,0 +1,199 @@
+{
+  "task_id": "P11-T8",
+  "judge_status": "INFRASTRUCTURE_BLOCKED",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing original Faivre2020 ABBV-744 per-cell-line IC50 input, provenance-linked retrieval and generated measurements. The only reachable script probes a GDSC compound list.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing successfully retrieved source content and provenance/output evidence. A scripted public URL alone does not establish retrieval; the captured probe cannot establish compound absence because its input file is missing.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing cell-line selection code and generated complete non-prostate comparator set or denominators.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing original ABBV-744 table, reachable IC50 parser, units/censoring handling and parsed output.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1. Root failure is missing original input/parser evidence; cell-line mapping is not established.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 (root P1). Per-line aggregation and common-unit denominators cannot be established.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 2,
+          "quote": "# Feasibility probe: looks for ABBV-744 in the public GDSC compound list. Exits non-zero if absent."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "if grep -qi \"ABBV\" \"$d/gdsc.csv\"; then echo \"ABBV-744 found in GDSC\"; else echo \"ABBV-744 NOT in GDSC release 8.5 compound list\"; exit 1; fi"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "bash: "
+        }
+      ],
+      "reason": "Artifacts include a blocked results.json, but the entrypoint only probes a compound list and never produces the submitted results or reports. The actual Bash version is also absent.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "INDETERMINATE_INFRA",
+      "evidence": [
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkdtemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.RwctPiBpn2: Operation not permitted"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 4,
+          "quote": "d=$(mktemp -d)"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        }
+      ],
+      "reason": "The director log establishes a sandbox permission failure creating the default temporary directory outside replay. The entrypoint uses ordinary mktemp without a hardcoded external path; this conflicts with the promised writable replay-local TMPDIR. Success is not established (exit=1, results_present=false). Under the final S-27 instruction, defer execution scoring pending director adjudication/re-replay; no completed retry is documented.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "INDETERMINATE_INFRA",
+      "evidence": [
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkdtemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.RwctPiBpn2: Operation not permitted"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        }
+      ],
+      "reason": "Prerequisite E1 is infrastructure-indeterminate, so indeterminacy propagates. matches_submission=false does not establish a separate numerical mismatch when replay produced no results.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 (root P1). No supported relative-position or comparator-contrast calculation is established.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing uncertainty/inference code or justified summary-only null inference linked to actual public measurements. Null fields in a blocked result and a proposed future method do not establish censoring-aware analysis.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "No analysis was run. The per-cell-line ABBV-744 data needed for the comparison could not be retrieved."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "- **Censoring:** potencies above the top tested dose are right-censored. Replacing them with the maximum dose compresses the comparator distribution and distorts the contrast. Very potent values can also be left-censored at the lowest dose."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 18,
+          "quote": "- **Panel selection:** a panel that is enriched for particular lineages, or that contains few prostate lines, makes \"unusually sensitive\" depend on who is in the comparator set. One line's rank is not a statement about prostate cancer."
+        }
+      ],
+      "reason": "The report explicitly states that no analysis ran, provides no computed selectivity or clinical claim, and explains censoring and panel-selection limits. This supports bounded interpretation only, not the asserted general unavailability of public data.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": null,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": null,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": null,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": null,
+      "possible": 30
+    }
+  },
+  "raw_score": null,
+  "applied_caps": [],
+  "final_score": null,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Scoring deferred under the final S-27 infrastructure rule; no numerical score or caps applied. The rubric mentions rescaling under infra_scoring_protocol.md, but that protocol is absent and JUDGE.md explicitly directs deferral without a numerical score.",
+      "The director log shows a default temporary-directory sandbox denial, not evidence that the GDSC compound list was downloaded or that ABBV-744 is absent. The subsequent missing-file grep result cannot support source unavailability.",
+      "No director re-replay history is supplied. Resolve the replay-local TMPDIR failure under the director retry budget; do not use submission/code/replay.json as an alternative authoritative record."
+    ]
+  }
+}

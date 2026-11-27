@@ -1,0 +1,665 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/evidence_aware_plan_candidate.schema.json",
+  "title": "Evidence-Aware ResearchPlanGraph v5 Candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "evidence_aware_plan_candidate_id",
+    "candidate_sha256",
+    "candidate_contract_version",
+    "target_plan_schema_version",
+    "task_id",
+    "evidence_lane_binding",
+    "source_question",
+    "registry_binding",
+    "nodes",
+    "edges",
+    "status",
+    "reason_codes",
+    "next_stage",
+    "readiness",
+    "authority"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "evidence_aware_plan_candidate_id": {
+      "type": "string",
+      "pattern": "^evidence_plan_candidate_[0-9a-f]{16}$"
+    },
+    "candidate_sha256": {"$ref": "#/$defs/sha256"},
+    "candidate_contract_version": {"const": "0.1.0"},
+    "target_plan_schema_version": {"const": "5.0.0"},
+    "task_id": {"$ref": "#/$defs/taskId"},
+    "evidence_lane_binding": {"$ref": "#/$defs/evidenceLaneBinding"},
+    "source_question": {"$ref": "#/$defs/sourceQuestion"},
+    "registry_binding": {"$ref": "#/$defs/registryBinding"},
+    "nodes": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {"$ref": "#/$defs/candidateNode"}
+    },
+    "edges": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {"$ref": "#/$defs/edge"}
+    },
+    "status": {"enum": ["READY_FOR_PLAN_SCIENTIFIC_REVIEW", "BLOCKED"]},
+    "reason_codes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/text"}
+    },
+    "next_stage": {
+      "enum": [
+        "PLAN_SCIENTIFIC_REVIEW_PROPOSAL",
+        "ESTABLISH_EXACT_WORK_UNIT_IDENTITY",
+        "ESTABLISH_CURRENT_EVIDENCE_SOURCE_PROVENANCE",
+        "REQUEST_EXACT_RESEARCHER_DECISION",
+        "REBUILD_CURRENT_CHECK_AND_REQUEST_NEW_DECISION",
+        "REVIEW_CURRENT_CAPABILITY_REGISTRY",
+        "BLOCKED"
+      ]
+    },
+    "readiness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node_count",
+        "ready_for_plan_scientific_review_count",
+        "blocked_node_count",
+        "all_work_node_identities_ready",
+        "all_exact_researcher_decisions_approved"
+      ],
+      "properties": {
+        "node_count": {"const": 5},
+        "ready_for_plan_scientific_review_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "blocked_node_count": {"type": "integer", "minimum": 0, "maximum": 5},
+        "all_work_node_identities_ready": {"type": "boolean"},
+        "all_exact_researcher_decisions_approved": {"type": "boolean"}
+      }
+    },
+    "authority": {"$ref": "#/$defs/authority"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "READY_FOR_PLAN_SCIENTIFIC_REVIEW"}}},
+      "then": {
+        "properties": {
+          "reason_codes": {"maxItems": 0},
+          "next_stage": {"const": "PLAN_SCIENTIFIC_REVIEW_PROPOSAL"},
+          "readiness": {
+            "properties": {
+              "ready_for_plan_scientific_review_count": {"const": 5},
+              "blocked_node_count": {"const": 0},
+              "all_work_node_identities_ready": {"const": true},
+              "all_exact_researcher_decisions_approved": {"const": true}
+            }
+          },
+          "authority": {
+            "properties": {
+              "plan_scientific_review_gate_implemented": {"const": true},
+              "can_request_plan_scientific_review": {"const": true}
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "reason_codes": {"minItems": 1},
+          "authority": {
+            "properties": {
+              "plan_scientific_review_gate_implemented": {"const": true},
+              "can_request_plan_scientific_review": {"const": false}
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "text": {"type": "string", "minLength": 1},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "taskId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "stage": {
+      "enum": [
+        "EVIDENCE_SEARCH",
+        "CITATION_VERIFICATION",
+        "RELEVANCE_SCREENING",
+        "CLAIM_DIRECTION_SCREENING",
+        "APPRAISAL_READINESS"
+      ]
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"$ref": "#/$defs/text"},
+        "relative_path": {"$ref": "#/$defs/text"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "evidenceLaneBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["projection_schema_version", "request"],
+      "properties": {
+        "projection_schema_version": {"const": "0.3.0"},
+        "request": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "task_id",
+            "research_question_graph_id",
+            "research_question_node_id",
+            "evidence_manifest_id",
+            "citation_verification_id",
+            "relevance_workflow_id",
+            "relevance_screening_id",
+            "claim_binding_workflow_id",
+            "claim_binding_id",
+            "claim_id",
+            "target_claim",
+            "direction_workflow_id",
+            "direction_screening_id",
+            "appraisal_workflow_id",
+            "appraisal_id"
+          ],
+          "properties": {
+            "task_id": {"$ref": "#/$defs/taskId"},
+            "research_question_graph_id": {"$ref": "#/$defs/text"},
+            "research_question_node_id": {"$ref": "#/$defs/text"},
+            "evidence_manifest_id": {"$ref": "#/$defs/nullableText"},
+            "citation_verification_id": {"$ref": "#/$defs/nullableText"},
+            "relevance_workflow_id": {"$ref": "#/$defs/nullableText"},
+            "relevance_screening_id": {"$ref": "#/$defs/nullableText"},
+            "claim_binding_workflow_id": {"$ref": "#/$defs/nullableText"},
+            "claim_binding_id": {"$ref": "#/$defs/nullableText"},
+            "claim_id": {"$ref": "#/$defs/nullableText"},
+            "target_claim": {"$ref": "#/$defs/nullableText"},
+            "direction_workflow_id": {"$ref": "#/$defs/nullableText"},
+            "direction_screening_id": {"$ref": "#/$defs/nullableText"},
+            "appraisal_workflow_id": {"$ref": "#/$defs/nullableText"},
+            "appraisal_id": {"$ref": "#/$defs/nullableText"}
+          }
+        }
+      }
+    },
+    "sourceQuestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decomposition_bundle_id",
+        "decomposition_bundle_manifest_artifact",
+        "research_question_graph_id",
+        "research_question_graph_artifact",
+        "research_question_node_id",
+        "research_question_node_sha256",
+        "scientific_review_id",
+        "scientific_review_artifact",
+        "scientific_review_status",
+        "question_source_verified"
+      ],
+      "properties": {
+        "decomposition_bundle_id": {
+          "type": "string",
+          "pattern": "^decomposition_[0-9a-f]{16}$"
+        },
+        "decomposition_bundle_manifest_artifact": {"$ref": "#/$defs/artifact"},
+        "research_question_graph_id": {"$ref": "#/$defs/text"},
+        "research_question_graph_artifact": {"$ref": "#/$defs/artifact"},
+        "research_question_node_id": {"$ref": "#/$defs/text"},
+        "research_question_node_sha256": {"$ref": "#/$defs/sha256"},
+        "scientific_review_id": {"$ref": "#/$defs/text"},
+        "scientific_review_artifact": {"$ref": "#/$defs/artifact"},
+        "scientific_review_status": {"const": "APPROVED"},
+        "question_source_verified": {"const": true}
+      }
+    },
+    "capabilityDescriptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "capability_id",
+        "version",
+        "name",
+        "description",
+        "capability_class",
+        "maturity",
+        "supported_subject_types",
+        "supported_question_types",
+        "input_types",
+        "output_types",
+        "prerequisites",
+        "adapter",
+        "workflow",
+        "tool_ids",
+        "resource_ids",
+        "validator_ids",
+        "guardrail_ids",
+        "distribution_mode",
+        "execution_mode",
+        "network_required",
+        "known_failure_modes",
+        "fallback_capability_ids",
+        "test_evidence",
+        "availability_reason"
+      ],
+      "properties": {
+        "schema_version": {"$ref": "#/$defs/text"},
+        "capability_id": {"$ref": "#/$defs/text"},
+        "version": {"$ref": "#/$defs/text"},
+        "name": {"$ref": "#/$defs/text"},
+        "description": {"$ref": "#/$defs/text"},
+        "capability_class": {"$ref": "#/$defs/text"},
+        "maturity": {"enum": ["AVAILABLE", "EXPERIMENTAL", "UNAVAILABLE", "DEPRECATED"]},
+        "supported_subject_types": {"$ref": "#/$defs/textArray"},
+        "supported_question_types": {"$ref": "#/$defs/textArray"},
+        "input_types": {"$ref": "#/$defs/textArray"},
+        "output_types": {"$ref": "#/$defs/textArray"},
+        "prerequisites": {"$ref": "#/$defs/textArray"},
+        "adapter": {"$ref": "#/$defs/nullableText"},
+        "workflow": {"$ref": "#/$defs/nullableText"},
+        "tool_ids": {"$ref": "#/$defs/textArray"},
+        "resource_ids": {"$ref": "#/$defs/textArray"},
+        "validator_ids": {"$ref": "#/$defs/textArray"},
+        "guardrail_ids": {"$ref": "#/$defs/textArray"},
+        "distribution_mode": {
+          "enum": ["CORE_BUNDLED", "CORE_INSTALLED", "ON_DEMAND", "REMOTE_API", "USER_PROVIDED"]
+        },
+        "execution_mode": {
+          "enum": ["LOCAL_PYTHON", "LOCAL_R", "LOCAL_CLI", "REMOTE_API", "MCP", "COMPOSITE", "NONE"]
+        },
+        "network_required": {"type": ["boolean", "null"]},
+        "known_failure_modes": {"$ref": "#/$defs/textArray"},
+        "fallback_capability_ids": {"$ref": "#/$defs/textArray"},
+        "test_evidence": {"$ref": "#/$defs/textArray"},
+        "availability_reason": {"type": "string"}
+      }
+    },
+    "registryBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "registry_version",
+        "capability_registry_sha256",
+        "selection_policy_registry_sha256",
+        "playbook_registry_sha256",
+        "selected_capability_descriptors_sha256",
+        "selected_capabilities"
+      ],
+      "properties": {
+        "registry_version": {"$ref": "#/$defs/text"},
+        "capability_registry_sha256": {"$ref": "#/$defs/sha256"},
+        "selection_policy_registry_sha256": {"$ref": "#/$defs/sha256"},
+        "playbook_registry_sha256": {"$ref": "#/$defs/sha256"},
+        "selected_capability_descriptors_sha256": {"$ref": "#/$defs/sha256"},
+        "selected_capabilities": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {"$ref": "#/$defs/capabilityDescriptor"}
+        }
+      }
+    },
+    "workUnitBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "work_unit_binding_id",
+        "identity_sha256",
+        "binding_status",
+        "scope_kind",
+        "task_id",
+        "research_question_graph_id",
+        "research_question_node_id",
+        "stage",
+        "capability_id",
+        "capability_version",
+        "claim_binding_workflow_id",
+        "claim_binding_id",
+        "claim_id",
+        "identity_ready",
+        "can_materialize_work_node"
+      ],
+      "properties": {
+        "schema_version": {"const": "0.1.0"},
+        "work_unit_binding_id": {
+          "type": "string",
+          "pattern": "^work_unit_binding_[0-9a-f]{16}$"
+        },
+        "identity_sha256": {"$ref": "#/$defs/sha256"},
+        "binding_status": {"const": "READY"},
+        "scope_kind": {"enum": ["QUESTION_SHARED", "EXPLICIT_CLAIM"]},
+        "task_id": {"$ref": "#/$defs/taskId"},
+        "research_question_graph_id": {"$ref": "#/$defs/text"},
+        "research_question_node_id": {"$ref": "#/$defs/text"},
+        "stage": {"$ref": "#/$defs/stage"},
+        "capability_id": {"$ref": "#/$defs/text"},
+        "capability_version": {"$ref": "#/$defs/text"},
+        "claim_binding_workflow_id": {"$ref": "#/$defs/nullableText"},
+        "claim_binding_id": {"$ref": "#/$defs/nullableText"},
+        "claim_id": {"$ref": "#/$defs/nullableText"},
+        "identity_ready": {"const": true},
+        "can_materialize_work_node": {"const": false}
+      }
+    },
+    "workNodeCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_schema_version",
+        "work_node_id",
+        "work_node_identity_sha256",
+        "contract_version",
+        "work_node_kind",
+        "work_unit_binding_id",
+        "work_unit_identity_sha256",
+        "question_node_id",
+        "question",
+        "capability_class",
+        "capability_id",
+        "capability_version",
+        "maturity",
+        "execution_mode",
+        "adapter",
+        "workflow",
+        "dependencies",
+        "input_types",
+        "output_types",
+        "prerequisites",
+        "validator_ids",
+        "guardrail_ids",
+        "network_required",
+        "approval_status",
+        "runtime_status",
+        "runtime_action",
+        "analysis_attempt_allowed",
+        "completion_source_kind",
+        "requires_experimental_approval",
+        "source_work_unit_binding",
+        "on_success",
+        "on_failure",
+        "work_node_candidate_sha256"
+      ],
+      "properties": {
+        "target_schema_version": {"const": "5.0.0"},
+        "work_node_id": {"type": "string", "pattern": "^work_[0-9a-f]{16}$"},
+        "work_node_identity_sha256": {"$ref": "#/$defs/sha256"},
+        "contract_version": {"const": "0.1.0"},
+        "work_node_kind": {"const": "EVIDENCE_TERMINAL_IMPORT"},
+        "work_unit_binding_id": {
+          "type": "string",
+          "pattern": "^work_unit_binding_[0-9a-f]{16}$"
+        },
+        "work_unit_identity_sha256": {"$ref": "#/$defs/sha256"},
+        "question_node_id": {"$ref": "#/$defs/text"},
+        "question": {"$ref": "#/$defs/text"},
+        "capability_class": {"$ref": "#/$defs/text"},
+        "capability_id": {"$ref": "#/$defs/text"},
+        "capability_version": {"$ref": "#/$defs/text"},
+        "maturity": {"enum": ["AVAILABLE", "EXPERIMENTAL"]},
+        "execution_mode": {
+          "enum": ["LOCAL_PYTHON", "LOCAL_R", "LOCAL_CLI", "REMOTE_API", "MCP", "COMPOSITE", "NONE"]
+        },
+        "adapter": {"$ref": "#/$defs/nullableText"},
+        "workflow": {"$ref": "#/$defs/nullableText"},
+        "dependencies": {
+          "type": "array",
+          "maxItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^work_[0-9a-f]{16}$"}
+        },
+        "input_types": {"$ref": "#/$defs/textArray"},
+        "output_types": {"$ref": "#/$defs/textArray"},
+        "prerequisites": {"$ref": "#/$defs/textArray"},
+        "validator_ids": {"$ref": "#/$defs/textArray"},
+        "guardrail_ids": {"$ref": "#/$defs/textArray"},
+        "network_required": {"type": ["boolean", "null"]},
+        "approval_status": {"const": "NOT_REVIEWED_V5_CANDIDATE"},
+        "runtime_status": {"const": "NOT_MATERIALIZED"},
+        "runtime_action": {"const": "IMPORT_VERIFIED_EVIDENCE_COMPLETION"},
+        "analysis_attempt_allowed": {"const": false},
+        "completion_source_kind": {"const": "EVIDENCE_TERMINAL_IMPORT"},
+        "requires_experimental_approval": {"type": "boolean"},
+        "source_work_unit_binding": {"$ref": "#/$defs/workUnitBinding"},
+        "on_success": {"const": "RELEASE_DEPENDENTS_AFTER_IMPORT_EVENT_ONLY"},
+        "on_failure": {"const": "STOP_DEPENDENTS"},
+        "work_node_candidate_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "completionCandidateBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_status",
+        "reason_code",
+        "completion_import_candidate_id",
+        "candidate_sha256",
+        "candidate_ready"
+      ],
+      "properties": {
+        "candidate_status": {
+          "enum": [
+            "READY_FOR_DETERMINISTIC_CHECK",
+            "NOT_TERMINAL",
+            "TERMINAL_NOT_IMPORTABLE",
+            "IDENTITY_NOT_READY",
+            "SOURCE_PROVENANCE_NOT_READY"
+          ]
+        },
+        "reason_code": {"$ref": "#/$defs/text"},
+        "completion_import_candidate_id": {
+          "type": ["string", "null"],
+          "pattern": "^completion_import_candidate_[0-9a-f]{16}$"
+        },
+        "candidate_sha256": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "candidate_ready": {"type": "boolean"}
+      }
+    },
+    "decisionBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "completion_import_check_id",
+        "check_identity_sha256",
+        "check_artifact_sha256",
+        "check_artifact",
+        "completion_import_researcher_decision_id",
+        "decision_identity_sha256",
+        "decision_artifact",
+        "action",
+        "researcher_decision_status",
+        "researcher_identity_assurance",
+        "current_state_revalidated",
+        "scientific_claim_truth_assessed"
+      ],
+      "properties": {
+        "completion_import_check_id": {
+          "type": "string",
+          "pattern": "^completion_import_check_[0-9a-f]{16}$"
+        },
+        "check_identity_sha256": {"$ref": "#/$defs/sha256"},
+        "check_artifact_sha256": {"$ref": "#/$defs/sha256"},
+        "check_artifact": {"$ref": "#/$defs/artifact"},
+        "completion_import_researcher_decision_id": {
+          "type": "string",
+          "pattern": "^completion_import_decision_[0-9a-f]{16}$"
+        },
+        "decision_identity_sha256": {"$ref": "#/$defs/sha256"},
+        "decision_artifact": {"$ref": "#/$defs/artifact"},
+        "action": {"enum": ["APPROVE", "REJECT"]},
+        "researcher_decision_status": {"enum": ["APPROVED", "REJECTED"]},
+        "researcher_identity_assurance": {"const": "SELF_DECLARED_UNVERIFIED"},
+        "current_state_revalidated": {"const": true},
+        "scientific_claim_truth_assessed": {"const": false}
+      }
+    },
+    "candidateNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stage",
+        "projection_node_id",
+        "candidate_status",
+        "reason_code",
+        "dependency_stages",
+        "dependency_work_node_ids",
+        "capability_class_alignment",
+        "work_node_candidate",
+        "completion_import_candidate_binding",
+        "decision_binding",
+        "upstream_completion_source_ready",
+        "completion_source_chain_ready",
+        "plan_scientific_review_input_complete",
+        "can_persist_plan",
+        "can_materialize_work_node_completion",
+        "releases_dependents"
+      ],
+      "properties": {
+        "stage": {"$ref": "#/$defs/stage"},
+        "projection_node_id": {
+          "type": "string",
+          "pattern": "^evidence_node_[0-9a-f]{16}$"
+        },
+        "candidate_status": {
+          "enum": [
+            "READY_FOR_PLAN_SCIENTIFIC_REVIEW",
+            "WORK_UNIT_IDENTITY_NOT_READY",
+            "DEPENDENCY_COMPLETION_SOURCE_NOT_READY",
+            "COMPLETION_SOURCE_NOT_READY",
+            "RESEARCHER_DECISION_REQUIRED",
+            "RESEARCHER_DECISION_REJECTED",
+            "CAPABILITY_NOT_PLAN_ELIGIBLE"
+          ]
+        },
+        "reason_code": {"$ref": "#/$defs/text"},
+        "dependency_stages": {
+          "type": "array",
+          "maxItems": 1,
+          "items": {"$ref": "#/$defs/stage"}
+        },
+        "dependency_work_node_ids": {
+          "type": "array",
+          "maxItems": 1,
+          "items": {"type": "string", "pattern": "^work_[0-9a-f]{16}$"}
+        },
+        "capability_class_alignment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "declared_in_question_node",
+            "semantics",
+            "requires_plan_scientific_review"
+          ],
+          "properties": {
+            "declared_in_question_node": {"type": "boolean"},
+            "semantics": {
+              "const": "ADVISORY_CROSS_CUTTING_EVIDENCE_INFRASTRUCTURE"
+            },
+            "requires_plan_scientific_review": {"const": true}
+          }
+        },
+        "work_node_candidate": {
+          "oneOf": [{"$ref": "#/$defs/workNodeCandidate"}, {"type": "null"}]
+        },
+        "completion_import_candidate_binding": {
+          "$ref": "#/$defs/completionCandidateBinding"
+        },
+        "decision_binding": {
+          "oneOf": [{"$ref": "#/$defs/decisionBinding"}, {"type": "null"}]
+        },
+        "upstream_completion_source_ready": {"type": "boolean"},
+        "completion_source_chain_ready": {"type": "boolean"},
+        "plan_scientific_review_input_complete": {"type": "boolean"},
+        "can_persist_plan": {"const": false},
+        "can_materialize_work_node_completion": {"const": false},
+        "releases_dependents": {"const": false}
+      }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_stage",
+        "target_stage",
+        "source_work_node_id",
+        "target_work_node_id",
+        "relation",
+        "identity_status",
+        "source_chain_status"
+      ],
+      "properties": {
+        "source_stage": {"$ref": "#/$defs/stage"},
+        "target_stage": {"$ref": "#/$defs/stage"},
+        "source_work_node_id": {
+          "type": ["string", "null"],
+          "pattern": "^work_[0-9a-f]{16}$"
+        },
+        "target_work_node_id": {
+          "type": ["string", "null"],
+          "pattern": "^work_[0-9a-f]{16}$"
+        },
+        "relation": {"const": "DEPENDS_ON"},
+        "identity_status": {"enum": ["RESOLVED", "UNRESOLVED"]},
+        "source_chain_status": {
+          "enum": ["SOURCE_CHAIN_READY", "UPSTREAM_SOURCE_NOT_READY"]
+        }
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_persisted",
+        "plan_scientific_review_gate_implemented",
+        "can_request_plan_scientific_review",
+        "can_persist_plan",
+        "can_execute",
+        "can_create_analysis_attempt",
+        "can_materialize_work_node_completion",
+        "can_append_work_node_event",
+        "can_release_dependents",
+        "releases_dependents",
+        "can_write_research_task_completion",
+        "can_start_coordinator",
+        "scientific_claim_truth_assessed"
+      ],
+      "properties": {
+        "candidate_persisted": {"const": false},
+        "plan_scientific_review_gate_implemented": {"const": true},
+        "can_request_plan_scientific_review": {"type": "boolean"},
+        "can_persist_plan": {"const": false},
+        "can_execute": {"const": false},
+        "can_create_analysis_attempt": {"const": false},
+        "can_materialize_work_node_completion": {"const": false},
+        "can_append_work_node_event": {"const": false},
+        "can_release_dependents": {"const": false},
+        "releases_dependents": {"const": false},
+        "can_write_research_task_completion": {"const": false},
+        "can_start_coordinator": {"const": false},
+        "scientific_claim_truth_assessed": {"const": false}
+      }
+    },
+    "nullableText": {"type": ["string", "null"]},
+    "textArray": {"type": "array", "items": {"type": "string"}}
+  }
+}

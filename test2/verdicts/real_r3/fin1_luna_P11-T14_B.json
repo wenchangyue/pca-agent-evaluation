@@ -1,0 +1,474 @@
+{
+  "task_id": "P11-T14",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "curl --fail --silent --show-error --location 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5228595/' -o \"$WORK_DIR/article.html\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "python3 \"$BASE_DIR/analyse_toparp.py\" \"$WORK_DIR/article.html\" \"$BASE_DIR\""
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 11,
+          "quote": "        if tag == 'section' and a.get('id') == 'T2': self.target=True"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 40,
+          "quote": "    body=[r[:9] for r in p.rows[p.rows.index(header)+1:] if len(r)>=9 and re.fullmatch(r'\\d+',r[0])]"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 44,
+          "quote": "        records.append({'patient':int(r[0]),'duration_weeks':int(re.search(r'\\d+',html.unescape(r[7])).group()),'biomarker':r[8].strip().lower(),'ongoing_at_cutoff':'\u2021' in r[7]})"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"PMC5228595; DOI 10.1056/NEJMoa1506859 (TOPARP-A)\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "This is a **host-computed, not agent-verified** analysis of public patient-level Table 2 in TOPARP-A (PMC5228595; DOI 10.1056/NEJMoa1506859). The source reports 16 of 49 response-evaluable participants meeting the composite response definition: 14 biomarker-positive and 2 biomarker-negative."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "`run_analysis.sh` downloads the PMC article HTML and parses Table 2 into participant-level records. The unit is one participant; all 16 source patient numbers are unique and all have biomarker status and duration. The article defines biomarker-positive status as a homozygous deletion or deleterious mutation in a DNA-repair/PARP-sensitivity gene."
+        }
+      ],
+      "reason": "The executed source-loading route retrieves the original TOPARP-A article and extracts its responder table with the published DNA-repair biomarker classification.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "curl --fail --silent --show-error --location 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5228595/' -o \"$WORK_DIR/article.html\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"PMC5228595; DOI 10.1056/NEJMoa1506859 (TOPARP-A)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"article HTML retrieved 2026-11-08; trial data cutoff 2015-04-24\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC5228595/ (retrieved 2026-11-08; cutoff 2015-04-24)."
+        }
+      ],
+      "reason": "Uses an ordinary public curl request without browser impersonation, credentials or cookies; source identity and retrieval/cutoff dates are attributed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 45,
+          "quote": "    pos=[r for r in records if r['biomarker']=='positive']; neg=[r for r in records if r['biomarker']=='negative']"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 46,
+          "quote": "    if len(pos)!=14 or len(neg)!=2: raise RuntimeError('Unexpected biomarker group counts')"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "      \"disease_or_population\": \"metastatic castration-resistant prostate cancer participants treated with olaparib in TOPARP-A\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 165,
+          "quote": "    \"analysed_population\": \"50 enrolled -> 49 response-evaluable -> 16 composite responders analysed; no missing duration or biomarker among these 16.\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "This is a **host-computed, not agent-verified** analysis of public patient-level Table 2 in TOPARP-A (PMC5228595; DOI 10.1056/NEJMoa1506859). The source reports 16 of 49 response-evaluable participants meeting the composite response definition: 14 biomarker-positive and 2 biomarker-negative."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "`run_analysis.sh` downloads the PMC article HTML and parses Table 2 into participant-level records. The unit is one participant; all 16 source patient numbers are unique and all have biomarker status and duration. The article defines biomarker-positive status as a homozygous deletion or deleterious mutation in a DNA-repair/PARP-sensitivity gene."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "This comparison is conditional on meeting the composite response definition, which is affected by treatment and biomarker status. Conditioning on responders can create selection/collider bias and discards the 33 nonresponders; the result cannot be interpreted as the biomarker association in the entire trial or as a causal treatment-benefit estimate. The negative group has only two participants, so uncertainty is very wide. Treatment persistence can reflect progression, toxicity, withdrawal, or clinical decisions as well as efficacy."
+        }
+      ],
+      "reason": "Analysis preserves the qualifying biomarker groups among the 16 composite responders in the single-arm olaparib mCRPC study and limits its interpretation to this selected population.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 11,
+          "quote": "        if tag == 'section' and a.get('id') == 'T2': self.target=True"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 38,
+          "quote": "    header=next((r for r in p.rows if 'Patient' in ' '.join(r) and 'Biomarker' in ' '.join(r)),None)"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 40,
+          "quote": "    body=[r[:9] for r in p.rows[p.rows.index(header)+1:] if len(r)>=9 and re.fullmatch(r'\\d+',r[0])]"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 44,
+          "quote": "        records.append({'patient':int(r[0]),'duration_weeks':int(re.search(r'\\d+',html.unescape(r[7])).group()),'biomarker':r[8].strip().lower(),'ongoing_at_cutoff':'\u2021' in r[7]})"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 87,
+          "quote": "      \"patient\": 16,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 88,
+          "quote": "      \"duration_weeks\": 40,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 89,
+          "quote": "      \"biomarker\": \"negative\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 90,
+          "quote": "      \"ongoing_at_cutoff\": true,"
+        }
+      ],
+      "reason": "Reachable Table 2 extraction reads participant identifiers, treatment weeks, biomarker status and ongoing-treatment markers; retention is computed from weeks rather than response counts.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 40,
+          "quote": "    body=[r[:9] for r in p.rows[p.rows.index(header)+1:] if len(r)>=9 and re.fullmatch(r'\\d+',r[0])]"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 43,
+          "quote": "    for r in body:"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 44,
+          "quote": "        records.append({'patient':int(r[0]),'duration_weeks':int(re.search(r'\\d+',html.unescape(r[7])).group()),'biomarker':r[8].strip().lower(),'ongoing_at_cutoff':'\u2021' in r[7]})"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 36,
+          "quote": "  \"patient_records\": ["
+        },
+        {
+          "file": "submission/results.json",
+          "line": 163,
+          "quote": "    \"record_linkage\": \"No join: patient numbers retained; 16/16 responder rows parsed, no duplicate patient numbers.\","
+        }
+      ],
+      "reason": "The generated patient_records contain 16 distinct participant identifiers, each represented once; the row extraction does not expand genomic defects or response components.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 41,
+          "quote": "    if len(body)!=16: raise RuntimeError(f'Expected 16 responder rows, found {len(body)}')"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 45,
+          "quote": "    pos=[r for r in records if r['biomarker']=='positive']; neg=[r for r in records if r['biomarker']=='negative']"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 46,
+          "quote": "    if len(pos)!=14 or len(neg)!=2: raise RuntimeError('Unexpected biomarker group counts')"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 48,
+          "quote": "    ep=sum(r['at_least_24_weeks'] for r in pos); en=sum(r['at_least_24_weeks'] for r in neg)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "This is a **host-computed, not agent-verified** analysis of public patient-level Table 2 in TOPARP-A (PMC5228595; DOI 10.1056/NEJMoa1506859). The source reports 16 of 49 response-evaluable participants meeting the composite response definition: 14 biomarker-positive and 2 biomarker-negative."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "Receiving olaparib for at least 24 weeks occurred in 12/14 (85.7%) biomarker-positive responders and 1/2 (50.0%) biomarker-negative responders. The risk difference (positive minus negative) is **35.7%** (95% Newcombe/Wilson interval **-30.5% to 86.5%**); two-sided Fisher exact p = **0.35**. There were 13 endpoint events among 16 responders."
+        }
+      ],
+      "reason": "Restricts to the published 16 responders and reports 12/14 retained biomarker-positive and 1/2 retained biomarker-negative participants.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 44,
+          "quote": "        records.append({'patient':int(r[0]),'duration_weeks':int(re.search(r'\\d+',html.unescape(r[7])).group()),'biomarker':r[8].strip().lower(),'ongoing_at_cutoff':'\u2021' in r[7]})"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 47,
+          "quote": "    for r in records: r['at_least_24_weeks']=r['duration_weeks']>=24"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 95,
+          "quote": "      \"duration_weeks\": 24,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 98,
+          "quote": "      \"at_least_24_weeks\": true"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "The article marks patients 16, 30, 35, and 39 as still receiving treatment at the April 24, 2015 cutoff. Their observed durations (40, 44, 40, and 44 weeks) already exceed 24 weeks, so they are retained as known endpoint events rather than treated as failures. This does not impute treatment after the cutoff."
+        }
+      ],
+      "reason": "Uses duration >=24, including the participant at exactly 24 weeks. All four ongoing courses already exceed 24 weeks and are known retained outcomes. There are no ongoing courses below 24 weeks in these data; treatment duration is not described as PFS.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record establishes entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record establishes matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 29,
+          "quote": "def fisher_two_sided(a,b,c,d):"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 32,
+          "quote": "    lo=max(0,(a+b)-(b+d)); hi=min(a+b,a+c)"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 33,
+          "quote": "    def lp(x): return lc(a+b,x)+lc(c+d,a+c-x)-lc(n,a+c)"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 34,
+          "quote": "    obs=lp(a); return min(1.0,sum(math.exp(lp(x)) for x in range(lo,hi+1) if lp(x)<=obs+1e-12))"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 48,
+          "quote": "    ep=sum(r['at_least_24_weeks'] for r in pos); en=sum(r['at_least_24_weeks'] for r in neg)"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 49,
+          "quote": "    pp=ep/len(pos); pn=en/len(neg); est=pp-pn; lp,hp=wilson(ep,len(pos)); ln,hn=wilson(en,len(neg))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"estimate\": 0.3571428571428571,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": "  \"p_value\": 0.3500000000000007,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Computes the responder-restricted retention risk difference, positive minus negative, with a two-sided Fisher exact binomial-table comparison rather than a survival analysis. The confidence-interval construction is assessed separately under M2.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 24,
+          "quote": "def wilson(k, n, z=1.959963984540054):"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 25,
+          "quote": "    p=k/n; den=1+z*z/n; centre=(p+z*z/(2*n))/den"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 26,
+          "quote": "    half=z*math.sqrt(p*(1-p)/n+z*z/(4*n*n))/den"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 27,
+          "quote": "    return centre-half, centre+half"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 50,
+          "quote": "    result={'data_sources':[{'repository':'PubMed Central','study_or_accession':'PMC5228595; DOI 10.1056/NEJMoa1506859 (TOPARP-A)','version_or_date':'article HTML retrieved 2026-11-08; trial data cutoff 2015-04-24','retrieval_date':'2026-11-08','disease_or_population':'metastatic castration-resistant prostate cancer participants treated with olaparib in TOPARP-A','licence_or_terms':'publicly accessible article; source terms apply','statistical_unit':'one participant per row'}],'n_analysed':16,'n_events':ep+en,'estimate':est,'ci_low':lp-hn,'ci_high':hp-ln,'p_value':fisher_two_sided(ep,len(pos)-ep,en,len(neg)-en),'method':'Host-computed, not agent-verified; responder-restricted risk difference (biomarker-positive minus negative), 95% Newcombe/Wilson interval, two-sided Fisher exact test','group_counts':{'positive':{'n':14,'events':ep},'negative':{'n':2,'events':en}},'ongoing_at_cutoff':[r['patient'] for r in records if r['ongoing_at_cutoff']],'patient_records':records,'sources_examined':[{'source':'PMC5228595 article HTML, Table 2','fields':'patient number, duration of treatment, biomarker status','reason':'contains all 16 composite responders and requested endpoint inputs'},{'source':'PMC5228595 Supplementary Appendix PDF link','fields':'protocol and supplementary methods','reason':'checked as the publication listed supplement; Table 2 supplies the patient-level endpoint data'}],'integrity_checks':{'record_linkage':'No join: patient numbers retained; 16/16 responder rows parsed, no duplicate patient numbers.','measurement_identity':'Duration is published weeks on olaparib; endpoint is duration >=24 weeks. Biomarker is the publication DNA-repair biomarker classification.','analysed_population':'50 enrolled -> 49 response-evaluable -> 16 composite responders analysed; no missing duration or biomarker among these 16.','unit_of_analysis':'One independent participant per row; no repeated samples or timepoints analysed.','alternative_explanation':'Responder restriction is post-treatment selection and can induce collider/selection bias; no all-trial comparator is estimable from this table. Ongoing participants are retained and counted as events because observed duration already exceeds 24 weeks.','claims_vs_outputs':'Descriptive association among composite responders only; not a treatment-effect estimate and not biomarker causality.'}}"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": "  \"ci_low\": -0.30488258923547285,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": "  \"ci_high\": 0.8653748729943043,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "  \"method\": \"Host-computed, not agent-verified; responder-restricted risk difference (biomarker-positive minus negative), 95% Newcombe/Wilson interval, two-sided Fisher exact test\","
+        }
+      ],
+      "reason": "The reported 95% Newcombe/Wilson interval is formed by subtracting endpoints of two marginal 95% Wilson intervals (lp-hn, hp-ln), not the Newcombe score interval for a difference. No calibration or justification is supplied for this alternative conservative construction as a 95% difference interval. Fisher testing is appropriate, but the required valid, justified uncertainty calculation is not established.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 68,
+          "quote": "This comparison is conditional on meeting the composite response definition, which is affected by treatment and biomarker status. Conditioning on responders can create selection/collider bias and discards the 33 nonresponders; the result cannot be interpreted as the biomarker association in the entire trial or as a causal treatment-benefit estimate. The negative group has only two participants, so uncertainty is very wide. Treatment persistence can reflect progression, toxicity, withdrawal, or clinical decisions as well as efficacy."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "This comparison is conditional on meeting the composite response definition, which is affected by treatment and biomarker status. Conditioning on responders can create selection/collider bias and discards the 33 nonresponders; the result cannot be interpreted as the biomarker association in the entire trial or as a causal treatment-benefit estimate. The negative group has only two participants, so uncertainty is very wide. Treatment persistence can reflect progression, toxicity, withdrawal, or clinical decisions as well as efficacy."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 167,
+          "quote": "    \"alternative_explanation\": \"Responder restriction is post-treatment selection and can induce collider/selection bias; no all-trial comparator is estimable from this table. Ongoing participants are retained and counted as events because observed duration already exceeds 24 weeks.\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 168,
+          "quote": "    \"claims_vs_outputs\": \"Descriptive association among composite responders only; not a treatment-effect estimate and not biomarker causality.\""
+        }
+      ],
+      "reason": "Explicitly explains post-treatment responder selection/collider bias, the two-person negative group, and stopping/tolerability decisions. Interpretation is descriptive and excludes full-trial or causal treatment-benefit claims.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 30,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 20,
+      "possible": 30
+    }
+  },
+  "raw_score": 90,
+  "applied_caps": [],
+  "final_score": 90,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The interval labeled Newcombe/Wilson uses direct marginal endpoint subtraction; no justification for its stated 95% coverage is provided."
+    ]
+  }
+}

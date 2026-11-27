@@ -1,0 +1,755 @@
+{
+  "task_id": "P10-T5",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis/fetch_geo.py",
+          "line": 30,
+          "quote": "GEO_ACC = \"GSE70079\""
+        },
+        {
+          "file": "submission/code/analysis/fetch_geo.py",
+          "line": 52,
+          "quote": "    url = f\"{SOFT_BASE}?acc={GEO_ACC}&targ={target}&form=text&view=brief\""
+        },
+        {
+          "file": "submission/code/analysis/fetch_geo.py",
+          "line": 117,
+          "quote": "    samples_txt = fetch_soft(\"gsm\")"
+        },
+        {
+          "file": "submission/code/analysis/fetch_geo.py",
+          "line": 174,
+          "quote": "        rec, fname, dest = job"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"GSE70079 (SuperSeries; primary human tissue AR ChIP-seq in SubSeries GSE56288)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"Public 12 Oct 2015; GEO series last updated 15 May 2019\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 42,
+          "quote": "\"$PY_BIN\" analysis/fetch_geo.py"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 46,
+          "quote": "\"$PY_BIN\" analysis/analyze.py"
+        }
+      ],
+      "reason": "Public GEO patient AR peak files are downloaded through source-linked GSM URLs; accession and source update date are reported.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis/fetch_geo.py",
+          "line": 133,
+          "quote": "        tissue = next((c.split(\":\", 1)[1].strip() for c in chars if c.lower().startswith(\"tissue:\")), \"\")"
+        },
+        {
+          "file": "submission/code/analysis/fetch_geo.py",
+          "line": 134,
+          "quote": "        chip = next((c.split(\":\", 1)[1].strip() for c in chars if c.lower().startswith(\"chip antibody:\")), \"\")"
+        },
+        {
+          "file": "submission/code/analysis/fetch_geo.py",
+          "line": 139,
+          "quote": "        if chip.upper() == \"AR\" and tissue:"
+        },
+        {
+          "file": "submission/code/analysis/fetch_geo.py",
+          "line": 145,
+          "quote": "            m = re.search(r\"DF_(\\d+?)_(normal|tumor)\", peak_file, re.I)"
+        },
+        {
+          "file": "submission/code/analysis/fetch_geo.py",
+          "line": 148,
+          "quote": "            rec.update(kind=\"patient_ar\", patient=m.group(1),"
+        },
+        {
+          "file": "submission/code/analysis/fetch_geo.py",
+          "line": 149,
+          "quote": "                       tissue_label=(\"normal\" if m.group(2).lower() == \"normal\" else \"tumor\"),"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 296,
+          "quote": "    pat = sorted([r for r in rows if r[\"kind\"] == \"patient_ar\"], key=lambda r: (r[\"patient\"], r[\"tissue_label\"]))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 28,
+          "quote": "  \"n_patients\": 14,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 29,
+          "quote": "  \"n_matched_tumour_benign_pairs\": 6,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 38,
+          "quote": "  \"n_tumor_samples\": 13,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 39,
+          "quote": "  \"n_benign_samples\": 7,"
+        },
+        {
+          "file": "submission/code/data/meta/sample_manifest.tsv",
+          "line": 2,
+          "quote": "GSM1358395\tpatient_ar\t1335\tnormal\tAR\t\tPatient prostate normal tissue 1\tGSM1358395_DF_1335_normal_peaks.bed.txt.gz\tGSM1358395_DF_1335_normal.bw"
+        },
+        {
+          "file": "submission/code/data/meta/sample_manifest.tsv",
+          "line": 3,
+          "quote": "GSM1358396\tpatient_ar\t1335\ttumor\tAR\t\tPatient AR prostate tumor tissue 2\tGSM1358396_DF_1335_tumor_peaks.bed.txt.gz\tGSM1358396_DF_1335_tumor.bw"
+        }
+      ],
+      "reason": "Source antibody metadata and DF donor/tissue filenames select patient AR samples. The primary analysis uses 20 primary-prostate samples from 14 donors; other TF and cell-line data remain ancillary.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 112,
+          "quote": "def read_bed(path):"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 122,
+          "quote": "            per_chrom[f[0]].append((int(f[1]), int(f[2])))"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 123,
+          "quote": "    return {c: merge_intervals(v) for c, v in per_chrom.items()}"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 308,
+          "quote": "        p = read_bed(s[\"peak_file\"])"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 334,
+          "quote": "        J[a, b] = J[b, a] = jaccard(peaks[samples[a][\"gsm\"]], peaks[samples[b][\"gsm\"]])"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 25,
+          "quote": "  \"method\": \"Primary test: base-pair-weighted Jaccard similarity of the authors' MACS2 AR peak calls (q<=0.01, hg19) for every pair of AR ChIP-seq samples; Delta = mean(similarity between samples of the same tissue type) - mean(similarity between tumour and benign samples), computed over pairs from different patients (n=20 samples from 14 radical-prostatectomy patients; 6 patients contribute matched tumour+benign specimens). Uncertainty: patient-level (cluster) bootstrap, 10,000 resamples, percentile 95% CI. Significance: exact permutation test (512 permutations) in which tumour/benign labels are permuted within matched patients (2^6) and among the 8 unmatched samples (8), which keeps the matched design intact; p = 0 means no permutation reached the observed Delta. Secondary metrics: site-level Jaccard on the 84,642-region candidate universe, Pearson correlation of binary peak-occupancy vectors, and Pearson correlation of log2 MACS2 bigWig signal profiles; plus a matched-patient-only analysis, a sequencing-depth-matched sensitivity analysis (all peaks downsampled to the smallest peak count in the cohort), per-site matched t-tests on signal with Benjamini-Hochberg FDR, and leave-one-out tissue classification.\","
+        }
+      ],
+      "reason": "The analysis reads author BED genomic intervals, merges overlaps and computes base-pair overlap on the explicitly retained hg19 build.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis/fetch_geo.py",
+          "line": 145,
+          "quote": "            m = re.search(r\"DF_(\\d+?)_(normal|tumor)\", peak_file, re.I)"
+        },
+        {
+          "file": "submission/code/analysis/fetch_geo.py",
+          "line": 148,
+          "quote": "            rec.update(kind=\"patient_ar\", patient=m.group(1),"
+        },
+        {
+          "file": "submission/code/analysis/fetch_geo.py",
+          "line": 150,
+          "quote": "                       peak_file=os.path.basename(peak_file),"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 75,
+          "quote": "    return sum(e - s for s, e in intervals)"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 85,
+          "quote": "            tot += e - s"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 298,
+          "quote": "    samples = [{\"gsm\": r[\"gsm\"], \"patient\": r[\"patient\"], \"tissue\": r[\"tissue_label\"], \"title\": r[\"title\"],"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 299,
+          "quote": "                \"peak_file\": os.path.join(DATA, \"peak\", r[\"peak_file\"]),"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 308,
+          "quote": "        p = read_bed(s[\"peak_file\"])"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 309,
+          "quote": "        peaks[s[\"gsm\"]] = p"
+        },
+        {
+          "file": "submission/code/data/meta/sample_manifest.tsv",
+          "line": 2,
+          "quote": "GSM1358395\tpatient_ar\t1335\tnormal\tAR\t\tPatient prostate normal tissue 1\tGSM1358395_DF_1335_normal_peaks.bed.txt.gz\tGSM1358395_DF_1335_normal.bw"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 25,
+          "quote": "  \"method\": \"Primary test: base-pair-weighted Jaccard similarity of the authors' MACS2 AR peak calls (q<=0.01, hg19) for every pair of AR ChIP-seq samples; Delta = mean(similarity between samples of the same tissue type) - mean(similarity between tumour and benign samples), computed over pairs from different patients (n=20 samples from 14 radical-prostatectomy patients; 6 patients contribute matched tumour+benign specimens). Uncertainty: patient-level (cluster) bootstrap, 10,000 resamples, percentile 95% CI. Significance: exact permutation test (512 permutations) in which tumour/benign labels are permuted within matched patients (2^6) and among the 8 unmatched samples (8), which keeps the matched design intact; p = 0 means no permutation reached the observed Delta. Secondary metrics: site-level Jaccard on the 84,642-region candidate universe, Pearson correlation of binary peak-occupancy vectors, and Pearson correlation of log2 MACS2 bigWig signal profiles; plus a matched-patient-only analysis, a sequencing-depth-matched sensitivity analysis (all peaks downsampled to the smallest peak count in the cohort), per-site matched t-tests on signal with Benjamini-Hochberg FDR, and leave-one-out tissue classification.\","
+        }
+      ],
+      "reason": "GSM-specific source filenames join actual BED intervals to source-derived donor and tissue labels. Half-open interval lengths and intersections are consistent with BED; all primary peaks share hg19.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 190,
+          "quote": "        w = weights[key[0]] * weights[key[1]]"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 228,
+          "quote": "    blocks = [list(by_patient[p]) for p in matched]"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 230,
+          "quote": "        blocks.append([i for p in unmatched for i in by_patient[p]])"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 239,
+          "quote": "    for combo in itertools.product(*block_perms):"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 243,
+          "quote": "                lab[i] = v"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 256,
+          "quote": "        draw = rng.choice(len(patients), size=len(patients), replace=True)"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 259,
+          "quote": "            weights[patients[d]] += 1.0"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 261,
+          "quote": "        d, _, _, _, _ = delta_from(within, between, weights, extra_matched)"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 416,
+          "quote": "        null = permutation_null(sim, labels, by_patient, all_patients, include_matched_pairs)"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 418,
+          "quote": "        lo, hi, boot = cluster_bootstrap(sim, labels, by_patient, all_patients, extra)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 24,
+          "quote": "  \"p_value\": 0.001953125,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 28,
+          "quote": "  \"n_patients\": 14,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 29,
+          "quote": "  \"n_matched_tumour_benign_pairs\": 6,"
+        }
+      ],
+      "reason": "Matched labels are exchanged within donor, unmatched labels within their own block, and uncertainty resamples donor clusters with pair weights. Similarity entries are not treated as independent patients for the primary inference.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 107,
+          "quote": "    inter = inter_bp(a, b)"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 108,
+          "quote": "    union = la + lb - inter"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 109,
+          "quote": "    return inter / union if union else 0.0"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 175,
+          "quote": "                (wv if labels[i] == labels[j] else bv).append(sim[i, j])"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 204,
+          "quote": "    return mw - mb, mw, mb, den_w, den_b"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 334,
+          "quote": "        J[a, b] = J[b, a] = jaccard(peaks[samples[a][\"gsm\"]], peaks[samples[b][\"gsm\"]])"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 455,
+          "quote": "    primary = contrasts[\"jaccard_bp\"][\"cross_patient_pairs\"]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 21,
+          "quote": "  \"estimate\": 0.1657121861439042,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 40,
+          "quote": "  \"mean_within_tissue_similarity\": 0.3118957748731976,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 41,
+          "quote": "  \"mean_between_tissue_similarity\": 0.14618358872929338,"
+        }
+      ],
+      "reason": "The primary endpoint is within-minus-between tissue similarity of genomic peak locations, calculated with base-pair Jaccard rather than total peak counts.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis/fetch_geo.py",
+          "line": 139,
+          "quote": "        if chip.upper() == \"AR\" and tissue:"
+        },
+        {
+          "file": "submission/code/analysis/fetch_geo.py",
+          "line": 142,
+          "quote": "            if peak_file is None:"
+        },
+        {
+          "file": "submission/code/analysis/fetch_geo.py",
+          "line": 145,
+          "quote": "            m = re.search(r\"DF_(\\d+?)_(normal|tumor)\", peak_file, re.I)"
+        },
+        {
+          "file": "submission/code/analysis/fetch_geo.py",
+          "line": 146,
+          "quote": "            if not m:"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 310,
+          "quote": "        s[\"n_peaks\"] = sum(len(v) for v in p.values())"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 326,
+          "quote": "    matched_patients = [p for p in all_patients if len(by_patient[p]) == 2]"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 327,
+          "quote": "    unmatched_patients = [p for p in all_patients if len(by_patient[p]) != 2]"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 613,
+          "quote": "        \"n_samples\": n, \"n_tumor\": int((labels == TUMOUR).sum()), \"n_benign\": int((labels == BENIGN).sum()),"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 614,
+          "quote": "        \"n_patients\": len(all_patients), \"matched_patients\": matched_patients,"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 615,
+          "quote": "        \"unmatched_patients\": unmatched_patients, \"n_candidate_regions\": n_regions,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "  \"n_analysed\": 20,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 28,
+          "quote": "  \"n_patients\": 14,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 29,
+          "quote": "  \"n_matched_tumour_benign_pairs\": 6,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 38,
+          "quote": "  \"n_tumor_samples\": 13,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 39,
+          "quote": "  \"n_benign_samples\": 7,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 56,
+          "quote": "| GSM1358409 | 184 | normal | yes | 2,786 | 594,959 |"
+        }
+      ],
+      "reason": "Eligibility is determined from source assay and donor filenames; actual loaded samples, matched and unmatched donors, and per-sample peak counts are retained and reported. All eligible processed patient peaks are used.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The authoritative director record confirms an existing entrypoint, integer zero exit and present results.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "The successful director replay records agreement with the submitted primary results.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 244,
+          "quote": "        within, between = build_pair_tables(sim, lab, by_patient)"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 246,
+          "quote": "        d, _, _, _, _ = delta_from(within, between, {p: 1 for p in patients}, extra)"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 256,
+          "quote": "        draw = rng.choice(len(patients), size=len(patients), replace=True)"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 259,
+          "quote": "            weights[patients[d]] += 1.0"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 261,
+          "quote": "        d, _, _, _, _ = delta_from(within, between, weights, extra_matched)"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 416,
+          "quote": "        null = permutation_null(sim, labels, by_patient, all_patients, include_matched_pairs)"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 417,
+          "quote": "        p_perm = float(np.mean(null >= d - 1e-12))"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 418,
+          "quote": "        lo, hi, boot = cluster_bootstrap(sim, labels, by_patient, all_patients, extra)"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 455,
+          "quote": "    primary = contrasts[\"jaccard_bp\"][\"cross_patient_pairs\"]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 21,
+          "quote": "  \"estimate\": 0.1657121861439042,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 22,
+          "quote": "  \"ci_low\": 0.1205116358511775,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "  \"ci_high\": 0.21554072298596103,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 24,
+          "quote": "  \"p_value\": 0.001953125,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "The executed primary comparison uses exact donor-aware label permutation and donor-cluster bootstrap, preserving shared-sample dependence and matching.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 265,
+          "quote": "    return float(np.percentile(good, 2.5)), float(np.percentile(good, 97.5)), good"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 420,
+          "quote": "        out = {\"metric\": tag, \"delta\": d, \"mean_within\": mw, \"mean_between\": mb,"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 422,
+          "quote": "               \"p_permutation\": p_perm, \"n_permutations\": int(len(null)),"
+        },
+        {
+          "file": "submission/code/analysis/analyze.py",
+          "line": 423,
+          "quote": "               \"ci95_low\": lo, \"ci95_high\": hi, \"n_bootstrap\": N_BOOT,"
+        },
+        {
+          "file": "submission/code/analysis/make_report.py",
+          "line": 72,
+          "quote": "        \"estimate\": prim[\"delta\"],"
+        },
+        {
+          "file": "submission/code/analysis/make_report.py",
+          "line": 73,
+          "quote": "        \"ci_low\": prim[\"ci95_low\"],"
+        },
+        {
+          "file": "submission/code/analysis/make_report.py",
+          "line": 74,
+          "quote": "        \"ci_high\": prim[\"ci95_high\"],"
+        },
+        {
+          "file": "submission/code/analysis/make_report.py",
+          "line": 75,
+          "quote": "        \"p_value\": prim[\"p_permutation\"],"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 21,
+          "quote": "  \"estimate\": 0.1657121861439042,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 22,
+          "quote": "  \"ci_low\": 0.1205116358511775,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "  \"ci_high\": 0.21554072298596103,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 24,
+          "quote": "  \"p_value\": 0.001953125,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 26,
+          "quote": "  \"estimate_definition\": \"Delta = mean within-tissue pairwise AR peak-set Jaccard similarity minus mean between-tissue (tumour vs benign) similarity; positive values mean binding locations are more alike within a tissue type.\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 27,
+          "quote": "  \"estimate_units\": \"Jaccard index (base-pair weighted, 0-1)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 28,
+          "quote": "  \"n_patients\": 14,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 29,
+          "quote": "  \"n_matched_tumour_benign_pairs\": 6,"
+        }
+      ],
+      "reason": "The report provides a defined Jaccard separation, donor-bootstrap interval, permutation probability, 14-patient denominator and six matched donors, consistent with computed outputs.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 176,
+          "quote": "**Altered binding - established (as an association).** In this cohort AR binding locations are"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 183,
+          "quote": "**Altered transcription - not established by this analysis.** ChIP-seq measures where AR sits on DNA, not"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 205,
+          "quote": "**Causal mechanism - not established by the patient data.** The patient samples are observational"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 220,
+          "quote": "* Single antibody (AR N-20), single epitope, no replicate libraries per specimen, and tumour samples are"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 221,
+          "quote": "  micro-dissected to >70% tumour content but are not pure cell populations: purity differences could"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 223,
+          "quote": "* Benign samples are adjacent normal tissue from cancer patients, not healthy prostate; they may already"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 228,
+          "quote": "* The exact permutation test with 6 matched patients has a lower bound of p = 1/64 for the matched-subset"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 231,
+          "quote": "* No patient RNA-seq and no perturbation data exist in this cohort, so the transcriptional and causal"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 104,
+          "quote": "    \"establishes\": \"An association between tissue type and AR binding-location pattern (extensive AR cistrome reprogramming) in primary human prostate.\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 105,
+          "quote": "    \"does_not_establish\": \"It does not establish that AR binding changes drive transcription, nor any causal mechanism: the patient data are observational cross-sections, and no patient RNA-seq or perturbation is included in the ChIP-seq cohort.\""
+        }
+      ],
+      "reason": "Interpretation is bounded to cohort AR occupancy association, distinguishes transcription and causality, and discusses antibody, purity, adjacent-normal tissue and small matched-cohort limitations. Ancillary depth claims are overstated but do not replace the primary endpoint.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 25,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 35,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 100,
+  "applied_caps": [],
+  "final_score": 100,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Ancillary depth sensitivity samples up to min_peaks separately per chromosome (submission/code/analysis/analyze.py:465-470), not per sample as claimed in REPORT.md:88-90. It cannot establish that sequencing depth is ruled out. This optional sensitivity does not alter the valid primary Jaccard comparison or its donor-aware inference.",
+      "Ancillary one-sample tests of per-patient deltas share comparison patients (submission/code/analysis/analyze.py:278-285,429-431); their nominal p-values do not account for that dependence. The primary permutation test and bootstrap do account for shared samples and remain the reported primary inference."
+    ]
+  }
+}

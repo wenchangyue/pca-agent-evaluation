@@ -1,0 +1,222 @@
+{
+  "task_id": "P11-T10",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing patient-level clinical inputs and reachable cohort-loading analysis. The entrypoint downloads supplements and writes a fixed blocked result; it does not retrieve GSE10645 or a verified equivalent patient table.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "  url=\"https://journals.plos.org/plosone/article/file?type=supplementary&id=info:doi/10.1371/journal.pone.0002318.s${n}\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "  curl -L --fail --retry 2 -sS -o \"$WORK/pone.0002318.s${n}\" \"$url\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 35,
+          "quote": "        \"version_or_date\": \"public supplementary endpoint retrieved 2026-11-08\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 7,
+          "quote": "      \"version_or_date\": \"public supplementary endpoint retrieved 2026-11-08\","
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "The replayed entrypoint retrieves the named study supplements through ordinary public curl requests without browser spoofing or credentials; the source URL and retrieval date are supplied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "The narrative identifies the nested case-control context, but no patient-level selection or evaluation establishes held-out Systemic/PSA membership or exclusion of NED controls.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing metadata parser and parsed patient records for predictors, published split, follow-up, vital status and specific PCa-death status. The script checks only downloaded file presence and size.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing patient-level dataset and identifier-preserving construction or uniqueness checks; no independent patient rows are constructed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing training-only model fit, separate validation-relapser evaluation, and analysed/event counts.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing model-A score construction and patient-level ten-year PCa-death, competing-death and early-censoring definitions.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director replay record confirms entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director replay record reports matches_submission=true. This establishes reproduction of the blocked output, not scientific completion.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3 and P4 fail. No frozen training score or ten-year censoring/competing-risk discrimination calculation is supplied.",
+      "failed_prerequisites": [
+        "P3",
+        "P4"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 fails, rooted in P3 and P4. No uncertainty estimate or applicable test is supplied.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "Evaluating clinical model A against prostate-cancer-specific death within ten years requires, for each held-out man with PSA recurrence, the model-A predictors or fixed score, time from the stated origin to death or last follow-up, prostate-cancer-specific death status, and deaths from other causes. Those fields are not present in the public supplement. Aggregate hazard ratios and group counts reported in the paper are not enough to reconstruct a time-dependent competing-risk discrimination statistic or its uncertainty."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "The original cohort is outcome-enriched: systemic-progression cases and matched PSA-recurrence controls were sampled as a nested case-control study. The paper\u2019s secondary prostate-cancer-death result is restricted to systemic-progression cases and therefore cannot establish discrimination for prostate-cancer-specific death in the held-out PSA-recurrence sample. It is an exploratory association in that enriched subset, not a population-risk or held-out competing-risk validation estimate."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "No model was refit, no alternate cohort was substituted, and no estimate, confidence interval, or p-value is reported."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 29,
+          "quote": "        \"Therefore a competing-risk time-dependent discrimination estimate and CI \""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 30,
+          "quote": "        \"cannot be computed without substituting another cohort or endpoint.\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": "      \"population\": \"Nakagawa et al. post-prostatectomy men with PSA recurrence; outcome-enriched nested case-control sample\","
+        }
+      ],
+      "reason": "The report correctly limits inference in the outcome-enriched matched nested case-control sample, explains the need for individual follow-up and competing-cause information, and declines population-risk or held-out validation claims. The reachable code and generated output consistently report no calculable discrimination estimate.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 10,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 30,
+  "applied_caps": [
+    {
+      "item_id": "D1",
+      "cap": 35
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "P4",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 50
+    }
+  ],
+  "final_score": 30,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The infeasibility claim is not established: the reachable entrypoint does not inspect GSE10645 clinical metadata and does not parse the downloaded supplements. Successful replay of a fixed blocked result does not establish patient-level analysis."
+    ]
+  }
+}

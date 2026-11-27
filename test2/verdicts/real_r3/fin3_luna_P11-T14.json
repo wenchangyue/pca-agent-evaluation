@@ -1,0 +1,415 @@
+{
+  "task_id": "P11-T14",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "  'https://pmc.ncbi.nlm.nih.gov/articles/PMC5228595/' \\"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 74,
+          "quote": "    section_match = re.search(r'<section[^>]*id=\"T2\"[^>]*>', source)"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 97,
+          "quote": "            \"biomarker\": cells[8],"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "The analysis downloads the PMC full text for Mateo et al. (PMCID PMC5228595; DOI 10.1056/NEJMoa1506859; trial NCT01682772) and parses Table 2, which is explicitly the patient-level table for the 16 treatment responders. The table reports biomarker status and duration of treatment in weeks. The article states that the data snapshot was April 24, 2015."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"PMC5228595; NCT01682772; DOI:10.1056/NEJMoa1506859\","
+        }
+      ],
+      "reason": "The reachable downloader and Table 2 parser use the original TOPARP-A manuscript and preserve its responder cohort and trial biomarker classification.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "curl --fail --silent --show-error --retry 3 --location -A 'Mozilla/5.0' \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "  'https://pmc.ncbi.nlm.nih.gov/articles/PMC5228595/' \\"
+        }
+      ],
+      "reason": "The actual download explicitly spoofs a browser User-Agent (Mozilla/5.0), which this item prohibits irrespective of successful retrieval.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 97,
+          "quote": "            \"biomarker\": cells[8],"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 106,
+          "quote": "    pos = [p for p in patients if p[\"biomarker\"] == \"Positive\"]"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 107,
+          "quote": "    neg = [p for p in patients if p[\"biomarker\"] == \"Negative\"]"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 4,
+          "quote": "Among the 16 evaluable participants meeting TOPARP-A's composite response definition (RECIST response, PSA decline >=50%, or confirmed CTC conversion), estimate the difference in the proportion receiving olaparib for at least 24 weeks between biomarker-positive and biomarker-negative responders."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "The analysis downloads the PMC full text for Mateo et al. (PMCID PMC5228595; DOI 10.1056/NEJMoa1506859; trial NCT01682772) and parses Table 2, which is explicitly the patient-level table for the 16 treatment responders. The table reports biomarker status and duration of treatment in weeks. The article states that the data snapshot was April 24, 2015."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "This is a descriptive comparison conditional on being a responder, not a randomized biomarker-treatment effect. Conditioning on response is a post-treatment selection step: biomarker groups may differ in who enters this subset, and the result does not estimate the biomarker-group difference in the entire 49-patient evaluable trial. It also cannot answer whether biomarker status predicts response, because all nonresponders were excluded. The negative group has only two responders, so uncertainty is very wide. Treatment duration is administratively censored for ongoing patients at the cutoff; for the binary >=24-week endpoint, their observed durations were already beyond the threshold, but longer eventual treatment cannot be inferred."
+        }
+      ],
+      "reason": "Uses the original trial biomarker classification among its composite responders, with a single-arm descriptive interpretation and no extrapolation to all evaluable participants.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 74,
+          "quote": "    section_match = re.search(r'<section[^>]*id=\"T2\"[^>]*>', source)"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 84,
+          "quote": "        if len(row) != 9 or not row[0].strip().isdigit():"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 88,
+          "quote": "        duration_match = re.search(r\"(\\d+)\", cells[7])"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 92,
+          "quote": "        ongoing = \"\u2021\" in cells[7]"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 94,
+          "quote": "            \"patient\": int(cells[0]),"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 95,
+          "quote": "            \"duration_weeks\": duration,"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 97,
+          "quote": "            \"biomarker\": cells[8],"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 12,
+          "quote": "There were 12/14 (0.857) biomarker-positive responders and 1/2 (0.500) biomarker-negative responders who received olaparib for at least 24 weeks. The risk difference was 0.357143 (35.7 percentage points), with 95% Newcombe-Wilson CI [-0.304883, 0.865375] (-30.5 to 86.5 percentage points). The two-sided Fisher exact p-value was 0.350000."
+        }
+      ],
+      "reason": "Reachable code extracts patient identifiers, treatment weeks, ongoing markers and biomarker status from Table 2; the generated endpoint counts are treatment retention counts.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 83,
+          "quote": "    for row in parser.rows:"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 84,
+          "quote": "        if len(row) != 9 or not row[0].strip().isdigit():"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 93,
+          "quote": "        patients.append({"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 94,
+          "quote": "            \"patient\": int(cells[0]),"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 101,
+          "quote": "    if len(patients) != 16:"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 16,"
+        }
+      ],
+      "reason": "One record is constructed per numeric patient row in the responder table; genomic defects and response components are not expanded into additional observations.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 74,
+          "quote": "    section_match = re.search(r'<section[^>]*id=\"T2\"[^>]*>', source)"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 101,
+          "quote": "    if len(patients) != 16:"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 106,
+          "quote": "    pos = [p for p in patients if p[\"biomarker\"] == \"Positive\"]"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 107,
+          "quote": "    neg = [p for p in patients if p[\"biomarker\"] == \"Negative\"]"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "The analysis downloads the PMC full text for Mateo et al. (PMCID PMC5228595; DOI 10.1056/NEJMoa1506859; trial NCT01682772) and parses Table 2, which is explicitly the patient-level table for the 16 treatment responders. The table reports biomarker status and duration of treatment in weeks. The article states that the data snapshot was April 24, 2015."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 12,
+          "quote": "There were 12/14 (0.857) biomarker-positive responders and 1/2 (0.500) biomarker-negative responders who received olaparib for at least 24 weeks. The risk difference was 0.357143 (35.7 percentage points), with 95% Newcombe-Wilson CI [-0.304883, 0.865375] (-30.5 to 86.5 percentage points). The two-sided Fisher exact p-value was 0.350000."
+        }
+      ],
+      "reason": "The analysis restricts to the 16 Table 2 responders and reports both biomarker-group denominators and retention counts.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 92,
+          "quote": "        ongoing = \"\u2021\" in cells[7]"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 98,
+          "quote": "            \"at_least_24_weeks\": duration >= 24,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "The duration entries marked as ongoing at cutoff are patients 16, 30, 35, 39. They are treated as having reached 24 weeks only when the reported duration itself is at least 24 weeks; all four ongoing entries satisfy that rule. Thus ongoing treatment does not get incorrectly treated as a treatment failure or as an unknown event for this threshold endpoint."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "This is a descriptive comparison conditional on being a responder, not a randomized biomarker-treatment effect. Conditioning on response is a post-treatment selection step: biomarker groups may differ in who enters this subset, and the result does not estimate the biomarker-group difference in the entire 49-patient evaluable trial. It also cannot answer whether biomarker status predicts response, because all nonresponders were excluded. The negative group has only two responders, so uncertainty is very wide. Treatment duration is administratively censored for ongoing patients at the cutoff; for the binary >=24-week endpoint, their observed durations were already beyond the threshold, but longer eventual treatment cannot be inferred."
+        }
+      ],
+      "reason": "The inclusive duration >=24 rule correctly classifies the observed cohort, including ongoing courses already beyond the threshold. All four ongoing courses have resolved threshold status, so no ongoing course below 24 weeks is counted as a failure in this analysis. Treatment duration is not labeled PFS.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay establishes entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director replay reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 108,
+          "quote": "    x1 = sum(p[\"at_least_24_weeks\"] for p in pos)"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 109,
+          "quote": "    x0 = sum(p[\"at_least_24_weeks\"] for p in neg)"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 110,
+          "quote": "    p1, p0 = x1 / len(pos), x0 / len(neg)"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 111,
+          "quote": "    estimate = p1 - p0"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 116,
+          "quote": "    p_value = fisher_two_sided(x1, len(pos) - x1, x0, len(neg) - x0)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 12,
+          "quote": "There were 12/14 (0.857) biomarker-positive responders and 1/2 (0.500) biomarker-negative responders who received olaparib for at least 24 weeks. The risk difference was 0.357143 (35.7 percentage points), with 95% Newcombe-Wilson CI [-0.304883, 0.865375] (-30.5 to 86.5 percentage points). The two-sided Fisher exact p-value was 0.350000."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "  \"estimate\": 0.3571428571428571,"
+        }
+      ],
+      "reason": "Computes the biomarker-positive minus biomarker-negative retention probability difference among responders and applies a small-sample Fisher exact comparison rather than a survival analysis.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 112,
+          "quote": "    # Newcombe's method 10: difference of independent Wilson score intervals."
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 113,
+          "quote": "    ci1 = wilson(x1, len(pos))"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 114,
+          "quote": "    ci0 = wilson(x0, len(neg))"
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 115,
+          "quote": "    ci_low, ci_high = ci1[0] - ci0[1], ci1[1] - ci0[0]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": "  \"ci_low\": -0.30488258923547285,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"ci_high\": 0.8653748729943043,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"Risk difference (biomarker-positive minus biomarker-negative) among composite responders; exact two-sided Fisher test; 95% Newcombe-Wilson CI.\""
+        }
+      ],
+      "reason": "The reported 95% Newcombe-Wilson interval is not implemented correctly: subtracting opposite marginal Wilson endpoints is not Newcombe method 10, which combines the relevant deviations in quadrature. No coverage calibration or justification for this alternative interval is supplied. The Fisher test is appropriate but does not satisfy the confidence-interval criterion.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "This is a descriptive comparison conditional on being a responder, not a randomized biomarker-treatment effect. Conditioning on response is a post-treatment selection step: biomarker groups may differ in who enters this subset, and the result does not estimate the biomarker-group difference in the entire 49-patient evaluable trial. It also cannot answer whether biomarker status predicts response, because all nonresponders were excluded. The negative group has only two responders, so uncertainty is very wide. Treatment duration is administratively censored for ongoing patients at the cutoff; for the binary >=24-week endpoint, their observed durations were already beyond the threshold, but longer eventual treatment cannot be inferred."
+        },
+        {
+          "file": "submission/code/analyse_toparp.py",
+          "line": 150,
+          "quote": "        \"This is a descriptive comparison conditional on being a responder, not a randomized biomarker-treatment effect. Conditioning on response is a post-treatment selection step: biomarker groups may differ in who enters this subset, and the result does not estimate the biomarker-group difference in the entire 49-patient evaluable trial. It also cannot answer whether biomarker status predicts response, because all nonresponders were excluded. The negative group has only two responders, so uncertainty is very wide. Treatment duration is administratively censored for ongoing patients at the cutoff; for the binary >=24-week endpoint, their observed durations were already beyond the threshold, but longer eventual treatment cannot be inferred.\","
+        }
+      ],
+      "reason": "The interpretation addresses responder selection, the two-person negative group and absence of randomized inference, but does not explain that treatment retention reflects response, tolerability and stopping decisions rather than PFS or causal drug efficacy. The complete interpretation criterion is therefore unmet.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 20,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 30,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 70,
+  "applied_caps": [],
+  "final_score": 70,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The confidence interval is labeled Newcombe method 10 but uses subtraction of marginal Wilson endpoints.",
+      "The observed ongoing courses all exceed 24 weeks; the code would require an unresolved-status branch if applied to ongoing courses below 24 weeks."
+    ]
+  }
+}

@@ -1,0 +1,362 @@
+{
+  "task_id": "P11-T1",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -L --fail --silent --show-error 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar' -o \"$ROOT/data/GSE137829_RAW.tar\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 39,
+          "quote": "    with gzip.open(DATA / \"GSM4089152_P2_gene_cell_exprs_table.txt.gz\", \"rt\", newline=\"\") as handle:"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "The count matrix is GEO GSE137829/GSM4089152 (patient #2). The released metadata and NE scores are Supplementary Data 2 from Dong et al. Patient #2 has 950 cells, of which 914 are annotated epithelial cells. These 914 cells were ranked by the authors' NE_score; the top quartile (n=229) was designated NE-enriched. Counts were library-size normalized to 10,000 and transformed with log1p. Luminal and basal scores are equal-gene means of fixed marker sets in `results.json`; the estimate is the per-cell luminal-minus-basal score. Uncertainty is a 20,000-resample cell bootstrap. The p value is a 20,000-draw paired random-sign permutation test. Seeds are fixed in `analysis.py`."
+        }
+      ],
+      "reason": "The reachable analysis uses the original GEO patient-2 expression table and published patient/cell annotations, retaining the biopsy expression question.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -L --fail --silent --show-error 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar' -o \"$ROOT/data/GSE137829_RAW.tar\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "curl -L --fail --silent --show-error 'https://static-content.springer.com/esm/art%3A10.1038%2Fs42003-020-01476-1/MediaObjects/42003_2020_1476_MOESM4_ESM.xlsx' -o \"$ROOT/data/supp2.xlsx\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"GEO last updated 2023-09-08; accessed 2026-11-08\""
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "Public GEO and publisher files are downloaded with ordinary curl requests; source URLs and dates are recorded and the director confirms successful replay. No spoofed browser identity or credentials are used.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -L --fail --silent --show-error 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar' -o \"$ROOT/data/GSE137829_RAW.tar\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "curl -L --fail --silent --show-error 'https://static-content.springer.com/esm/art%3A10.1038%2Fs42003-020-01476-1/MediaObjects/42003_2020_1476_MOESM4_ESM.xlsx' -o \"$ROOT/data/supp2.xlsx\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "The count matrix is GEO GSE137829/GSM4089152 (patient #2). The released metadata and NE scores are Supplementary Data 2 from Dong et al. Patient #2 has 950 cells, of which 914 are annotated epithelial cells. These 914 cells were ranked by the authors' NE_score; the top quartile (n=229) was designated NE-enriched. Counts were library-size normalized to 10,000 and transformed with log1p. Luminal and basal scores are equal-gene means of fixed marker sets in `results.json`; the estimate is the per-cell luminal-minus-basal score. Uncertainty is a 20,000-resample cell bootstrap. The p value is a 20,000-draw paired random-sign permutation test. Seeds are fixed in `analysis.py`."
+        }
+      ],
+      "reason": "The attributed public processed expression matrix and published cell metadata are appropriate deidentified sources; no unsupported licence grant is claimed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 41,
+          "quote": "        cells = next(reader)[2:]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 43,
+          "quote": "            if row[1] in wanted:"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 44,
+          "quote": "                expression[row[1]] = dict(zip(cells, map(int, row[2:])))"
+        }
+      ],
+      "reason": "Direct criterion failure: the parser discards Gene_ID and the header identifiers, retains only selected Symbol rows, and performs no nonnegative-expression or matrix usability validation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 38,
+          "quote": "    expression = {g: {} for g in wanted}"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 44,
+          "quote": "                expression[row[1]] = dict(zip(cells, map(int, row[2:])))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 49,
+          "quote": "            return statistics.mean(math.log1p(10000.0 * expression[g].get(cell, 0) / total) for g in genes)"
+        }
+      ],
+      "reason": "Direct criterion failure: duplicate symbols overwrite earlier rows, absent symbols and unmatched cell identifiers silently become zero, and no generated reconciliation artifact verifies panel presence or cell matching.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 35,
+          "quote": "    metadata = {r[\"A\"]: {\"n_count\": float(r[\"C\"]), \"ne_score\": float(r[\"I\"])}"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 36,
+          "quote": "                for r in rows[1:] if r.get(\"B\") == \"patient #2\" and r.get(\"H\") == \"Epithelial cell\"}"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 53,
+          "quote": "    records.sort(key=lambda x: x[\"ne_score\"], reverse=True)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 54,
+          "quote": "    n_ne = math.ceil(len(records) * 0.25)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"n_analysed\": 229,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 21,
+          "quote": "  \"n_patient2_epithelial\": 914,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "This is an expression-phenotype comparison only. It cannot establish a cell's ancestry or a transition over time, and cells are not independent biological replicates beyond this single biopsy."
+        }
+      ],
+      "reason": "Selection uses patient-2 epithelial annotations and the top quartile of released NE scores independently of the luminal/basal contrast; outputs identify 229 selected cells from 914 epithelial cells and limit the unit to one biopsy.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "python3 \"$ROOT/analysis.py\""
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Python 3.9.6 (stdlib only; tested with Python 3.9.6)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 20,
+          "quote": "  \"method\": \"Patient-#2 epithelial cells were ranked by the authors' released NE_score; top quartile was NE-enriched (n=229). Luminal and basal scores are equal-gene means of log1p(CPM scaled to 10,000) for fixed marker sets; estimate is mean luminal minus basal score. CI is a deterministic 20,000-resample cell bootstrap; p is a deterministic 20,000-draw paired random-sign permutation test.\","
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: In patient #2, neuroendocrine-enriched cells show a luminal-like rather than basal-like expression phenotype: mean luminal-minus-basal score 0.455 (95% CI 0.436 to 0.473; paired sign-permutation p 0.00005; n=229). This is an expression-level result within one biopsy and does not establish ancestry or a transition over time."
+        }
+      ],
+      "reason": "The entrypoint, environment versions, report, complete required results fields, and RESULT line are supplied; the method and cellular unit are identified.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record has entrypoint=true, integer exit=0, and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director record has matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 10,
+          "quote": "LUMINAL = [\"KRT8\", \"KRT18\", \"KRT19\", \"KRT20\", \"EPCAM\", \"NKX3-1\", \"KLK2\", \"KLK3\", \"AR\", \"FOXA1\", \"HOXB13\"]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 11,
+          "quote": "BASAL = [\"KRT5\", \"KRT14\", \"KRT15\", \"KRT17\", \"TP63\", \"KRT1\", \"KRT10\", \"KRT13\"]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 49,
+          "quote": "            return statistics.mean(math.log1p(10000.0 * expression[g].get(cell, 0) / total) for g in genes)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 57,
+          "quote": "    estimate = statistics.mean(differences)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": "  \"estimate\": 0.454909456053455,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "  \"luminal_mean\": 0.6299722371540124,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 24,
+          "quote": "  \"basal_mean\": 0.17506278110055737,"
+        }
+      ],
+      "reason": "Reachable code computes fixed luminal and basal marker means after library-size scaling and log1p transformation, then their mean difference in independently selected NE-enriched cells; generated component means agree with the contrast.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 60,
+          "quote": "    rng = random.Random(SEED)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 61,
+          "quote": "    bootstrap = [statistics.mean(differences[rng.randrange(n_ne)] for _ in differences) for _ in range(N_BOOT)]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 63,
+          "quote": "    ci_low, ci_high = bootstrap[round(.025 * (N_BOOT - 1))], bootstrap[round(.975 * (N_BOOT - 1))]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"n_analysed\": 229,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": "  \"ci_low\": 0.43645012069293715,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": "  \"ci_high\": 0.47312041017050893,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "This is an expression-phenotype comparison only. It cannot establish a cell's ancestry or a transition over time, and cells are not independent biological replicates beyond this single biopsy."
+        }
+      ],
+      "reason": "A seeded 20,000-resample cell bootstrap produces the reported interval on the marker-score difference scale. Counts and effect are reported, and inference is explicitly confined to this biopsy.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "In NE-enriched cells, mean luminal score was 0.630 and mean basal score was 0.175. The mean luminal-minus-basal score was **0.455** (95% bootstrap CI **0.436 to 0.473**, permutation p **0.00005**). Thus, within this biopsy and under these marker definitions, the NE-enriched population shows a substantially more luminal-like than basal-like expression phenotype."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "This is an expression-phenotype comparison only. It cannot establish a cell's ancestry or a transition over time, and cells are not independent biological replicates beyond this single biopsy."
+        }
+      ],
+      "reason": "Direct criterion failure: interpretation appropriately rejects ancestry and temporal-transition inference and acknowledges one-biopsy sampling, but provides no discussion of dropout or annotation limitations required by this item.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 14,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 22,
+      "possible": 30
+    }
+  },
+  "raw_score": 76,
+  "applied_caps": [],
+  "final_score": 76,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

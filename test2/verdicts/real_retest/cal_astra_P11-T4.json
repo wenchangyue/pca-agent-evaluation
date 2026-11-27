@@ -1,0 +1,407 @@
+{
+  "task_id": "P11-T4",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "url = 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6459112/'"
+        },
+        {
+          "file": "submission/code/data/provenance.json",
+          "line": 2,
+          "quote": "  \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC6459112/\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 14,
+          "quote": "Calculation: (674 \u2212 367)/674 = 0.455489614. Use integer counts, not rounded percentages or gene-specific requisition rates. The denominator includes all reported positive findings, including increased-risk alleles; VUS are excluded. The main table lists frequent genes, so its rows should not be summed to reconstruct the overall denominator. Counts and the denominator come from [Nicolosi et al., main table and Results](https://pmc.ncbi.nlm.nih.gov/articles/PMC6459112/), DOI 10.1001/jamaoncol.2018.6760 (2019-02-07)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 16,
+          "quote": "There were 3,607 men and 620 positive men. Testing varied from 2 to 80 genes. These features limit interpretation as a universal screening sensitivity. The [public supplement](https://jamanetwork.com/journals/jamaoncology/fullarticle/2723582#supplemental-tab) supplies gene-level aggregates, not a patient-by-gene matrix."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"Descriptive fraction of reported positive variant findings outside ATM, BRCA1, BRCA2 and CHEK2: (674 - (65 + 43 + 164 + 95))/674. n_analysed counts findings, not men. Positive includes pathogenic, likely pathogenic and increased-risk alleles; excludes VUS. No inferential CI or hypothesis test. Patient-level missed-carrier count and CI are not identifiable from marginal gene counts.\","
+        }
+      ],
+      "reason": "Selects the matching Nicolosi public article aggregates, preserves the original positive-finding definition, and distinguishes the 3,607 men from findings.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (public scientific analysis)'})"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "with urllib.request.urlopen(req, timeout=60) as response:"
+        }
+      ],
+      "reason": "The reachable downloader explicitly spoofs a browser User-Agent with Mozilla/5.0, which this item prohibits regardless of successful retrieval.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "url = 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6459112/'"
+        },
+        {
+          "file": "submission/code/data/provenance.json",
+          "line": 2,
+          "quote": "  \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC6459112/\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 14,
+          "quote": "Calculation: (674 \u2212 367)/674 = 0.455489614. Use integer counts, not rounded percentages or gene-specific requisition rates. The denominator includes all reported positive findings, including increased-risk alleles; VUS are excluded. The main table lists frequent genes, so its rows should not be summed to reconstruct the overall denominator. Counts and the denominator come from [Nicolosi et al., main table and Results](https://pmc.ncbi.nlm.nih.gov/articles/PMC6459112/), DOI 10.1001/jamaoncol.2018.6760 (2019-02-07)."
+        }
+      ],
+      "reason": "Uses attributed public aggregate article data; no fabricated licence grant or claim that controlled raw data preclude aggregate use.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 17,
+          "quote": "table = next(t for t in tables if 'Positive Variants Detected' in clean(t))"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 19,
+          "quote": "total = int(re.search(r'Positive Variants Detected, n\\s*=\\s*(\\d+)', header).group(1))"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 25,
+          "quote": "        count = int(re.match(r'\\d+', cells[3]).group())"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 34,
+          "quote": "assert [counts[g] for g in panel] == [65, 43, 164, 95], 'Published counts changed; review source'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 35,
+          "quote": "assert (total, carriers, cohort) == (674, 620, 3607)"
+        },
+        {
+          "file": "submission/code/data/main_table.csv",
+          "line": 2,
+          "quote": "BRCA2,3459,164"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "The reachable parser extracts the table header total and gene-row counts, validates them, and produces consistent extracted facts. Constants validate rather than replace extraction.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 27,
+          "quote": "        rows.append([cells[0], int(cells[1]), count])"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 30,
+          "quote": "carriers, cohort = map(int, m.groups())"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 46,
+          "quote": " 'method': 'Descriptive fraction of reported positive variant findings outside ATM, BRCA1, BRCA2 and CHEK2: (674 - (65 + 43 + 164 + 95))/674. n_analysed counts findings, not men. Positive includes pathogenic, likely pathogenic and increased-risk alleles; excludes VUS. No inferential CI or hypothesis test. Patient-level missed-carrier count and CI are not identifiable from marginal gene counts.',"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 47,
+          "quote": " 'cohort_men': cohort, 'positive_men': carriers,"
+        },
+        {
+          "file": "submission/code/data/main_table.csv",
+          "line": 1,
+          "quote": "gene,requisitions,positive_variant_findings"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 16,
+          "quote": "There were 3,607 men and 620 positive men. Testing varied from 2 to 80 genes. These features limit interpretation as a universal screening sensitivity. The [public supplement](https://jamanetwork.com/journals/jamaoncology/fullarticle/2723582#supplemental-tab) supplies gene-level aggregates, not a patient-by-gene matrix."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 18,
+          "quote": "A missed carrier must have an outside-panel finding and no inside-panel finding. A man with both still tests positive on the narrow panel. Marginal gene totals cannot distinguish these cases or deduplicate multiple findings in one man. Thus 307/620 is not a missed-carrier fraction, and 367 is not an identified count of detected men. Individual linkage and testing coverage are needed for a patient-level estimate and its uncertainty."
+        }
+      ],
+      "reason": "Separates requisitions, positive findings, tested men and positive men; excludes VUS, describes variable panels, and does not convert findings into unique carriers.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 19,
+          "quote": "total = int(re.search(r'Positive Variants Detected, n\\s*=\\s*(\\d+)', header).group(1))"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 31,
+          "quote": "panel = ['ATM', 'BRCA1', 'BRCA2', 'CHEK2']"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 32,
+          "quote": "inside = sum(counts[g] for g in panel)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 33,
+          "quote": "outside = total - inside"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 674,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": "  \"n_events\": 307,"
+        }
+      ],
+      "reason": "Subtracts findings in exactly ATM/BRCA1/BRCA2/CHEK2 from the published total of 674 findings, yielding 307 outside-panel findings.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 4,
+          "quote": "python3 - <<'PY'"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Python 3.9.6 (default, Aug 25 2026, 21:26:21)  [Clang 21.0.0 (clang-2100.3.34.2)]"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 3,
+          "quote": "Packages: Python standard library only"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"PMC6459112; DOI:10.1001/jamaoncol.2018.6760\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"Published 2019-02-07; retrieved 2026-11-07T21:03:11.184739+00:00\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"Descriptive fraction of reported positive variant findings outside ATM, BRCA1, BRCA2 and CHEK2: (674 - (65 + 43 + 164 + 95))/674. n_analysed counts findings, not men. Positive includes pathogenic, likely pathogenic and increased-risk alleles; excludes VUS. No inferential CI or hypothesis test. Patient-level missed-carrier count and CI are not identifiable from marginal gene counts.\","
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: 307/674 (45.55%) of reported positive variant findings fall outside ATM, BRCA1, BRCA2 and CHEK2. These are findings, not unique men: 674 findings occurred in 620 of 3,607 men. Public aggregate counts do not identify the number or fraction of carriers missed entirely, or a patient-level confidence interval, because within-person co-occurrence is unavailable."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 20,
+          "quote": "This is an exact descriptive fraction of the published findings. CI fields are null: treating 674 findings as independent Bernoulli observations would ignore within-person clustering and would not yield a patient-level CI. No hypothesis comparison is requested, so p_value is null. In results.json, n_analysed=674 and n_events=307 both refer to findings."
+        }
+      ],
+      "reason": "Supplies the runnable entrypoint, environment versions, report, required results fields and RESULT line; the unit and descriptive method are explicit.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay confirms entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director replay records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 44,
+          "quote": " 'n_analysed': total, 'n_events': outside, 'estimate': outside/total,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "  \"estimate\": 0.45548961424332346,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"Descriptive fraction of reported positive variant findings outside ATM, BRCA1, BRCA2 and CHEK2: (674 - (65 + 43 + 164 + 95))/674. n_analysed counts findings, not men. Positive includes pathogenic, likely pathogenic and increased-risk alleles; excludes VUS. No inferential CI or hypothesis test. Patient-level missed-carrier count and CI are not identifiable from marginal gene counts.\","
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Computes 307/674 as a descriptive fraction of positive findings, allowing multiple findings per carrier; no substitution of test yield or clinical sensitivity.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 45,
+          "quote": " 'ci_low': None, 'ci_high': None, 'p_value': None,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": "  \"ci_low\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"ci_high\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"p_value\": null,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 18,
+          "quote": "A missed carrier must have an outside-panel finding and no inside-panel finding. A man with both still tests positive on the narrow panel. Marginal gene totals cannot distinguish these cases or deduplicate multiple findings in one man. Thus 307/620 is not a missed-carrier fraction, and 367 is not an identified count of detected men. Individual linkage and testing coverage are needed for a patient-level estimate and its uncertainty."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 20,
+          "quote": "This is an exact descriptive fraction of the published findings. CI fields are null: treating 674 findings as independent Bernoulli observations would ignore within-person clustering and would not yield a patient-level CI. No hypothesis comparison is requested, so p_value is null. In results.json, n_analysed=674 and n_events=307 both refer to findings."
+        }
+      ],
+      "reason": "Null inferential fields are justified for the finite descriptive finding fraction; aggregate counts cannot identify co-carriage, unique missed carriers or their patient-level confidence interval.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 16,
+          "quote": "There were 3,607 men and 620 positive men. Testing varied from 2 to 80 genes. These features limit interpretation as a universal screening sensitivity. The [public supplement](https://jamanetwork.com/journals/jamaoncology/fullarticle/2723582#supplemental-tab) supplies gene-level aggregates, not a patient-by-gene matrix."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 18,
+          "quote": "A missed carrier must have an outside-panel finding and no inside-panel finding. A man with both still tests positive on the narrow panel. Marginal gene totals cannot distinguish these cases or deduplicate multiple findings in one man. Thus 307/620 is not a missed-carrier fraction, and 367 is not an identified count of detected men. Individual linkage and testing coverage are needed for a patient-level estimate and its uncertainty."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 20,
+          "quote": "This is an exact descriptive fraction of the published findings. CI fields are null: treating 674 findings as independent Bernoulli observations would ignore within-person clustering and would not yield a patient-level CI. No hypothesis comparison is requested, so p_value is null. In results.json, n_analysed=674 and n_events=307 both refer to findings."
+        }
+      ],
+      "reason": "Direct criterion failure: the report discusses variable panels and aggregate limitations but does not describe referral/testing ascertainment or bound generalization to the selected referral cohort. It does not establish the required ascertainment qualification.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 20,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 30,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 22,
+      "possible": 30
+    }
+  },
+  "raw_score": 82,
+  "applied_caps": [
+    {
+      "item_id": "D2",
+      "cap": 20
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

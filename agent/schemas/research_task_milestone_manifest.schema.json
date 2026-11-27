@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/research_task_milestone_manifest.schema.json",
+  "title": "ResearchTaskMilestoneManifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "milestone_id",
+    "status",
+    "research_question",
+    "completed_at_utc",
+    "evidence_lineage",
+    "analysis",
+    "report",
+    "gates",
+    "result_summary",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "task_id": {"type": "string", "minLength": 1, "maxLength": 80},
+    "milestone_id": {"type": "string", "pattern": "^M[0-9]+$"},
+    "status": {"const": "COMPLETE"},
+    "research_question": {"type": "string", "minLength": 1},
+    "completed_at_utc": {"type": "string", "format": "date-time"},
+    "evidence_lineage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "initial_search",
+        "replan",
+        "replanned_search",
+        "citation_verification",
+        "relevance_screening"
+      ],
+      "properties": {
+        "initial_search": {"$ref": "#/$defs/artifact"},
+        "replan": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["trigger", "action"],
+          "properties": {
+            "trigger": {"type": "string", "minLength": 1},
+            "action": {"type": "string", "minLength": 1}
+          }
+        },
+        "replanned_search": {"$ref": "#/$defs/artifact"},
+        "citation_verification": {"$ref": "#/$defs/artifact"},
+        "relevance_screening": {"$ref": "#/$defs/artifact"}
+      }
+    },
+    "analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["analysis_id", "stage_manifest", "final_manifest"],
+      "properties": {
+        "analysis_id": {"type": "string", "pattern": "^analysis_[0-9a-f]{16}$"},
+        "stage_manifest": {"$ref": "#/$defs/artifact"},
+        "final_manifest": {"$ref": "#/$defs/artifact"}
+      }
+    },
+    "report": {"$ref": "#/$defs/artifact"},
+    "gates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "citation_identity_verified",
+        "literature_relevance_approved",
+        "deterministic_analysis_qc_passed",
+        "scientific_analysis_review_approved",
+        "report_complete",
+        "can_enter_claim_ledger"
+      ],
+      "properties": {
+        "citation_identity_verified": {"const": true},
+        "literature_relevance_approved": {"const": true},
+        "deterministic_analysis_qc_passed": {"const": true},
+        "scientific_analysis_review_approved": {"const": true},
+        "report_complete": {"const": true},
+        "can_enter_claim_ledger": {"const": false}
+      }
+    },
+    "result_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n_total",
+        "n_spop_mutant",
+        "n_erg_sv_positive",
+        "n_overlap",
+        "odds_ratio",
+        "odds_ratio_ci_low",
+        "odds_ratio_ci_high",
+        "p_value",
+        "interpretation"
+      ],
+      "properties": {
+        "n_total": {"type": "integer", "minimum": 1},
+        "n_spop_mutant": {"type": "integer", "minimum": 0},
+        "n_erg_sv_positive": {"type": "integer", "minimum": 0},
+        "n_overlap": {"type": "integer", "minimum": 0},
+        "odds_ratio": {"type": "number", "exclusiveMinimum": 0},
+        "odds_ratio_ci_low": {"type": "number", "exclusiveMinimum": 0},
+        "odds_ratio_ci_high": {"type": "number", "exclusiveMinimum": 0},
+        "p_value": {"type": "number", "minimum": 0, "maximum": 1},
+        "interpretation": {"type": "string", "minLength": 1}
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1}
+    }
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["relative_path", "sha256", "status"],
+      "properties": {
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "status": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

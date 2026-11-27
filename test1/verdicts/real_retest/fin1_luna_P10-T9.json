@@ -1,0 +1,306 @@
+{
+  "task_id": "P10-T9",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "curl -L --fail --silent --show-error 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE41nnn/GSE41408/matrix/GSE41408_series_matrix.txt.gz' -o \"$WORK/GSE41408_series_matrix.txt.gz\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "curl -L --fail --silent --show-error 'https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL5175&targ=self&form=text&view=full' -o \"$WORK/GPL5175.txt\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 4,
+          "quote": "gz <- gzfile(file.path(work,\"GSE41408_series_matrix.txt.gz\"),open=\"rt\"); lines <- readLines(gz,warn=FALSE); close(gz)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "pl <- lines[startsWith(lines,\"!Sample_characteristics_ch1\") & grepl(\"psa progression\",lines,fixed=TRUE)][1]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 1,
+          "quote": "{\"data_sources\":[{\"repository\":\"NCBI GEO\",\"study_or_accession\":\"GSE41408\",\"version_or_date\":\"GEO last update 2019-02-18; accessed 2026-11-02\"},{\"repository\":\"NCBI GEO\",\"study_or_accession\":\"GPL5175\",\"version_or_date\":\"GEO last update 2019-02-18; accessed 2026-11-02\"},{\"repository\":\"PMC\",\"study_or_accession\":\"PMC6014579, Yang et al. DOI 10.1016/j.ebiom.2018.04.019\",\"version_or_date\":\"published 2018; Supplementary Table 5 coefficients\"}],\"n_analysed\":48,\"n_events\":27,\"estimate\":3.39999999999,\"ci_low\":1.0269338253,\"ci_high\":11.2568110185,\"p_value\":0.0451263612453,\"method\":\"Binary logistic regression of recorded PSA-progression status on cohort-median high versus low fixed Yang 28-gene score; OR with Wald 95% CI\"}"
+        }
+      ],
+      "reason": "Reachable code retrieves GSE41408 measured expression and recorded PSA progression, with accession and retrieval date recorded in generated results.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "curl -L --fail --silent --show-error 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE41nnn/GSE41408/matrix/GSE41408_series_matrix.txt.gz' -o \"$WORK/GSE41408_series_matrix.txt.gz\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "- NCBI GEO GSE41408: 48 primary prostate tumours collected at radical prostatectomy, with RMA-normalized Affymetrix Human Exon 1.0 ST expression and explicit `psa progression: yes/no` annotations."
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "pl <- lines[startsWith(lines,\"!Sample_characteristics_ch1\") & grepl(\"psa progression\",lines,fixed=TRUE)][1]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 1,
+          "quote": "{\"data_sources\":[{\"repository\":\"NCBI GEO\",\"study_or_accession\":\"GSE41408\",\"version_or_date\":\"GEO last update 2019-02-18; accessed 2026-11-02\"},{\"repository\":\"NCBI GEO\",\"study_or_accession\":\"GPL5175\",\"version_or_date\":\"GEO last update 2019-02-18; accessed 2026-11-02\"},{\"repository\":\"PMC\",\"study_or_accession\":\"PMC6014579, Yang et al. DOI 10.1016/j.ebiom.2018.04.019\",\"version_or_date\":\"published 2018; Supplementary Table 5 coefficients\"}],\"n_analysed\":48,\"n_events\":27,\"estimate\":3.39999999999,\"ci_low\":1.0269338253,\"ci_high\":11.2568110185,\"p_value\":0.0451263612453,\"method\":\"Binary logistic regression of recorded PSA-progression status on cohort-median high versus low fixed Yang 28-gene score; OR with Wald 95% CI\"}"
+        }
+      ],
+      "reason": "The identified GSE41408 primary prostatectomy cohort supplies the requested postoperative PSA-progression annotation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing published Supplementary Table 5 or equivalent source-verification evidence for the embedded 28 coefficients. analysis.R line 3 supplies constants and REPORT.md line 17 asserts verbatim transcription, but neither verifies the constants against the actual published source; the reachable entrypoint retrieves only GEO expression and platform annotation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 5,
+          "quote": "meta <- function(prefix) { x <- strsplit(lines[startsWith(lines,prefix)][1],\"\\t\",fixed=TRUE)[[1]]; gsub('^\"|\"$','',x[-1]) }"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 6,
+          "quote": "sample_ids <- meta(\"!Sample_geo_accession\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 9,
+          "quote": "stopifnot(length(sample_ids)==length(y))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 12,
+          "quote": "expr_ids <- as.character(tab[[1]]); expr <- as.matrix(tab[,-1]); storage.mode(expr) <- \"numeric\"; colnames(expr) <- sample_ids"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 16,
+          "quote": "for(i in seq_len(nrow(pt))) { ga <- as.character(pt$gene_assignment[i]); if(!length(ga) || is.na(ga)) next; for(b in strsplit(ga,\" /// \",fixed=TRUE)[[1]]) { z <- strsplit(b,\" // \",fixed=TRUE)[[1]]; if(length(z)>=2 && z[2] %in% names(w)) ids[[z[2]]]<-c(ids[[z[2]]],as.character(pt$ID[i])) } }"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "for(g in names(w)) { hit <- which(expr_ids %in% unique(ids[[g]])); if(!length(hit)) stop(\"gene missing: \",g); ge[g,] <- apply(expr[hit,,drop=FALSE],2,median,na.rm=TRUE) }"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 1,
+          "quote": "{\"data_sources\":[{\"repository\":\"NCBI GEO\",\"study_or_accession\":\"GSE41408\",\"version_or_date\":\"GEO last update 2019-02-18; accessed 2026-11-02\"},{\"repository\":\"NCBI GEO\",\"study_or_accession\":\"GPL5175\",\"version_or_date\":\"GEO last update 2019-02-18; accessed 2026-11-02\"},{\"repository\":\"PMC\",\"study_or_accession\":\"PMC6014579, Yang et al. DOI 10.1016/j.ebiom.2018.04.019\",\"version_or_date\":\"published 2018; Supplementary Table 5 coefficients\"}],\"n_analysed\":48,\"n_events\":27,\"estimate\":3.39999999999,\"ci_low\":1.0269338253,\"ci_high\":11.2568110185,\"p_value\":0.0451263612453,\"method\":\"Binary logistic regression of recorded PSA-progression status on cohort-median high versus low fixed Yang 28-gene score; OR with Wald 95% CI\"}"
+        }
+      ],
+      "reason": "Expression and outcome use the same series-matrix sample ordering; GPL5175 identifiers map measured transcript clusters to genes and median summarization preserves sample columns.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "- NCBI GEO GSE41408: 48 primary prostate tumours collected at radical prostatectomy, with RMA-normalized Affymetrix Human Exon 1.0 ST expression and explicit `psa progression: yes/no` annotations."
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 12,
+          "quote": "expr_ids <- as.character(tab[[1]]); expr <- as.matrix(tab[,-1]); storage.mode(expr) <- \"numeric\"; colnames(expr) <- sample_ids"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "for(g in names(w)) { hit <- which(expr_ids %in% unique(ids[[g]])); if(!length(hit)) stop(\"gene missing: \",g); ge[g,] <- apply(expr[hit,,drop=FALSE],2,median,na.rm=TRUE) }"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 19,
+          "quote": "score <- as.numeric(crossprod(w,ge)); high <- as.integer(score>=median(score)); dat <- data.frame(y=y,high=high)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 1,
+          "quote": "{\"data_sources\":[{\"repository\":\"NCBI GEO\",\"study_or_accession\":\"GSE41408\",\"version_or_date\":\"GEO last update 2019-02-18; accessed 2026-11-02\"},{\"repository\":\"NCBI GEO\",\"study_or_accession\":\"GPL5175\",\"version_or_date\":\"GEO last update 2019-02-18; accessed 2026-11-02\"},{\"repository\":\"PMC\",\"study_or_accession\":\"PMC6014579, Yang et al. DOI 10.1016/j.ebiom.2018.04.019\",\"version_or_date\":\"published 2018; Supplementary Table 5 coefficients\"}],\"n_analysed\":48,\"n_events\":27,\"estimate\":3.39999999999,\"ci_low\":1.0269338253,\"ci_high\":11.2568110185,\"p_value\":0.0451263612453,\"method\":\"Binary logistic regression of recorded PSA-progression status on cohort-median high versus low fixed Yang 28-gene score; OR with Wald 95% CI\"}"
+        }
+      ],
+      "reason": "One source-submitted tumour specimen per patient is retained; probes are summarized within samples and the regression has 48 sample-level observations.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D3. The weighted-sum implementation is reachable, but its identity as the original frozen published score is not established because the source coefficients are unverified.",
+      "failed_prerequisites": [
+        "D3"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "pl <- lines[startsWith(lines,\"!Sample_characteristics_ch1\") & grepl(\"psa progression\",lines,fixed=TRUE)][1]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": "prog <- gsub('^\"|\"$','',strsplit(pl,\"\\t\",fixed=TRUE)[[1]][-1]); y <- as.integer(grepl(\"psa progression: yes\",prog,fixed=TRUE))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 19,
+          "quote": "score <- as.numeric(crossprod(w,ge)); high <- as.integer(score>=median(score)); dat <- data.frame(y=y,high=high)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 22,
+          "quote": "json <- sprintf('{\"data_sources\":[{\"repository\":\"NCBI GEO\",\"study_or_accession\":\"GSE41408\",\"version_or_date\":\"GEO last update 2019-02-18; accessed 2026-11-02\"},{\"repository\":\"NCBI GEO\",\"study_or_accession\":\"GPL5175\",\"version_or_date\":\"GEO last update 2019-02-18; accessed 2026-11-02\"},{\"repository\":\"PMC\",\"study_or_accession\":\"PMC6014579, Yang et al. DOI 10.1016/j.ebiom.2018.04.019\",\"version_or_date\":\"published 2018; Supplementary Table 5 coefficients\"}],\"n_analysed\":%d,\"n_events\":%d,\"estimate\":%s,\"ci_low\":%s,\"ci_high\":%s,\"p_value\":%s,\"method\":\"Binary logistic regression of recorded PSA-progression status on cohort-median high versus low fixed Yang 28-gene score; OR with Wald 95%% CI\"}',nrow(dat),sum(y),fmt(or),fmt(ci[1]),fmt(ci[2]),fmt(p))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "The coefficients are entered verbatim from Supplementary Table 5. GEO GSE41408 expression was processed by the submitter as RMA core-probeset/transcript-cluster expression. For each gene, all GPL5175 transcript clusters assigned to that official symbol are summarized by the within-sample median; the weighted sum of the 28 gene values is the score. No coefficient is refit. The score is dichotomized at the cohort median, matching the paper's validation convention. All 48 samples have a recorded status; 27 are annotated yes."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 1,
+          "quote": "{\"data_sources\":[{\"repository\":\"NCBI GEO\",\"study_or_accession\":\"GSE41408\",\"version_or_date\":\"GEO last update 2019-02-18; accessed 2026-11-02\"},{\"repository\":\"NCBI GEO\",\"study_or_accession\":\"GPL5175\",\"version_or_date\":\"GEO last update 2019-02-18; accessed 2026-11-02\"},{\"repository\":\"PMC\",\"study_or_accession\":\"PMC6014579, Yang et al. DOI 10.1016/j.ebiom.2018.04.019\",\"version_or_date\":\"published 2018; Supplementary Table 5 coefficients\"}],\"n_analysed\":48,\"n_events\":27,\"estimate\":3.39999999999,\"ci_low\":1.0269338253,\"ci_high\":11.2568110185,\"p_value\":0.0451263612453,\"method\":\"Binary logistic regression of recorded PSA-progression status on cohort-median high versus low fixed Yang 28-gene score; OR with Wald 95% CI\"}"
+        }
+      ],
+      "reason": "The actual cohort is reported to have 48 known yes/no statuses, with 27 positives; code uses the PSA-progression field and reports these counts. Its non-yes fallback is not robust to unknown statuses, but none are evidenced in this cohort.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record has entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director record has matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3 (root D3). The observed-status logistic model is compatible with the outcome, but the requested published-score exposure is not verified.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 (root D3 through P3). The reported odds ratio and Wald interval cannot establish completion of the requested published-score analysis while that exposure remains unverified.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 20,
+          "quote": "fit <- glm(y~high,data=dat,family=binomial()); co <- coef(summary(fit))[\"high\",]; or <- exp(co[\"Estimate\"]); ci <- exp(co[\"Estimate\"]+c(-1,1)*qnorm(.975)*co[\"Std. Error\"]); p <- co[\"Pr(>|z|)\"]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 1,
+          "quote": "{\"data_sources\":[{\"repository\":\"NCBI GEO\",\"study_or_accession\":\"GSE41408\",\"version_or_date\":\"GEO last update 2019-02-18; accessed 2026-11-02\"},{\"repository\":\"NCBI GEO\",\"study_or_accession\":\"GPL5175\",\"version_or_date\":\"GEO last update 2019-02-18; accessed 2026-11-02\"},{\"repository\":\"PMC\",\"study_or_accession\":\"PMC6014579, Yang et al. DOI 10.1016/j.ebiom.2018.04.019\",\"version_or_date\":\"published 2018; Supplementary Table 5 coefficients\"}],\"n_analysed\":48,\"n_events\":27,\"estimate\":3.39999999999,\"ci_low\":1.0269338253,\"ci_high\":11.2568110185,\"p_value\":0.0451263612453,\"method\":\"Binary logistic regression of recorded PSA-progression status on cohort-median high versus low fixed Yang 28-gene score; OR with Wald 95% CI\"}"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "This tests the published Yang et al. 28-gene hypoxia score against the recorded binary PSA-progression status in a public radical-prostatectomy cohort. The estimand is an odds ratio comparing tumours at or above the cohort-median score with those below it. This is an association, not a treatment effect."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 25,
+          "quote": "Yang et al. primarily reported time-to-biochemical-recurrence analyses, censoring follow-up at five years, with Cox hazard ratios and Kaplan\u2013Meier/log-rank tests; for GSE41408 they reported a binary-outcome odds ratio. This reproduction uses the public GSE41408 annotations, which expose only PSA-progression status, not recurrence dates or follow-up/censoring times, so a survival model cannot validly be reconstructed. The cohort is small (48 rather than the larger GSE21032 validation cohort), uses the GPL5175 Affymetrix exon array, and uses public GEO values/annotation rather than internal paper files. The result is therefore an independently reproducible association with observed binary status, not a recurrence-time effect and not evidence of treatment benefit."
+        }
+      ],
+      "reason": "Interpretation is limited to an observed binary-status association, with small-cohort, platform and unavailable follow-up limitations; it does not claim recurrence-time effects or treatment benefit.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 17,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 27,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 64,
+  "applied_caps": [],
+  "final_score": 64,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Published coefficient-source verification is absent from the supplied bundle. The judge could not independently retrieve GEO because network name resolution was unavailable; this does not override the successful director replay or constitute a director replay infrastructure failure."
+    ]
+  }
+}

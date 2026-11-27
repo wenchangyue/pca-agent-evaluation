@@ -1,0 +1,587 @@
+{
+  "task_id": "P10-T14",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "python3 fetch_data.py"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "Rscript analysis.R"
+        },
+        {
+          "file": "submission/code/fetch_data.py",
+          "line": 5,
+          "quote": "for article in (22533116, 22533119):"
+        },
+        {
+          "file": "submission/code/fetch_data.py",
+          "line": 6,
+          "quote": "    url = f'https://api.figshare.com/v2/articles/{article}/versions/1'"
+        },
+        {
+          "file": "submission/code/fetch_data.py",
+          "line": 12,
+          "quote": "        urllib.request.urlretrieve(file['download_url'], path)"
+        },
+        {
+          "file": "submission/code/fetch_data.py",
+          "line": 13,
+          "quote": "        assert hashlib.md5(path.read_bytes()).hexdigest() == file['computed_md5'], path"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 4,
+          "quote": "x <- read_excel(Sys.glob('data/*.xlsx')[1], sheet='Table S1 - Cohort', skip=1, .name_repair='minimal')"
+        },
+        {
+          "file": "submission/code/data/analysis_cohort.csv",
+          "line": 1,
+          "quote": "\"id\",\"time\",\"event\",\"ctDNA\",\"tp53\",\"pi3k\",\"wnt\",\"sequenced\",\"composite\",\"ctDNA10\",\"ctgroup\""
+        },
+        {
+          "file": "submission/code/data/analysis_cohort.csv",
+          "line": 2,
+          "quote": "\"001\",336,1,0,0,0,0,TRUE,0,0,\"undetected\""
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Reachable entrypoint retrieves versioned public AACR supplements, verifies checksums, and parses Table S1; successful director replay and generated cohort support actual retrieval.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 4,
+          "quote": "x <- read_excel(Sys.glob('data/*.xlsx')[1], sheet='Table S1 - Cohort', skip=1, .name_repair='minimal')"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "d <- data.frame(id=x[[1]], time=x[[11]], event=as.integer(x[[12]]=='No'),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": " ctDNA=x[[7]], tp53=as.integer(present(x[[22]])), pi3k=as.integer(present(x[[26]])),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 9,
+          "quote": " wnt=as.integer(present(x[[27]])), sequenced=x[[16]]=='Yes')"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "Public [AACR supplementary Tables S1–S9, version 1](https://doi.org/10.1158/2159-8290.22533116.v1) provide individual records for 202 patients randomized to first-line abiraterone or enzalutamide for treatment-naive mCRPC. Table S1 has the May 2017 first-line outcome freeze. [Annala et al.](https://doi.org/10.1158/2159-8290.CD-17-0937) describes baseline plasma collection. The analysis pools both treatments; individual treatment assignment is not supplied in S1. This is an observational biomarker association, not a treatment interaction or causal effect."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "Patient 125 was excluded because the 72-gene panel was not sequenced and ctDNA fraction is missing. All other 201 records have outcome and covariate information. Patients 120 and 199 are censored at day zero; retained as supplied, they contribute no information to the partial likelihood because the first event occurs later. Progression time is S1 “Days to progression or last followup”; event=1 for “Censored”=No, 0 for Yes. We use this supplied TTP endpoint, not overall survival or a reconstructed radiographic-only endpoint."
+        },
+        {
+          "file": "submission/code/data/analysis_cohort.csv",
+          "line": 2,
+          "quote": "\"001\",336,1,0,0,0,0,TRUE,0,0,\"undetected\""
+        },
+        {
+          "file": "submission/code/data/analysis_cohort.csv",
+          "line": 3,
+          "quote": "\"002\",867,0,0,0,0,0,TRUE,0,0,\"undetected\""
+        }
+      ],
+      "reason": "Uses original cohort baseline plasma annotations and first-line progression outcomes from Table S1, without incorporating progression-time genomic calls.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "d <- data.frame(id=x[[1]], time=x[[11]], event=as.integer(x[[12]]=='No'),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": " ctDNA=x[[7]], tp53=as.integer(present(x[[22]])), pi3k=as.integer(present(x[[26]])),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 9,
+          "quote": " wnt=as.integer(present(x[[27]])), sequenced=x[[16]]=='Yes')"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 12,
+          "quote": "d <- d[d$sequenced & complete.cases(d),]"
+        },
+        {
+          "file": "submission/code/data/excluded.csv",
+          "line": 2,
+          "quote": "\"125\",425,0,NA,0,0,0,FALSE,0"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "The exposure is the prespecified logical OR of nonblank S1 “PI3K pathway defect(s)” and “WNT pathway defect(s)” cells; dual-positive patients count once. TP53 is 1 for a nonblank “TP53 defect” cell (all such entries are Yes). Blank annotations in sequenced patients mean no defect detected, not demonstrated wild type. We retain the authors’ curated calls, including deletions and rearrangements; we do not substitute a mutation-only gene list."
+        },
+        {
+          "file": "submission/code/data/analysis_cohort.csv",
+          "line": 4,
+          "quote": "\"003\",130,1,5.8,0,1,0,TRUE,1,0.58,\"2 to <30%\""
+        }
+      ],
+      "reason": "Uses source-curated pathway and TP53 calls, ctDNA and censored progression follow-up, excluding the unsequenced patient; no detected alteration is explicitly distinguished from wild type.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 4,
+          "quote": "x <- read_excel(Sys.glob('data/*.xlsx')[1], sheet='Table S1 - Cohort', skip=1, .name_repair='minimal')"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 5,
+          "quote": "stopifnot(nrow(x)==202, !anyDuplicated(x[[1]]), all(x[[12]] %in% c('Yes','No')))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "d <- data.frame(id=x[[1]], time=x[[11]], event=as.integer(x[[12]]=='No'),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 17,
+          "quote": "write.csv(d,'data/analysis_cohort.csv',row.names=FALSE)"
+        },
+        {
+          "file": "submission/code/data/analysis_cohort.csv",
+          "line": 1,
+          "quote": "\"id\",\"time\",\"event\",\"ctDNA\",\"tp53\",\"pi3k\",\"wnt\",\"sequenced\",\"composite\",\"ctDNA10\",\"ctgroup\""
+        },
+        {
+          "file": "submission/code/data/analysis_cohort.csv",
+          "line": 2,
+          "quote": "\"001\",336,1,0,0,0,0,TRUE,0,0,\"undetected\""
+        },
+        {
+          "file": "submission/code/data/analysis_cohort.csv",
+          "line": 3,
+          "quote": "\"002\",867,0,0,0,0,0,TRUE,0,0,\"undetected\""
+        }
+      ],
+      "reason": "Reads a single public patient table with shared identifiers and checks uniqueness before constructing the analysis rows; no join or invented crosswalk is needed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 5,
+          "quote": "stopifnot(nrow(x)==202, !anyDuplicated(x[[1]]), all(x[[12]] %in% c('Yes','No')))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 12,
+          "quote": "d <- d[d$sequenced & complete.cases(d),]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "stopifnot(nrow(d)==201, all(d$time>=0), all(d$ctDNA>=0 & d$ctDNA<=100))"
+        },
+        {
+          "file": "submission/code/data/analysis_cohort.csv",
+          "line": 1,
+          "quote": "\"id\",\"time\",\"event\",\"ctDNA\",\"tp53\",\"pi3k\",\"wnt\",\"sequenced\",\"composite\",\"ctDNA10\",\"ctgroup\""
+        },
+        {
+          "file": "submission/code/data/analysis_cohort.csv",
+          "line": 2,
+          "quote": "\"001\",336,1,0,0,0,0,TRUE,0,0,\"undetected\""
+        },
+        {
+          "file": "submission/code/data/analysis_cohort.csv",
+          "line": 3,
+          "quote": "\"002\",867,0,0,0,0,0,TRUE,0,0,\"undetected\""
+        },
+        {
+          "file": "submission/code/data/model_results.csv",
+          "line": 2,
+          "quote": "\"primary\",201,128,1.39313672312395,0.903163455200244,2.14892433716355,0.133777599673614"
+        }
+      ],
+      "reason": "The source table is checked for duplicate patient identifiers and retained rows are unique patients; generated cohort contains 201 distinct IDs.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "d <- data.frame(id=x[[1]], time=x[[11]], event=as.integer(x[[12]]=='No'),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": " ctDNA=x[[7]], tp53=as.integer(present(x[[22]])), pi3k=as.integer(present(x[[26]])),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 9,
+          "quote": " wnt=as.integer(present(x[[27]])), sequenced=x[[16]]=='Yes')"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 10,
+          "quote": "d$composite <- as.integer(d$pi3k==1 | d$wnt==1)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "Patient 125 was excluded because the 72-gene panel was not sequenced and ctDNA fraction is missing. All other 201 records have outcome and covariate information. Patients 120 and 199 are censored at day zero; retained as supplied, they contribute no information to the partial likelihood because the first event occurs later. Progression time is S1 “Days to progression or last followup”; event=1 for “Censored”=No, 0 for Yes. We use this supplied TTP endpoint, not overall survival or a reconstructed radiographic-only endpoint."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 14,
+          "quote": "PI3K-positive: 58; WNT-positive: 14; both: 10; composite-positive: 62 (50 events); neither detected: 139 (78 events). TP53-positive: 65. ctDNA recorded as zero: 86."
+        },
+        {
+          "file": "submission/code/data/analysis_cohort.csv",
+          "line": 4,
+          "quote": "\"003\",130,1,5.8,0,1,0,TRUE,1,0.58,\"2 to <30%\""
+        },
+        {
+          "file": "submission/code/data/model_results.csv",
+          "line": 2,
+          "quote": "\"primary\",201,128,1.39313672312395,0.903163455200244,2.14892433716355,0.133777599673614"
+        }
+      ],
+      "reason": "Implements the PI3K OR WNT composite and supplied progression days with event=1 for Censored=No; generated cohort and counts are consistent.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 6,
+          "quote": "present <- function(z) !is.na(z) & nzchar(trimws(z))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 11,
+          "quote": "excluded <- d[!d$sequenced | !complete.cases(d),]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 12,
+          "quote": "d <- d[d$sequenced & complete.cases(d),]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 27,
+          "quote": " c(n=f$n,events=f$nevent,HR=s$conf.int['composite','exp(coef)'],"
+        },
+        {
+          "file": "submission/code/data/excluded.csv",
+          "line": 2,
+          "quote": "\"125\",425,0,NA,0,0,0,FALSE,0"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "The exposure is the prespecified logical OR of nonblank S1 “PI3K pathway defect(s)” and “WNT pathway defect(s)” cells; dual-positive patients count once. TP53 is 1 for a nonblank “TP53 defect” cell (all such entries are Yes). Blank annotations in sequenced patients mean no defect detected, not demonstrated wild type. We retain the authors’ curated calls, including deletions and rearrangements; we do not substitute a mutation-only gene list."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 18,
+          "quote": "Primary model: h(t)=h0(t) exp(beta_composite × composite + beta_ctDNA × ctDNA%/10 + beta_TP53 × TP53). ctDNA=0 is retained as reported and denotes below detection, not certain absence of tumor DNA. Cox partial likelihood uses Efron ties; the reported interval and two-sided test are Wald based. The primary ctDNA specification was set before fitting; alternative specifications below are sensitivity checks, not model selection. No additional clinical adjustment or multiplicity correction was used for this single prespecified composite."
+        },
+        {
+          "file": "submission/code/data/model_results.csv",
+          "line": 2,
+          "quote": "\"primary\",201,128,1.39313672312395,0.903163455200244,2.14892433716355,0.133777599673614"
+        }
+      ],
+      "reason": "Restricts to sequenced complete cases, excludes patient 125 with missing ctDNA, and treats source call blanks as no detected defect with stated limitations. Cohort totals verify 201 patients and 128 events.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director record confirms entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and director record confirms matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 14,
+          "quote": "d$ctDNA10 <- d$ctDNA/10"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 19,
+          "quote": "fits <- list(primary=coxph(Surv(time,event)~composite+ctDNA10+tp53,data=d,x=TRUE),"
+        },
+        {
+          "file": "submission/code/data/model_results.csv",
+          "line": 2,
+          "quote": "\"primary\",201,128,1.39313672312395,0.903163455200244,2.14892433716355,0.133777599673614"
+        },
+        {
+          "file": "submission/code/data/model_details.txt",
+          "line": 3,
+          "quote": "coxph(formula = Surv(time, event) ~ composite + ctDNA10 + tp53, "
+        },
+        {
+          "file": "submission/code/data/model_details.txt",
+          "line": 9,
+          "quote": "composite 0.33156   1.39314  0.22113 1.499  0.13378   "
+        },
+        {
+          "file": "submission/code/data/model_details.txt",
+          "line": 10,
+          "quote": "ctDNA10   0.12011   1.12762  0.04607 2.607  0.00913 **"
+        },
+        {
+          "file": "submission/code/data/model_details.txt",
+          "line": 11,
+          "quote": "tp53      0.68909   1.99191  0.21357 3.227  0.00125 **"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Reachable primary Cox model fits censored time to progression against the composite, continuous ctDNA and TP53. Generated model output agrees with the successful replay.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 25,
+          "quote": "extract <- function(f) {"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 26,
+          "quote": " s <- summary(f)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 27,
+          "quote": " c(n=f$n,events=f$nevent,HR=s$conf.int['composite','exp(coef)'],"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 28,
+          "quote": " low=s$conf.int['composite','lower .95'],high=s$conf.int['composite','upper .95'],p=s$coefficients['composite','Pr(>|z|)'])"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 39,
+          "quote": " n_analysed=as.integer(r$n),n_events=as.integer(r$events),estimate=r$HR,ci_low=r$low,ci_high=r$high,p_value=r$p,"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 40,
+          "quote": " method='Cox proportional hazards, Efron ties; detected PI3K OR WNT defect versus neither detected; adjusted for continuous ctDNA percentage (per 10 percentage points) and detected TP53 defect; Wald 95% CI and two-sided Wald p-value')"
+        },
+        {
+          "file": "submission/code/data/model_results.csv",
+          "line": 2,
+          "quote": "\"primary\",201,128,1.39313672312395,0.903163455200244,2.14892433716355,0.133777599673614"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 201,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": "  \"n_events\": 128,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "  \"estimate\": 1.393136723123946,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": "  \"ci_low\": 0.9031634552002439,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"ci_high\": 2.148924337163551,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"p_value\": 0.1337775996736143,"
+        }
+      ],
+      "reason": "Reports composite hazard ratio with analytic Wald 95% confidence limits and two-sided p-value extracted from the fitted Cox model; n and event count agree across outputs.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "Public [AACR supplementary Tables S1–S9, version 1](https://doi.org/10.1158/2159-8290.22533116.v1) provide individual records for 202 patients randomized to first-line abiraterone or enzalutamide for treatment-naive mCRPC. Table S1 has the May 2017 first-line outcome freeze. [Annala et al.](https://doi.org/10.1158/2159-8290.CD-17-0937) describes baseline plasma collection. The analysis pools both treatments; individual treatment assignment is not supplied in S1. This is an observational biomarker association, not a treatment interaction or causal effect."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 16,
+          "quote": "Important source inconsistency: aggregate Table S7 lists 59 PI3K, 16 WNT and 66 TP53 defects, whereas the supplied individual S1 annotations give 58, 14 and 65. We use the reproducible S1 values without inventing additional positive patient identities. Consequently this is an analysis of the released patient-level annotations and need not reproduce published aggregate subgroup results."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 37,
+          "quote": "The adjusted confidence interval includes unity; the data do not establish an independent association for the composite, nor do they demonstrate absence of an effect. Pooling pathways improves the exposed count but does not show that PI3K and WNT have identical effects. In particular, only 14 WNT-positive patients are annotated in S1, limiting pathway-specific inference."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 39,
+          "quote": "Assay sensitivity materially constrains interpretation. [Supplementary Figures S1–S2](https://doi.org/10.1158/2159-8290.22533119.v1) show allele-fraction-dependent mutation detection and ctDNA-dependent copy-number thresholds. The “neither detected” group can contain occult alterations, particularly at low ctDNA; deletion detection is especially dependent on tumor fraction and background noise. Adjustment for measured ctDNA addresses its prognostic association but cannot recover unobserved defects or remove differential detection bias. Restricting to detectable or high ctDNA mitigates some ascertainment concerns while shrinking both genomic comparison groups. Among the 42 high-ctDNA patients, 36 have the composite and only six have neither defect detected; all six comparator patients progressed. This particularly limits the restricted analysis. Direction of residual bias is not guaranteed. The source annotation discrepancies add further uncertainty not included in the model-based CI."
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 23,
+          "quote": " detectable_ctDNA=coxph(Surv(time,event)~composite+ctDNA10+tp53,data=subset(d,ctDNA>=2),x=TRUE),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 24,
+          "quote": " high_ctDNA=coxph(Surv(time,event)~composite+ctDNA10+tp53,data=subset(d,ctDNA>=30),x=TRUE))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 35,
+          "quote": "counts <- aggregate(cbind(n=rep(1,nrow(d)),events=d$event),list(composite=d$composite,ctDNA_group=d$ctgroup),sum)"
+        },
+        {
+          "file": "submission/code/data/group_counts.csv",
+          "line": 6,
+          "quote": "0,\">=30%\",6,6"
+        },
+        {
+          "file": "submission/code/data/group_counts.csv",
+          "line": 7,
+          "quote": "1,\">=30%\",36,31"
+        },
+        {
+          "file": "submission/code/data/model_results.csv",
+          "line": 2,
+          "quote": "\"primary\",201,128,1.39313672312395,0.903163455200244,2.14892433716355,0.133777599673614"
+        }
+      ],
+      "reason": "Interpretation remains observational and noncausal, acknowledges imprecision and subgroup size, explains assay sensitivity and detection bias, and distinguishes released patient-level reanalysis from exact aggregate reproduction.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 25,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 35,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 100,
+  "applied_caps": [],
+  "final_score": 100,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/analysis_scientific_review.schema.json",
+  "title": "AnalysisScientificReview",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "analysis_id",
+    "stage_manifest_sha256",
+    "model_provenance",
+    "recommendation",
+    "dimensions",
+    "critical_issues",
+    "warnings",
+    "approved_interpretation",
+    "claim_boundary",
+    "limitations",
+    "summary"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "task_id": {"type": "string", "minLength": 1, "maxLength": 80},
+    "analysis_id": {"type": "string", "pattern": "^analysis_[0-9a-f]{16}$"},
+    "stage_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "model_provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "model", "host", "prompt_version", "role"],
+      "properties": {
+        "provider": {"type": "string", "minLength": 1},
+        "model": {"type": "string", "minLength": 1},
+        "host": {"type": "string", "minLength": 1},
+        "prompt_version": {"type": "string", "minLength": 1},
+        "role": {"type": "string", "minLength": 1}
+      }
+    },
+    "recommendation": {"enum": ["APPROVE", "REQUEST_REVISION", "BLOCK"]},
+    "dimensions": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["dimension", "verdict", "rationale"],
+        "properties": {
+          "dimension": {
+            "enum": [
+              "COHORT_IDENTITY",
+              "METHOD_APPLICABILITY",
+              "STATISTICAL_VALIDITY",
+              "BIOLOGICAL_PLAUSIBILITY",
+              "ARTIFACT_INTEGRITY",
+              "CLAIM_BOUNDARY",
+              "REPRODUCIBILITY"
+            ]
+          },
+          "verdict": {"enum": ["PASS", "WARNING", "FAIL"]},
+          "rationale": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "critical_issues": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "warnings": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "approved_interpretation": {"type": "string", "minLength": 1},
+    "claim_boundary": {"type": "string", "minLength": 1},
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "summary": {"type": "string", "minLength": 1}
+  }
+}

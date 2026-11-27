@@ -1,0 +1,233 @@
+{
+  "task_id": "P11-T12",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "BASE_URL='https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "curl -L --fail --silent --show-error \"$BASE_URL/41586_2020_2135_MOESM13_ESM.xlsx\" -o data/MOESM13.xlsx"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 5,
+          "quote": "fig4d <- read_excel(\"data/MOESM13.xlsx\", sheet = \"Fig. 4d\")"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "This analysis is restricted to the 208 Chinese primary-prostate-cancer tumors in the CPGEA cohort from Li et al. (Nature 2020; DOI 10.1038/s41586-020-2135-x). The public source-data table has complete epimutation burden and CNA burden for 187 tumors; 78 are FOXA1-mutant and 109 are nonmutant. The result should not be generalized to metastatic disease or to other prostate-cancer populations."
+        }
+      ],
+      "reason": "Uses original CPGEA primary-tumor source data from the specified study, with tumor-level Fig. 4d measurements; no substituted population.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "curl -L --fail --silent --show-error \"$BASE_URL/41586_2020_2135_MOESM13_ESM.xlsx\" -o data/MOESM13.xlsx"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "curl -L --fail --silent --show-error \"$BASE_URL/41586_2020_2135_MOESM15_ESM.xlsx\" -o data/MOESM15.xlsx"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 4,
+          "quote": "Source files downloaded from Nature supplementary data on 2026-11-08; article version of record dated 2020-03-25"
+        }
+      ],
+      "reason": "Uses ordinary public curl downloads without browser impersonation, credentials or cookies, and records source version and download date.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": "names(dat)[names(dat) == \"Epimutation Burden\"] <- \"epi\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 9,
+          "quote": "names(dat)[names(dat) == \"CNA Burden\"] <- \"cna\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "Epimutation Burden and CNA Burden were read from the article's Source Data Fig. 4d workbook (MOESM13). FOXA1 status was read from Extended Data Fig. 7a (MOESM15), where Y denotes a nonsynonymous FOXA1 coding mutation in the study's mutation-status field. The entrypoint downloads both files from the publisher's public supplementary-data URLs."
+        }
+      ],
+      "reason": "Selects the published Epimutation Burden and CNA Burden measurements rather than global methylation or mutation burden.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 5,
+          "quote": "fig4d <- read_excel(\"data/MOESM13.xlsx\", sheet = \"Fig. 4d\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 6,
+          "quote": "fig7a <- read_excel(\"data/MOESM15.xlsx\", sheet = \"Extended Data Fig. 7a\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "dat <- merge(fig4d, fig7a[, c(\"ID\", \"FOXA1\")], by = \"ID\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 10,
+          "quote": "dat <- dat[complete.cases(dat[, c(\"epi\", \"cna\", \"FOXA1\")]), ]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 46,
+          "quote": "  '\"n_analysed\":', nrow(dat), ',\"n_events\":null,\"estimate\":', json_num(estimate),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 1,
+          "quote": "{\"data_sources\":[{\"repository\":\"Nature supplementary source data\",\"study_or_accession\":\"10.1038/s41586-020-2135-x; MOESM13 Fig. 4d\",\"version_or_date\":\"2020-03-25\"},{\"repository\":\"Nature supplementary source data\",\"study_or_accession\":\"10.1038/s41586-020-2135-x; MOESM15 Extended Data Fig. 7a\",\"version_or_date\":\"2020-03-25\"}],\"n_analysed\":187,\"n_events\":null,\"estimate\":0.03929692098,\"ci_low\":-0.1390101827,\"ci_high\":0.2105824361,\"p_value\":0.6707000000,\"method\":\"Difference in Spearman rank correlations (FOXA1-mutant minus nonmutant); stratified 20,000-resample bootstrap 95 percent CI and two-sided 10,000-permutation test\"}"
+        }
+      ],
+      "reason": "Reads the actual XLSX sheets with readxl, requires named ID and analysis columns, removes incomplete measurements without zero imputation, and generates the complete-case row count.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing executed tumor-ID uniqueness and join-cardinality validation or equivalent demonstrated independent-row evidence. The unrestricted merge can multiply rows, and the report alone does not establish one independent tumor per analyzed row.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2. Independent tumor rows and validated join cardinality are not established; the source-provided status join cannot establish this dependent item.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay records entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director replay records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3, rooted in P2. The implemented mutant-minus-nonmutant correlation contrast does not overcome the failed independent-row prerequisite.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1, rooted in P2 through P3. Bootstrap output cannot independently satisfy this dependent item.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing required discussion of observational bulk-tumor limitations and alternative common-cause explanations. The report restricts the population and reports the numerical contrast, but does not provide these required interpretive limitations.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 10,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 0,
+      "possible": 30
+    }
+  },
+  "raw_score": 50,
+  "applied_caps": [
+    {
+      "item_id": "P2",
+      "cap": 30
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 35
+    }
+  ],
+  "final_score": 30,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

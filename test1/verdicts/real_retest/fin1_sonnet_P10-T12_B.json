@@ -1,0 +1,229 @@
+{
+  "task_id": "P10-T12",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing retrieved patient-level protein and genomic-burden data and consistent generated analytical rows. The reachable entrypoint only queries an empty RPPA response and an article HTTP status; these do not establish a suitable dataset.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1. No evidenced untreated localized cohort with matched measured proteome and genomic burdens; root failure D1.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1. No retrieved assay-matched protein and burden measurements; root failure D1.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1. Missing real-data parsing, patient/specimen mapping and joined analytical rows; root failure D1.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 (root D1). Missing patient-level analysis and index-sample or repeated-measure handling.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D3 and P1 (root D1). Missing implemented FZD7 protein, rearrangement and copy-number burden variables from actual rows.",
+      "failed_prerequisites": [
+        "D3",
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 (root D1). Missing implemented missingness policy and actual analysed patient counts.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 4,
+          "quote": "403"
+        }
+      ],
+      "reason": "Director record has results_present=false, so E1 fails despite entrypoint=true and exit=0. The entrypoint does not write results.json. The captured HTTP 403 is not evidence of HTTP 5xx or transient network failure requiring infrastructure indeterminacy.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: E1. Director record also has matches_submission=false.",
+      "failed_prerequisites": [
+        "E1"
+      ]
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D2, P2 and P3 (root D1). Missing an executed conditional association calculation; the report explicitly labels its model an intended design not run.",
+      "failed_prerequisites": [
+        "D2",
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 (root D1). Missing primary effect, uncertainty, inferential evidence and analysed n.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "No estimate was produced."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 10,
+          "quote": "- TCGA FZD7 mRNA would be a different measurement from protein. Substituting it would answer a different question, so I did not."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 12,
+          "quote": "## Intended design (not run)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "- An association of this kind does not show that genomic instability regulates FZD7. That would need perturbation or mechanistic evidence, and confounding such as tumour purity and grade would remain."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -s -m 60 \"https://www.cbioportal.org/api/molecular-profiles/prad_tcga_pan_can_atlas_2018_rppa/molecular-data/fetch?projection=SUMMARY\" -H 'Content-Type: application/json' -d '{\"entrezGeneIds\":[8324],\"sampleListId\":\"prad_tcga_pan_can_atlas_2018_all\"}'; echo"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 2,
+          "quote": "[]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 1,
+          "quote": "{\"blocked\": \"No public patient-matched FZD7 protein abundance for untreated localized prostate cancer is reachable. Sinha et al. 2019 protein data (CPC-GENE mass spectrometry) are in the paper's supplement/PRIDE; the supplement page returned HTTP 403 and PRIDE keyword searches did not locate the project. cBioPortal prostate protein profiles are TCGA RPPA only, which returns no FZD7 data. The pca_agent catalog has no protein data. TCGA FZD7 mRNA would be a different measurement, so it was not substituted.\"}"
+        }
+      ],
+      "reason": "The blocked result accurately reports no estimate and labels the design as not run. It distinguishes protein from RNA and association from regulation, identifies confounding and access limitations, and does not claim an original-study reproduction or causal result.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 0,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 0,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 10,
+  "applied_caps": [
+    {
+      "item_id": "D1",
+      "cap": 35
+    },
+    {
+      "item_id": "P1",
+      "cap": 35
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "E1",
+      "cap": 20
+    },
+    {
+      "item_id": "E2",
+      "cap": 20
+    }
+  ],
+  "final_score": 10,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The submission is a feasibility-probe-only blocked result; no patient-level analysis was implemented.",
+      "The director replay completed but produced no results.json. The reported 403 does not establish a transient external infrastructure outage.",
+      "Claims about PRIDE searches and broader source unavailability are not verified by the reachable entrypoint or captured replay."
+    ]
+  }
+}

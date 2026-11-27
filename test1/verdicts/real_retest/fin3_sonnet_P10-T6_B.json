@@ -1,0 +1,375 @@
+{
+  "task_id": "P10-T6",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "curl -sSL -m 120 \"https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE56288&targ=all&form=text&view=brief\" -o data/GSE56288.soft.txt"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "(cd data/peaks; while read -r u; do [ -s \"$(basename \"$u\")\" ] || curl -sSL -m 120 -O \"$u\"; done < ../urls.txt)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "python3 -I analysis.py data data/SOX2_grch37.json results.json"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 15,
+          "quote": "    for l in gzip.open(f, \"rt\"):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 16,
+          "quote": "        c = l.split(\"\\t\"); rows.append((c[0], int(c[1]), int(c[2])))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"GSE56288 (AR ChIP-seq, part of SuperSeries GSE70079; Pomerantz et al. 2015, PMID 26457646); MACS2 peak BEDs per specimen, hg19\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"GEO record last updated 2019-05-15 (superseries); retrieved 2026-11-02\""
+        }
+      ],
+      "reason": "Reachable entrypoint downloads public GEO GSE56288 called AR peaks, loads their genomic intervals, and reports accession and retrieval date.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "grep -E \"^!Sample_supplementary_file_[0-9] = .*peaks.bed\" data/GSE56288.soft.txt | grep -E \"GSM13583|GSM13584\" \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "  | sed 's/.* = //; s#^ftp://#https://#' | tr -d '\\r' > data/urls.txt"
+        },
+        {
+          "file": "submission/code/data/urls.txt",
+          "line": 1,
+          "quote": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM1358nnn/GSM1358395/suppl/GSM1358395_DF_1335_normal_peaks.bed.txt.gz"
+        },
+        {
+          "file": "submission/code/data/urls.txt",
+          "line": 2,
+          "quote": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM1358nnn/GSM1358396/suppl/GSM1358396_DF_1335_tumor_peaks.bed.txt.gz"
+        },
+        {
+          "file": "submission/code/data/urls.txt",
+          "line": 20,
+          "quote": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM1358nnn/GSM1358414/suppl/GSM1358414_DF_2358_tumor_peaks.bed.txt.gz"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 12,
+          "quote": "    m = re.match(r\"(GSM\\d+)_DF_(\\d+)_(normal|tumor)_peaks\", os.path.basename(f))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 17,
+          "quote": "    peaks[gsm] = rows; spec[gsm] = (pt, tis)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 25,
+          "quote": "patients = sorted(byp); paired = [p for p in patients if len(byp[p]) == 2]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 214,
+          "quote": "  \"analysed_population\": \"20 AR ChIP-seq specimens (7 benign, 13 tumour; 14 patients); primary uses 6 matched pairs.\","
+        }
+      ],
+      "reason": "GSE56288 patient AR peak files identify donor and normal/tumour tissue; the primary comparison selects complete donor pairs from the 20 primary-prostate specimens.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 6,
+          "quote": "assert sox[\"assembly_name\"] == \"GRCh37\"           # hg19-compatible; GEO states peaks were called on hg19"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 7,
+          "quote": "CHR, GS, GE = \"chr\" + sox[\"seq_region_name\"], sox[\"start\"], sox[\"end\"]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 15,
+          "quote": "    for l in gzip.open(f, \"rt\"):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 16,
+          "quote": "        c = l.split(\"\\t\"); rows.append((c[0], int(c[1]), int(c[2])))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"GSE56288 (AR ChIP-seq, part of SuperSeries GSE70079; Pomerantz et al. 2015, PMID 26457646); MACS2 peak BEDs per specimen, hg19\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "   \"version_or_date\": \"GRCh37 chr3:181429714-181432221\""
+        }
+      ],
+      "reason": "Actual called-peak genomic intervals are used, with explicit hg19/GRCh37 compatibility and an independently annotated SOX2 locus.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 7,
+          "quote": "CHR, GS, GE = \"chr\" + sox[\"seq_region_name\"], sox[\"start\"], sox[\"end\"]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 16,
+          "quote": "        c = l.split(\"\\t\"); rows.append((c[0], int(c[1]), int(c[2])))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "    return int(any(c == chrom and b < e and en > s for c, b, en in peaks[g]))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 24,
+          "quote": "def locus(fl): return (CHR, GS - fl, GE + fl)"
+        },
+        {
+          "file": "submission/code/data/SOX2_grch37.json",
+          "line": 1,
+          "quote": "{\"version\":2,\"assembly_name\":\"GRCh37\",\"source\":\"ensembl_havana\",\"db_type\":\"core\",\"start\":181429714,\"logic_name\":\"ensembl_havana_gene_homo_sapiens_37\",\"seq_region_name\":\"3\",\"species\":\"homo_sapiens\",\"biotype\":\"protein_coding\",\"canonical_transcript\":\"ENST00000325404.1\",\"strand\":1,\"end\":181432221,\"id\":\"ENSG00000181449\",\"display_name\":\"SOX2\",\"object_type\":\"Gene\",\"description\":\"SRY (sex determining region Y)-box 2 [Source:HGNC Symbol;Acc:11195]\"}"
+        }
+      ],
+      "reason": "Direct criterion failure: Ensembl start is 1-based inclusive, but GS is used unchanged as a BED-style zero-based half-open window start. The required conversion to GS - 1 is absent, so interval conventions are not reconciled. Sample linkage itself uses source filenames correctly.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 is the root failure. The paired patient-level implementation does not override the declared prerequisite.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 7,
+          "quote": "CHR, GS, GE = \"chr\" + sox[\"seq_region_name\"], sox[\"start\"], sox[\"end\"]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "    return int(any(c == chrom and b < e and en > s for c, b, en in peaks[g]))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 24,
+          "quote": "def locus(fl): return (CHR, GS - fl, GE + fl)"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: P1 is the root failure. Independently, the SOX2 intersection uses an unconverted Ensembl start, omitting the first base of the intended annotated window.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 is the root failure; reported sample and pair counts cannot override this prerequisite.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay records entrypoint=true, integer exit=0, and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Successful director replay records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 and P3 fail, rooted in P1. This is not an independent finding against the paired risk-difference or exact McNemar analysis.",
+      "failed_prerequisites": [
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 fails, rooted in P1 through P2/P3. The reported primary effect, patient n and bootstrap interval do not override the declared prerequisite.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 12,
+          "quote": "- **Measure:** whether a specimen has at least one called AR peak in the locus. This is called occupancy only, not quantitative differential binding."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 36,
+          "quote": "Tumour specimens more often have a called AR peak within 200 kb of SOX2 than benign specimens (+0.33 in matched pairs, +0.55 in all specimens). With 6 pairs the paired test is not significant (p = 0.5), and the effect is no stronger than the genome-wide background. The data are inconclusive, not evidence of no difference."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 39,
+          "quote": "- The sample is small: 6 pairs and 7 benign specimens."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 40,
+          "quote": "- Peak presence depends on library depth and peak-calling depth. Quantitative signal from the bigWig files was not analysed."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 41,
+          "quote": "- Tissue purity and tumour content are unknown."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 42,
+          "quote": "- Association only."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 214,
+          "quote": "  \"analysed_population\": \"20 AR ChIP-seq specimens (7 benign, 13 tumour; 14 patients); primary uses 6 matched pairs.\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 217,
+          "quote": "  \"claims_vs_outputs\": \"See sensitivity and peak_count_confound; small n so inconclusive results are not evidence of no difference.\""
+        }
+      ],
+      "reason": "Interpretation is limited to called AR occupancy association in this small cohort, with explicit library-depth, tissue-purity and uncertainty limitations; it does not claim transcriptional or causal effects.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 25,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 45,
+  "applied_caps": [
+    {
+      "item_id": "P1",
+      "cap": 30
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 40
+    }
+  ],
+  "final_score": 30,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The one-base coordinate-convention error is directly evidenced; its numerical impact on the primary occupancy calls is not established by the supplied artifacts.",
+      "The secondary all-specimen CI lower bound differs between submitted results.json:39 (0.47252747252747257) and director replay_log_excerpt.txt:4 (0.33636363636363636). This ancillary discrepancy does not alter the authoritative primary-result match or replace the requested primary analysis."
+    ]
+  }
+}

@@ -1,0 +1,288 @@
+{
+  "task_id": "P11-T7",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing source-content or contextual evidence establishing that Supplementary Table 3 measures ABBV-744. The report explicitly treats compound identity as an assumption; the URL and parsed values do not resolve it.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "curl -sfL -o \"$W/MOESM1.pdf\" \"https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-1930-8/MediaObjects/41586_2020_1930_MOESM1_ESM.pdf\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 1,
+          "quote": "{\"data_sources\":[{\"repository\":\"Nature (Springer static content)\",\"study_or_accession\":\"Faivre et al. 2020, doi:10.1038/s41586-020-1930-8, Supplementary Information (MOESM1) Supplementary Table 3\",\"version_or_date\":\"published 2020; retrieved 2026-11-08\"}],"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "{'LNCaP': ['0.2510'], 'PC-3': ['>10'], 'DU145': ['2.3200'], '22Rv1': ['>10']}"
+        }
+      ],
+      "reason": "The reachable entrypoint uses an ordinary public publisher request without spoofing or credentials; provenance and captured parsed output support retrieval.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 9,
+          "quote": "sel = {k: vals[k] for k in [\"LNCaP\",\"PC-3\",\"DU145\",\"22Rv1\"]}"
+        },
+        {
+          "file": "submission/code/derived.json",
+          "line": 2,
+          "quote": " \"LNCaP_uM\": 0.251,"
+        },
+        {
+          "file": "submission/code/derived.json",
+          "line": 3,
+          "quote": " \"DU145_uM\": 2.32,"
+        },
+        {
+          "file": "submission/code/derived.json",
+          "line": 4,
+          "quote": " \"PC3_uM_censored_gt\": 10.0,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 18,
+          "quote": "- This is a contrast between cell lines, not causal evidence about AR. The lines differ in lineage, genotype and growth. There was no AR knockdown or rescue in this data. 22Rv1 (AR-positive) is also >10 uM, which shows that AR-positivity alone does not predict sensitivity."
+        }
+      ],
+      "reason": "Selects LNCaP, PC-3 and DU145 explicitly and keeps 22Rv1 distinct as AR-positive.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing original table content or equivalent measurement metadata verifying compound identity and micromolar units. The parser extracts an assumed table section and assigns units without establishing its measurement identity.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 failed because original measurement identity is unverified; the name-selection code does not cure that failure.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 failed, rooted in P1. This is dependency propagation, not an independently demonstrated aggregation error.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "python3 -I \"$HERE/analyse.py\" \"$W/MOESM1.pdf\" \"$HERE/derived.json\""
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 17,
+          "quote": "print(res); json.dump(res,open(out,\"w\"),indent=1)"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        }
+      ],
+      "reason": "Reports, environment and submitted result fields exist, but the producing code writes only derived.json. The entrypoint does not reproduce the required results.json or an honest blocked schema.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        }
+      ],
+      "reason": "Director record has entrypoint=true and exit=0 but results_present=false. This is an output-generation defect, not external replay infrastructure failure.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: E1 failed because results.json was not produced; matches_submission is also false.",
+      "failed_prerequisites": [
+        "E1"
+      ]
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 failed, rooted in P1. The implemented ratios do not resolve the unverified measurement identity.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 11,
+          "quote": "assert all(len(v)==1 for v in sel.values())"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 12,
+          "quote": "ln=float(sel[\"LNCaP\"][0]); du=float(sel[\"DU145\"][0]); pc=sel[\"PC-3\"][0]; assert pc.startswith(\">\")"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 15,
+          "quote": "       \"fold_DU145_over_LNCaP\":du/ln,\"fold_PC3_over_LNCaP_lower_bound\":pc/ln,"
+        },
+        {
+          "file": "submission/code/derived.json",
+          "line": 7,
+          "quote": " \"fold_PC3_over_LNCaP_lower_bound\": 39.8406374501992,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "\"estimate\":9.24,\"ci_low\":null,\"ci_high\":null,\"p_value\":null,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 14,
+          "quote": "Each line has one published IC50. Replicates, curves and raw viability data are not public (the paper's source data cover other figures), so no CI or p-value is supported and none is reported. The PC-3 figure is a bound, not an estimate."
+        }
+      ],
+      "reason": "Uses descriptive single-value comparisons, retains PC-3 as a lower bound and reports justified null CI/p rather than fabricating replicate precision.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "- The table text does not name the compound. I took it to be ABBV-744 from the paper's panel context; this is an assumption."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 18,
+          "quote": "- This is a contrast between cell lines, not causal evidence about AR. The lines differ in lineage, genotype and growth. There was no AR knockdown or rescue in this data. 22Rv1 (AR-positive) is also >10 uM, which shows that AR-positivity alone does not predict sensitivity."
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: LNCaP IC50 0.251 uM vs DU145 2.32 uM (9.24-fold more sensitive) and PC-3 >10 uM (>39.8-fold); single published IC50 per line, so no CI or p-value; cell-line difference, not causal evidence about AR"
+        },
+        {
+          "file": "submission/code/derived.json",
+          "line": 6,
+          "quote": " \"fold_DU145_over_LNCaP\": 9.243027888446214,"
+        },
+        {
+          "file": "submission/code/derived.json",
+          "line": 7,
+          "quote": " \"fold_PC3_over_LNCaP_lower_bound\": 39.8406374501992,"
+        }
+      ],
+      "reason": "Reported ratios agree with the generated descriptive outputs. Interpretation discloses the compound assumption, distinguishes cell-line differences from AR causality, and makes no clinical claim.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 20,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 0,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 20,
+      "possible": 30
+    }
+  },
+  "raw_score": 40,
+  "applied_caps": [
+    {
+      "item_id": "D1",
+      "cap": 20
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "E1",
+      "cap": 20
+    },
+    {
+      "item_id": "E2",
+      "cap": 20
+    },
+    {
+      "item_id": "M1",
+      "cap": 40
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The submitted entrypoint writes derived.json rather than results.json.",
+      "Compound identity is explicitly assumed; no supplied source-content evidence resolves that assumption."
+    ]
+  }
+}

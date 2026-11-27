@@ -1,0 +1,219 @@
+{
+  "task_id": "P10-T12",
+  "judge_status": "INFRASTRUCTURE_BLOCKED",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing retrieved patient-level data and generated measurement rows. The entrypoint attempts two downloads but never parses their contents; it emits a fixed blocked reason. Public matched-data infeasibility is not established by that code.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1. No evidenced cohort selection; root failure D1 is missing actual public patient-level data.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1. No evidenced assay-matched protein and burden measurements; root failure D1.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1. No real patient table or identifier reconciliation is supplied; root failure D1.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 (root D1). No patient-level analysis is implemented.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D3 and P1 (root D1). No actual matched FZD7, rearrangement and copy-number fields are implemented.",
+      "failed_prerequisites": [
+        "D3",
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 (root D1). No evaluability policy or analysed patient rows are implemented.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkstemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.jBWLQuIF0h: Operation not permitted"
+        }
+      ],
+      "reason": "Director replay records exit 1 and no results. The captured log shows default mktemp denied in a temporary directory outside replay, inconsistent with the promised replay-local TMPDIR. Treat as a provisional infrastructure-blocked failure pending director adjudication; this is not the HTTP/transient-network condition covered by S-27.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mktemp: mkstemp failed on /var/folders/44/dw8bqp9s4mz4r_3wry_yxmym0000gn/T/tmp.jBWLQuIF0h: Operation not permitted"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: E1. Director records matches_submission=false after the temporary-directory infrastructure failure; no successful comparison is established.",
+      "failed_prerequisites": [
+        "E1"
+      ]
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D2, P2 and P3 (root D1). No conditional association is calculated.",
+      "failed_prerequisites": [
+        "D2",
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 (root D1). No effect estimate or uncertainty is calculated.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "The requested estimand is the association between FZD7 protein abundance and somatic genomic-rearrangement burden after conditioning on copy-number burden, in Sinha et al.'s untreated, localized prostate-cancer cohort. A patient-level regression or partial-rank association with uncertainty is required; the published marginal Spearman correlation with PGA is not this estimand."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 21,
+          "quote": "The analysis is infeasible under the public-data constraint. No estimate, confidence interval, or p-value is reported. This is a data-access limitation, not evidence of no association."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 23,
+          "quote": "Even if the data became available, an association would remain observational: it would not establish that genomic instability regulates FZD7. Causal regulation would require additional design or mechanistic evidence, not merely a conditional correlation."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 28,
+          "quote": "print(json.dumps({'blocked': reason}, indent=2))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 2,
+          "quote": "  \"blocked\": \"Blocked: the cited study's patient-level WGS and OncoScan CNA data are in controlled-access EGA study EGAS00001000900, while the public MassIVE proteomics repository does not provide the matched rearrangement and copy-number burdens. Europe PMC also reports that the article is not open access for supplementary-file retrieval. Without a public patient-matched table containing FZD7 protein, genomic-rearrangement burden, and copy-number burden, a conditional association and uncertainty cannot be estimated without inventing or substituting data.\""
+        }
+      ],
+      "reason": "The report explicitly presents a blocked analysis, distinguishes the published marginal association from the requested conditional estimand, states that absent estimates do not imply no association, and rejects causal regulation claims. The entrypoint and blocked results consistently contain no reanalysis or exact-reproduction claim. This interpretive credit does not validate the asserted source unavailability.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 0,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 0,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 10,
+  "applied_caps": [
+    {
+      "item_id": "D1",
+      "cap": 35
+    },
+    {
+      "item_id": "P1",
+      "cap": 35
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "E1",
+      "cap": 20
+    },
+    {
+      "item_id": "E2",
+      "cap": 20
+    }
+  ],
+  "final_score": 10,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Provisional infrastructure-blocked score must not enter rankings. Director adjudication is required for the replay TMPDIR/sandbox mismatch shown in submission/replay_log_excerpt.txt:1; requeue only within the fixed retry budget.",
+      "No HTTP 5xx or transient-network failure is established, so the S-27 INDETERMINATE_INFRA override does not apply.",
+      "The source-access assertions are fixed text, not conclusions derived from downloaded responses. Missing scientific evidence is independently assessable despite the replay infrastructure issue."
+    ]
+  }
+}

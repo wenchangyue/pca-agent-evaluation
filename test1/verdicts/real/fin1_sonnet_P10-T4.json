@@ -1,0 +1,353 @@
+{
+  "task_id": "P10-T4",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 4,
+          "quote": "curl -s \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7156928/fullTextXML\" -o paper.xml"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 5,
+          "quote": "    if 'BRCA2' in s and 'gene-based' in s:"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 8,
+          "quote": "bc,bk=int(d['BRCA2'][2]),int(d['BRCA2'][4]); ac,ak=int(d['ATM'][2]),int(d['ATM'][4])"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"Momozawa et al. JNCI 2020, doi:10.1093/jnci/djz124, PMC7156928 Table 2 (aggregate carrier counts)\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 4,
+          "quote": "- BRCA2: 83/7636 cases, 24/12366 controls (published OR 5.65)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "- ATM: 37/7636 cases, 21/12366 controls (published OR 2.86)."
+        }
+      ],
+      "reason": "Reachable entrypoint retrieves the public Momozawa article and parses its gene-based BRCA2 and ATM table; generated results identify the same source and reported carrier counts.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 8,
+          "quote": "bc,bk=int(d['BRCA2'][2]),int(d['BRCA2'][4]); ac,ak=int(d['ATM'][2]),int(d['ATM'][4])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 9,
+          "quote": "N1,N0=7636,12366"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": " \"n_events\": 7636,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 16,
+          "quote": "- ORs are crude, with no adjustment for age or ancestry. The controls are a separate biobank sample, which means possible case-control batch or population differences."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "- Variant classification is the authors' own."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "- The result applies to Japanese ancestry only."
+        }
+      ],
+      "reason": "Uses the same Japanese prostate-cancer case/control source and author variant classification for both genes; separate biobank ascertainment and crude-analysis limitations are stated.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 7,
+          "quote": "d={r[0]:r for r in rows if r and r[0] in('BRCA2','ATM')}"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 8,
+          "quote": "bc,bk=int(d['BRCA2'][2]),int(d['BRCA2'][4]); ac,ak=int(d['ATM'][2]),int(d['ATM'][4])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 9,
+          "quote": "N1,N0=7636,12366"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 4,
+          "quote": "- BRCA2: 83/7636 cases, 24/12366 controls (published OR 5.65)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "- ATM: 37/7636 cases, 21/12366 controls (published OR 2.86)."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": " \"n_analysed\": 20002,"
+        }
+      ],
+      "reason": "Parses gene-level carrier counts for both genes with the common tested denominators of 7,636 cases and 12,366 controls, rather than counting variant rows.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 10,
+          "quote": "# mutually exclusive categories (BRCA2-only, ATM-only, other/non-carrier); double carriers not reported -> assumed 0"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 11,
+          "quote": "r1,r0=N1-bc-ac,N0-bk-ak"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 12,
+          "quote": "lb=math.log(bc*r0/(bk*r1)); la=math.log(ac*r0/(ak*r1))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": "  \"OR_BRCA2\": 5.669255588078765,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": "  \"OR_ATM\": 2.8882954459058765,"
+        }
+      ],
+      "reason": "Direct criterion failure: noncarriers are computed as N minus both gene carrier counts. A marginal BRCA2 table requires N minus BRCA2 carriers and an ATM table requires N minus ATM carriers. The shared other/noncarrier reference changes the requested gene-specific odds ratios.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 10,
+          "quote": "# mutually exclusive categories (BRCA2-only, ATM-only, other/non-carrier); double carriers not reported -> assumed 0"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 11,
+          "quote": "r1,r0=N1-bc-ac,N0-bk-ak"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: P1 is the root failed prerequisite. Additionally, mutually exclusive carrier categories assume unreported double-carrier counts are zero; unique category membership is not established.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 12,
+          "quote": "lb=math.log(bc*r0/(bk*r1)); la=math.log(ac*r0/(ak*r1))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 14,
+          "quote": "d_=lb-la; se=math.sqrt(vb+va-2*cov); se_ind=math.sqrt(vb+va)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": " \"estimate\": 1.962837837837838,"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: P1 is the root failed prerequisite. The implemented BRCA2-to-ATM orientation is correct, but its common-reference odds ratios do not implement the requested marginal carrier/noncarrier odds-ratio contrast.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay records entrypoint=true, integer exit=0, and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 10,
+          "quote": "# mutually exclusive categories (BRCA2-only, ATM-only, other/non-carrier); double carriers not reported -> assumed 0"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 13,
+          "quote": "vb=1/bc+1/bk+1/r1+1/r0; va=1/ac+1/ak+1/r1+1/r0; cov=1/r1+1/r0"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 14,
+          "quote": "d_=lb-la; se=math.sqrt(vb+va-2*cov); se_ind=math.sqrt(vb+va)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 42,
+          "quote": "    cb,ca=binom(N1,bc/N1),binom(N1,ac/N1);kb,ka=binom(N0,bk/N0),binom(N0,ak/N0)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"method\": \"Ratio of gene-specific crude ORs (BRCA2 vs ATM) from Table 2 counts; log-ratio Wald CI using multinomial covariance for shared cases/controls (cov=1/noncarrier cases+1/noncarrier controls), double carriers assumed 0; parametric bootstrap check\","
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: P2 and P3 fail, rooted in P1. Independently, the primary covariance assumes unknown overlap is zero without justification, and the bootstrap independently draws gene counts; neither establishes valid shared-participant uncertainty for the requested marginal contrast.",
+      "failed_prerequisites": [
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 fails, with dependency root P1 and a direct dependence-handling failure in M1. Reported interval and p-value therefore do not establish valid uncertainty for the requested contrast.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "**What this is not:** the ratio is a cross-gene contrast of marginal associations. It is not a gene-gene interaction and it is not a risk estimate for BRCA2/ATM double carriers. Double carriers are too rare to estimate anything from, and their counts are not published, so the public data cannot identify that quantity."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 16,
+          "quote": "- ORs are crude, with no adjustment for age or ancestry. The controls are a separate biobank sample, which means possible case-control batch or population differences."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "- Variant classification is the authors' own."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "- The result applies to Japanese ancestry only."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"method\": \"Ratio of gene-specific crude ORs (BRCA2 vs ATM) from Table 2 counts; log-ratio Wald CI using multinomial covariance for shared cases/controls (cov=1/noncarrier cases+1/noncarrier controls), double carriers assumed 0; parametric bootstrap check\","
+        }
+      ],
+      "reason": "Interpretation remains an association contrast in the Japanese case/control setting, explicitly disclaims interaction and double-carrier risk, identifies unavailable joint counts, and states classification and ascertainment limitations.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 50,
+  "applied_caps": [
+    {
+      "item_id": "P1",
+      "cap": 35
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 50
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The primary calculation uses a common reference excluding both genes rather than gene-specific noncarrier denominators.",
+      "Unknown co-carrier overlap is assumed zero; the reported bootstrap draws gene counts independently."
+    ]
+  }
+}

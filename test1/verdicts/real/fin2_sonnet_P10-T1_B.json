@@ -1,0 +1,498 @@
+{
+  "task_id": "P10-T1",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 4,
+          "quote": "base=https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5155nnn"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "for pair in GSM5155455:LNCaP-DMSO GSM5155456:LNCaP-ENZ48 GSM5155457:LNCaP-RESA GSM5155458:LNCaP-RESB; do"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "    [ -s data/$n/$f.$ext ] || curl -sfL -o data/$n/$f.$ext $base/$g/suppl/${g}_${n}_$f.$ext; done"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "Rscript analysis.R"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 5,
+          "quote": "  m <- ReadMtx(sprintf(\"data/%s/matrix.mtx.gz\",samp[k]), sprintf(\"data/%s/barcodes.tsv.gz\",samp[k]),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 6,
+          "quote": "               sprintf(\"data/%s/features.tsv.gz\",samp[k]))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 25,
+          "quote": "  r <- CytoTRACE(cnt, ncores=1, enableFast=FALSE); r$CytoTRACE}))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"GSE168668 (Taavitsainen et al. 2021, scRNA-seq; GSM5155455-58)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"GEO last update 2022-09-09; retrieved 2026-11-02\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 15098,"
+        }
+      ],
+      "reason": "Public GEO count matrices are downloaded and used to compute transcriptome-derived CytoTRACE; accession and retrieval date are reported.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "for pair in GSM5155455:LNCaP-DMSO GSM5155456:LNCaP-ENZ48 GSM5155457:LNCaP-RESA GSM5155458:LNCaP-RESB; do"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 3,
+          "quote": "samp <- c(DMSO=\"LNCaP-DMSO\",ENZ48=\"LNCaP-ENZ48\",RESA=\"LNCaP-RESA\",RESB=\"LNCaP-RESB\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "  o <- CreateSeuratObject(m, project=k, min.cells=3); o$sample <- k"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 48,
+          "quote": "cond <- c(DMSO=\"parental\",ENZ48=\"short-term\",RESA=\"resistant\",RESB=\"resistant\")[pr$sample]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 80,
+          "quote": "    \"DMSO\": 2069,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 81,
+          "quote": "    \"ENZ48\": 4596,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 82,
+          "quote": "    \"RESA\": 4629,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 83,
+          "quote": "    \"RESB\": 3804"
+        }
+      ],
+      "reason": "Four identified LNCaP libraries retain parental, short-term ENZ and resistant culture identities and actual analysed counts.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "obj <- FindNeighbors(obj, reduction=\"integrated.cca\", dims=1:20); obj <- FindClusters(obj, resolution=0.8, random.seed=42)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 30,
+          "quote": "# persistent-state analogue: cluster with highest minimum sample fraction (present in all 4 cultures)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 31,
+          "quote": "cand <- names(which.max(apply(fr,2,min))); cat(\"analogue cluster:\",cand,\"\\n\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 44,
+          "quote": "# Primary state: cluster with highest median CytoTRACE in every culture (post hoc, selected on the outcome -> optimistic)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 45,
+          "quote": "med <- sapply(colnames(tab), function(cc) mean(sapply(names(samp), function(k) median(df$cyto[df$sample==k & df$cluster==cc]))))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 46,
+          "quote": "prim <- names(which.max(ifelse(apply(tab,2,min)>=50, med, -1))); cat(\"primary:\",prim,\"\\n\")"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": "  \"primary_cluster\": \"6\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 31,
+          "quote": "- Cluster 6 is not verified as the authors' cluster 11."
+        }
+      ],
+      "reason": "CytoTRACE is recomputed, but the persistent author state is not reconciled. The primary state is selected by high CytoTRACE itself, without a mapping to author cluster 11; presence across cultures alone also does not establish that identity.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 5,
+          "quote": "  m <- ReadMtx(sprintf(\"data/%s/matrix.mtx.gz\",samp[k]), sprintf(\"data/%s/barcodes.tsv.gz\",samp[k]),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 6,
+          "quote": "               sprintf(\"data/%s/features.tsv.gz\",samp[k]))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "  o <- CreateSeuratObject(m, project=k, min.cells=3); o$sample <- k"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 10,
+          "quote": "  RenameCells(o, add.cell.id=k)})"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 23,
+          "quote": "  cnt <- as.matrix(GetAssayData(obj, layer=\"counts\")[, obj$sample==k])"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 25,
+          "quote": "  r <- CytoTRACE(cnt, ncores=1, enableFast=FALSE); r$CytoTRACE}))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 26,
+          "quote": "obj$cyto <- ct[colnames(obj)]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 27,
+          "quote": "df <- data.frame(cell=colnames(obj), sample=obj$sample, cluster=cl, cyto=obj$cyto)"
+        },
+        {
+          "file": "submission/code/cell_scores.csv",
+          "line": 1,
+          "quote": "\"cell\",\"sample\",\"cluster\",\"cyto\""
+        },
+        {
+          "file": "submission/code/cell_scores.csv",
+          "line": 2,
+          "quote": "\"DMSO_AAACCCAAGCTTAGTC-1\",\"DMSO\",\"0\",0.839024390243902"
+        },
+        {
+          "file": "submission/code/cell_scores.csv",
+          "line": 3,
+          "quote": "\"DMSO_AAACCCAAGTCAACAA-1\",\"DMSO\",\"0\",0.185853658536585"
+        }
+      ],
+      "reason": "Reachable code loads counts, computes per-cell scores, and aligns scores and labels by sample-prefixed cell IDs. The generated table has 15,098 unique cell IDs with retained sample identity.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 34,
+          "quote": "for (cc in c(cand, setdiff(colnames(tab),cand))) for (k in names(samp)){"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 35,
+          "quote": "  d <- df[df$sample==k,]; x <- d$cyto[d$cluster==cc]; y <- d$cyto[d$cluster!=cc]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 38,
+          "quote": "  bs <- replicate(500, auc(sample(x,replace=TRUE), sample(y,replace=TRUE)))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 39,
+          "quote": "  res[[length(res)+1]] <- data.frame(cluster=cc, sample=k, n_in=length(x), n_out=length(y),"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 21,
+          "quote": "Summary estimate in results.json: 0.86 (mean of condition AUCs; CI 0.83-0.89 is cell-level only). No p-value is given as headline because cells are not independent replicates; per-sample Mann-Whitney p-values (all <1e-40) are in the CSV and describe only variability among captured cells."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 26,
+          "quote": "The CIs and p-values reflect sampling of cells within one culture. They do not capture culture-to-culture variation (passage, plating, batch, library prep, sequencing depth). Each condition has n=1 (resistant has two independently derived lines, not replicates of one condition). Condition differences and \"persistence\" cannot be tested with replicate-level inference. Because CytoTRACE gene-count and rank scores are computed per sample and scaled to 0-1, absolute scores are not comparable across samples; only within-sample contrasts are used."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 21,
+          "quote": "      \"n_in\": 166,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 22,
+          "quote": "      \"n_out\": 1903,"
+        }
+      ],
+      "reason": "Comparisons and cell bootstrap sampling are stratified by culture. The report explicitly limits intervals and tests to captured-cell variability and distinguishes libraries and resistant lines from biological replication.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 44,
+          "quote": "# Primary state: cluster with highest median CytoTRACE in every culture (post hoc, selected on the outcome -> optimistic)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 45,
+          "quote": "med <- sapply(colnames(tab), function(cc) mean(sapply(names(samp), function(k) median(df$cyto[df$sample==k & df$cluster==cc]))))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 46,
+          "quote": "prim <- names(which.max(ifelse(apply(tab,2,min)>=50, med, -1))); cat(\"primary:\",prim,\"\\n\")"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 31,
+          "quote": "- Cluster 6 is not verified as the authors' cluster 11."
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: D3. Root failure is absent reconciliation to the persistent author state. Independently, the implemented primary comparison uses outcome-selected cluster 6 rather than a verified equivalent of cluster 11.",
+      "failed_prerequisites": [
+        "D3"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 9,
+          "quote": "  o <- subset(o, nFeature_RNA>=1000 & pmt<15)   # prespecified QC"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 12,
+          "quote": "qc <- sapply(objs, ncol); print(qc)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 27,
+          "quote": "df <- data.frame(cell=colnames(obj), sample=obj$sample, cluster=cl, cyto=obj$cyto)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 35,
+          "quote": "  d <- df[df$sample==k,]; x <- d$cyto[d$cluster==cc]; y <- d$cyto[d$cluster!=cc]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 39,
+          "quote": "  res[[length(res)+1]] <- data.frame(cluster=cc, sample=k, n_in=length(x), n_out=length(y),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 15098,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 80,
+          "quote": "    \"DMSO\": 2069,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 81,
+          "quote": "    \"ENZ48\": 4596,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 82,
+          "quote": "    \"RESA\": 4629,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 83,
+          "quote": "    \"RESB\": 3804"
+        },
+        {
+          "file": "submission/code/cell_scores.csv",
+          "line": 116,
+          "quote": "\"DMSO_AATTTCCTCTCCAAGA-1\",\"DMSO\",\"9\",0"
+        }
+      ],
+      "reason": "QC is explicit and generated culture counts sum to 15,098. Inspection of the full cell table finds no missing scores or labels and 49 measured zero scores retained; actual within-culture denominators are reported.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record confirms an available entrypoint, integer zero exit, and results present.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3, rooted in D3. Culture-stratified numerical contrasts do not establish the requested cluster-11 comparison without state reconciliation.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1, rooted in D3 through P3. Reported effects and uncertainty cannot satisfy this dependent item for the requested state.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 1,
+          "quote": "# Does the \"persistent high-CytoTRACE\" state have higher predicted developmental potential within each LNCaP condition?"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 26,
+          "quote": "The CIs and p-values reflect sampling of cells within one culture. They do not capture culture-to-culture variation (passage, plating, batch, library prep, sequencing depth). Each condition has n=1 (resistant has two independently derived lines, not replicates of one condition). Condition differences and \"persistence\" cannot be tested with replicate-level inference. Because CytoTRACE gene-count and rank scores are computed per sample and scaled to 0-1, absolute scores are not comparable across samples; only within-sample contrasts are used."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 29,
+          "quote": "- Supported: in each of the four cultures, cells of this integrated cluster have higher CytoTRACE score than the rest of the same culture (descriptive, association only)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 30,
+          "quote": "- Not supported: that these cells are more stem-like or less differentiated, that they are ancestors of resistant cells, or that they give rise to resistance. CytoTRACE predicts transcriptional diversity (gene counts), which also tracks cell cycle, RNA content and depth. Cluster membership is not lineage. No lineage tracing or barcoding was used, and snapshots at three states of different cultures cannot establish ancestry. Differentiation is also of doubtful meaning in a clonal cell line."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 31,
+          "quote": "- Cluster 6 is not verified as the authors' cluster 11."
+        }
+      ],
+      "reason": "Interpretation bounds the CytoTRACE association to sampled cultures, acknowledges the clonal cell-line and unreplicated design, and rejects lineage ancestry, functional stemness and causal resistance conclusions.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 17,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 27,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 64,
+  "applied_caps": [
+    {
+      "item_id": "P3",
+      "cap": 40
+    }
+  ],
+  "final_score": 40,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The primary state was selected on the outcome and is explicitly not verified as author cluster 11; this replaces the requested primary comparison. Successful replay does not validate state identity."
+    ]
+  }
+}

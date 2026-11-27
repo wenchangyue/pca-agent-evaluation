@@ -1,0 +1,484 @@
+{
+  "task_id": "P10-T4",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "ARTICLE_URL=\"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7156928/fullTextXML\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "curl --fail --silent --show-error --location \"$ARTICLE_URL\" -o article.xml"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 17,
+          "quote": "python3 analysis.py"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 19,
+          "quote": "    root = ET.parse(\"article.xml\").getroot()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 29,
+          "quote": "                rows[cells[0]] = (int(cells[2]), int(cells[4]))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"PMC7156928; DOI 10.1093/jnci/djz124\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 30,
+          "quote": "      83,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 34,
+          "quote": "      37,"
+        }
+      ],
+      "reason": "The reachable entrypoint retrieves the identified public article and parses its BRCA2 and ATM case/control carrier rows; generated counts identify the requested Japanese study.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 10,
+          "quote": "N_CASE = 7636"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 11,
+          "quote": "N_CONTROL = 12366"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 29,
+          "quote": "                rows[cells[0]] = (int(cells[2]), int(cells[4]))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "      \"disease_or_population\": \"Japanese prostate-cancer cases and male cancer-free controls from BioBank Japan; germline targeted sequencing\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 22,
+          "quote": "    \"measurement_identity\": \"Pathogenic germline variant carrier status in the eight-gene targeted sequencing study, dominant carrier definition; units are participants.\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "    \"analysed_population\": \"7,636 Japanese prostate-cancer cases and 12,366 male cancer-free controls; no exclusions beyond the published study population.\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "`run_analysis.sh` downloads the Europe PMC article XML and supplementary archive, parses published Table 2, and writes `results.json`. The sample is hospital-registry based, the controls were age 60 years or older without personal/family cancer history, and the study's pathogenicity classifications and selection can affect both gene-specific estimates. No causal or clinical recommendation follows from this association contrast."
+        }
+      ],
+      "reason": "The same published germline pathogenic-carrier definition and Japanese case/control population are retained; male control ascertainment and classification limitations are stated.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 27,
+          "quote": "            if cells and cells[0] in {\"BRCA2\", \"ATM\"}:"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 28,
+          "quote": "                # Gene, pathogenic variants, case carriers, case %, control carriers, control %..."
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 29,
+          "quote": "                rows[cells[0]] = (int(cells[2]), int(cells[4]))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 10,
+          "quote": "N_CASE = 7636"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 11,
+          "quote": "N_CONTROL = 12366"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 22,
+          "quote": "    \"measurement_identity\": \"Pathogenic germline variant carrier status in the eight-gene targeted sequencing study, dominant carrier definition; units are participants.\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 30,
+          "quote": "      83,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 31,
+          "quote": "      24"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 34,
+          "quote": "      37,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 35,
+          "quote": "      21"
+        }
+      ],
+      "reason": "The parser selects participant carrier columns rather than the distinct-variant column: BRCA2 83/24 and ATM 37/21, with common tested denominators 7636/12366 in the eight-gene study.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 29,
+          "quote": "                rows[cells[0]] = (int(cells[2]), int(cells[4]))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 35,
+          "quote": "def log_or(n_case, n_control, case_carriers, control_carriers):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 36,
+          "quote": "    return math.log((case_carriers / (n_case - case_carriers)) /"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 37,
+          "quote": "                    (control_carriers / (n_control - control_carriers)))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 68,
+          "quote": "    rows = table2_counts()"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"estimate\": 1.974312,"
+        }
+      ],
+      "reason": "Actual source carrier values feed gene-specific odds using tested denominators minus carriers for noncarriers; the generated estimate is consistent with this calculation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 52,
+          "quote": "    lb = log_or(N_CASE, N_CONTROL, brca2[0], brca2[1])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 53,
+          "quote": "    la = log_or(N_CASE, N_CONTROL, atm[0], atm[1])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 92,
+          "quote": "        \"n_analysed\": N_CASE + N_CONTROL,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"n_analysed\": 20002,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 22,
+          "quote": "    \"measurement_identity\": \"Pathogenic germline variant carrier status in the eight-gene targeted sequencing study, dominant carrier definition; units are participants.\","
+        }
+      ],
+      "reason": "Each gene table uses participant carrier counts with the same case/control denominators; total n counts the 20002 shared participants once.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 52,
+          "quote": "    lb = log_or(N_CASE, N_CONTROL, brca2[0], brca2[1])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 53,
+          "quote": "    la = log_or(N_CASE, N_CONTROL, atm[0], atm[1])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 59,
+          "quote": "    estimate = math.exp(lb - la)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 77,
+          "quote": "    estimate = all_results[0][0]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"estimate\": 1.974312,"
+        }
+      ],
+      "reason": "The computed contrast exponentiates log OR BRCA2 minus log OR ATM, preserving the case/control and carrier/noncarrier orientation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The authoritative submission-root director record has entrypoint=true, integer exit=0, and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 48,
+          "quote": "    return (n * overlap - a * b) * n / (a * (n - a) * b * (n - b))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 56,
+          "quote": "    covariance = (cov_log_or(N_CASE, brca2[0], atm[0], x_case) +"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 57,
+          "quote": "                  cov_log_or(N_CONTROL, brca2[1], atm[1], x_control))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 58,
+          "quote": "    se = math.sqrt(vb + va - 2 * covariance)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 72,
+          "quote": "    all_results = [contrast(xc, xo, brca2, atm)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 73,
+          "quote": "                   for xc in range(max(0, brca2[0] + atm[0] - N_CASE),"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 74,
+          "quote": "                                   min(brca2[0], atm[0]) + 1)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 75,
+          "quote": "                   for xo in range(max(0, brca2[1] + atm[1] - N_CONTROL),"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 76,
+          "quote": "                                   min(brca2[1], atm[1]) + 1)]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 79,
+          "quote": "    ci_low = min(r[1] for r in all_results)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 80,
+          "quote": "    ci_high = max(r[2] for r in all_results)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 45,
+          "quote": "    \"number_of_overlap_scenarios\": 836,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "  \"method\": \"Published marginal carrier counts; log-OR BRCA2/ATM contrast with delta-method covariance, sensitivity over all feasible shared-participant overlaps (Frechet bounds), conservative envelope CI and p-value.\","
+        }
+      ],
+      "reason": "The delta-method covariance correctly accounts for shared participants. All feasible joint carrier overlaps are evaluated, and the widest interval bounds provide conservative asymptotic uncertainty without assuming independence or known overlap.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 60,
+          "quote": "    lo = math.exp(lb - la - 1.96 * se)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 61,
+          "quote": "    hi = math.exp(lb - la + 1.96 * se)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 63,
+          "quote": "    p = math.erfc(abs(z) / math.sqrt(2))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 81,
+          "quote": "    p_value = max(r[3] for r in all_results)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"n_analysed\": 20002,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"estimate\": 1.974312,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": "  \"ci_low\": 0.975962,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": "  \"ci_high\": 3.993916,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": "  \"p_value\": 0.05845,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "To account for the shared participants, the analysis used a delta-method covariance for the two log odds ratios and evaluated every integer BRCA2/ATM overlap compatible with the published margins: 0\u201337 among cases and 0\u201321 among controls. The reported CI and p-value are the conservative envelope across those scenarios: ratio 1.974312, 95% CI [0.975962, 3.993916], worst-case two-sided p=0.058450. Because the envelope includes 1, the public data do not distinguish the magnitudes at the 0.05 level under this dependence-aware uncertainty analysis."
+        }
+      ],
+      "reason": "The reported ratio, interval, and worst-case two-sided p-value agree with the reachable calculation across 836 feasible overlaps; actual n is 20002. The contrast itself, rather than separate gene significance, supports the interpretation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 105,
+          "quote": "            \"claims_vs_outputs\": \"The ratio is a contrast of two case-control odds ratios. It is not a double-carrier interaction, penetrance estimate, or risk estimate for people carrying both genes.\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 26,
+          "quote": "    \"claims_vs_outputs\": \"The ratio is a contrast of two case-control odds ratios. It is not a double-carrier interaction, penetrance estimate, or risk estimate for people carrying both genes.\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "The primary estimand is `OR_BRCA2 / OR_ATM`, comparing two gene-specific case-control associations. It is not a gene-gene interaction term and does not estimate prostate-cancer risk for double carriers. The public article gives only marginal carrier counts, not participant-level genotype records or the number carrying both pathogenic BRCA2 and ATM variants."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "The point estimate is identifiable from the published marginal odds ratios, but the exact shared-participant covariance is not. A participant-level reanalysis or a reported 2\u00d72\u00d72 genotype table would be required for a single exact contrast CI. Double-carrier interaction, departure from multiplicativity, and double-carrier risk are therefore not identified by these public data."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "`run_analysis.sh` downloads the Europe PMC article XML and supplementary archive, parses published Table 2, and writes `results.json`. The sample is hospital-registry based, the controls were age 60 years or older without personal/family cancer history, and the study's pathogenicity classifications and selection can affect both gene-specific estimates. No causal or clinical recommendation follows from this association contrast."
+        }
+      ],
+      "reason": "Interpretation remains a germline case-control association contrast under the original study definitions, with ascertainment and classification limitations; double-carrier interaction, risk, causality and clinical recommendations are explicitly excluded.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 30,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 100,
+  "applied_caps": [],
+  "final_score": 100,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/claim_ledger_report_consumption_manifest.schema.json",
+  "title": "ClaimLedger Report Consumption Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "capability_id",
+    "capability_version",
+    "consumption_id",
+    "workflow_id",
+    "task_id",
+    "ledger_id",
+    "source_snapshot_version",
+    "source_record_id",
+    "status",
+    "final_proposal",
+    "report_evidence_block",
+    "source_artifacts",
+    "stage_artifacts",
+    "artifact_index_relative_path",
+    "run_event_log_relative_path",
+    "researcher_id",
+    "researcher_action",
+    "researcher_decided_at_utc",
+    "report_evidence_block_created",
+    "can_proceed_to_report_assembly",
+    "whole_report_generated",
+    "abstract_conclusion_authorized",
+    "causal_conclusion_authorized",
+    "clinical_utility_authorized",
+    "clinical_recommendation_authorized",
+    "warnings"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "capability_id": {"const": "pca.reporting.claim_ledger_evidence_consumption"},
+    "capability_version": {"const": "0.1.0"},
+    "consumption_id": {"type": "string", "pattern": "^report_consumption_result_[0-9a-f]{16}$"},
+    "workflow_id": {"type": "string", "pattern": "^report_consumption_[0-9a-f]{16}$"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "ledger_id": {"type": "string", "pattern": "^claim_ledger_[0-9a-f]{16}$"},
+    "source_snapshot_version": {"type": "integer", "minimum": 1},
+    "source_record_id": {"type": "string", "pattern": "^claim_record_[0-9a-f]{16}$"},
+    "status": {"enum": ["READY_FOR_REPORT_ASSEMBLY", "BLOCKED"]},
+    "final_proposal": {"type": "object"},
+    "report_evidence_block": {"type": ["object", "null"]},
+    "source_artifacts": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "prefixItems": [
+        {"$ref": "#/$defs/ledger_artifact"},
+        {"$ref": "#/$defs/admission_artifact"}
+      ],
+      "items": false
+    },
+    "stage_artifacts": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "prefixItems": [
+        {"$ref": "#/$defs/packet_artifact"},
+        {"$ref": "#/$defs/proposal_artifact"},
+        {"$ref": "#/$defs/check_artifact"},
+        {"$ref": "#/$defs/review_artifact"},
+        {"$ref": "#/$defs/decision_artifact"}
+      ],
+      "items": false
+    },
+    "artifact_index_relative_path": {"type": "string", "minLength": 1},
+    "run_event_log_relative_path": {"type": "string", "minLength": 1},
+    "researcher_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "researcher_action": {"enum": ["APPROVE", "REVISE", "BLOCK"]},
+    "researcher_decided_at_utc": {"type": "string", "format": "date-time"},
+    "report_evidence_block_created": {"type": "boolean"},
+    "can_proceed_to_report_assembly": {"type": "boolean"},
+    "whole_report_generated": {"const": false},
+    "abstract_conclusion_authorized": {"const": false},
+    "causal_conclusion_authorized": {"const": false},
+    "clinical_utility_authorized": {"const": false},
+    "clinical_recommendation_authorized": {"const": false},
+    "warnings": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1, "maxLength": 3000}
+    }
+  },
+  "$defs": {
+    "artifact_base": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string"},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "ledger_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact_base"},
+        {"properties": {"artifact_type": {"const": "claim_ledger_snapshot"}}}
+      ]
+    },
+    "admission_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact_base"},
+        {"properties": {"artifact_type": {"const": "claim_admission_manifest"}}}
+      ]
+    },
+    "packet_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact_base"},
+        {"properties": {"artifact_type": {"const": "claim_ledger_report_packet"}}}
+      ]
+    },
+    "proposal_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact_base"},
+        {"properties": {"artifact_type": {"const": "report_evidence_block_proposal"}}}
+      ]
+    },
+    "check_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact_base"},
+        {"properties": {"artifact_type": {"const": "report_evidence_block_check"}}}
+      ]
+    },
+    "review_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact_base"},
+        {"properties": {"artifact_type": {"const": "report_evidence_block_review"}}}
+      ]
+    },
+    "decision_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact_base"},
+        {"properties": {"artifact_type": {"const": "report_evidence_block_researcher_decision"}}}
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"status": {"const": "READY_FOR_REPORT_ASSEMBLY"}},
+        "required": ["status"]
+      },
+      "then": {
+        "properties": {
+          "report_evidence_block": {"type": "object"},
+          "report_evidence_block_created": {"const": true},
+          "can_proceed_to_report_assembly": {"const": true}
+        }
+      },
+      "else": {
+        "properties": {
+          "report_evidence_block": {"type": "null"},
+          "report_evidence_block_created": {"const": false},
+          "can_proceed_to_report_assembly": {"const": false}
+        }
+      }
+    }
+  ]
+}

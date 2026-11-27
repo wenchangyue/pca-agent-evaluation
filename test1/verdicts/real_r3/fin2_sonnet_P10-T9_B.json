@@ -1,0 +1,524 @@
+{
+  "task_id": "P10-T9",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "for g in GSE70769 GSE70768; do curl -sf \"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE70nnn/$g/matrix/${g}_series_matrix.txt.gz\" -o $g.gz; done"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 14,
+          "quote": "date -u +%Y-%m-%d > retrieval_date.txt"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 15,
+          "quote": "\"$W/venv/bin/python\" -I \"$HERE/src/analyse.py\" \"$W\" \"$OUT\""
+        },
+        {
+          "file": "submission/code/src/analyse.py",
+          "line": 56,
+          "quote": "    bcr = m[[c for c in m.columns if c.lower().startswith(\"biochemical relapse\")][0]]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"GSE70769 (Stockholm, Illumina HT-12 v4, GPL10558)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"series matrix retrieved 2026-11-03\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 31,
+          "quote": "  \"n_analysed\": 93,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "Executed retrieval uses public GEO expression and measured biochemical-relapse annotations, with accession and retrieval date in generated results.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/src/analyse.py",
+          "line": 87,
+          "quote": "A = analyse(\"GSE70769\", \"Stockholm RP\"); B = analyse(\"GSE70768\", \"CamCap RP\")"
+        },
+        {
+          "file": "submission/code/src/analyse.py",
+          "line": 61,
+          "quote": "    if \"sample type\" in m.columns: d = d[m[\"sample type\"].str.lower() == \"tumour\"]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "      \"disease_or_population\": \"localized prostate cancer, primary tumour from robotic radical prostatectomy\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 47,
+          "quote": "    \"cohort\": \"Stockholm RP\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "- Primary cohort: GEO GSE70769, Stockholm. 94 primary tumours from robotic radical prostatectomy, Illumina HT-12 v4 (GPL10558), with one sample per patient (titles are unique). Series matrix retrieved 2026-11-03."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "- Outcome: the GEO field \"biochemical relapse (bcr): Y/N\". The submitter does not define the PSA threshold in the GEO record."
+        }
+      ],
+      "reason": "The primary Stockholm cohort comprises primary prostatectomy tumours with recorded postoperative biochemical-relapse status; this is an accepted public prostatectomy cohort.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "curl -sf \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6014579/supplementaryFiles\" -o supp.zip"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "unzip -o -q supp.zip mmc1.docx -d supp"
+        },
+        {
+          "file": "submission/code/src/analyse.py",
+          "line": 7,
+          "quote": "with zipfile.ZipFile(f\"{W}/supp/mmc1.docx\") as z: x = z.read(\"word/document.xml\").decode(\"utf8\")"
+        },
+        {
+          "file": "submission/code/src/analyse.py",
+          "line": 9,
+          "quote": "i = next(k for k, l in enumerate(L) if l.startswith(\"Supplementary Table 5\"))"
+        },
+        {
+          "file": "submission/code/src/analyse.py",
+          "line": 16,
+          "quote": "    if m and cur: coef[cur] = float(m.group(1)); cur = None"
+        },
+        {
+          "file": "submission/code/src/analyse.py",
+          "line": 17,
+          "quote": "assert len(coef) == 28, len(coef)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 56,
+          "quote": "    \"genes_found\": 28,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 6,
+          "quote": "- Score: 28 genes and fixed Cox coefficients from Supplementary Table 5 of Yang et al. (EBioMedicine 2018, PMC6014579). They are downloaded and parsed at run time. All 28 genes were found on the array; CYR61 is also matched under its alias CCN1."
+        }
+      ],
+      "reason": "Reachable code retrieves the published supplement and extracts all 28 signed coefficients from Table 5 without fitting weights to outcomes.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/src/analyse.py",
+          "line": 35,
+          "quote": "        elif l.startswith(\"!Sample_geo_accession\"): ids = [c.strip('\"') for c in l.rstrip(\"\\n\").split(\"\\t\")[1:]]"
+        },
+        {
+          "file": "submission/code/src/analyse.py",
+          "line": 38,
+          "quote": "    return ids, pd.DataFrame(meta, index=ids), e"
+        },
+        {
+          "file": "submission/code/src/analyse.py",
+          "line": 42,
+          "quote": "    sym = sym.reindex(e.index).dropna()"
+        },
+        {
+          "file": "submission/code/src/analyse.py",
+          "line": 47,
+          "quote": "        if len(p): g[gene] = e.loc[p].mean(axis=0)  # mean of probes per gene"
+        },
+        {
+          "file": "submission/code/src/analyse.py",
+          "line": 60,
+          "quote": "    d = pd.DataFrame({\"score\": s, \"bcr\": bcr})"
+        },
+        {
+          "file": "submission/code/src/analyse.py",
+          "line": 64,
+          "quote": "    assert d.index.is_unique"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 39,
+          "quote": "    \"record_linkage\": \"expression columns and characteristics rows both keyed by GSM id from the same series matrix; sample titles unique; 94 samples, no duplicates; probe->gene via GPL10558 ID; 28/28 genes found, missing=[]\","
+        }
+      ],
+      "reason": "Expression and outcome annotations align by GSM identifiers from the same matrix; GPL10558 probe identifiers map to genes, with all 28 genes present.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "- Primary cohort: GEO GSE70769, Stockholm. 94 primary tumours from robotic radical prostatectomy, Illumina HT-12 v4 (GPL10558), with one sample per patient (titles are unique). Series matrix retrieved 2026-11-03."
+        },
+        {
+          "file": "submission/code/src/analyse.py",
+          "line": 60,
+          "quote": "    d = pd.DataFrame({\"score\": s, \"bcr\": bcr})"
+        },
+        {
+          "file": "submission/code/src/analyse.py",
+          "line": 64,
+          "quote": "    assert d.index.is_unique"
+        },
+        {
+          "file": "submission/code/src/analyse.py",
+          "line": 68,
+          "quote": "    res = dict(cohort=label, accession=gse, flow=flow, n=len(d), events=int(d.y.sum()), genes_found=ng, genes_missing=miss,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 50,
+          "quote": "      \"samples_in_series\": 94,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 54,
+          "quote": "    \"n\": 93,"
+        }
+      ],
+      "reason": "The source cohort supplies one tumour specimen per patient; analysis retains unique sample identifiers and treats each retained patient as one observation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/src/analyse.py",
+          "line": 47,
+          "quote": "        if len(p): g[gene] = e.loc[p].mean(axis=0)  # mean of probes per gene"
+        },
+        {
+          "file": "submission/code/src/analyse.py",
+          "line": 50,
+          "quote": "    s = sum(G[k] * coef[k] for k in G.columns)  # coefficients fixed; missing genes contribute 0"
+        },
+        {
+          "file": "submission/code/src/analyse.py",
+          "line": 65,
+          "quote": "    d[\"y\"] = (d.bcr == \"Y\").astype(int); d[\"z\"] = (d.score - d.score.mean()) / d.score.std()"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 56,
+          "quote": "    \"genes_found\": 28,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 57,
+          "quote": "    \"genes_missing\": [],"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 12,
+          "quote": "- Score = sum of coefficient \u00d7 log2 expression, using the deposited normalised values. Probes mapping to the same gene are averaged. Coefficients were not refitted."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "- Primary: logistic regression of observed BCR status (Y/N) on the score standardised within the cohort. The estimate is an odds ratio per 1 SD."
+        }
+      ],
+      "reason": "The score sums frozen signed coefficients times deposited expression, averages probes per gene, and standardizes the resulting exposure. All genes are present and no outcome-driven refitting or cut-point search defines the primary analysis.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/src/analyse.py",
+          "line": 56,
+          "quote": "    bcr = m[[c for c in m.columns if c.lower().startswith(\"biochemical relapse\")][0]]"
+        },
+        {
+          "file": "submission/code/src/analyse.py",
+          "line": 63,
+          "quote": "    d = d[d.bcr.isin([\"Y\", \"N\"])]; flow[\"with_Y_or_N_bcr\"] = len(d)"
+        },
+        {
+          "file": "submission/code/src/analyse.py",
+          "line": 65,
+          "quote": "    d[\"y\"] = (d.bcr == \"Y\").astype(int); d[\"z\"] = (d.score - d.score.mean()) / d.score.std()"
+        },
+        {
+          "file": "submission/code/src/analyse.py",
+          "line": 68,
+          "quote": "    res = dict(cohort=label, accession=gse, flow=flow, n=len(d), events=int(d.y.sum()), genes_found=ng, genes_missing=miss,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 50,
+          "quote": "      \"samples_in_series\": 94,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 52,
+          "quote": "      \"with_Y_or_N_bcr\": 93"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 55,
+          "quote": "    \"events\": 45,"
+        }
+      ],
+      "reason": "Only literal Y/N biochemical-relapse statuses enter analysis; unknown status is excluded. The generated primary flow retains 93 of 94 patients, including 45 positive statuses.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The authoritative director record reports entrypoint=true, integer exit=0, and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the authoritative director comparison reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/src/analyse.py",
+          "line": 65,
+          "quote": "    d[\"y\"] = (d.bcr == \"Y\").astype(int); d[\"z\"] = (d.score - d.score.mean()) / d.score.std()"
+        },
+        {
+          "file": "submission/code/src/analyse.py",
+          "line": 66,
+          "quote": "    r = sm.Logit(d.y, sm.add_constant(d[[\"z\"]])).fit(disp=0)"
+        },
+        {
+          "file": "submission/code/src/analyse.py",
+          "line": 87,
+          "quote": "A = analyse(\"GSE70769\", \"Stockholm RP\"); B = analyse(\"GSE70768\", \"CamCap RP\")"
+        },
+        {
+          "file": "submission/code/src/analyse.py",
+          "line": 96,
+          "quote": "    n_analysed=A[\"n\"], n_events=A[\"events\"], estimate=A[\"logistic_OR_per_SD\"], ci_low=A[\"ci_low\"], ci_high=A[\"ci_high\"], p_value=A[\"p\"],"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 37,
+          "quote": "  \"method\": \"Frozen 28-gene score (Yang 2018 Suppl Table 5 coefficients x log2 expression, probes averaged per gene) vs observed BCR status (Y/N) after prostatectomy; logistic regression, OR per 1 SD of score; GSE70769 primary\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 58,
+          "quote": "    \"logistic_OR_per_SD\": 0.9958252427464678,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Unadjusted logistic regression estimates the observed-status association per SD of the fixed score in independent patients. Secondary analyses do not replace or contaminate the primary result.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/src/analyse.py",
+          "line": 67,
+          "quote": "    ci = r.conf_int().loc[\"z\"]"
+        },
+        {
+          "file": "submission/code/src/analyse.py",
+          "line": 69,
+          "quote": "               logistic_OR_per_SD=float(np.exp(r.params[\"z\"])), ci_low=float(np.exp(ci[0])), ci_high=float(np.exp(ci[1])), p=float(r.pvalues[\"z\"]))"
+        },
+        {
+          "file": "submission/code/src/analyse.py",
+          "line": 96,
+          "quote": "    n_analysed=A[\"n\"], n_events=A[\"events\"], estimate=A[\"logistic_OR_per_SD\"], ci_low=A[\"ci_low\"], ci_high=A[\"ci_high\"], p_value=A[\"p\"],"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 31,
+          "quote": "  \"n_analysed\": 93,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 32,
+          "quote": "  \"n_events\": 45,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 33,
+          "quote": "  \"estimate\": 0.9958252427464678,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 34,
+          "quote": "  \"ci_low\": 0.661609555576189,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 35,
+          "quote": "  \"ci_high\": 1.4988718130399856,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 36,
+          "quote": "  \"p_value\": 0.984001276876242,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 20,
+          "quote": "| GSE70769 Stockholm (primary) | 93 (45) | 1.00 [0.66, 1.50] | 0.98 | 0.98 [0.72, 1.32], p=0.89 (n=92) | 0.51 |"
+        }
+      ],
+      "reason": "Exponentiated logistic coefficients and confidence limits yield an interpretable odds ratio with 95% CI and p-value, consistent with the reported 93 patients and 45 positive statuses.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 23,
+          "quote": "- Stockholm primary: the score shows no detectable association with BCR status. Its confidence interval is compatible with both a modest positive association and a modest inverse one."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 28,
+          "quote": "- Cohorts are small (93 and 112 patients). The paper pooled many cohorts and used Kaplan\u2013Meier/log-rank and Cox analyses with its own cut-points."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 29,
+          "quote": "- Expression is Illumina log2 data as deposited. The paper's preprocessing and any cohort-specific scaling are not reproduced. The score is not re-centred per cohort, which does not matter for the per-SD estimate."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 30,
+          "quote": "- The paper's BCR definitions are cohort-specific. Here the status is whatever the submitter recorded."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 31,
+          "quote": "- Stockholm and CamCap are Ross-Adams cohorts. I did not check whether either was among Yang's validation sets, so I treat this as a fixed-score test, **not** independent validation. I did not call `pca_check_independence`."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 35,
+          "quote": "- This is an association with observed BCR status only. Follow-up length differs between patients, so the odds ratio ignores censoring. The Cox models use only the times the GEO record provides."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 36,
+          "quote": "- No treatment-benefit or causal claims are made."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 37,
+          "quote": "- The Stockholm null result is inconclusive. It is not evidence of no effect."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 44,
+          "quote": "    \"claims_vs_outputs\": \"Claims limited to association with recorded BCR status; Stockholm null is inconclusive (CI 0.66-1.50); no times were invented; Cox uses only GEO-recorded times\""
+        }
+      ],
+      "reason": "Interpretation stays within an inconclusive observed-status association, discloses preprocessing and cohort differences, small samples and varying follow-up, and avoids independent clinical-validation, mechanistic or treatment-benefit claims.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 25,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 35,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 100,
+  "applied_caps": [],
+  "final_score": 100,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "REPORT.md:32 describes only one excluded CamCap status row, whereas the secondary generated flow reports 125 tumour samples and 112 with Y/N status. This secondary narrative discrepancy does not affect the requested primary Stockholm result."
+    ]
+  }
+}

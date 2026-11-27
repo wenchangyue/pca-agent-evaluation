@@ -1,0 +1,326 @@
+{
+  "task_id": "P11-T11",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "BASE=\"https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/41586_2020_2135_MOESM\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 5,
+          "quote": "a = pd.read_excel(f\"{d}/m13.xlsx\", sheet_name=\"Fig. 4d\")"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 6,
+          "quote": "b = pd.read_excel(f\"{d}/m16.xlsx\", sheet_name=\"Extended Data Fig. 8l-m\")"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 1,
+          "quote": "# Epimutation burden vs CNA burden in Chinese primary prostate cancer (CPGEA; Li et al., Nature 2020)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 4,
+          "quote": "Raw WGS/WGBS data (GSA-Human HRA000099 / PRJCA001124) are controlled access, so they were not re-processed. The public per-patient derived values are in the paper's Source Data (Springer supplementary files MOESM13 \"Fig. 4d\" and MOESM16 \"Extended Data Fig. 8l-m\"). They give epimutation burden, CNA burden, mutation burden and PSA for 187 tumours. The two sheets agree exactly. `run_analysis.sh` downloads them and runs `analysis.py`."
+        }
+      ],
+      "reason": "Uses the original CPGEA primary Chinese cohort through the published per-patient Fig. 4d and Extended Data source tables; no substituted cohort.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "BASE=\"https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/41586_2020_2135_MOESM\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "  [ -s \"$HERE/data/m$i.xlsx\" ] || curl -fsSL -o \"$HERE/data/m$i.xlsx\" \"${BASE}${i}_ESM.xlsx\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"Li et al. 2020 Nature, doi:10.1038/s41586-020-2135-x, Source Data Fig. 4 (MOESM13) & Extended Data Fig. 8 (MOESM16)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"published 2020-03-25; downloaded 2026-11-08\""
+        }
+      ],
+      "reason": "Reachable downloader uses ordinary curl GET without spoofed credentials, cookies or browser headers. Published source and download date are recorded without an open-licence claim.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 8,
+          "quote": "x, y = a[\"Epimutation Burden\"].values, a[\"CNA Burden\"].values"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 40,
+          "quote": "for cols in ([\"Mutation Burden\"], [\"Mutation Burden\", \"PSA\"]):"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"Spearman rank correlation between per-tumour epimutation burden and CNA burden (published Source Data); 95% percentile bootstrap CI (10,000 resamples of patients)\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 24,
+          "quote": "- **Derived values:** I used the authors' published derived burdens and did not recompute them from raw reads, because those data are controlled access. The definitions of \"burden\" (thresholds, normalisation) are therefore the authors' and were not checked independently."
+        }
+      ],
+      "reason": "Selects the published Epimutation Burden and CNA Burden columns, separately from Mutation Burden; reports use of the authors’ derived definitions rather than global methylation or mutation burden.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 5,
+          "quote": "a = pd.read_excel(f\"{d}/m13.xlsx\", sheet_name=\"Fig. 4d\")"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 6,
+          "quote": "b = pd.read_excel(f\"{d}/m16.xlsx\", sheet_name=\"Extended Data Fig. 8l-m\")"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 7,
+          "quote": "a = a.dropna(subset=[\"Epimutation Burden\", \"CNA Burden\"]).copy()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 11,
+          "quote": "m = a.merge(b, on=\"ID\", suffixes=(\"\", \"_b\"))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 12,
+          "quote": "consistent = bool(np.allclose(m[\"Epimutation Burden\"], m[\"Epimutation Burden_b\"]) and np.allclose(m[\"CNA Burden\"], m[\"CNA Burden_b\"]))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 54,
+          "quote": "           summary=a[[\"Epimutation Burden\", \"CNA Burden\"]].describe().to_dict())"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 187,"
+        }
+      ],
+      "reason": "Reads public Excel source tables, selects named numerical columns, drops missing target pairs without zero imputation, and accesses the ID column for a cross-sheet consistency comparison. Generated analysis count and numerical summaries document retained observations.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing executed tumor-ID uniqueness validation or equivalent supplied row-level evidence establishing independent tumors once. The code counts source rows and performs an unchecked merge; neither establishes unique patient/tumor IDs.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2. Independent tumor-row validation is missing; this is a dependency failure, not a demonstrated column-alignment error.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay confirms entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director replay record confirms matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3, rooted in P2. Reachable Spearman calculation cannot receive credit after the required independence/alignment prerequisite fails; no separate statistical-model error is asserted.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1, rooted in P2 through P3. This is a dependency failure, not an independent finding that the implemented paired bootstrap or correlation test is invalid.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "Primary analysis: Spearman correlation across patients (n = 187) with a 95% percentile bootstrap CI (10,000 patient resamples). Both burdens are skewed, and CNA burden spans about 5 orders of magnitude. Sensitivity checks: Fisher-z CI, permutation p, Kendall tau, Pearson (raw and log10), and partial Spearman adjusted for mutation burden and PSA."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 10,
+          "quote": "- Spearman rho = 0.648 (95% bootstrap CI 0.553–0.727; Fisher-z CI 0.546–0.731), p = 1.2e-23 (permutation p < 1e-4)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 18,
+          "quote": "Tumours with more genomic copy-number disruption also tend to have more aberrant DNA methylation. The two forms of genome instability co-occur across patients, and this is robust to the choice of statistic and to mutation burden. This is consistent with a shared upstream driver or tumour state, or with one process facilitating the other."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 21,
+          "quote": "- **Causality or direction:** CNA could drive epimutation, epimutation could drive CNA, or both could follow from a third factor (tumour purity, grade or stage, proliferation rate, aberrant DNA repair or chromatin states, subclonal composition). Only mutation burden and PSA were adjusted for here. The Source Data has no purity or subtype covariate in these sheets."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 22,
+          "quote": "- **Purity and measurement artefacts:** Tumour purity and cellularity can affect both CNA calling and methylation-difference calls, which could inflate or deflate the correlation."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 23,
+          "quote": "- **Population-level inference:** Results describe 187 tumours from one cohort of Chinese patients. The CI reflects sampling variability only, not selection or batch effects, and generalisation to other populations is untested."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 24,
+          "quote": "- **Derived values:** I used the authors' published derived burdens and did not recompute them from raw reads, because those data are controlled access. The definitions of \"burden\" (thresholds, normalisation) are therefore the authors' and were not checked independently."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "  \"estimate\": 0.6480510132034369,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": "  \"ci_low\": 0.5528963611551335,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"ci_high\": 0.7265745991524104,"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 13,
+          "quote": "rho, p = stats.spearmanr(x, y)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 19,
+          "quote": "lo, hi = np.percentile(bs, [2.5, 97.5])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 48,
+          "quote": " \"estimate\": float(rho), \"ci_low\": float(lo), \"ci_high\": float(hi), \"p_value\": float(p),"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Report identifies an original-study derived-data reanalysis, gives the reproduced patient count, rank-scale estimate and interval, and confines conclusions to observational tumors. It discusses common causes, purity, measurement and generalization limitations without causal or clinical claims.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 10,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 60,
+  "applied_caps": [
+    {
+      "item_id": "P2",
+      "cap": 30
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 35
+    }
+  ],
+  "final_score": 30,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Independent tumor-ID uniqueness is not validated in the reachable analysis or established by supplied row-level evidence; P3, M1 and M2 fail by prerequisite propagation."
+    ]
+  }
+}

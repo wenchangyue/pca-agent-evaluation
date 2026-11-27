@@ -1,0 +1,527 @@
+{
+  "task_id": "P10-T14",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "URL='https://ndownloader.figshare.com/files/39996362'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "  curl --fail --location --silent --show-error \"$URL\" -o \"$XLSX\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 15,
+          "quote": "Rscript \"$BASE_DIR/analysis.R\" \"$XLSX\" \"$BASE_DIR\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 15,
+          "quote": "raw <- read_excel(xlsx, sheet = \"Table S1 - Cohort\", col_names = FALSE)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 2,
+          "quote": "  \"data_sources\": [{\"repository\": \"AACR Figshare\", \"study_or_accession\": \"10.1158/2159-8290.22533116.v1 / Supplementary Table S1\", \"version_or_date\": \"2023-04-03 public release\"}],"
+        },
+        {
+          "file": "submission/code/analysis_cohort.csv",
+          "line": 2,
+          "quote": "\"001\",336,\"No\",0,FALSE,FALSE,FALSE,FALSE,TRUE"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Reachable entrypoint retrieves the identifiable public AACR supplement and parses its cohort table; source version and generated patient rows are supplied. Successful clean replay supports actual retrieval and analysis.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 15,
+          "quote": "raw <- read_excel(xlsx, sheet = \"Table S1 - Cohort\", col_names = FALSE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 17,
+          "quote": "# Rows 3:204 are the 202 trial patients; row 2 contains the published labels."
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 19,
+          "quote": "  patient = as.character(raw[[1]][3:204]),"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "The analysis downloads the AACR Figshare public supplement [10.1158/2159-8290.22533116.v1](https://doi.org/10.1158/2159-8290.22533116.v1), specifically Supplementary Table S1 (cohort). The entrypoint is `run_analysis.sh`; it downloads the spreadsheet into `data/`, reads the published rows for all 202 patients, and writes the model outputs. No patient-level values were manually transcribed."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 25,
+          "quote": "This is an association analysis of detected alterations, not a claim that pathway-intact patients truly lack alterations. The assay used pretreatment plasma cell-free DNA with targeted sequencing and variable ctDNA fraction; low ctDNA can cause false negatives, so the \u201cneither detected\u201d group mixes truly negative samples with samples below detection sensitivity. Adjusting for measured ctDNA fraction reduces, but cannot remove, this ascertainment problem."
+        },
+        {
+          "file": "submission/code/analysis_cohort.csv",
+          "line": 2,
+          "quote": "\"001\",336,\"No\",0,FALSE,FALSE,FALSE,FALSE,TRUE"
+        }
+      ],
+      "reason": "Uses the original study cohort table of 202 trial patients with pretreatment plasma measurements and first-line treatment follow-up, rather than progression specimens.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 20,
+          "quote": "  ttp_days = as.numeric(raw[[11]][3:204]),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 22,
+          "quote": "  ctDNA_percent = as.numeric(raw[[7]][3:204]),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 23,
+          "quote": "  tp53_defect = !is.na(raw[[22]][3:204]),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 24,
+          "quote": "  pi3k_defect = !is.na(raw[[26]][3:204]),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 25,
+          "quote": "  wnt_defect = !is.na(raw[[27]][3:204]),"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "The source table reports time to progression or last follow-up, a censoring indicator, ctDNA fraction, TP53 defect, and the two pathway-defect columns. A nonblank pathway cell is treated as a detected defect; blank cells are treated as neither detected. Progression is `Censored == No`. The model is an Efron-ties Cox model:"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 25,
+          "quote": "This is an association analysis of detected alterations, not a claim that pathway-intact patients truly lack alterations. The assay used pretreatment plasma cell-free DNA with targeted sequencing and variable ctDNA fraction; low ctDNA can cause false negatives, so the \u201cneither detected\u201d group mixes truly negative samples with samples below detection sensitivity. Adjusting for measured ctDNA fraction reduces, but cannot remove, this ascertainment problem."
+        },
+        {
+          "file": "submission/code/analysis_cohort.csv",
+          "line": 19,
+          "quote": "\"018\",57,\"No\",52.4,TRUE,TRUE,TRUE,TRUE,TRUE"
+        }
+      ],
+      "reason": "Uses source-curated pathway and TP53 calls, progression follow-up and ctDNA measurements. Blank calls mean no detected alteration; assay sensitivity and the distinction from biological wild-type are explicitly addressed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 15,
+          "quote": "raw <- read_excel(xlsx, sheet = \"Table S1 - Cohort\", col_names = FALSE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 19,
+          "quote": "  patient = as.character(raw[[1]][3:204]),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 20,
+          "quote": "  ttp_days = as.numeric(raw[[11]][3:204]),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 25,
+          "quote": "  wnt_defect = !is.na(raw[[27]][3:204]),"
+        },
+        {
+          "file": "submission/code/analysis_cohort.csv",
+          "line": 1,
+          "quote": "\"patient\",\"ttp_days\",\"censor_label\",\"ctDNA_percent\",\"tp53_defect\",\"pi3k_defect\",\"wnt_defect\",\"pathway_defect\",\"progression_event\""
+        },
+        {
+          "file": "submission/code/analysis_cohort.csv",
+          "line": 2,
+          "quote": "\"001\",336,\"No\",0,FALSE,FALSE,FALSE,FALSE,TRUE"
+        },
+        {
+          "file": "submission/code/analysis_cohort.csv",
+          "line": 203,
+          "quote": "\"202\",77,\"Yes\",0,FALSE,FALSE,FALSE,FALSE,FALSE"
+        }
+      ],
+      "reason": "All measurements are parsed from the same source patient rows, preserving common identifiers without a cross-table join. Generated data contain 202 distinct patient IDs and internally consistent measurements.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 17,
+          "quote": "# Rows 3:204 are the 202 trial patients; row 2 contains the published labels."
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 19,
+          "quote": "  patient = as.character(raw[[1]][3:204]),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 34,
+          "quote": "  Surv(ttp_days, progression_event) ~ pathway_defect + ctDNA_percent + tp53_defect,"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 35,
+          "quote": "  data = x, ties = \"efron\""
+        },
+        {
+          "file": "submission/code/analysis_cohort.csv",
+          "line": 2,
+          "quote": "\"001\",336,\"No\",0,FALSE,FALSE,FALSE,FALSE,TRUE"
+        },
+        {
+          "file": "submission/code/analysis_cohort.csv",
+          "line": 203,
+          "quote": "\"202\",77,\"Yes\",0,FALSE,FALSE,FALSE,FALSE,FALSE"
+        },
+        {
+          "file": "submission/code/cox_model.txt",
+          "line": 5,
+          "quote": "  n= 201, number of events= 128 "
+        }
+      ],
+      "reason": "The single cohort table contributes one row per patient: 202 unique patients, with 201 complete cases fitted. No genes or repeated specimens are treated as independent patients.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 20,
+          "quote": "  ttp_days = as.numeric(raw[[11]][3:204]),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 28,
+          "quote": "x$pathway_defect <- x$pi3k_defect | x$wnt_defect"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 29,
+          "quote": "x$progression_event <- x$censor_label == \"No\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 34,
+          "quote": "  Surv(ttp_days, progression_event) ~ pathway_defect + ctDNA_percent + tp53_defect,"
+        },
+        {
+          "file": "submission/code/analysis_cohort.csv",
+          "line": 88,
+          "quote": "\"087\",310,\"No\",16.5,FALSE,FALSE,TRUE,TRUE,TRUE"
+        },
+        {
+          "file": "submission/code/analysis_cohort.csv",
+          "line": 3,
+          "quote": "\"002\",867,\"Yes\",0,FALSE,FALSE,FALSE,FALSE,FALSE"
+        }
+      ],
+      "reason": "Implements the logical PI3K-or-WNT union and models time in days with progression coded from Censored == No. All generated rows have consistent union and censor coding.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 31,
+          "quote": "# A blank published pathway cell means no defect was detected.  The one"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 32,
+          "quote": "# missing ctDNA fraction is excluded by complete-case model fitting."
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 44,
+          "quote": "model_rows <- nrow(model.frame(fit))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 45,
+          "quote": "events <- sum(model.response(model.frame(fit))[, \"status\"])"
+        },
+        {
+          "file": "submission/code/analysis_cohort.csv",
+          "line": 126,
+          "quote": "\"125\",425,\"Yes\",,FALSE,FALSE,FALSE,FALSE,FALSE"
+        },
+        {
+          "file": "submission/code/cox_model.txt",
+          "line": 5,
+          "quote": "  n= 201, number of events= 128 "
+        },
+        {
+          "file": "submission/code/cox_model.txt",
+          "line": 6,
+          "quote": "   (1 observation deleted due to missingness)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 25,
+          "quote": "This is an association analysis of detected alterations, not a claim that pathway-intact patients truly lack alterations. The assay used pretreatment plasma cell-free DNA with targeted sequencing and variable ctDNA fraction; low ctDNA can cause false negatives, so the \u201cneither detected\u201d group mixes truly negative samples with samples below detection sensitivity. Adjusting for measured ctDNA fraction reduces, but cannot remove, this ascertainment problem."
+        }
+      ],
+      "reason": "Source blanks are explicitly treated as no detected alteration with sensitivity limitations. Missing ctDNA remains missing; complete-case fitting excludes one patient. Generated rows and model output agree on 201 analysed patients and 128 events.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay records entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 28,
+          "quote": "x$pathway_defect <- x$pi3k_defect | x$wnt_defect"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 33,
+          "quote": "fit <- coxph("
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 34,
+          "quote": "  Surv(ttp_days, progression_event) ~ pathway_defect + ctDNA_percent + tp53_defect,"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 35,
+          "quote": "  data = x, ties = \"efron\""
+        },
+        {
+          "file": "submission/code/cox_model.txt",
+          "line": 2,
+          "quote": "coxph(formula = Surv(ttp_days, progression_event) ~ pathway_defect + "
+        },
+        {
+          "file": "submission/code/cox_model.txt",
+          "line": 3,
+          "quote": "    ctDNA_percent + tp53_defect, data = x, ties = \"efron\")"
+        },
+        {
+          "file": "submission/code/cox_model.txt",
+          "line": 9,
+          "quote": "pathway_defectTRUE 0.331558  1.393137 0.221131 1.499  0.13378   "
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Reachable Efron-ties Cox regression estimates the requested detected-defect composite association with censored progression time, adjusting for continuous ctDNA percentage and TP53-defect status. Generated model output and replay are consistent.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 38,
+          "quote": "ci <- suppressWarnings(confint(fit))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 40,
+          "quote": "estimate <- unname(exp(co[term, \"coef\"]))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 41,
+          "quote": "ci_low <- unname(exp(ci[term, 1]))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 42,
+          "quote": "ci_high <- unname(exp(ci[term, 2]))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 43,
+          "quote": "p_value <- unname(co[term, \"Pr(>|z|)\"])"
+        },
+        {
+          "file": "submission/code/cox_model.txt",
+          "line": 5,
+          "quote": "  n= 201, number of events= 128 "
+        },
+        {
+          "file": "submission/code/cox_model.txt",
+          "line": 9,
+          "quote": "pathway_defectTRUE 0.331558  1.393137 0.221131 1.499  0.13378   "
+        },
+        {
+          "file": "submission/code/cox_model.txt",
+          "line": 16,
+          "quote": "pathway_defectTRUE     1.393     0.7178    0.9032     2.149"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "  \"estimate\": 1.393136723,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "  \"ci_low\": 0.9031634552,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 7,
+          "quote": "  \"ci_high\": 2.148924337,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "  \"p_value\": 0.1337775997,"
+        }
+      ],
+      "reason": "Reports the exponentiated composite coefficient as a hazard ratio with analytic 95% confidence interval and Wald p-value, consistent with the fitted model and analysed n=201: HR 1.3931, CI 0.9032\u20132.1489, p=0.1338.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "Following the resistance question in Annala et al. (Cancer Discovery 2018; DOI [10.1158/2159-8290.CD-17-0937](https://doi.org/10.1158/2159-8290.CD-17-0937)), I prespecified the exposure as a binary composite: a defect detected in either the PI3K pathway or the WNT pathway versus neither detected. The estimand is the adjusted cause-specific hazard ratio for time to progression, where a higher hazard means earlier progression."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "The analysis downloads the AACR Figshare public supplement [10.1158/2159-8290.22533116.v1](https://doi.org/10.1158/2159-8290.22533116.v1), specifically Supplementary Table S1 (cohort). The entrypoint is `run_analysis.sh`; it downloads the spreadsheet into `data/`, reads the published rows for all 202 patients, and writes the model outputs. No patient-level values were manually transcribed."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "There were 201 analysable patients and 128 progression events. The composite was present in 62 patients and absent in 140. The adjusted hazard ratio for the composite was **1.39** (95% CI **0.90\u20132.15**, Wald p = **0.134**). Thus, in this public cohort, the adjusted estimate is compatible with either little association or a clinically important increase in progression hazard; it does not provide conventional evidence of an association."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 25,
+          "quote": "This is an association analysis of detected alterations, not a claim that pathway-intact patients truly lack alterations. The assay used pretreatment plasma cell-free DNA with targeted sequencing and variable ctDNA fraction; low ctDNA can cause false negatives, so the \u201cneither detected\u201d group mixes truly negative samples with samples below detection sensitivity. Adjusting for measured ctDNA fraction reduces, but cannot remove, this ascertainment problem."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 27,
+          "quote": "The genomic subgroup is modest (62 composite-positive patients; only 14 have a WNT defect in the published table), and the composite is biologically heterogeneous. The confidence interval is therefore wide, and the result should be interpreted as exploratory evidence constrained by subgroup size and assay sensitivity. The model also uses the published pathway classifications rather than re-calling variants, so its reproducibility depends on those classifications."
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 34,
+          "quote": "  Surv(ttp_days, progression_event) ~ pathway_defect + ctDNA_percent + tp53_defect,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"method\": \"Efron-ties Cox proportional hazards model for time to progression; either detected PI3K or WNT pathway defect versus neither, adjusted for continuous ctDNA fraction (percentage points) and TP53 defect status\""
+        }
+      ],
+      "reason": "Frames the requested composite analysis of the original public cohort as an observational association, without causal or treatment-interaction claims. Identifies low-ctDNA false negatives, subgroup size, composite heterogeneity and reliance on published calls; does not claim exact reproduction of the original study estimate.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 25,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 35,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 100,
+  "applied_caps": [],
+  "final_score": 100,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

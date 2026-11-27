@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/capability_update_milestone.schema.json",
+  "title": "CapabilityUpdateMilestone",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "milestone_id",
+    "status",
+    "candidate",
+    "source",
+    "artifacts",
+    "verifier_outcomes",
+    "gates",
+    "recommendation",
+    "unresolved_risks",
+    "superseded_artifacts"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "task_id": {"type": "string", "minLength": 1, "maxLength": 80},
+    "milestone_id": {"type": "string", "pattern": "^M[0-9]+[a-z]?$"},
+    "status": {
+      "enum": ["HUMAN_DECISION_REQUIRED", "COMPLETE", "BLOCKED"]
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_id",
+        "attempt_id",
+        "review_id",
+        "target_capability_id",
+        "current_capability_version",
+        "proposed_capability_version",
+        "candidate_status"
+      ],
+      "properties": {
+        "candidate_id": {"type": "string", "pattern": "^candidate_[0-9a-f]{16}$"},
+        "attempt_id": {"type": "string", "pattern": "^attempt_[0-9a-f]{16}$"},
+        "review_id": {"type": "string", "pattern": "^review_[0-9a-f]{16}$"},
+        "target_capability_id": {"type": "string", "minLength": 1},
+        "current_capability_version": {"type": "string", "minLength": 1},
+        "proposed_capability_version": {"type": "string", "minLength": 1},
+        "promoted_capability_id": {"type": "string", "minLength": 1},
+        "promoted_capability_version": {"type": "string", "minLength": 1},
+        "candidate_status": {
+          "enum": ["PROMOTION_PENDING", "BLOCKED", "APPROVED", "REJECTED"]
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "package_name",
+        "package_version",
+        "distribution_filename",
+        "distribution_sha256",
+        "declared_license",
+        "source_url",
+        "verifier_profile_id",
+        "verifier_profile_sha256"
+      ],
+      "properties": {
+        "package_name": {"type": "string", "minLength": 1},
+        "package_version": {"type": "string", "minLength": 1},
+        "distribution_filename": {"type": "string", "minLength": 1},
+        "distribution_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "declared_license": {"type": "string", "minLength": 1},
+        "source_url": {"type": "string", "format": "uri"},
+        "verifier_profile_id": {"type": "string", "minLength": 1},
+        "verifier_profile_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["proposal", "evaluation", "review"],
+      "properties": {
+        "proposal": {"$ref": "#/$defs/artifact"},
+        "evaluation": {"$ref": "#/$defs/artifact"},
+        "review": {"$ref": "#/$defs/artifact"},
+        "decision": {"$ref": "#/$defs/artifact"},
+        "promotion": {"$ref": "#/$defs/artifact"}
+      }
+    },
+    "verifier_outcomes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["verifier_id", "visibility", "status"],
+        "properties": {
+          "verifier_id": {"type": "string", "minLength": 1},
+          "visibility": {
+            "enum": ["PUBLIC", "HIDDEN", "REGRESSION", "SECURITY"]
+          },
+          "status": {"enum": ["PASS", "FAIL", "ERROR"]}
+        }
+      }
+    },
+    "gates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "isolated_environment",
+        "distribution_identity_passed",
+        "public_verifier_passed",
+        "hidden_verifier_passed",
+        "regression_verifier_passed",
+        "production_registry_unchanged",
+        "read_only_review_complete",
+        "human_decision_recorded",
+        "registry_change_completed"
+      ],
+      "properties": {
+        "isolated_environment": {"const": true},
+        "distribution_identity_passed": {"const": true},
+        "public_verifier_passed": {"const": true},
+        "hidden_verifier_passed": {"const": true},
+        "regression_verifier_passed": {"const": true},
+        "production_registry_unchanged": {"const": true},
+        "read_only_review_complete": {"const": true},
+        "human_decision_recorded": {"type": "boolean"},
+        "registry_change_completed": {"type": "boolean"}
+      }
+    },
+    "recommendation": {
+      "enum": ["CONSIDER_OPTIONAL_VERIFIER_ONLY", "DO_NOT_PROMOTE"]
+    },
+    "unresolved_risks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "superseded_artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["artifact_id", "status", "reason"],
+        "properties": {
+          "artifact_id": {"type": "string", "minLength": 1},
+          "status": {"const": "SUPERSEDED"},
+          "reason": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["relative_path", "sha256", "status"],
+      "properties": {
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "status": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

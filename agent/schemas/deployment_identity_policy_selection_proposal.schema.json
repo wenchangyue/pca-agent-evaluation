@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/deployment_identity_policy_selection_proposal.schema.json",
+  "title": "Deployment Identity Policy Selection Proposal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "identity_policy_selection_proposal_id",
+    "proposal_identity_sha256", "catalog_binding", "deployment_instance_binding",
+    "selected_profile_binding", "identity_adapter_assertion_contract",
+    "operator_decision_contract", "proposal_origin", "status", "authority"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "identity_policy_selection_proposal_id": {
+      "type": "string", "pattern": "^identity_policy_selection_proposal_[0-9a-f]{20}$"
+    },
+    "proposal_identity_sha256": {"$ref": "#/$defs/sha256"},
+    "catalog_binding": {"$ref": "#/$defs/catalogBinding"},
+    "deployment_instance_binding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["deployment_instance_id", "binding_status", "binding_source"],
+      "properties": {
+        "deployment_instance_id": {"$ref": "#/$defs/deploymentInstanceId"},
+        "binding_status": {"const": "CALLER_DECLARED_UNVERIFIED"},
+        "binding_source": {"const": "EXPLICIT_SELECTION_PROPOSAL_INPUT"}
+      }
+    },
+    "selected_profile_binding": {"$ref": "#/$defs/profileBinding"},
+    "identity_adapter_assertion_contract": {"$ref": "#/$defs/contractReference"},
+    "operator_decision_contract": {"$ref": "#/$defs/contractReference"},
+    "proposal_origin": {"const": "UNTRUSTED_CALLER_INPUT_NOT_OPERATOR_DECISION"},
+    "status": {"const": "PROPOSED_REFERENCE_PROFILE_NOT_ACTIVE"},
+    "authority": {"$ref": "#/$defs/closedAuthority"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "deploymentInstanceId": {
+      "type": "string", "pattern": "^deployment_[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "catalogBinding": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "catalog_version", "catalog_identity_sha256", "catalog_artifact_sha256",
+        "catalog_relative_path", "configuration_state", "active_profile_id"
+      ],
+      "properties": {
+        "catalog_version": {"const": "0.1.0"},
+        "catalog_identity_sha256": {"$ref": "#/$defs/sha256"},
+        "catalog_artifact_sha256": {"$ref": "#/$defs/sha256"},
+        "catalog_relative_path": {"const": "registry/security/identity_assurance_policy_profiles.json"},
+        "configuration_state": {"const": "NOT_CONFIGURED"},
+        "active_profile_id": {"type": "null"}
+      }
+    },
+    "profileBinding": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "profile_id", "profile_version", "profile_identity_sha256", "deployment_mode",
+        "minimum_project_assurance", "recommendation_status",
+        "accepts_self_declared_unverified", "required_adapter_evidence"
+      ],
+      "properties": {
+        "profile_id": {"type": "string", "pattern": "^identity_profile_[a-z0-9_]+_0_1_0$"},
+        "profile_version": {"const": "0.1.0"},
+        "profile_identity_sha256": {"$ref": "#/$defs/sha256"},
+        "deployment_mode": {
+          "enum": ["LOCAL_SINGLE_USER", "SHARED_WORKSTATION", "INSTITUTIONAL_FEDERATED", "REMOTE_MULTI_USER"]
+        },
+        "minimum_project_assurance": {
+          "enum": [
+            "LOCAL_OS_SESSION_ATTESTED", "AUTHENTICATED_ACCOUNT_MFA",
+            "FEDERATED_MFA_AUTHENTICATED", "PHISHING_RESISTANT_MFA_AUTHENTICATED"
+          ]
+        },
+        "recommendation_status": {"const": "REFERENCE_ONLY_NOT_ACTIVE"},
+        "accepts_self_declared_unverified": {"const": false},
+        "required_adapter_evidence": {
+          "type": "array", "minItems": 4, "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "contractReference": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "relative_path", "sha256"],
+      "properties": {
+        "schema_version": {"const": "0.1.0"},
+        "relative_path": {
+          "type": "string", "pattern": "^schemas/[a-z0-9_]+\\.schema\\.json$"
+        },
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "closedAuthority": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "can_accept_operator_decision", "can_activate_policy", "can_revoke_policy",
+        "can_assert_actor_authentication", "can_create_authenticated_successor_decision",
+        "can_create_materialization_authorization", "can_materialize_work_node_completion",
+        "can_append_work_node_event", "can_release_dependents", "can_start_coordinator"
+      ],
+      "properties": {
+        "can_accept_operator_decision": {"const": false},
+        "can_activate_policy": {"const": false},
+        "can_revoke_policy": {"const": false},
+        "can_assert_actor_authentication": {"const": false},
+        "can_create_authenticated_successor_decision": {"const": false},
+        "can_create_materialization_authorization": {"const": false},
+        "can_materialize_work_node_completion": {"const": false},
+        "can_append_work_node_event": {"const": false},
+        "can_release_dependents": {"const": false},
+        "can_start_coordinator": {"const": false}
+      }
+    }
+  }
+}

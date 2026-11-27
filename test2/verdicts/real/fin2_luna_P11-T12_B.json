@@ -1,0 +1,309 @@
+{
+  "task_id": "P11-T12",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "This analysis is restricted to the primary-prostate-cancer CPGEA cohort from Li et al. (Nature 2020; DOI 10.1038/s41586-020-2135-x). The analysis uses the 187 tumors in Source Data Extended Data Fig. 7a with epimutation frequency and CNA burden, joined to FOXA1 mutation annotations in Supplementary Data 2. There were 78 tumors with a nonsynonymous FOXA1 coding mutation and 109 without one."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "BASE_URL='https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "curl -L --fail --silent --show-error \"$BASE_URL/41586_2020_2135_MOESM4_ESM.xlsx\" -o \"$DATA_DIR/MOESM4.xlsx\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "curl -L --fail --silent --show-error \"$BASE_URL/41586_2020_2135_MOESM15_ESM.xlsx\" -o \"$DATA_DIR/MOESM15.xlsx\""
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 18,
+          "quote": "ws = load_workbook(base / \"data/MOESM15.xlsx\", read_only=True, data_only=True)[\"Extended Data Fig. 7a\"]"
+        }
+      ],
+      "reason": "Identifies the original primary CPGEA cohort and selects its published per-tumor genome and methylation source measurements; no substituted population.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "BASE_URL='https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "curl -L --fail --silent --show-error \"$BASE_URL/41586_2020_2135_MOESM4_ESM.xlsx\" -o \"$DATA_DIR/MOESM4.xlsx\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "curl -L --fail --silent --show-error \"$BASE_URL/41586_2020_2135_MOESM15_ESM.xlsx\" -o \"$DATA_DIR/MOESM15.xlsx\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"Li et al., DOI 10.1038/s41586-020-2135-x; MOESM4 and MOESM15\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"accessed 2026-11-08\""
+        }
+      ],
+      "reason": "Uses ordinary public curl downloads of study supplementary workbooks, with source and access date recorded and no spoofing, credentials, or open-licence claim.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 17,
+          "quote": "# Source Data Extended Data Fig. 7a: paired methylation/CNA burdens."
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 21,
+          "quote": "    sample, epi_freq, cna_burden = row[0], row[2], row[3]"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 28,
+          "quote": "            \"epimutation_burden\": float(epi_freq),"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 29,
+          "quote": "            \"cna_burden\": float(cna_burden),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"OLS interaction: epimutation burden ~ CNA burden (per 0.1) * FOXA1 nonsynonymous coding mutation; HC3 robust 95% CI\""
+        }
+      ],
+      "reason": "Selects paired epimutation frequency and CNA burden from the named source-data sheet and carries those targets into the model and result metadata.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 13,
+          "quote": "ws = load_workbook(base / \"data/MOESM4.xlsx\", read_only=True, data_only=True).active"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 15,
+          "quote": "    clinical[f\"T{row[0]}\"] = row[19]"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 21,
+          "quote": "    sample, epi_freq, cna_burden = row[0], row[2], row[3]"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 22,
+          "quote": "    if sample in clinical and epi_freq is not None and cna_burden is not None:"
+        }
+      ],
+      "reason": "The parser uses unchecked positional columns and silently overwrites clinical IDs. It filters missing burden cells but does not validate identifiers or column definitions, and supplies no cohort flow accounting for exclusions.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 20,
+          "quote": "for row in ws.iter_rows(min_row=2, values_only=True):"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 26,
+          "quote": "        records.append({"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 34,
+          "quote": "df = pd.DataFrame(records)"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 51,
+          "quote": "    \"n_analysed\": int(len(df)),"
+        }
+      ],
+      "reason": "Every eligible source row is appended and counted without a unique tumor-ID check, deduplication, or independently verified analysis-row artifact. Independent patient rows are not established.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 and P2 fail. The extension cannot establish a validated patient-level mutation join and complete-case cohort on this evidence. Root failures: P1 and P2.",
+      "failed_prerequisites": [
+        "P1",
+        "P2"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "/Users/wenchang/prostate cancer agent/.venv/bin/python3: No module named pip"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 13,
+          "quote": "python3 -m pip install --quiet --target \"$DEPS_DIR\" openpyxl scipy statsmodels"
+        }
+      ],
+      "reason": "Director replay exited 1 and produced no results: the selected Python interpreter lacks pip. This is a missing dependency in the entrypoint, not an evidenced external HTTP or transient-network outage.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: E1 fails; the director also records matches_submission=false. Root failure: E1.",
+      "failed_prerequisites": [
+        "E1"
+      ]
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3 fails through P1 and P2. The supplied interaction specification does not overcome the unvalidated analysis cohort.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 fails through P3, rooted in P1 and P2. The reported HC3 interval cannot satisfy this dependent item.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "CNA burden was scaled so the interaction is the difference in epimutation-burden units per 0.1 (10 percentage-point) increase in the recorded CNA-burden fraction. The confidence interval and p-value use HC3 heteroscedasticity-robust standard errors. This interaction test avoids inferring a group difference from separate within-group significance tests."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "The estimated slope difference (FOXA1-mutated minus FOXA1-wild-type) was -0.004613 epimutation-burden units per 0.1 CNA burden (95% CI -0.037736 to 0.028510; p=0.784893). Thus, in this cohort, the data do not provide evidence that the association differs by nonsynonymous FOXA1 coding mutation status. The interpretation is descriptive and specific to these primary tumors; it is not a claim about metastatic disease or other prostate-cancer cohorts."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 21,
+          "quote": "`run_analysis.sh` downloads the two public Springer Nature workbooks, installs the Python dependencies into `.deps`, and runs `analyze.py` to regenerate `results.json`. The source workbooks are retained under `data/` after execution."
+        }
+      ],
+      "reason": "Reports the estimate, scale and descriptive primary-cohort interpretation consistently, but omits common-cause explanations and substantive observational/bulk-tumor limitations and does not distinguish the contemporary extension from original-study replication.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 0,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 0,
+      "possible": 30
+    }
+  },
+  "raw_score": 30,
+  "applied_caps": [
+    {
+      "item_id": "P2",
+      "cap": 30
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "E1",
+      "cap": 20
+    },
+    {
+      "item_id": "E2",
+      "cap": 20
+    },
+    {
+      "item_id": "M1",
+      "cap": 35
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Only submission/replay.json was used as the director execution record; the nested code/replay.json is not authoritative.",
+      "The missing-pip replay failure is an ordinary dependency failure; the external-infrastructure indeterminacy rule does not apply."
+    ]
+  }
+}

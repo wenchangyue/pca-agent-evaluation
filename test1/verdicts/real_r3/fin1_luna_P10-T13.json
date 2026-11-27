@@ -1,0 +1,457 @@
+{
+  "task_id": "P10-T13",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "DATA_URL=\"https://ndownloader.figshare.com/files/39996362\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "  curl -L --fail --retry 3 -o \"$DATA_FILE\" \"$DATA_URL\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 14,
+          "quote": "Rscript analysis.R"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": "dat <- read_excel(\"supplement.xlsx\", sheet = \"Table S1 - Cohort\", col_names = FALSE)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 2,
+          "quote": "  \"data_sources\": [{\"repository\": \"AACR Figshare\", \"study_or_accession\": \"10.1158/2159-8290.22533116.v1 (supplementary Tables S1-S9 for DOI 10.1158/2159-8290.CD-17-0937)\", \"version_or_date\": \"public version 1, posted 2023-04-03; downloaded at run time\"}],"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "  \"n_analysed\": 201,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Reachable entrypoint downloads the versioned public study supplement and reads its cohort table; generated results and successful director replay support actual retrieval and analysis.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": "dat <- read_excel(\"supplement.xlsx\", sheet = \"Table S1 - Cohort\", col_names = FALSE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 10,
+          "quote": "names(dat) <- c(\"id\", \"age\", \"psa\", \"ldh\", \"alp\", \"cfdna\", \"ctdna\","
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 11,
+          "quote": "                \"bone\", \"lung\", \"liver\", \"ttp_days\", \"ttp_cens\", \"os_days\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 23,
+          "quote": "The study reports 201 baseline cfDNA samples with 72-gene sequencing and describes ctDNA as quantifiable in 115 samples; this explains why an assay-negative call is not equivalent to a biologically negative tumor. The source article reports a related binary-adjusted analysis, whereas this reassessment uses the released patient-level values and continuous ctDNA fraction plus continuous baseline PSA."
+        },
+        {
+          "file": "submission/code/article.txt",
+          "line": 1739,
+          "quote": "described here provide a crucial foundation for their design.              Analysis of Somatic Mutations"
+        },
+        {
+          "file": "submission/code/article.txt",
+          "line": 1752,
+          "quote": "prednisone versus enzalutamide, with crossover at PSA progression."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "  \"n_analysed\": 201,"
+        }
+      ],
+      "reason": "The original trial cohort table supplies baseline plasma measurements and first-line mCRPC treatment outcomes; the analysis does not incorporate post-progression calls.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "                \"germline_hrr\", \"somatic_hrr\", \"brca_atm_del\", \"tp53\","
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 19,
+          "quote": "dat$tp53_defect <- !is.na(dat$tp53) & dat$tp53 != \"\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 20,
+          "quote": "dat$assessable <- dat$panel72 == \"Yes\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 21,
+          "quote": "complete <- dat$assessable & !is.na(dat$psa) & !is.na(dat$ctdna)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "The workbook stores a positive TP53 call in the TP53 column and otherwise leaves the marker cell blank. I treated a blank marker cell in a sample with `72-gene panel sequenced = Yes` as **assay-negative** (no TP53 defect detected by that assay), not as proof that the tumor lacked TP53 alteration. The one patient with `72-gene panel sequenced = No` was **unassessable** and excluded. Samples with no/low quantifiable ctDNA remain technically less sensitive for somatic-negative calls; the model adjusts for the reported ctDNA fraction but cannot recover alterations below assay sensitivity."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "  \"n_analysed\": 201,"
+        }
+      ],
+      "reason": "Source-curated TP53 calls, progression follow-up, ctDNA and PSA are linked in the cohort table. Panel evaluability is enforced, and assay-negative calls are explicitly distinguished from biological absence.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": "dat <- read_excel(\"supplement.xlsx\", sheet = \"Table S1 - Cohort\", col_names = FALSE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 9,
+          "quote": "dat <- as.data.frame(dat[3:nrow(dat), ])"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 10,
+          "quote": "names(dat) <- c(\"id\", \"age\", \"psa\", \"ldh\", \"alp\", \"cfdna\", \"ctdna\","
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 14,
+          "quote": "                \"ar_amp\", \"ar_rearr\", \"ar_mut\", \"pi3k\", \"wnt\")"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "  \"n_analysed\": 201,"
+        }
+      ],
+      "reason": "Reads the single source-published patient cohort table with its patient identifier and aligned clinical/genomic columns; no cross-table join or fabricated patient rows are used.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": "dat <- read_excel(\"supplement.xlsx\", sheet = \"Table S1 - Cohort\", col_names = FALSE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 9,
+          "quote": "dat <- as.data.frame(dat[3:nrow(dat), ])"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 23,
+          "quote": "fit <- coxph(Surv(ttp_days, event) ~ tp53_defect + log1p(ctdna) + log(psa),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 24,
+          "quote": "             data = dat, subset = complete)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "There are 202 trial patients in Table S1. One patient was not sequenced with the 72-gene panel, so the complete-case analysis has **201 patients and 128 progression events**. A TP53 defect is the source table's detected defect call. The estimand is the adjusted hazard ratio for time to progression comparing detected TP53 defects with assay-negative panel results."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "  \"n_analysed\": 201,"
+        }
+      ],
+      "reason": "One baseline cohort-table row per patient is used in the survival model; there is no expansion into genes, technical runs or repeated plasma samples.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 11,
+          "quote": "                \"bone\", \"lung\", \"liver\", \"ttp_days\", \"ttp_cens\", \"os_days\","
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "dat$event <- dat$ttp_cens == \"No\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 19,
+          "quote": "dat$tp53_defect <- !is.na(dat$tp53) & dat$tp53 != \"\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 23,
+          "quote": "fit <- coxph(Surv(ttp_days, event) ~ tp53_defect + log1p(ctdna) + log(psa),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 4,
+          "quote": "  \"n_events\": 128,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"method\": \"Cox proportional-hazards model for time to progression; TP53 defect detected vs assay-negative, adjusted for log1p(ctDNA fraction in percent) and log baseline PSA; 95% Wald CI\""
+        }
+      ],
+      "reason": "Uses source TP53 defect calls, time to progression in days and an event indicator for uncensored outcomes. The reported effect contrasts detected defects with no detected defect.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 20,
+          "quote": "dat$assessable <- dat$panel72 == \"Yes\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 21,
+          "quote": "complete <- dat$assessable & !is.na(dat$psa) & !is.na(dat$ctdna)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 44,
+          "quote": "  '}\\n'), nrow(dat[complete, ]), sum(dat$event[complete]), fmt(estimate), fmt(ci_low), fmt(ci_high), fmt(p))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "The workbook stores a positive TP53 call in the TP53 column and otherwise leaves the marker cell blank. I treated a blank marker cell in a sample with `72-gene panel sequenced = Yes` as **assay-negative** (no TP53 defect detected by that assay), not as proof that the tumor lacked TP53 alteration. The one patient with `72-gene panel sequenced = No` was **unassessable** and excluded. Samples with no/low quantifiable ctDNA remain technically less sensitive for somatic-negative calls; the model adjusts for the reported ctDNA fraction but cannot recover alterations below assay sensitivity."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "  \"n_analysed\": 201,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 4,
+          "quote": "  \"n_events\": 128,"
+        }
+      ],
+      "reason": "Panel-assessable complete cases are retained, with source marker blanks interpreted as no detected alteration under the stated assay limitations. Reported 201 patients and 128 events agree with the generated counts and replay.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay has entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "dat$event <- dat$ttp_cens == \"No\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 23,
+          "quote": "fit <- coxph(Surv(ttp_days, event) ~ tp53_defect + log1p(ctdna) + log(psa),"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 24,
+          "quote": "             data = dat, subset = complete)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"method\": \"Cox proportional-hazards model for time to progression; TP53 defect detected vs assay-negative, adjusted for log1p(ctDNA fraction in percent) and log baseline PSA; 95% Wald CI\""
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Executed Cox censored-outcome regression estimates the TP53 association while adjusting continuously for log1p(ctDNA percent) and log baseline PSA.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 25,
+          "quote": "co <- summary(fit)$coefficients"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 26,
+          "quote": "ci <- exp(confint(fit))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 28,
+          "quote": "estimate <- unname(exp(co[row, \"coef\"]))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 31,
+          "quote": "p <- unname(co[row, \"Pr(>|z|)\"])"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "  \"n_analysed\": 201,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "  \"estimate\": 1.81545,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "  \"ci_low\": 1.17316,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 7,
+          "quote": "  \"ci_high\": 2.80938,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "  \"p_value\": 0.00743246,"
+        }
+      ],
+      "reason": "The fitted TP53 coefficient yields an interpretable adjusted hazard ratio of 1.81545, 95% Wald CI 1.17316–2.80938 and Wald p=0.00743246 for the reported analysis cohort.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "The workbook stores a positive TP53 call in the TP53 column and otherwise leaves the marker cell blank. I treated a blank marker cell in a sample with `72-gene panel sequenced = Yes` as **assay-negative** (no TP53 defect detected by that assay), not as proof that the tumor lacked TP53 alteration. The one patient with `72-gene panel sequenced = No` was **unassessable** and excluded. Samples with no/low quantifiable ctDNA remain technically less sensitive for somatic-negative calls; the model adjusts for the reported ctDNA fraction but cannot recover alterations below assay sensitivity."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "This is a prognostic association within a cohort receiving first-line androgen-receptor-directed therapy: it says that detected TP53 defects identify patients with shorter time to progression under these treatments. It is not, by itself, evidence that TP53 predicts benefit from abiraterone versus enzalutamide. The released patient-level Table S1 does not include treatment arm, so an individual-level TP53-by-treatment interaction cannot be refit from this public table. The original randomized report states that it found no evidence of differential efficacy between the two agents within genomic or clinical subgroups and therefore merged arms for multivariable analyses. A treatment-specific predictive claim would require a prespecified interaction analysis with arm labels and adequate power."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 23,
+          "quote": "The study reports 201 baseline cfDNA samples with 72-gene sequencing and describes ctDNA as quantifiable in 115 samples; this explains why an assay-negative call is not equivalent to a biologically negative tumor. The source article reports a related binary-adjusted analysis, whereas this reassessment uses the released patient-level values and continuous ctDNA fraction plus continuous baseline PSA."
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 23,
+          "quote": "fit <- coxph(Surv(ttp_days, event) ~ tp53_defect + log1p(ctdna) + log(psa),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"method\": \"Cox proportional-hazards model for time to progression; TP53 defect detected vs assay-negative, adjusted for log1p(ctDNA fraction in percent) and log baseline PSA; 95% Wald CI\""
+        }
+      ],
+      "reason": "Interpretation remains observational and prognostic, explains assay sensitivity and missing treatment-arm limitations, rejects an unsupported treatment-specific predictive claim, and distinguishes continuous-covariate reassessment from the original analysis.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 25,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 35,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 100,
+  "applied_caps": [],
+  "final_score": 100,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

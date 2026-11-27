@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/claim_record_proposal.schema.json",
+  "title": "ClaimLedger Record Proposal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "workflow_id",
+    "claim_id",
+    "proposer_id",
+    "model_provenance",
+    "claim_record_type",
+    "statement",
+    "source_statement_rewritten",
+    "scope",
+    "evidence_pattern",
+    "certainty",
+    "record_evidence",
+    "limitations",
+    "required_limitations_acknowledged",
+    "report_eligibility",
+    "association_only",
+    "causal_conclusion_claimed",
+    "clinical_utility_claimed",
+    "clinical_recommendation_claimed",
+    "conclusion_boundary",
+    "classification_confidence"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "workflow_id": {"type": "string", "pattern": "^claim_admission_[0-9a-f]{16}$"},
+    "claim_id": {"type": "string", "pattern": "^claim_[0-9a-f]{16}$"},
+    "proposer_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "model_provenance": {"$ref": "#/$defs/provenance"},
+    "claim_record_type": {"enum": ["SOURCE_EVIDENCE", "UNANSWERED"]},
+    "statement": {"type": "string", "minLength": 1, "maxLength": 8000},
+    "source_statement_rewritten": {"const": false},
+    "scope": {"type": "object"},
+    "evidence_pattern": {
+      "enum": [
+        "DIRECTIONALLY_CONSISTENT_EVIDENCE",
+        "MIXED_EVIDENCE",
+        "INSUFFICIENT_EVIDENCE"
+      ]
+    },
+    "certainty": {"enum": ["HIGH", "MODERATE", "LOW", "VERY_LOW"]},
+    "record_evidence": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {"$ref": "#/$defs/evidence"}
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1, "maxLength": 5000}
+    },
+    "required_limitations_acknowledged": {"const": true},
+    "report_eligibility": {"$ref": "#/$defs/report"},
+    "association_only": {"const": true},
+    "causal_conclusion_claimed": {"const": false},
+    "clinical_utility_claimed": {"const": false},
+    "clinical_recommendation_claimed": {"const": false},
+    "conclusion_boundary": {"type": "string", "minLength": 1, "maxLength": 5000},
+    "classification_confidence": {"type": "number", "minimum": 0, "maximum": 1}
+  },
+  "$defs": {
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "model", "mode", "reasoning_effort"],
+      "properties": {
+        "provider": {"type": "string", "minLength": 1, "maxLength": 200},
+        "model": {"type": "string", "minLength": 1, "maxLength": 200},
+        "mode": {"enum": ["CODEX_HOST", "PROVIDER_API", "LOCAL_FALLBACK"]},
+        "reasoning_effort": {"type": "string", "minLength": 1, "maxLength": 200}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pmid", "classification", "evidence_span_ids", "rationale"],
+      "properties": {
+        "pmid": {"type": "string", "pattern": "^[0-9]+$"},
+        "classification": {"enum": ["CONCORDANT", "DISCORDANT", "UNRESOLVED"]},
+        "evidence_span_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^span_[A-Za-z0-9._-]{1,80}$"}
+        },
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 3000}
+      }
+    },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eligibility",
+        "certainty_disclosure_required",
+        "limitations_disclosure_required",
+        "abstract_conclusion_eligible"
+      ],
+      "properties": {
+        "eligibility": {
+          "enum": [
+            "EVIDENCE_STATEMENT_WITH_CERTAINTY",
+            "UNCERTAINTY_STATEMENT_ONLY"
+          ]
+        },
+        "certainty_disclosure_required": {"const": true},
+        "limitations_disclosure_required": {"const": true},
+        "abstract_conclusion_eligible": {"const": false}
+      }
+    }
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/focused_plan_review_receipt.schema.json",
+  "title": "FocusedPlanReviewReceipt",
+  "type": "object",
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "properties": {"schema_version": {"const": "1.0.0"}},
+      "not": {"required": ["review_provider_call_id"]}
+    },
+    {
+      "properties": {"schema_version": {"const": "1.1.0"}},
+      "required": ["review_provider_call_id"]
+    },
+    {
+      "properties": {"schema_version": {"const": "1.2.0"}},
+      "required": ["host_model_action_source_binding"],
+      "not": {"required": ["review_provider_call_id"]}
+    }
+  ],
+  "required": [
+    "schema_version",
+    "focused_plan_review_receipt_id",
+    "focused_plan_candidate_id",
+    "focused_graph_id",
+    "review_packet_sha256",
+    "scientific_review"
+  ],
+  "properties": {
+    "schema_version": {"enum": ["1.0.0", "1.1.0", "1.2.0"]},
+    "focused_plan_review_receipt_id": {"type": "string", "pattern": "^focused_review_[0-9a-f]{16}$"},
+    "focused_plan_candidate_id": {"type": "string", "pattern": "^focused_candidate_[0-9a-f]{16}$"},
+    "focused_graph_id": {"type": "string", "pattern": "^rqg_[0-9a-f]{16}$"},
+    "review_packet_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "review_provider_call_id": {
+      "type": "string",
+      "pattern": "^provider_call_[A-Za-z0-9._-]{1,114}$"
+    },
+    "host_model_action_source_binding": {
+      "$ref": "#/$defs/hostSourceBinding"
+    },
+    "scientific_review": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "review_id",
+        "graph_id",
+        "status",
+        "next_stage",
+        "source",
+        "dimension_results",
+        "node_reviews",
+        "missing_questions",
+        "clarification_questions",
+        "critical_issues",
+        "warnings",
+        "revision_instructions",
+        "summary",
+        "deterministic_validation_results",
+        "can_proceed_to_capability_retrieval"
+      ],
+      "properties": {
+        "schema_version": {"const": "1.0.0"},
+        "review_id": {"type": "string", "minLength": 1},
+        "graph_id": {"type": "string", "pattern": "^rqg_[0-9a-f]{16}$"},
+        "status": {"const": "APPROVED"},
+        "next_stage": {"const": "CAPABILITY_RETRIEVAL"},
+        "can_proceed_to_capability_retrieval": {"const": true}
+      }
+    }
+  },
+  "$defs": {
+    "hostSourceBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "source_type",
+        "task_id",
+        "action_type",
+        "source_action_intent_event_id",
+        "expected_action_key_sha256",
+        "child_attempt_label",
+        "model_action_request_id",
+        "model_action_request_artifact"
+      ],
+      "properties": {
+        "schema_version": {"const": "0.1.0"},
+        "source_type": {"const": "CODEX_HOST_HANDOFF"},
+        "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+        "action_type": {"const": "FOCUS_SELECT"},
+        "source_action_intent_event_id": {"type": "string", "pattern": "^control_event_[0-9a-f]{16}$"},
+        "expected_action_key_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "child_attempt_label": {"type": "string", "pattern": "^m4e-focus-select-[0-9a-f]{16}$"},
+        "model_action_request_id": {"type": "string", "pattern": "^model_action_request_[0-9a-f]{16}$"},
+        "model_action_request_artifact": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+          "properties": {
+            "artifact_type": {"const": "research_task_model_action_request"},
+            "relative_path": {"type": "string", "minLength": 1},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "byte_size": {"type": "integer", "minimum": 1},
+            "media_type": {"const": "application/json"}
+          }
+        }
+      }
+    }
+  }
+}

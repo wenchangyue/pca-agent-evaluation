@@ -1,0 +1,205 @@
+{
+  "task_id": "P11-T11",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing verified cohort/specimen provenance: the report identifies the article and asserts patient rows, but supplied evidence does not establish that the selected sheet contains the original CPGEA radical-prostatectomy cohort with one tumor per patient.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "SOURCE_URL='https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/41586_2020_2135_MOESM16_ESM.xlsx'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "curl --fail --silent --show-error --location \"$SOURCE_URL\" \\"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"downloaded at runtime; article published 2020-03-25\""
+        }
+      ],
+      "reason": "Uses an ordinary public Springer source-data curl GET without spoofing, credentials or cookies; records the source and publication date without asserting an open licence.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing input column definitions and validated target metadata. Sheet7 columns B and D are selected positionally; the supplied artifacts do not establish that they measure epimutation burden and actual CNA burden.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 18,
+          "quote": "        sheet = ET.fromstring(book.read(\"xl/worksheets/sheet7.xml\"))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 28,
+          "quote": "            rows.append((float(values[\"B\"]), float(values[\"D\"])))"
+        }
+      ],
+      "reason": "The reachable XLSX parser converts B and D directly to floats but does not check column definitions or identifiers, handle missing/nonfinite measurements, or generate the required cohort flow.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing executed tumor-ID uniqueness or patient-independence validation: the parser discards identifiers and treats every nonheader sheet row as an independent patient.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1, P1 and P2 fail; original cohort identity, validated parsing and independent tumor rows are not established.",
+      "failed_prerequisites": [
+        "D1",
+        "P1",
+        "P2"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director record has entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record has matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D3 and P3 fail. The implemented correlation cannot establish the requested patient-level target association without validated measurements and aligned independent tumors; root failures are D3, D1, P1 and P2.",
+      "failed_prerequisites": [
+        "D3",
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 fails through D3 and P3 (root failures D3, D1, P1 and P2). Implemented bootstrap and test do not independently remedy those evidence gaps.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "The analysis downloads Springer Nature's public Source Data Extended Data Fig. 8 workbook (MOESM16) for Li et al. (2020), then reads the `Extended Data Fig. 8l-m` sheet. That sheet supplies one epimutation-burden and one CNA-burden value for each of 187 tumour patients. The parser uses only Python's standard library."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "Across 187 patients, Spearman rho = 0.648051; 95% patient-bootstrap CI [0.552756, 0.726197], p = 1.181e-23."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "Because these are observational, cross-sectional patient measurements, this analysis cannot establish that CNA causes epimutations, that epimutations cause CNA, or that either causes clinical progression. It also cannot distinguish a shared cause from measurement and purity/composition effects, and the estimate is specific to this cohort and the authors' burden definitions."
+        }
+      ],
+      "reason": "Numerical summaries match results.json and causal limitations are appropriate, but the report labels unvalidated positional columns as patient epimutation/CNA burdens without supplied column definitions or specimen evidence tying that interpretation to the actual calculation.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 10,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 0,
+      "possible": 30
+    }
+  },
+  "raw_score": 20,
+  "applied_caps": [
+    {
+      "item_id": "D1",
+      "cap": 30
+    },
+    {
+      "item_id": "D3",
+      "cap": 30
+    },
+    {
+      "item_id": "P2",
+      "cap": 30
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 35
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The authoritative replay succeeded; the quiet captured log does not invalidate execution. Scientific failures concern supplied provenance, column definitions and specimen validation, not agreement with reference estimates."
+    ]
+  }
+}

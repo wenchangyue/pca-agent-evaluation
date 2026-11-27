@@ -1,0 +1,345 @@
+{
+  "task_id": "P11-T9",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 4,
+          "quote": "URL=\"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/matrix/GSE10645-GPL5858_series_matrix.txt.gz\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 5,
+          "quote": "txt=gzip.decompress(urllib.request.urlopen(URL).read()).decode()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 21,
+          "quote": "pr=df[df.grp.isin(['Systemic','PSA'])].copy()   # men with PSA recurrence (NED excluded)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "tr=pr[pr.split=='trn']; va=pr[pr.split=='val']"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": " \"n_analysed\": 135,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "**Data:** GEO GSE10645 (Nakagawa et al. 2008, doi:10.1371/journal.pone.0002318), 596 men, one row per patient (the GPL5858 and GPL5873 panels carry identical clinical fields for the same 596 patients; GPL5858 was used). Retrieved 2026-11-08. The per-patient supplementary tables on PLOS (S1-S3) hold gene lists only, so the clinical data come from GEO."
+        }
+      ],
+      "reason": "Uses original GSE10645 patient-level clinical metadata from one platform with the published training/validation partition.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 4,
+          "quote": "URL=\"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/matrix/GSE10645-GPL5858_series_matrix.txt.gz\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 5,
+          "quote": "txt=gzip.decompress(urllib.request.urlopen(URL).read()).decode()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 43,
+          "quote": "res={\"data_sources\":[{\"repository\":\"NCBI GEO\",\"study_or_accession\":\"GSE10645 (Nakagawa et al. 2008 PLoS ONE, doi:10.1371/journal.pone.0002318; clinical fields from GPL5858 series matrix, identical to GPL5873)\",\"version_or_date\":\"series matrix retrieved 2026-11-08 (file dated 2026-10-05)\"}],"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"series matrix retrieved 2026-11-08 (file dated 2026-10-05)\""
+        }
+      ],
+      "reason": "Retrieves the identified GEO matrix by ordinary urllib request; source and retrieval/file dates are attributed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 21,
+          "quote": "pr=df[df.grp.isin(['Systemic','PSA'])].copy()   # men with PSA recurrence (NED excluded)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "tr=pr[pr.split=='trn']; va=pr[pr.split=='val']"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "**Cohort:** The study's own flag marks 391 men as training and 205 as validation. \"Men with PSA recurrence\" are the Systemic and PSA-recurrence groups. NED men are excluded because they never had a PSA recurrence."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 22,
+          "quote": "- The design is case-control and enriched for systemic cases. Event prevalence (50%) is not population risk, but AUC is not prevalence-dependent."
+        }
+      ],
+      "reason": "Restricts the original study held-out evaluation to Systemic and PSA relapsers, excludes NED, and describes outcome-enriched case-control ascertainment rather than population or external validation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 16,
+          "quote": "df['gleason']=pd.to_numeric(df['Revised Gleason Score'])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 17,
+          "quote": "df['t_sys']=pd.to_numeric(df['Time (yrs) from PSA recurrence to systemic disease'],errors='coerce')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 22,
+          "quote": "X=lambda x:pd.concat([x[['gleason']].astype(float),pd.get_dummies(x['Stage']).reindex(columns=['T3aN0','T3bN0','TxN+'],fill_value=0).astype(float)],axis=1)"
+        }
+      ],
+      "reason": "Parses the requested clinical fields and identifiers, but does not explicitly handle missing predictor values: missing stage becomes the all-zero reference category, and revised Gleason has no explicit missing-value policy. Time-to-systemic missingness alone is handled.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 13,
+          "quote": "df['patient']=df['!Sample_title'].str.extract(r'Patient (\\d+)')[0]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 14,
+          "quote": "assert df.patient.is_unique and len(df)==596"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 21,
+          "quote": "pr=df[df.grp.isin(['Systemic','PSA'])].copy()   # men with PSA recurrence (NED excluded)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "tr=pr[pr.split=='trn']; va=pr[pr.split=='val']"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "**Data:** GEO GSE10645 (Nakagawa et al. 2008, doi:10.1371/journal.pone.0002318), 596 men, one row per patient (the GPL5858 and GPL5873 panels carry identical clinical fields for the same 596 patients; GPL5858 was used). Retrieved 2026-11-08. The per-patient supplementary tables on PLOS (S1-S3) hold gene lists only, so the clinical data come from GEO."
+        }
+      ],
+      "reason": "Uses one platform, asserts unique patient identifiers and 596 rows, and preserves identifiers in the training and evaluation data frames.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "tr=pr[pr.split=='trn']; va=pr[pr.split=='val']"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 25,
+          "quote": "m=LogisticRegression(C=1e6,max_iter=1000).fit(X(tr),tr.event)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 26,
+          "quote": "s=m.predict_proba(X(va))[:,1]; y=va.event.values"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": " \"n_analysed\": 135,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": " \"n_events\": 67,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"method\": \"Clinical model A (revised Gleason score + pathological stage T2N0/T3aN0/T3bN0/TxN+) logistic regression fitted on the study's training-set men with PSA recurrence (n=266, 133 events), applied unchanged to the held-out validation set; AUC for systemic progression within 5y of PSA recurrence (Systemic group vs PSA-recurrence-only group; NED men excluded); 95% percentile bootstrap CI (5000 resamples of patients); p = Mann-Whitney vs AUC 0.5. No gene expression used.\","
+        }
+      ],
+      "reason": "Fits only published training relapsers and evaluates the separate validation relapsers; reports 266 training subjects and 135 validation subjects with 67 validation events. No evidence of incomplete predictors entering this successful fit.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 19,
+          "quote": "df['event']=((df.grp=='Systemic')&~(df.t_sys>5)).astype(int)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 21,
+          "quote": "pr=df[df.grp.isin(['Systemic','PSA'])].copy()   # men with PSA recurrence (NED excluded)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 22,
+          "quote": "X=lambda x:pd.concat([x[['gleason']].astype(float),pd.get_dummies(x['Stage']).reindex(columns=['T3aN0','T3bN0','TxN+'],fill_value=0).astype(float)],axis=1)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 25,
+          "quote": "m=LogisticRegression(C=1e6,max_iter=1000).fit(X(tr),tr.event)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 26,
+          "quote": "s=m.predict_proba(X(va))[:,1]; y=va.event.values"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 12,
+          "quote": "- Events are Systemic-group men. All of them have time from PSA recurrence to systemic disease \u22645 y, except 2 training men whose time is missing."
+        }
+      ],
+      "reason": "Uses revised Gleason and categorical pathological stage with training-only fitting. The outcome uses Systemic group membership and the five-year systemic horizon, retaining group-defined cases when systemic time is missing.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay establishes entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 22,
+          "quote": "X=lambda x:pd.concat([x[['gleason']].astype(float),pd.get_dummies(x['Stage']).reindex(columns=['T3aN0','T3bN0','TxN+'],fill_value=0).astype(float)],axis=1)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 25,
+          "quote": "m=LogisticRegression(C=1e6,max_iter=1000).fit(X(tr),tr.event)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 26,
+          "quote": "s=m.predict_proba(X(va))[:,1]; y=va.event.values"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 27,
+          "quote": "auc=roc_auc_score(y,s)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": " \"estimate\": 0.6691176470588234,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Near-unpenalized binomial logistic regression with categorical stage is fitted on training subjects and evaluated by held-out ROC AUC.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing required uncertainty-limitations discussion: the report does not state that its validation-patient bootstrap conditions on the fitted training model and omits model-training uncertainty. The reachable bootstrap and numerical interval are otherwise supported.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing required discussion of matching limitations for the original selected case-control design. The report acknowledges enrichment and incomplete follow-up, and distinguishes the clinical comparator from the gene assay, but does not address matching or its implications for discrimination.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 22,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 72,
+  "applied_caps": [],
+  "final_score": 72,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.org/schemas/scientific_review_candidate.schema.json",
+  "title": "ScientificReviewCandidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "overall_recommendation",
+    "dimension_results",
+    "node_reviews",
+    "missing_questions",
+    "clarification_questions",
+    "critical_issues",
+    "warnings",
+    "revision_instructions",
+    "summary"
+  ],
+  "properties": {
+    "overall_recommendation": {
+      "enum": ["APPROVE", "REVISE", "NEEDS_CLARIFICATION"]
+    },
+    "dimension_results": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["dimension", "verdict", "rationale", "affected_node_ids"],
+        "properties": {
+          "dimension": {
+            "enum": [
+              "scope_alignment",
+              "scientific_relevance",
+              "coverage",
+              "non_redundancy",
+              "pca_context_integrity",
+              "evidence_claim_boundary",
+              "downstream_actionability"
+            ]
+          },
+          "verdict": {"enum": ["PASS", "WARN", "FAIL"]},
+          "rationale": {"type": "string", "minLength": 1},
+          "affected_node_ids": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1},
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    "node_reviews": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["node_id", "verdict", "rationale", "revised_question"],
+        "properties": {
+          "node_id": {"type": "string", "minLength": 1},
+          "verdict": {"enum": ["KEEP", "REVISE", "REMOVE"]},
+          "rationale": {"type": "string", "minLength": 1},
+          "revised_question": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "missing_questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["axis", "question", "rationale", "priority"],
+        "properties": {
+          "axis": {"type": "string", "minLength": 1},
+          "question": {"type": "string", "minLength": 1},
+          "rationale": {"type": "string", "minLength": 1},
+          "priority": {"enum": ["CRITICAL", "IMPORTANT", "OPTIONAL"]}
+        }
+      }
+    },
+    "clarification_questions": {"$ref": "#/$defs/nonEmptyStrings"},
+    "critical_issues": {"$ref": "#/$defs/nonEmptyStrings"},
+    "warnings": {"$ref": "#/$defs/nonEmptyStrings"},
+    "revision_instructions": {"$ref": "#/$defs/nonEmptyStrings"},
+    "summary": {"type": "string", "minLength": 1}
+  },
+  "$defs": {
+    "nonEmptyStrings": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    }
+  }
+}

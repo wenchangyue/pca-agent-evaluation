@@ -1,0 +1,726 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/research_task_delivery_scope_contract.schema.json",
+  "title": "ResearchTaskDeliveryScopeContract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "delivery_scope_contract_id",
+    "delivery_scope_version",
+    "status",
+    "parent_delivery_scope_contract_id",
+    "task_id",
+    "contract_timing",
+    "timing_evidence",
+    "decomposition_bundle_artifact",
+    "decomposition_bundle_id",
+    "intent_id",
+    "graph_id",
+    "review_id",
+    "root_plan_artifact",
+    "root_plan_id",
+    "plan_series_id",
+    "root_plan_selection_reason",
+    "non_selected_root_plan_ids",
+    "scope_items",
+    "delivery_items",
+    "completion_policy",
+    "change_policy",
+    "change_classification",
+    "changed_by",
+    "change_reason",
+    "post_execution_scope_change",
+    "researcher_decision_artifact",
+    "approved_by",
+    "approved_at_utc",
+    "created_at_utc"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "delivery_scope_contract_id": {
+      "type": "string",
+      "pattern": "^delivery_scope_contract_[0-9a-f]{16}$"
+    },
+    "delivery_scope_version": {"type": "integer", "minimum": 1},
+    "status": {"const": "PROPOSED"},
+    "parent_delivery_scope_contract_id": {
+      "type": ["string", "null"],
+      "pattern": "^delivery_scope_contract_[0-9a-f]{16}$"
+    },
+    "parent_delivery_scope_contract_artifact": {
+      "$ref": "#/$defs/parentContractArtifact"
+    },
+    "parent_delivery_scope_approval_id": {
+      "type": "string",
+      "pattern": "^delivery_scope_decision_[0-9a-f]{16}$"
+    },
+    "parent_delivery_scope_approval_artifact": {
+      "$ref": "#/$defs/parentApprovalArtifact"
+    },
+    "fieldwise_change_summary": {"$ref": "#/$defs/fieldwiseChangeSummary"},
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "contract_timing": {
+      "enum": ["PROSPECTIVE", "RETROSPECTIVE_MIGRATION"]
+    },
+    "timing_evidence": {"$ref": "#/$defs/timingEvidence"},
+    "decomposition_bundle_artifact": {
+      "$ref": "#/$defs/decompositionBundleArtifact"
+    },
+    "decomposition_bundle_id": {
+      "type": "string",
+      "pattern": "^decomposition_[0-9a-f]{16}$"
+    },
+    "focused_plan_compilation_id": {
+      "type": "string",
+      "pattern": "^focused_compilation_[0-9a-f]{16}$"
+    },
+    "focused_plan_compilation_artifact": {
+      "$ref": "#/$defs/focusedPlanCompilationArtifact"
+    },
+    "intent_id": {"type": "string", "minLength": 1},
+    "graph_id": {"type": "string", "minLength": 1},
+    "review_id": {"type": "string", "minLength": 1},
+    "execution_graph_id": {"type": "string", "minLength": 1},
+    "execution_review_id": {"type": "string", "minLength": 1},
+    "root_plan_artifact": {"$ref": "#/$defs/rootPlanArtifact"},
+    "root_plan_id": {
+      "type": "string",
+      "pattern": "^plan_[0-9a-f]{16}$"
+    },
+    "plan_series_id": {
+      "type": "string",
+      "pattern": "^series_[0-9a-f]{16}$"
+    },
+    "root_plan_selection_reason": {
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "non_selected_root_plan_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^plan_[0-9a-f]{16}$"
+      }
+    },
+    "scope_items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/scopeItem"}
+    },
+    "delivery_items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/deliveryItem"}
+    },
+    "completion_policy": {"$ref": "#/$defs/completionPolicy"},
+    "change_policy": {"$ref": "#/$defs/changePolicy"},
+    "change_classification": {
+      "enum": [
+        "INITIAL_CONTRACT",
+        "SCOPE_REDUCTION",
+        "SCOPE_EXPANSION_OR_CRITERIA_STRENGTHENING",
+        "MIXED_SCOPE_CHANGE",
+        "NON_SCOPE_CHANGE"
+      ]
+    },
+    "changed_by": {"type": "string", "minLength": 1},
+    "change_reason": {"type": "string", "minLength": 1},
+    "post_execution_scope_change": {"type": "boolean"},
+    "researcher_decision_artifact": {"type": "null"},
+    "approved_by": {"type": "null"},
+    "approved_at_utc": {"type": "null"},
+    "created_at_utc": {"$ref": "#/$defs/utcDateTime"}
+  },
+  "allOf": [
+    {
+      "if": {
+        "anyOf": [
+          {"required": ["focused_plan_compilation_id"]},
+          {"required": ["focused_plan_compilation_artifact"]},
+          {"required": ["execution_graph_id"]},
+          {"required": ["execution_review_id"]}
+        ]
+      },
+      "then": {
+        "required": [
+          "focused_plan_compilation_id",
+          "focused_plan_compilation_artifact",
+          "execution_graph_id",
+          "execution_review_id"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {"contract_timing": {"const": "PROSPECTIVE"}},
+        "required": ["contract_timing"]
+      },
+      "then": {
+        "properties": {
+          "timing_evidence": {"$ref": "#/$defs/prospectiveTimingEvidence"}
+        }
+      },
+      "else": {
+        "properties": {
+          "timing_evidence": {"$ref": "#/$defs/retrospectiveTimingEvidence"}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {"delivery_scope_version": {"const": 1}},
+        "required": ["delivery_scope_version"]
+      },
+      "then": {
+        "properties": {
+          "parent_delivery_scope_contract_id": {"type": "null"},
+          "change_classification": {"const": "INITIAL_CONTRACT"},
+          "post_execution_scope_change": {"const": false}
+        },
+        "not": {
+          "anyOf": [
+            {"required": ["parent_delivery_scope_contract_artifact"]},
+            {"required": ["parent_delivery_scope_approval_id"]},
+            {"required": ["parent_delivery_scope_approval_artifact"]},
+            {"required": ["fieldwise_change_summary"]}
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "parent_delivery_scope_contract_artifact",
+          "parent_delivery_scope_approval_id",
+          "parent_delivery_scope_approval_artifact",
+          "fieldwise_change_summary"
+        ],
+        "properties": {
+          "parent_delivery_scope_contract_id": {
+            "type": "string",
+            "pattern": "^delivery_scope_contract_[0-9a-f]{16}$"
+          },
+          "change_classification": {
+            "enum": [
+              "SCOPE_REDUCTION",
+              "SCOPE_EXPANSION_OR_CRITERIA_STRENGTHENING",
+              "MIXED_SCOPE_CHANGE",
+              "NON_SCOPE_CHANGE"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "nonEmptyString": {"type": "string", "minLength": 1},
+    "deliveryKey": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "utcDateTime": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?\\+00:00$"
+    },
+    "artifactBase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_type",
+        "relative_path",
+        "sha256",
+        "byte_size",
+        "media_type"
+      ],
+      "properties": {
+        "artifact_type": {"$ref": "#/$defs/nonEmptyString"},
+        "relative_path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+        },
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"$ref": "#/$defs/nonEmptyString"}
+      }
+    },
+    "jsonArtifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifactBase"},
+        {"properties": {"media_type": {"const": "application/json"}}}
+      ]
+    },
+    "decompositionBundleArtifact": {
+      "allOf": [
+        {"$ref": "#/$defs/jsonArtifact"},
+        {
+          "properties": {
+            "artifact_type": {
+              "const": "task_decomposition_bundle_artifact_index"
+            }
+          }
+        }
+      ]
+    },
+    "rootPlanArtifact": {
+      "allOf": [
+        {"$ref": "#/$defs/jsonArtifact"},
+        {
+          "properties": {"artifact_type": {"const": "research_plan_graph"}}
+        }
+      ]
+    },
+    "focusedPlanCompilationArtifact": {
+      "allOf": [
+        {"$ref": "#/$defs/jsonArtifact"},
+        {
+          "properties": {
+            "artifact_type": {
+              "const": "focused_plan_compilation_artifact_index"
+            }
+          }
+        }
+      ]
+    },
+    "parentContractArtifact": {
+      "allOf": [
+        {"$ref": "#/$defs/jsonArtifact"},
+        {
+          "properties": {
+            "artifact_type": {"const": "research_task_delivery_scope_contract"}
+          }
+        }
+      ]
+    },
+    "parentApprovalArtifact": {
+      "allOf": [
+        {"$ref": "#/$defs/jsonArtifact"},
+        {
+          "properties": {
+            "artifact_type": {
+              "const": "research_task_delivery_scope_approval_manifest"
+            }
+          }
+        }
+      ]
+    },
+    "fieldwiseChange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "change_type",
+        "effect",
+        "before_sha256",
+        "after_sha256"
+      ],
+      "properties": {
+        "path": {"type": "string", "pattern": "^/(?:[^/~]|~[01])+(?:/(?:[^/~]|~[01])+)*$"},
+        "change_type": {"enum": ["ADDED", "REMOVED", "MODIFIED"]},
+        "effect": {"enum": ["REDUCTION", "STRENGTHENING", "MIXED", "NEUTRAL"]},
+        "before_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+        "after_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "fieldwiseChangeSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "change_summary_id",
+        "parent_delivery_scope_contract_id",
+        "delivery_scope_version",
+        "changes",
+        "has_scope_reduction",
+        "has_scope_expansion_or_strengthening",
+        "requires_prior_execution_revalidation",
+        "historical_terminal_status_preserved"
+      ],
+      "properties": {
+        "schema_version": {"const": "1.0.0"},
+        "change_summary_id": {"type": "string", "pattern": "^scope_change_[0-9a-f]{16}$"},
+        "parent_delivery_scope_contract_id": {"type": "string", "pattern": "^delivery_scope_contract_[0-9a-f]{16}$"},
+        "delivery_scope_version": {"type": "integer", "minimum": 2},
+        "changes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/fieldwiseChange"}
+        },
+        "has_scope_reduction": {"type": "boolean"},
+        "has_scope_expansion_or_strengthening": {"type": "boolean"},
+        "requires_prior_execution_revalidation": {"type": "boolean"},
+        "historical_terminal_status_preserved": {"const": true}
+      }
+    },
+    "eventLogArtifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifactBase"},
+        {
+          "properties": {
+            "artifact_type": {"const": "work_node_event_log_prefix"},
+            "media_type": {"const": "application/x-ndjson"}
+          }
+        }
+      ]
+    },
+    "timingEvidence": {
+      "oneOf": [
+        {"$ref": "#/$defs/prospectiveTimingEvidence"},
+        {"$ref": "#/$defs/retrospectiveTimingEvidence"}
+      ]
+    },
+    "prospectiveTimingEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_timing",
+        "first_execution_event_id",
+        "occurred_at_utc",
+        "plan_id",
+        "plan_version",
+        "event_plan_in_selected_series",
+        "event_log_artifact"
+      ],
+      "properties": {
+        "contract_timing": {"const": "PROSPECTIVE"},
+        "first_execution_event_id": {"type": "null"},
+        "occurred_at_utc": {"type": "null"},
+        "plan_id": {"type": "null"},
+        "plan_version": {"type": "null"},
+        "event_plan_in_selected_series": {"type": "null"},
+        "event_log_artifact": {"type": "null"}
+      }
+    },
+    "retrospectiveTimingEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_timing",
+        "first_execution_event_id",
+        "occurred_at_utc",
+        "plan_id",
+        "plan_version",
+        "event_plan_in_selected_series",
+        "event_log_artifact"
+      ],
+      "properties": {
+        "contract_timing": {"const": "RETROSPECTIVE_MIGRATION"},
+        "first_execution_event_id": {
+          "type": "string",
+          "pattern": "^plan_event_[0-9a-f]{16}$"
+        },
+        "occurred_at_utc": {"$ref": "#/$defs/utcDateTime"},
+        "plan_id": {
+          "type": "string",
+          "pattern": "^plan_[0-9a-f]{16}$"
+        },
+        "plan_version": {"type": "integer", "minimum": 1},
+        "event_plan_in_selected_series": {"type": "boolean"},
+        "event_log_artifact": {"$ref": "#/$defs/eventLogArtifact"}
+      }
+    },
+    "recordBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claim_record_type",
+        "producer_type",
+        "question_node_id",
+        "required_min_count",
+        "join_fields"
+      ],
+      "properties": {
+        "claim_record_type": {
+          "enum": [
+            "SOURCE_EVIDENCE",
+            "UNANSWERED",
+            "ANALYSIS_RESULT",
+            "INFERENCE",
+            "HYPOTHESIS"
+          ]
+        },
+        "producer_type": {
+          "enum": [
+            "WORK_NODE_COMPLETION",
+            "CERTAINTY_WORKFLOW",
+            "INFERENCE_PAIR"
+          ]
+        },
+        "question_node_id": {"$ref": "#/$defs/nonEmptyString"},
+        "required_min_count": {"type": "integer", "minimum": 1},
+        "join_fields": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/nonEmptyString"}
+        }
+      }
+    },
+    "scopeItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope_item_id",
+        "question_node_id",
+        "question",
+        "priority",
+        "disposition",
+        "inclusion_or_exclusion_reason",
+        "required_capability_classes",
+        "required_delivery_item_ids",
+        "expected_record_bindings",
+        "researcher_confirmation_required"
+      ],
+      "properties": {
+        "scope_item_id": {
+          "type": "string",
+          "pattern": "^scope_[0-9a-f]{16}$"
+        },
+        "question_node_id": {"$ref": "#/$defs/nonEmptyString"},
+        "question": {"$ref": "#/$defs/nonEmptyString"},
+        "priority": {"enum": ["REQUIRED", "OPTIONAL"]},
+        "disposition": {"enum": ["INCLUDED", "EXCLUDED"]},
+        "inclusion_or_exclusion_reason": {"type": "string"},
+        "required_capability_classes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/nonEmptyString"}
+        },
+        "required_delivery_item_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^delivery_[0-9a-f]{16}$"
+          }
+        },
+        "expected_record_bindings": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/recordBinding"}
+        },
+        "researcher_confirmation_required": {"type": "boolean"}
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "priority": {"const": "REQUIRED"},
+              "disposition": {"const": "INCLUDED"}
+            },
+            "required": ["priority", "disposition"]
+          },
+          "then": {
+            "properties": {
+              "expected_record_bindings": {"minItems": 1}
+            }
+          }
+        }
+      ]
+    },
+    "criterion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "criterion_id",
+        "criterion_key",
+        "criterion_type",
+        "target",
+        "operator",
+        "expected_value"
+      ],
+      "properties": {
+        "criterion_id": {
+          "type": "string",
+          "pattern": "^criterion_[0-9a-f]{16}$"
+        },
+        "criterion_key": {"$ref": "#/$defs/deliveryKey"},
+        "criterion_type": {
+          "enum": [
+            "ARTIFACT_PRESENT",
+            "VALIDATOR_PASS",
+            "MINIMUM_COUNT",
+            "RESEARCHER_CONFIRMATION"
+          ]
+        },
+        "target": {"$ref": "#/$defs/nonEmptyString"},
+        "operator": {"enum": ["EXISTS", "EQ", "GTE", "PASS"]},
+        "expected_value": {"type": ["boolean", "integer"]}
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {"criterion_type": {"const": "ARTIFACT_PRESENT"}},
+            "required": ["criterion_type"]
+          },
+          "then": {
+            "properties": {
+              "operator": {"const": "EXISTS"},
+              "expected_value": {"const": true}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {"criterion_type": {"const": "VALIDATOR_PASS"}},
+            "required": ["criterion_type"]
+          },
+          "then": {
+            "properties": {
+              "operator": {"const": "PASS"},
+              "expected_value": {"const": true}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {"criterion_type": {"const": "MINIMUM_COUNT"}},
+            "required": ["criterion_type"]
+          },
+          "then": {
+            "properties": {
+              "target": {
+                "enum": [
+                  "SOURCE_EVIDENCE",
+                  "UNANSWERED",
+                  "ANALYSIS_RESULT",
+                  "INFERENCE",
+                  "HYPOTHESIS"
+                ]
+              },
+              "operator": {"const": "GTE"},
+              "expected_value": {"type": "integer", "minimum": 1}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "criterion_type": {"const": "RESEARCHER_CONFIRMATION"}
+            },
+            "required": ["criterion_type"]
+          },
+          "then": {
+            "properties": {
+              "target": {"const": "DELIVERY_ITEM_ACCEPTED"},
+              "operator": {"const": "EQ"},
+              "expected_value": {"const": true}
+            }
+          }
+        }
+      ]
+    },
+    "deliveryItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "delivery_item_id",
+        "delivery_key",
+        "delivery_type",
+        "description",
+        "required_for_task_completion",
+        "source_scope_item_ids",
+        "required_artifact_types",
+        "required_validator_ids",
+        "required_review_outcome",
+        "acceptance_criteria",
+        "human_acceptance_required"
+      ],
+      "properties": {
+        "delivery_item_id": {
+          "type": "string",
+          "pattern": "^delivery_[0-9a-f]{16}$"
+        },
+        "delivery_key": {"$ref": "#/$defs/deliveryKey"},
+        "delivery_type": {
+          "enum": [
+            "STRUCTURED_RESEARCH_REPORT",
+            "HUMAN_READABLE_REPORT",
+            "EVIDENCE_SYNTHESIS",
+            "ANALYSIS_RESULT_SET",
+            "FIGURE_AND_SOURCE_DATA_SET",
+            "METHODS_AND_REPRODUCIBILITY_BUNDLE",
+            "LIMITATIONS_AND_UNANSWERED_QUESTIONS"
+          ]
+        },
+        "description": {"$ref": "#/$defs/nonEmptyString"},
+        "required_for_task_completion": {"type": "boolean"},
+        "source_scope_item_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^scope_[0-9a-f]{16}$"
+          }
+        },
+        "required_artifact_types": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/nonEmptyString"}
+        },
+        "required_validator_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/nonEmptyString"}
+        },
+        "required_review_outcome": {"const": "APPROVED"},
+        "acceptance_criteria": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/criterion"}
+        },
+        "human_acceptance_required": {"type": "boolean"}
+      }
+    },
+    "completionPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "all_required_included_scope_items_must_pass",
+        "all_required_delivery_items_must_pass",
+        "integrity_or_identity_failure_blocks_completion",
+        "partial_report_allowed",
+        "accepted_partial_terminal_status",
+        "untested_hypothesis_not_auto_validated",
+        "causal_claim_requires_independent_gate",
+        "clinical_utility_requires_independent_gate",
+        "clinical_recommendation_requires_independent_gate"
+      ],
+      "properties": {
+        "all_required_included_scope_items_must_pass": {"const": true},
+        "all_required_delivery_items_must_pass": {"const": true},
+        "integrity_or_identity_failure_blocks_completion": {"const": true},
+        "partial_report_allowed": {"const": true},
+        "accepted_partial_terminal_status": {"const": "PARTIAL"},
+        "untested_hypothesis_not_auto_validated": {"const": true},
+        "causal_claim_requires_independent_gate": {"const": true},
+        "clinical_utility_requires_independent_gate": {"const": true},
+        "clinical_recommendation_requires_independent_gate": {"const": true}
+      }
+    },
+    "changePolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contracts_are_immutable",
+        "scope_reduction_requires_new_version",
+        "post_execution_scope_reduction_must_be_disclosed",
+        "parent_child_fieldwise_comparison_required",
+        "historical_terminal_status_must_not_be_rewritten"
+      ],
+      "properties": {
+        "contracts_are_immutable": {"const": true},
+        "scope_reduction_requires_new_version": {"const": true},
+        "post_execution_scope_reduction_must_be_disclosed": {"const": true},
+        "parent_child_fieldwise_comparison_required": {"const": true},
+        "historical_terminal_status_must_not_be_rewritten": {"const": true}
+      }
+    }
+  }
+}

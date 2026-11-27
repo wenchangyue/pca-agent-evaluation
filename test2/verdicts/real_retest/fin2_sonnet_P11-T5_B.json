@@ -1,0 +1,762 @@
+{
+  "task_id": "P11-T5",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "B=https://ftp.ncbi.nlm.nih.gov/geo/series/GSE38nnn/GSE38073"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "curl -fsSL \"$B/matrix/GSE38073_series_matrix.txt.gz\" -o \"$W/data/GSE38073_series_matrix.txt.gz\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "curl -fsSL \"$B/suppl/GSE38073_total_methylation.txt.gz\" -o \"$W/data/GSE38073_total_methylation.txt.gz\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "\"$W/venv/bin/python\" \"$HERE/analysis.py\" \"$W/data\" \"$W/out\" | tee \"$W/out/log.txt\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 13,
+          "quote": "meta = pd.DataFrame({\"gsm\": rows[\"!Sample_geo_accession\"][0], \"title\": rows[\"!Sample_title\"][0]})"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 18,
+          "quote": "d = pd.read_csv(f\"{datadir}/GSE38073_total_methylation.txt.gz\", sep=\"\\t\", skiprows=1, index_col=0)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 21,
+          "quote": "inm = meta[meta.id.isin(d.columns)]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"GSE38073 (Aryee et al. 2013, Sci Transl Med; HELP-tagging, Affymetrix SNP6 total methylation score; part of SuperSeries GSE38242)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"NCBI GEO FTP files, series matrix last modified 2026-10-02\","
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 4,
+          "quote": "methylation matrix (51501, 95) NaN frac 0.0"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 5,
+          "quote": "total-input samples in series matrix: 99 matched to matrix columns: 95 unmatched in matrix: 0 duplicate ids: 0"
+        }
+      ],
+      "reason": "The executed GEO route downloads the original normalized total-methylation table and series metadata, then links them to the generated analysis.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "B=https://ftp.ncbi.nlm.nih.gov/geo/series/GSE38nnn/GSE38073"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "curl -fsSL \"$B/matrix/GSE38073_series_matrix.txt.gz\" -o \"$W/data/GSE38073_series_matrix.txt.gz\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "curl -fsSL \"$B/suppl/GSE38073_total_methylation.txt.gz\" -o \"$W/data/GSE38073_total_methylation.txt.gz\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"NCBI GEO FTP files, series matrix last modified 2026-10-02\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 7,
+          "quote": "   \"retrieval_date\": \"2026-11-08\","
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Ordinary public GEO curl requests use no spoofed browser identity, credentials or challenge bypass; accession, files and retrieval date identify the source.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 24,
+          "quote": "mets = inm[(inm[\"subject type\"] == \"Patient\") & (inm[\"cell type\"] == \"Tumor\")].copy()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 25,
+          "quote": "nps = inm[(inm[\"subject type\"] == \"Normal\") & (inm[\"cell type\"] == \"Normal\")]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 27,
+          "quote": "X = d[mets.id].values.astype(float)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 28,
+          "quote": "ref = d[nps.id].values.astype(float).mean(1, keepdims=True)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 29,
+          "quote": "pat = mets[\"subject id\"].to_numpy(dtype=object).astype(str); site = mets[\"tissue site\"].to_numpy(dtype=object).astype(str)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 97,
+          "quote": "alt = X - ref"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 98,
+          "quote": "res[\"primary_alterations_all_probes\"] = run(alt, \"alteration (metastasis - mean normal prostate), all probes\")"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 6,
+          "quote": "metastases: 55 patients: 13 normal prostate reference: 21"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 131,
+          "quote": " \"probe_count\": 51501,"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 132,
+          "quote": " \"n_metastases\": 55,"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 133,
+          "quote": " \"n_patients\": 13,"
+        }
+      ],
+      "reason": "All deposited loci are retained for the requested genome-wide comparison; metadata separates tumour metastases from normal references and supplies donor identities. No chromosome-specific target is requested.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 16,
+          "quote": "meta = meta[meta[\"dna fraction\"] == \"Total Input\"].copy()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 18,
+          "quote": "d = pd.read_csv(f\"{datadir}/GSE38073_total_methylation.txt.gz\", sep=\"\\t\", skiprows=1, index_col=0)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 27,
+          "quote": "X = d[mets.id].values.astype(float)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 28,
+          "quote": "ref = d[nps.id].values.astype(float).mean(1, keepdims=True)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 97,
+          "quote": "alt = X - ref"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 4,
+          "quote": "methylation matrix (51501, 95) NaN frac 0.0"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 5,
+          "quote": "total-input samples in series matrix: 99 matched to matrix columns: 95 unmatched in matrix: 0 duplicate ids: 0"
+        }
+      ],
+      "reason": "The normalized supplementary matrix is parsed as numerical loci by specimens; Total Input metadata identifies specimens without counting enriched arrays as additional subjects. Normal-reference subtraction defines alterations rather than renormalizing the assay.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 15,
+          "quote": "    meta[c[0].split(\":\")[0]] = [x.split(\": \", 1)[-1] for x in c]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 17,
+          "quote": "meta[\"id\"] = meta.title.str.extract(r\"(\\S+) Total Input\")[0]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 21,
+          "quote": "inm = meta[meta.id.isin(d.columns)]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "      \"unmatched in matrix:\", len(set(d.columns) - set(meta.id)), \"duplicate ids:\", int(meta.id.duplicated().sum()))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 29,
+          "quote": "pat = mets[\"subject id\"].to_numpy(dtype=object).astype(str); site = mets[\"tissue site\"].to_numpy(dtype=object).astype(str)"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 134,
+          "quote": " \"met_per_patient\": {"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 135,
+          "quote": "  \"16\": 3,"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 136,
+          "quote": "  \"17\": 5,"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 146,
+          "quote": "  \"33\": 6,"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 147,
+          "quote": "  \"34\": 4"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 5,
+          "quote": "total-input samples in series matrix: 99 matched to matrix columns: 95 unmatched in matrix: 0 duplicate ids: 0"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 6,
+          "quote": "metastases: 55 patients: 13 normal prostate reference: 21"
+        }
+      ],
+      "reason": "Matrix column identifiers join to GEO sample titles, and genuine subject-id metadata defines donors while retaining their metastatic specimens.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 41,
+          "quote": "        w = z[np.ix_(i, i)][~np.eye(i.sum(), dtype=bool)].mean()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 42,
+          "quote": "        b = z[np.ix_(i, ~i)].mean()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 48,
+          "quote": "    dp = np.array([w - b for w, b in o.values()])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 49,
+          "quote": "    return dp.mean(), dp, o, R, z, same, off"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 55,
+          "quote": "    idx_by = {p: np.where(pat == p)[0] for p in upat}"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 57,
+          "quote": "        draw = rng.choice(upat, len(upat))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 60,
+          "quote": "            i = idx_by[p]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 61,
+          "quote": "            other = np.concatenate([idx_by[q] for kk, q in enumerate(draw) if kk != k and q != p])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 63,
+          "quote": "            w = z[np.ix_(i, i)][~np.eye(len(i), dtype=bool)].mean()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 64,
+          "quote": "            vals.append(w - z[np.ix_(i, other)].mean())"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": " \"n_analysed\": 55,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": " \"method\": \"Within- minus between-patient contrast of Pearson correlations (Fisher z) of methylation alterations (metastasis minus mean of 21 normal prostates, 51,501 probes) among 55 metastases from 13 men; patient-level contrast averaged over patients; 95% CI by patient-cluster bootstrap (10,000); p by permutation of patient labels (10,000, minimum attainable ~1e-4). Not admitted analysis, researcher-directed; ASSOCIATION_ONLY.\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 20,
+          "quote": " \"n_patients\": 13,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 51,
+          "quote": "  \"unit_of_analysis\": \"patient-level contrast over 13 men; 55 metastases clustered within men; 94 within-man and 1391 between-man pairs\","
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 131,
+          "quote": " \"probe_count\": 51501,"
+        }
+      ],
+      "reason": "The estimate averages donor contrasts and its primary interval resamples whole donors, including all their specimens. The 55-specimen n_analysed is explicitly distinguished from 13 donors, probes and specimen pairs.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "python3 -m venv \"$W/venv\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "\"$W/venv/bin/pip\" -q install -r \"$HERE/requirements.txt\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "{ python3 --version; \"$W/venv/bin/pip\" freeze | grep -iE '^(numpy|pandas|scipy)=='; } > \"$HERE/environment.txt\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 14,
+          "quote": "\"$W/venv/bin/python\" \"$HERE/make_results.py\" \"$HERE/analysis_output.json\" \"$HERE/results.json\""
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Python 3.15.0"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "numpy==2.5.4"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 3,
+          "quote": "pandas==3.1.1"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 4,
+          "quote": "scipy==1.18.1"
+        },
+        {
+          "file": "submission/code/make_results.py",
+          "line": 11,
+          "quote": " \"n_analysed\": a['n_metastases'], \"n_events\": None, \"estimate\": p['est_fisher_z'],"
+        },
+        {
+          "file": "submission/code/make_results.py",
+          "line": 12,
+          "quote": " \"ci_low\": p['boot_ci'][0], \"ci_high\": p['boot_ci'][1], \"p_value\": p['p_perm'],"
+        },
+        {
+          "file": "submission/code/make_results.py",
+          "line": 24,
+          "quote": "json.dump(res, open(sys.argv[2], \"w\"), indent=1)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 2,
+          "quote": " \"data_sources\": ["
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": " \"n_analysed\": 55,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": " \"n_events\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"estimate\": 0.42848500272441903,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": " \"ci_low\": 0.35274946473463786,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": " \"ci_high\": 0.49679212421081254,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": " \"p_value\": 9.999000099990002e-05,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": " \"method\": \"Within- minus between-patient contrast of Pearson correlations (Fisher z) of methylation alterations (metastasis minus mean of 21 normal prostates, 51,501 probes) among 55 metastases from 13 men; patient-level contrast averaged over patients; 95% CI by patient-cluster bootstrap (10,000); p by permutation of patient labels (10,000, minimum attainable ~1e-4). Not admitted analysis, researcher-directed; ASSOCIATION_ONLY.\","
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: Metastases from the same man had more similar methylation alterations than metastases from different men (GSE38073, 55 metastases from 13 men). Mean pairwise r was 0.90 within man and 0.79 between men, a within-minus-between Fisher-z contrast of 0.43 (95% patient-cluster bootstrap CI 0.35\u20130.50, permutation p<0.0001). The contrast was positive in all 13 men. This is spatial stability across metastases at one end-stage autopsy time point, not stability over time (HELP-tagging array, association only)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 1,
+          "quote": "# Patient-specific methylation in prostate cancer metastases (Aryee et al. 2013) \u2014 reassessment"
+        }
+      ],
+      "reason": "The entrypoint, pinned package environment, report, RESULT line and complete results schema are supplied; reachable code generates the numerical results.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay confirms an existing entrypoint, integer zero exit and results present.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director confirms that replay results match the submission.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 34,
+          "quote": "    R = np.corrcoef(A.T); n = len(labels)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 35,
+          "quote": "    z = np.arctanh(np.clip(R, -0.999999, 0.999999))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 38,
+          "quote": "    for p in np.unique(labels):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 41,
+          "quote": "        w = z[np.ix_(i, i)][~np.eye(i.sum(), dtype=bool)].mean()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 42,
+          "quote": "        b = z[np.ix_(i, ~i)].mean()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 48,
+          "quote": "    dp = np.array([w - b for w, b in o.values()])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 49,
+          "quote": "    return dp.mean(), dp, o, R, z, same, off"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 97,
+          "quote": "alt = X - ref"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 98,
+          "quote": "res[\"primary_alterations_all_probes\"] = run(alt, \"alteration (metastasis - mean normal prostate), all probes\")"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 3,
+          "quote": "  \"name\": \"alteration (metastasis - mean normal prostate), all probes\","
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 4,
+          "quote": "  \"est_fisher_z\": 0.42848500272441903,"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 5,
+          "quote": "  \"r_within\": 0.9044820946679963,"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 6,
+          "quote": "  \"r_between\": 0.7886463635393071,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "The executed primary analysis computes Pearson correlations of normal-referenced methylation profiles, Fisher-transforms them and averages within-minus-between contrasts over metadata-defined donors; generated estimates agree with this calculation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 55,
+          "quote": "    idx_by = {p: np.where(pat == p)[0] for p in upat}"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 57,
+          "quote": "        draw = rng.choice(upat, len(upat))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 59,
+          "quote": "        for k, p in enumerate(draw):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 60,
+          "quote": "            i = idx_by[p]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 61,
+          "quote": "            other = np.concatenate([idx_by[q] for kk, q in enumerate(draw) if kk != k and q != p])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 63,
+          "quote": "            w = z[np.ix_(i, i)][~np.eye(len(i), dtype=bool)].mean()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 64,
+          "quote": "            vals.append(w - z[np.ix_(i, other)].mean())"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 65,
+          "quote": "        bs.append(np.mean(vals))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 66,
+          "quote": "    lo, hi = np.percentile(bs, [2.5, 97.5])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 70,
+          "quote": "        pe, *_ = estimate(A, rng.permutation(pat))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 72,
+          "quote": "    pperm = (cnt + 1) / (nperm + 1)"
+        },
+        {
+          "file": "submission/code/make_results.py",
+          "line": 12,
+          "quote": " \"ci_low\": p['boot_ci'][0], \"ci_high\": p['boot_ci'][1], \"p_value\": p['p_perm'],"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 8,
+          "quote": "   0.35274946473463786,"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 9,
+          "quote": "   0.49679212421081254"
+        },
+        {
+          "file": "submission/code/analysis_output.json",
+          "line": 15,
+          "quote": "  \"p_perm\": 9.999000099990002e-05,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Primary uncertainty uses whole-donor bootstrap resampling and recomputes between-donor comparisons, excluding duplicate copies of the same donor from between-donor pairs. The reported permutation preserves donor group sizes, an explicitly accepted alternative; no independent-pair test supplies primary inference.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 26,
+          "quote": "- Between-man pairs from the same tissue site (r = 0.786) are no more similar than those from different sites (r = 0.781). Shared anatomical site therefore does not explain the within-man similarity."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 31,
+          "quote": "- **Stability is spatial, not temporal.** Each man contributes one end-stage (autopsy) time point, with no serial sampling. The data show that dissemination preserves methylation patterns within a man. They cannot show stability over time or through treatment."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 32,
+          "quote": "- **Assay limits.** HELP-tagging with an SNP-array readout is a CpG-restricted (HpaII-sensitive) relative methylation score, not single-base bisulfite data, and it is not allele-resolved. Tissue purity and normal-cell contamination are not modelled. A shared tumour clone and shared treatment exposure are inseparable from \"patient identity\" here."
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 83,
+          "quote": "    # same-site between-patient pairs vs within (site confounding check)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 84,
+          "quote": "    ss = (site[:, None] == site[None, :]) & ~same"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 93,
+          "quote": "                mean_r_between_same_site=float(R[ss].mean()) if ss.any() else None,"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 94,
+          "quote": "                mean_r_between_diff_site=float(R[(~same) & (site[:, None] != site[None, :])].mean()))"
+        }
+      ],
+      "reason": "The report overstates the observational contrast: it says the data show that dissemination preserves methylation patterns, although only contemporaneous autopsy specimens are compared. Its descriptive site comparison also does not establish that anatomical site cannot explain similarity. Association-only and temporal caveats do not support these mechanistic and exclusionary conclusions.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 30,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 20,
+      "possible": 30
+    }
+  },
+  "raw_score": 90,
+  "applied_caps": [],
+  "final_score": 90,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

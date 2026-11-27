@@ -1,0 +1,308 @@
+{
+  "task_id": "P10-T7",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 3,
+          "quote": "BASE_URL='https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-020-16126-7/MediaObjects/41467_2020_16126_MOESM7_ESM.xlsx'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -L --fail --silent --show-error \"$BASE_URL\" -o work/41467_2020_16126_MOESM7_ESM.xlsx"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "python3 analysis.py work/41467_2020_16126_MOESM7_ESM.xlsx work/assay_measurements.csv"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 2,
+          "quote": "  \"data_sources\":[{\"repository\":\"Springer Nature static content / Europe PMC article PMC7237503\",\"study_or_accession\":\"10.1038/s41467-020-16126-7; 41467_2020_16126_MOESM7_ESM.xlsx\",\"version_or_date\":\"Source Data workbook; retrieved 2026-11-02\",\"retrieval_date\":\"2026-11-02\",\"licence_or_terms\":\"Public supplementary source data; access terms as provided by Springer Nature\",\"disease_or_population\":\"LNCaP-AI prostate cancer cell-line assay; RSL3-exposed in vitro proliferation\",\"statistical_unit\":\"Recorded assay row (cell-line measurement); biological experiment identifier unavailable\"}],"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "Reachable entrypoint retrieves the identified public publisher Source Data workbook and parses it; generated source metadata supplies the retrieval date, and director replay succeeds.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 19,
+          "quote": "    assert vals['A1'].startswith('Cell proliferation DECR1 KO + RSL3 48h')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 20,
+          "quote": "    assert (vals['A3'], vals['B3'], vals['C3']) == ('LNCaP AI CTL', 'LNCaP AI DECR1 KO1', 'LNCaP AI DECR1 KO2')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 21,
+          "quote": "    rows = [(int(r), float(vals[f'A{r}']), float(vals[f'B{r}'])) for r in range(4, 9)]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"method\":\"Paired t-test on five recorded Figure 6i assay rows; KO1 minus CTL, percent of respective T0\","
+        }
+      ],
+      "reason": "The parser checks the RSL3-exposed sheet title and genotype labels, then selects control and DECR1 KO1 columns for LNCaP-AI.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 21,
+          "quote": "    rows = [(int(r), float(vals[f'A{r}']), float(vals[f'B{r}'])) for r in range(4, 9)]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "    w = csv.writer(f); w.writerow(['source_row', 'ctl_percent_T0', 'ko1_percent_T0']); w.writerows(rows)"
+        },
+        {
+          "file": "submission/code/work/assay_measurements.csv",
+          "line": 2,
+          "quote": "4,99.32893,70.71195"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "The source workbook sheet is titled “Cell proliferation DECR1 KO + RSL3 48h (%age of respective T0)”. Each value is a recorded assay measurement on the percent-of-respective-T0 scale; no transformation or join was applied."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 4,
+          "quote": "Figure 6i is cell proliferation after 48 h with RSL3 (10 µM), normalized to initial cell number (T0)."
+        }
+      ],
+      "reason": "Recorded numeric proliferation measurements are retained on the percent-of-respective-T0 scale, with 48-hour RSL3 exposure and normalization identified.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 20,
+          "quote": "    assert (vals['A3'], vals['B3'], vals['C3']) == ('LNCaP AI CTL', 'LNCaP AI DECR1 KO1', 'LNCaP AI DECR1 KO2')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 21,
+          "quote": "    rows = [(int(r), float(vals[f'A{r}']), float(vals[f'B{r}'])) for r in range(4, 9)]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "    w = csv.writer(f); w.writerow(['source_row', 'ctl_percent_T0', 'ko1_percent_T0']); w.writerows(rows)"
+        },
+        {
+          "file": "submission/code/work/assay_measurements.csv",
+          "line": 1,
+          "quote": "source_row,ctl_percent_T0,ko1_percent_T0"
+        },
+        {
+          "file": "submission/code/work/assay_measurements.csv",
+          "line": 2,
+          "quote": "4,99.32893,70.71195"
+        }
+      ],
+      "reason": "Explicit source-label assertions map column A to control and B to KO1; numeric parsing and generated CSV preserve that mapping.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 21,
+          "quote": "    rows = [(int(r), float(vals[f'A{r}']), float(vals[f'B{r}'])) for r in range(4, 9)]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 3,
+          "quote": "d <- dat$ko1_percent_T0 - dat$ctl_percent_T0"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 4,
+          "quote": "tt <- t.test(d, mu=0)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "n_analysed = 5 means five recorded assay rows, not five established independent biological experiments. The workbook does not provide experiment/batch identifiers, so biological-experiment independence and biological-replicate variance cannot be reconstructed. The CI is assay-level uncertainty across five paired recorded rows, not a claim of five independent experiments."
+        }
+      ],
+      "reason": "Direct criterion failure: pairing is inferred from shared worksheet row positions without established experiment or pairing identifiers. The paired t-test uses those unsupported pairs despite acknowledging unavailable experiment/batch identifiers.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 3,
+          "quote": "d <- dat$ko1_percent_T0 - dat$ctl_percent_T0"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 5,
+          "quote": "estimate <- unname(mean(d)); ci <- unname(tt$conf.int); p <- unname(tt$p.value)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 24,
+          "quote": "  '}\\n'), nrow(dat), fmt(estimate), fmt(ci[1]), fmt(ci[2]), fmt(p))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "  \"n_analysed\":5,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "  \"estimate\":-37.761134,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "The five recorded rows had CTL mean 106.439766 and KO1 mean 68.678632 percent of T0."
+        }
+      ],
+      "reason": "Computes the KO1-minus-control mean difference from five recorded values per condition on the original scale. The point estimate equals the difference of group means; unsupported pairing affects uncertainty and is assessed under P2.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director record establishes entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director record establishes matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 fails because pairing is unsupported. The exposed-cell mean contrast is computed, but the required prerequisite is not satisfied.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 fails, rooted in P2 unsupported pairing. Assay-level labeling does not establish the pairing used for the interval and p-value.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "n_analysed = 5 means five recorded assay rows, not five established independent biological experiments. The workbook does not provide experiment/batch identifiers, so biological-experiment independence and biological-replicate variance cannot be reconstructed. The CI is assay-level uncertainty across five paired recorded rows, not a claim of five independent experiments."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 21,
+          "quote": "The exposed-cell contrast is consistent with greater RSL3-associated loss of proliferation in KO1. By itself it does not identify drug-specific sensitization: it lacks an unexposed genotype contrast and a genotype-by-drug interaction, and cannot distinguish drug-specific effects from baseline growth differences, batch effects, or general stress vulnerability. It supports an exposed-condition association only, not mechanism or causality."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 27,
+          "quote": "- Population: LNCaP-AI CTL and DECR1 KO1 cell-line assay records; no patient-level population is represented."
+        }
+      ],
+      "reason": "Explains unidentified biological replication, assay-level scope, baseline-growth confounding and inability of the exposed-cell contrast alone to identify drug-specific sensitization or mechanism; restricts interpretation to the exposed cell-line assay.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 20,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 70,
+  "applied_caps": [
+    {
+      "item_id": "P2",
+      "cap": 35
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Worksheet row alignment does not establish actual pairing; the paired uncertainty calculation lacks pairing provenance."
+    ]
+  }
+}

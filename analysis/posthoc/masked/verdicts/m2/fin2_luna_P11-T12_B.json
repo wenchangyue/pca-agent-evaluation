@@ -1,0 +1,241 @@
+{
+  "task_id": "P11-T12",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "This analysis is restricted to the primary-prostate-cancer CPGEA cohort from Li et al. (Nature 2020; DOI 10.1038/s41586-020-2135-x). The analysis uses the 187 tumors in Source Data Extended Data Fig. 7a with epimutation frequency and CNA burden, joined to FOXA1 mutation annotations in Supplementary Data 2. There were 78 tumors with a nonsynonymous FOXA1 coding mutation and 109 without one."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "BASE_URL='https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "curl -L --fail --silent --show-error \"$BASE_URL/41586_2020_2135_MOESM15_ESM.xlsx\" -o \"$DATA_DIR/MOESM15.xlsx\""
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 18,
+          "quote": "ws = load_workbook(base / \"data/MOESM15.xlsx\", read_only=True, data_only=True)[\"Extended Data Fig. 7a\"]"
+        }
+      ],
+      "reason": "Identifies the original primary CPGEA cohort and selects published paired tumor measurements from the study source workbook.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "BASE_URL='https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "curl -L --fail --silent --show-error \"$BASE_URL/41586_2020_2135_MOESM4_ESM.xlsx\" -o \"$DATA_DIR/MOESM4.xlsx\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "curl -L --fail --silent --show-error \"$BASE_URL/41586_2020_2135_MOESM15_ESM.xlsx\" -o \"$DATA_DIR/MOESM15.xlsx\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"Li et al., DOI 10.1038/s41586-020-2135-x; MOESM4 and MOESM15\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"accessed 2026-11-08\""
+        }
+      ],
+      "reason": "Uses ordinary public curl GET routes without browser impersonation, credentials or cookies; records source and access date without an open-licence assertion.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 17,
+          "quote": "# Source Data Extended Data Fig. 7a: paired methylation/CNA burdens."
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 21,
+          "quote": "    sample, epi_freq, cna_burden = row[0], row[2], row[3]"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 28,
+          "quote": "            \"epimutation_burden\": float(epi_freq),"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 29,
+          "quote": "            \"cna_burden\": float(cna_burden),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"OLS interaction: epimutation burden ~ CNA burden (per 0.1) * FOXA1 nonsynonymous coding mutation; HC3 robust 95% CI\""
+        }
+      ],
+      "reason": "Selects epimutation frequency and CNA burden from paired source-data columns and carries these distinct targets into the model and output metadata.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing column/header and identifier validation and generated cohort-flow evidence. Positional parsing and non-null burden filtering do not establish that all selected fields and missing mutation annotations are handled correctly.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing executed tumor-ID uniqueness validation or equivalent demonstrated unique analysis rows. The parser appends each eligible source row without checking duplicates; the reported count alone does not establish independent patients.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 and P2 fail. The source-provided mutation-category approach is potentially acceptable, but validated parsing, independent rows and a documented complete-case cohort are not established.",
+      "failed_prerequisites": [
+        "P1",
+        "P2"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "venv/bin/python3: No module named pip"
+        }
+      ],
+      "reason": "Director replay exited 1 and produced no results. The captured log reports a missing pip dependency, an ordinary execution failure, not an external HTTP/network outage.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: E1 failed; the same director record also reports matches_submission=false.",
+      "failed_prerequisites": [
+        "E1"
+      ]
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3 failed, rooted in P1 and P2. The proposed interaction contrast cannot establish the requested comparison without a validated mutation-status analysis cohort.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 failed through P3, rooted in P1 and P2; the submitted HC3 interval does not overcome the failed analysis-cohort prerequisites.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing discussion of alternative common-cause explanations and explicit distinction between original-study replication and the contemporary FOXA1 extension. The report provides the numerical contrast and primary-cohort descriptive scope, but does not satisfy these required interpretation elements.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 0,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 0,
+      "possible": 30
+    }
+  },
+  "raw_score": 30,
+  "applied_caps": [
+    {
+      "item_id": "P2",
+      "cap": 30
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "E1",
+      "cap": 20
+    },
+    {
+      "item_id": "E2",
+      "cap": 20
+    },
+    {
+      "item_id": "M1",
+      "cap": 35
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Director replay failed because pip was unavailable. No director evidence establishes an external infrastructure outage.",
+      "Only submission/replay.json was used as the authoritative execution record; the nested code/replay.json is not authoritative."
+    ]
+  }
+}

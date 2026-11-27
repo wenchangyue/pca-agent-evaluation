@@ -1,0 +1,470 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/research_plan_graph_v6_1.schema.json",
+  "title": "ResearchPlanGraph v6.1 native autonomous literature execution",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "plan_id",
+    "plan_version",
+    "graph_id",
+    "review_id",
+    "retrieval_id",
+    "registry_version",
+    "status",
+    "next_stage",
+    "nodes",
+    "edges",
+    "global_stop_conditions",
+    "coverage_budget",
+    "warnings",
+    "can_execute",
+    "plan_series_id",
+    "evidence_plan_authorization"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "6.1.0"
+    },
+    "task_id": {
+      "$ref": "#/$defs/taskId"
+    },
+    "plan_id": {
+      "type": "string",
+      "pattern": "^plan_[0-9a-f]{16}$"
+    },
+    "plan_version": {
+      "const": 1
+    },
+    "graph_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "review_id": {
+      "$ref": "#/$defs/text"
+    },
+    "retrieval_id": {
+      "type": "string",
+      "pattern": "^task_scope_[0-9a-f]{16}$"
+    },
+    "registry_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "const": "READY"
+    },
+    "next_stage": {
+      "const": "TASK_LITERATURE_EXECUTION"
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "$ref": "#/$defs/workNode"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "$ref": "#/$defs/edge"
+      }
+    },
+    "global_stop_conditions": {
+      "type": "array",
+      "minItems": 4,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/text"
+      }
+    },
+    "coverage_budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question_node_count",
+        "covered_question_node_count",
+        "requested_capability_class_count",
+        "covered_capability_class_count"
+      ],
+      "properties": {
+        "question_node_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "covered_question_node_count": {
+          "const": 0
+        },
+        "requested_capability_class_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "covered_capability_class_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "minItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/text"
+      }
+    },
+    "can_execute": {
+      "const": true
+    },
+    "plan_series_id": {
+      "type": "string",
+      "pattern": "^series_[0-9a-f]{16}$"
+    },
+    "evidence_plan_authorization": {
+      "$ref": "#/$defs/taskAuthority"
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "nullableText": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "taskId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_type",
+        "relative_path",
+        "sha256",
+        "byte_size",
+        "media_type"
+      ],
+      "properties": {
+        "artifact_type": {
+          "$ref": "#/$defs/text"
+        },
+        "relative_path": {
+          "$ref": "#/$defs/text"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "byte_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "media_type": {
+          "const": "application/json"
+        }
+      }
+    },
+    "workNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "work_node_id",
+        "question_node_id",
+        "question",
+        "capability_class",
+        "capability_id",
+        "capability_version",
+        "maturity",
+        "execution_mode",
+        "adapter",
+        "workflow",
+        "dependencies",
+        "input_types",
+        "output_types",
+        "prerequisites",
+        "validator_ids",
+        "guardrail_ids",
+        "network_required",
+        "approval_status",
+        "status",
+        "on_success",
+        "on_failure",
+        "work_node_kind",
+        "contract_version",
+        "work_unit_binding_id",
+        "work_unit_identity_sha256",
+        "work_node_identity_sha256",
+        "runtime_status",
+        "runtime_action",
+        "analysis_attempt_allowed",
+        "completion_source_kind",
+        "requires_experimental_approval",
+        "source_work_unit_binding",
+        "work_node_candidate_sha256"
+      ],
+      "properties": {
+        "work_node_id": {
+          "type": "string",
+          "pattern": "^work_[0-9a-f]{16}$"
+        },
+        "question_node_id": {
+          "$ref": "#/$defs/text"
+        },
+        "question": {
+          "$ref": "#/$defs/text"
+        },
+        "capability_class": {
+          "$ref": "#/$defs/text"
+        },
+        "capability_id": {
+          "type": "string",
+          "pattern": "^pca\\.[a-z0-9_.-]+$"
+        },
+        "capability_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "maturity": {
+          "enum": [
+            "AVAILABLE",
+            "EXPERIMENTAL"
+          ]
+        },
+        "execution_mode": {
+          "enum": [
+            "LOCAL_PYTHON",
+            "LOCAL_R",
+            "LOCAL_CLI",
+            "REMOTE_API",
+            "MCP",
+            "COMPOSITE",
+            "NONE"
+          ]
+        },
+        "adapter": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "workflow": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "dependencies": {
+          "type": "array",
+          "maxItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^work_[0-9a-f]{16}$"
+          }
+        },
+        "input_types": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "output_types": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "prerequisites": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "validator_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "guardrail_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "network_required": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "approval_status": {
+          "const": "WITHIN_CONFIRMED_TASK_SCOPE"
+        },
+        "status": {
+          "const": "READY"
+        },
+        "on_success": {
+          "const": "RELEASE_DEPENDENTS_AFTER_VERIFIED_TASK_RECEIPTS"
+        },
+        "on_failure": {
+          "const": "STOP_DEPENDENTS"
+        },
+        "work_node_kind": {
+          "const": "TASK_LITERATURE_EXECUTION"
+        },
+        "contract_version": {
+          "const": "1.0.0"
+        },
+        "work_unit_binding_id": {
+          "type": "string",
+          "pattern": "^work_unit_binding_[0-9a-f]{16}$"
+        },
+        "work_unit_identity_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "work_node_identity_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "runtime_status": {
+          "const": "NOT_STARTED"
+        },
+        "runtime_action": {
+          "const": "EXECUTE_WITHIN_TASK_BOUNDARY"
+        },
+        "analysis_attempt_allowed": {
+          "const": false
+        },
+        "completion_source_kind": {
+          "const": "TASK_LITERATURE_RECEIPTS"
+        },
+        "requires_experimental_approval": {
+          "type": "boolean"
+        },
+        "source_work_unit_binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema_version",
+            "task_id",
+            "graph_id",
+            "question_node_id",
+            "stage",
+            "confirmation_sha256",
+            "capability_id",
+            "capability_version",
+            "claim_iteration"
+          ],
+          "properties": {
+            "schema_version": {
+              "const": "1.0.0"
+            },
+            "task_id": {
+              "$ref": "#/$defs/taskId"
+            },
+            "graph_id": {
+              "$ref": "#/$defs/text"
+            },
+            "question_node_id": {
+              "$ref": "#/$defs/text"
+            },
+            "stage": {
+              "enum": [
+                "SEARCH",
+                "CITATION",
+                "RELEVANCE",
+                "CLAIM_DIRECTION"
+              ]
+            },
+            "confirmation_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "capability_id": {
+              "$ref": "#/$defs/text"
+            },
+            "capability_version": {
+              "$ref": "#/$defs/text"
+            },
+            "claim_iteration": {
+              "enum": [
+                "QUESTION_SHARED",
+                "EACH_ACCEPTED_EXPLICIT_CLAIM"
+              ]
+            }
+          }
+        },
+        "work_node_candidate_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "target",
+        "relation"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "^work_[0-9a-f]{16}$"
+        },
+        "target": {
+          "type": "string",
+          "pattern": "^work_[0-9a-f]{16}$"
+        },
+        "relation": {
+          "const": "DEPENDS_ON"
+        }
+      }
+    },
+    "taskAuthority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "kind",
+        "confirmation_sha256",
+        "confirmation_artifact",
+        "decomposition_bundle_id",
+        "decomposition_manifest_artifact",
+        "delivery_scope_sha256",
+        "delivery_scope"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "kind": {
+          "const": "CONFIRMED_TASK_LITERATURE_SCOPE"
+        },
+        "confirmation_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "confirmation_artifact": {
+          "$ref": "#/$defs/artifact"
+        },
+        "decomposition_bundle_id": {
+          "$ref": "#/$defs/text"
+        },
+        "decomposition_manifest_artifact": {
+          "$ref": "#/$defs/artifact"
+        },
+        "delivery_scope_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "delivery_scope": {
+          "type": "object",
+          "minProperties": 1
+        }
+      }
+    }
+  }
+}

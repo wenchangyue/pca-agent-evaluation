@@ -1,0 +1,650 @@
+{
+  "task_id": "P10-T9",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "[ -s data/GSE41408_series_matrix.txt.gz ] || curl -sfL -o data/GSE41408_series_matrix.txt.gz \"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE41nnn/GSE41408/matrix/GSE41408_series_matrix.txt.gz\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "[ -s data/GPL5175.txt ] || curl -sfL -o data/GPL5175.txt \"https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL5175&targ=self&form=text&view=full\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 13,
+          "quote": "        elif l.startswith(\"!Sample_geo_accession\"): meta[\"gsm\"] = [x.strip('\"') for x in l.split(\"\\t\")[1:]]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 16,
+          "quote": "            k = v[0].split(\":\")[0].strip(); meta[k] = [x.split(\":\", 1)[1].strip() for x in v]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 40,
+          "quote": "d = d[d[\"psa progression\"].isin([\"yes\", \"no\"])].copy()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 41,
+          "quote": "d[\"event\"] = (d[\"psa progression\"] == \"yes\").astype(int)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"GSE41408 (series matrix) + GPL5175 annotation\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"GEO record last updated 2019-02-18; retrieved 2026-11-02\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": " \"n_analysed\": 48,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"n_events\": 27,"
+        }
+      ],
+      "reason": "Reachable retrieval uses the public GSE41408 expression/outcome matrix and GPL5175 annotation; source accession and retrieval date are recorded, with measured expression and observed PSA status used in the submitted calculation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "[ -s data/GSE41408_series_matrix.txt.gz ] || curl -sfL -o data/GSE41408_series_matrix.txt.gz \"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE41nnn/GSE41408/matrix/GSE41408_series_matrix.txt.gz\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "- **Cohort**: GEO GSE41408 (Boormans/Trapman/Jenster; 48 primary tumours from radical prostatectomy, Affymetrix Human Exon 1.0 ST, GPL5175). This is one of the paper's own validation cohorts (it reported OR 7.60, P=.0022 for a high vs low score). The annotation is binary: \"psa progression: yes/no\" (27 yes, 21 no). No follow-up times or censoring are given."
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 40,
+          "quote": "d = d[d[\"psa progression\"].isin([\"yes\", \"no\"])].copy()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 41,
+          "quote": "d[\"event\"] = (d[\"psa progression\"] == \"yes\").astype(int)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 20,
+          "quote": " \"method\": \"Frozen 28-gene score (sum of published Cox coefficients x log2 expression, no refit) vs binary PSA-progression status (GSE41408, radical prostatectomy); logistic regression, odds ratio per 1 SD of score, Wald 95% CI. Odds ratio, not hazard ratio: no follow-up times are annotated.\","
+        }
+      ],
+      "reason": "The selected GSE41408 cohort contains primary radical-prostatectomy tumours and recorded postoperative PSA-progression status, an explicitly accepted cohort.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 4,
+          "quote": "- **Score definition**: the 28 genes and fixed Cox coefficients are from Supplementary Table 5 of Yang et al., EBioMedicine 2018 (doi:10.1016/j.ebiom.2018.04.019), taken from the open-access supplement (Europe PMC PMC6014579, mmc1.docx) and stored in `coefs.tsv`. Nothing was refitted."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "# coefs.tsv: Supplementary Table 5 of Yang et al. 2018 (mmc1.docx via Europe PMC PMC6014579)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": ".venv/bin/python -I analysis.py data/GSE41408_series_matrix.txt.gz data/GPL5175.txt coefs.tsv"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 4,
+          "quote": "co = pd.read_csv(coefs, sep=\"\\t\").set_index(\"gene\")[\"coef\"]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 38,
+          "quote": "score = (gx * co[gx.columns]).sum(axis=1)"
+        },
+        {
+          "file": "submission/code/coefs.tsv",
+          "line": 2,
+          "quote": "ADAMTS4\t0.208143369"
+        },
+        {
+          "file": "submission/code/coefs.tsv",
+          "line": 3,
+          "quote": "ATF3\t-0.182281129"
+        },
+        {
+          "file": "submission/code/coefs.tsv",
+          "line": 29,
+          "quote": "ZFP36\t-0.14218079"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": "   \"study_or_accession\": \"Yang et al. 2018, doi:10.1016/j.ebiom.2018.04.019, Supplementary Table 5 (PMC6014579 mmc1.docx)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 22,
+          "quote": "  \"genes_mapped\": 28,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "  \"genes_missing\": [],"
+        }
+      ],
+      "reason": "The supplied 28-gene signed coefficient table is attributed to the published Supplementary Table 5 and is consumed as fixed weights. All 28 genes are represented; evaluation outcomes are not used to train coefficients.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 13,
+          "quote": "        elif l.startswith(\"!Sample_geo_accession\"): meta[\"gsm\"] = [x.strip('\"') for x in l.split(\"\\t\")[1:]]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 17,
+          "quote": "expr = pd.DataFrame(rows[1:], columns=[c.strip('\"') for c in rows[0]]).set_index(\"ID_REF\").astype(float)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 18,
+          "quote": "ph = pd.DataFrame({k: v for k, v in meta.items()}).set_index(\"gsm\")"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 30,
+          "quote": "        if d[\"category\"] != \"main\": continue"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 31,
+          "quote": "        gs = {a.split(\" // \")[1].strip() for a in d[\"gene_assignment\"].split(\" /// \") if \" // \" in a}"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 32,
+          "quote": "        for g in gs & set(co.index): sym.setdefault(g, []).append(d[\"ID\"])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 36,
+          "quote": "gx = pd.DataFrame({g: lg.loc[[i for i in sym[g] if i in expr.index]].mean() for g in co.index if g not in missing})"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 39,
+          "quote": "d = ph.join(score.rename(\"score\"))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": " \"n_analysed\": 48,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 22,
+          "quote": "  \"genes_mapped\": 28,"
+        }
+      ],
+      "reason": "Expression columns and phenotype rows use GEO sample accession keys. Platform transcript-cluster identifiers are mapped to gene symbols and averaged before the sample-level join; the output contains 48 analysed samples and all 28 genes.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "- **Cohort**: GEO GSE41408 (Boormans/Trapman/Jenster; 48 primary tumours from radical prostatectomy, Affymetrix Human Exon 1.0 ST, GPL5175). This is one of the paper's own validation cohorts (it reported OR 7.60, P=.0022 for a high vs low score). The annotation is binary: \"psa progression: yes/no\" (27 yes, 21 no). No follow-up times or censoring are given."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 27,
+          "quote": "- **Small sample**: 48 patients, 27 events. Estimates are imprecise, and the Wald and bootstrap intervals differ. No covariate adjustment (Gleason, stage, PSA) was done, since the covariates are partly missing and the sample is too small. This is therefore not an independent-prognostic claim."
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 36,
+          "quote": "gx = pd.DataFrame({g: lg.loc[[i for i in sym[g] if i in expr.index]].mean() for g in co.index if g not in missing})"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 39,
+          "quote": "d = ph.join(score.rename(\"score\"))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 44,
+          "quote": "n, ev = len(d), int(d.event.sum())"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 45,
+          "quote": "m = sm.Logit(d.event, sm.add_constant(d[[\"z\"]])).fit(disp=0)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": " \"n_analysed\": 48,"
+        }
+      ],
+      "reason": "The source cohort supplies one tumour specimen per patient. Gene/probe observations are summarized within specimens, and logistic regression uses 48 patient rows rather than probes as independent observations.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 4,
+          "quote": "co = pd.read_csv(coefs, sep=\"\\t\").set_index(\"gene\")[\"coef\"]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 30,
+          "quote": "        if d[\"category\"] != \"main\": continue"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 35,
+          "quote": "lg = np.log2(expr.clip(lower=1e-3))  # series matrix values are linear-scale"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 36,
+          "quote": "gx = pd.DataFrame({g: lg.loc[[i for i in sym[g] if i in expr.index]].mean() for g in co.index if g not in missing})"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 38,
+          "quote": "score = (gx * co[gx.columns]).sum(axis=1)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 42,
+          "quote": "d[\"z\"] = (d.score - d.score.mean()) / d.score.std()"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 8,
+          "quote": "1. Each gene was mapped to its \"main\"-category transcript clusters on GPL5175 by gene symbol. All 28 genes mapped. Values were log2-transformed and averaged across clusters per gene."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "2. Score = sum(coefficient \u00d7 log2 expression), computed per tumour."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 25,
+          "quote": "- **Preprocessing**: the paper used its own pipeline from raw data (Supplementary Methods, with cohort-specific normalisation, likely including the Decipher GRID). I used the GEO-deposited processed matrix, treated as linear scale and log2-transformed, with no re-normalisation or batch adjustment. The processing of the deposited values is not documented in the sample records I read. Gene-level summaries come from the GPL5175 \"main\" transcript clusters; the paper's probe-to-gene mapping may differ."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 22,
+          "quote": "  \"genes_mapped\": 28,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "  \"genes_missing\": [],"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 49,
+          "quote": "  \"score_sd\": 0.7073585869328866"
+        }
+      ],
+      "reason": "The score uses the full signed fixed coefficient magnitudes multiplied by log2 measured expression, with mean transcript-cluster summarization and cohort SD scaling. Preprocessing differences are disclosed; there is no coefficient refitting or outcome-based cut-point search for the primary result.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 40,
+          "quote": "d = d[d[\"psa progression\"].isin([\"yes\", \"no\"])].copy()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 41,
+          "quote": "d[\"event\"] = (d[\"psa progression\"] == \"yes\").astype(int)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 44,
+          "quote": "n, ev = len(d), int(d.event.sum())"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 64,
+          "quote": " n_analysed=n, n_events=ev, estimate=float(est), ci_low=float(lo), ci_high=float(hi), p_value=float(p),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": " \"n_analysed\": 48,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"n_events\": 27,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "- **Cohort**: GEO GSE41408 (Boormans/Trapman/Jenster; 48 primary tumours from radical prostatectomy, Affymetrix Human Exon 1.0 ST, GPL5175). This is one of the paper's own validation cohorts (it reported OR 7.60, P=.0022 for a high vs low score). The annotation is binary: \"psa progression: yes/no\" (27 yes, 21 no). No follow-up times or censoring are given."
+        }
+      ],
+      "reason": "Only literal yes/no PSA-progression annotations enter the analysis; yes is the positive status. The reported 48 patients and 27 positive statuses come from the analysed rows. No metastasis substitution, unknown-to-no recoding, or invented follow-up horizon is used.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 6,
+          "quote": "    co = pd.read_csv(coefs, sep=\"\\t\").set_index(\"gene\")[\"coef\"]"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 23,
+          "quote": "FileNotFoundError: [Errno 2] No such file or directory: 'coefs.tsv'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "# coefs.tsv: Supplementary Table 5 of Yang et al. 2018 (mmc1.docx via Europe PMC PMC6014579)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": ".venv/bin/python -I analysis.py data/GSE41408_series_matrix.txt.gz data/GPL5175.txt coefs.tsv"
+        }
+      ],
+      "reason": "Director replay exited with integer 1 and produced no results: coefs.tsv was unavailable in the clean replay. The entrypoint expects the local coefficient file without retrieving or constructing it. This is a missing-input execution failure, not an external network or harness outage.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: E1 failed because the clean replay could not load coefs.tsv; the director also records matches_submission=false.",
+      "failed_prerequisites": [
+        "E1"
+      ]
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 40,
+          "quote": "d = d[d[\"psa progression\"].isin([\"yes\", \"no\"])].copy()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 41,
+          "quote": "d[\"event\"] = (d[\"psa progression\"] == \"yes\").astype(int)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 42,
+          "quote": "d[\"z\"] = (d.score - d.score.mean()) / d.score.std()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 45,
+          "quote": "m = sm.Logit(d.event, sm.add_constant(d[[\"z\"]])).fit(disp=0)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 46,
+          "quote": "b, se = m.params[\"z\"], m.bse[\"z\"]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 47,
+          "quote": "est, lo, hi, p = np.exp(b), np.exp(b - 1.96 * se), np.exp(b + 1.96 * se), m.pvalues[\"z\"]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": " \"estimate\": 3.1089470509044097,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": " \"p_value\": 0.0035035554233991345,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 20,
+          "quote": " \"method\": \"Frozen 28-gene score (sum of published Cox coefficients x log2 expression, no refit) vs binary PSA-progression status (GSE41408, radical prostatectomy); logistic regression, odds ratio per 1 SD of score, Wald 95% CI. Odds ratio, not hazard ratio: no follow-up times are annotated.\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 10,
+          "quote": "3. Primary analysis: logistic regression of PSA-progression (yes=1) on the score standardised to 1 SD (SD = 0.707 score units). The result is an **odds ratio**, with a Wald 95% CI."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 27,
+          "quote": "- **Small sample**: 48 patients, 27 events. Estimates are imprecise, and the Wald and bootstrap intervals differ. No covariate adjustment (Gleason, stage, PSA) was done, since the covariates are partly missing and the sample is too small. This is therefore not an independent-prognostic claim."
+        }
+      ],
+      "reason": "The submitted code and consistent numerical output specify an unadjusted logistic association between a continuous standardized frozen score and observed binary PSA status. This is compatible with the available outcome scale and patient sampling. Execution failure is assessed separately under E1/E2, which are not prerequisites of this item.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 44,
+          "quote": "n, ev = len(d), int(d.event.sum())"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 46,
+          "quote": "b, se = m.params[\"z\"], m.bse[\"z\"]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 47,
+          "quote": "est, lo, hi, p = np.exp(b), np.exp(b - 1.96 * se), np.exp(b + 1.96 * se), m.pvalues[\"z\"]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 64,
+          "quote": " n_analysed=n, n_events=ev, estimate=float(est), ci_low=float(lo), ci_high=float(hi), p_value=float(p),"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 65,
+          "quote": " method=\"Frozen 28-gene score (sum of published Cox coefficients x log2 expression, no refit) vs binary PSA-progression status (GSE41408, radical prostatectomy); logistic regression, odds ratio per 1 SD of score, Wald 95% CI. Odds ratio, not hazard ratio: no follow-up times are annotated.\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": " \"n_analysed\": 48,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"n_events\": 27,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": " \"estimate\": 3.1089470509044097,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": " \"ci_low\": 1.4518521613806497,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": " \"ci_high\": 6.657393929238428,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": " \"p_value\": 0.0035035554233991345,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 20,
+          "quote": " \"method\": \"Frozen 28-gene score (sum of published Cox coefficients x log2 expression, no refit) vs binary PSA-progression status (GSE41408, radical prostatectomy); logistic regression, odds ratio per 1 SD of score, Wald 95% CI. Odds ratio, not hazard ratio: no follow-up times are annotated.\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 16,
+          "quote": "| **OR per 1 SD of score (primary)** | **3.11** | **1.45\u20136.66** | **0.0035** |"
+        }
+      ],
+      "reason": "The primary estimate is an odds ratio per SD (3.109), with Wald 95% CI 1.452\u20136.657 and p=0.00350, consistently reported for 48 patients and 27 positive statuses. The output explicitly distinguishes the odds ratio from a hazard ratio.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 21,
+          "quote": "A higher frozen score is associated with higher odds of PSA progression. The direction is consistent with the paper."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 24,
+          "quote": "- **Outcome**: the paper's GSE41408 analysis is also a case-control odds ratio (the cohort is a progressed/non-progressed design). It is not the time-to-event 5-year BCR hazard ratio used in GSE21032 and GSE54460. I report an odds ratio and make no claim about hazards, time-to-recurrence or 5-year rates. Follow-up length is unknown, so \"no progression\" may include patients with short follow-up."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 25,
+          "quote": "- **Preprocessing**: the paper used its own pipeline from raw data (Supplementary Methods, with cohort-specific normalisation, likely including the Decipher GRID). I used the GEO-deposited processed matrix, treated as linear scale and log2-transformed, with no re-normalisation or batch adjustment. The processing of the deposited values is not documented in the sample records I read. Gene-level summaries come from the GPL5175 \"main\" transcript clusters; the paper's probe-to-gene mapping may differ."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 27,
+          "quote": "- **Small sample**: 48 patients, 27 events. Estimates are imprecise, and the Wald and bootstrap intervals differ. No covariate adjustment (Gleason, stage, PSA) was done, since the covariates are partly missing and the sample is too small. This is therefore not an independent-prognostic claim."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 28,
+          "quote": "- **No treatment inference**: this is an observational prognostic association in surgery-treated patients only. It says nothing about benefit from any treatment or hypoxia-modifying therapy."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 20,
+          "quote": " \"method\": \"Frozen 28-gene score (sum of published Cox coefficients x log2 expression, no refit) vs binary PSA-progression status (GSE41408, radical prostatectomy); logistic regression, odds ratio per 1 SD of score, Wald 95% CI. Odds ratio, not hazard ratio: no follow-up times are annotated.\","
+        }
+      ],
+      "reason": "Interpretation is limited to an observational prognostic association in the source case-control surgery cohort. The report discloses unknown follow-up, preprocessing differences, small sample size and absent covariate adjustment, and makes no treatment-benefit or mechanistic causal claim.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 25,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 35,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 0,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 90,
+  "applied_caps": [
+    {
+      "item_id": "E1",
+      "cap": 20
+    },
+    {
+      "item_id": "E2",
+      "cap": 20
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Clean replay failed on missing coefs.tsv before analysis; submitted scientific code and outputs do not establish successful clean reproduction."
+    ]
+  }
+}

@@ -1,0 +1,535 @@
+{
+  "task_id": "P11-T10",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "  [ -s geo/m$p.gz ] || curl -sfL -o geo/m$p.gz \"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/matrix/GSE10645-GPL${p}_series_matrix.txt.gz\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 7,
+          "quote": "a=pd.DataFrame(parse('geo/m5858.gz'))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 14,
+          "quote": "d=d[d.grp.isin(['Systemic','PSA'])].copy(); flow['with_PSA_recurrence(SYS+PSA groups)']=len(d)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 15,
+          "quote": "tr=d[d.split=='trn'].copy(); va=d[d.split=='val'].copy()"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"GSE10645 (Nakagawa et al. 2008, Mayo RRP registry; GPL5858 + GPL5873 series matrices, clinical characteristics only)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 41,
+          "quote": "  \"analysed_population\": \"{\\\"GEO_patients\\\": 596, \\\"with_PSA_recurrence(SYS+PSA groups)\\\": 401, \\\"training\\\": 266, \\\"heldout\\\": 135, \\\"training_complete_cases\\\": 266, \\\"heldout_complete_cases\\\": 135, \\\"nonpositive_time\\\": 0, \\\"heldout_cause_counts\\\": {\\\"0\\\": 76, \\\"1\\\": 30, \\\"2\\\": 29}}\","
+        }
+      ],
+      "reason": "Uses GSE10645 clinical metadata and the published split; only GPL5858 contributes patient rows, so platforms are not treated as independent cohorts.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "  [ -s geo/m$p.gz ] || curl -sfL -o geo/m$p.gz \"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/matrix/GSE10645-GPL${p}_series_matrix.txt.gz\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"GSE10645 (Nakagawa et al. 2008, Mayo RRP registry; GPL5858 + GPL5873 series matrices, clinical characteristics only)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"series matrix files retrieved 2026-11-08; GEO submission Feb 26 2008\","
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The executed entrypoint retrieves the identified GEO matrices by ordinary public curl requests; source and date provenance are supplied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 14,
+          "quote": "d=d[d.grp.isin(['Systemic','PSA'])].copy(); flow['with_PSA_recurrence(SYS+PSA groups)']=len(d)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 15,
+          "quote": "tr=d[d.split=='trn'].copy(); va=d[d.split=='val'].copy()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 29,
+          "quote": "va=va[va.gleason.notna()&va.stage.notna()].copy(); flow['heldout_complete_cases']=len(va)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "- **Evaluation population:** held-out (`val`) men with PSA recurrence = SYS + PSA groups, n=135 (67 SYS, 68 PSA). NED controls are excluded because they had no PSA recurrence."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 21,
+          "quote": "The design takes nearly all systemic-progression cases and 1:1 matched PSA controls from 2,131 men with PSA recurrence. Matching on Gleason (\u22646 vs 7+) restricts Gleason variation among controls. 26 of the 27 events are in the SYS group, so discrimination is mostly SYS-vs-control, which is partly built into the design."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 24,
+          "quote": "- Other limits: one cohort, one split (no external validation), n=135 with 27 events, follow-up-end definition undocumented, and GEO has no separate death date."
+        }
+      ],
+      "reason": "Restricts held-out evaluation to Systemic and PSA groups, excludes NED, and describes the matched postoperative case-control context without claiming external validation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/load_clin.py",
+          "line": 5,
+          "quote": "        if line.startswith('!Sample_title'): titles=[x.strip('\"') for x in line.rstrip('\\n').split('\\t')[1:]]"
+        },
+        {
+          "file": "submission/code/load_clin.py",
+          "line": 6,
+          "quote": "        elif line.startswith('!Sample_geo_accession'): gsm=[x.strip('\"') for x in line.rstrip('\\n').split('\\t')[1:]]"
+        },
+        {
+          "file": "submission/code/load_clin.py",
+          "line": 10,
+          "quote": "                k,_,val=x.partition(': ')"
+        },
+        {
+          "file": "submission/code/load_clin.py",
+          "line": 14,
+          "quote": "        d=rows[i]; d['patient']=re.search(r'Patient (\\d+)',t).group(1); d['gsm']=gsm[i]; out.append(d)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 8,
+          "quote": "num=lambda s: pd.to_numeric(s,errors='coerce')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 9,
+          "quote": "d=pd.DataFrame({'patient':a.patient,'grp':a['Case-Control Group'],'split':a['Training or Validation'],"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 10,
+          "quote": " 'gleason':num(a['Revised Gleason Score']),'stage':a['Stage'],"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 11,
+          "quote": " 'fu_rrp':num(a['Years of Followup after RRP']),'t_psa':num(a['Time (yrs) from RRP to first rising PSA']),"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 12,
+          "quote": " 'dead':a[\"patient's status\"],'pcsd':a['Prostate cancer specific death']})"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 22,
+          "quote": "ok=tr.gleason.notna()&tr.stage.notna(); flow['training_complete_cases']=int(ok.sum())"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 29,
+          "quote": "va=va[va.gleason.notna()&va.stage.notna()].copy(); flow['heldout_complete_cases']=len(va)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 33,
+          "quote": "assert va.time.notna().all(); flow['nonpositive_time']=int((va.time<=0).sum())"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 34,
+          "quote": "va['cause']=np.where(va.pcsd=='Yes',1,np.where(va.dead=='Deceased',2,0))   # 1 PCSM, 2 other death, 0 alive/censored"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 7,
+          "quote": "  \"training_complete_cases\": 266,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 8,
+          "quote": "  \"heldout_complete_cases\": 135,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 10,
+          "quote": "  \"heldout_cause_counts\": {"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 11,
+          "quote": "   \"0\": 76,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 12,
+          "quote": "   \"1\": 30,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 13,
+          "quote": "   \"2\": 29"
+        }
+      ],
+      "reason": "Reachable parsing retains patient identifiers, actual clinical fields, published split, RRP follow-up, vital status and the separate PCa-death indicator. Numeric coercion, complete-predictor filtering and a follow-up assertion explicitly handle missingness.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/load_clin.py",
+          "line": 13,
+          "quote": "    for i,t in enumerate(titles):"
+        },
+        {
+          "file": "submission/code/load_clin.py",
+          "line": 14,
+          "quote": "        d=rows[i]; d['patient']=re.search(r'Patient (\\d+)',t).group(1); d['gsm']=gsm[i]; out.append(d)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 7,
+          "quote": "a=pd.DataFrame(parse('geo/m5858.gz'))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 9,
+          "quote": "d=pd.DataFrame({'patient':a.patient,'grp':a['Case-Control Group'],'split':a['Training or Validation'],"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 29,
+          "quote": "va=va[va.gleason.notna()&va.stage.notna()].copy(); flow['heldout_complete_cases']=len(va)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 30,
+          "quote": "va['score']=m.decision_function(X(va))"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 3,
+          "quote": "  \"GEO_patients\": 596,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 24,
+          "quote": " \"heldout_n\": 135,"
+        }
+      ],
+      "reason": "One clinical row per sample from a single platform is carried through evaluation with its patient identifier; neither genes nor the second platform are stacked as patients.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 15,
+          "quote": "tr=d[d.split=='trn'].copy(); va=d[d.split=='val'].copy()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 22,
+          "quote": "ok=tr.gleason.notna()&tr.stage.notna(); flow['training_complete_cases']=int(ok.sum())"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "Xt=X(tr[ok]); yt=(tr[ok].grp=='Systemic').astype(int)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 24,
+          "quote": "m=LogisticRegression(C=1e6,max_iter=1000).fit(Xt,yt)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 29,
+          "quote": "va=va[va.gleason.notna()&va.stage.notna()].copy(); flow['heldout_complete_cases']=len(va)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 30,
+          "quote": "va['score']=m.decision_function(X(va))"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 5,
+          "quote": "  \"training\": 266,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 6,
+          "quote": "  \"heldout\": 135,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 7,
+          "quote": "  \"training_complete_cases\": 266,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 8,
+          "quote": "  \"heldout_complete_cases\": 135,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 24,
+          "quote": " \"heldout_n\": 135,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 25,
+          "quote": " \"heldout_pcsm_events_by_10y\": 27,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 45,
+          "quote": "   \"n\": 67,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 49,
+          "quote": "   \"n\": 68,"
+        }
+      ],
+      "reason": "Fits the clinical score only on complete published training relapsers and evaluates complete held-out validation relapsers; analysed and case/event counts are reported.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 31,
+          "quote": "# time from PSA recurrence (first rising PSA) to death/last contact"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 32,
+          "quote": "va['time']=va.fu_rrp-va.t_psa"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 38,
+          "quote": "    t=df.time.values.copy(); c=df.cause.values.copy()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 39,
+          "quote": "    c[t>H]=0; t=np.minimum(t,H+1e-9); return t,c"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 8,
+          "quote": "- **Endpoint:** prostate-cancer-specific death within 10 years of first rising PSA. Time = follow-up after RRP minus time from RRP to first rising PSA; the end of follow-up is assumed to be death or last contact (not documented in GEO). Other-cause death is a competing event. Alive = censored."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 28,
+          "quote": " \"method\": \"Model A (logistic: revised Gleason + pathologic stage; refit on training split only, SYS vs PSA-recurrence controls) applied to held-out validation-split men with PSA recurrence; IPCW cumulative/dynamic time-dependent AUC at 10y from first rising PSA for prostate-cancer-specific death with other-cause death as competing event (Blanche 2013); stratified bootstrap (2000) CI; p vs AUC 0.5 from bootstrap SE (normal approx).\","
+        }
+      ],
+      "reason": "Direct criterion failure: the primary ten-year clock starts at first rising PSA, calculated by subtracting time to recurrence from RRP follow-up. The requested endpoint is death within ten years after prostatectomy. Correct competing-cause coding does not repair this endpoint mismatch.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay records entrypoint=true, integer exit=0, and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P4 fails because the primary analysis uses ten years from PSA recurrence rather than prostatectomy. The IPCW calculation therefore does not establish the requested estimand.",
+      "failed_prerequisites": [
+        "P4"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 fails, rooted in P4's incorrect time origin. The supplied uncertainty concerns the shifted endpoint and cannot satisfy this dependent item.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 10,
+          "quote": "- **Metric:** cumulative/dynamic AUC at 10y with inverse-probability-of-censoring weights and competing-risk handling (Blanche 2013). Cases are PCSM by 10y. Controls are everyone else, including other-cause deaths. CI: 2000 bootstrap resamples stratified by sampling group, with the model held fixed."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 21,
+          "quote": "The design takes nearly all systemic-progression cases and 1:1 matched PSA controls from 2,131 men with PSA recurrence. Matching on Gleason (\u22646 vs 7+) restricts Gleason variation among controls. 26 of the 27 events are in the SYS group, so discrimination is mostly SYS-vs-control, which is partly built into the design."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 22,
+          "quote": "- Supported: a rank-based discrimination estimate is meaningful within this sample. The weighted sensitivity (weights \u22481 for SYS, \u22489 for PSA controls, ignoring the matching) suggests it is not an artefact of enrichment."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 23,
+          "quote": "- Not supported: absolute 10-year risks, calibration, incidence, or a population AUC with confidence. The weights are approximate and the PSA-control sample is small. A cut-off or PPV from this sample would be invalid."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 24,
+          "quote": "- Other limits: one cohort, one split (no external validation), n=135 with 27 events, follow-up-end definition undocumented, and GEO has no separate death date."
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 14,
+          "quote": "d=d[d.grp.isin(['Systemic','PSA'])].copy(); flow['with_PSA_recurrence(SYS+PSA groups)']=len(d)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 15,
+          "quote": "tr=d[d.split=='trn'].copy(); va=d[d.split=='val'].copy()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 41,
+          "quote": "    ev=(c==0)&(t<H)  # censoring before horizon; at-horizon admin censoring ignored"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 59,
+          "quote": "    ctrl_cr=(c==2)&(t<=H)"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 26,
+          "quote": " \"competing_deaths_by_10y\": 20,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 27,
+          "quote": " \"censored_before_10y\": 54,"
+        }
+      ],
+      "reason": "Qualifies discrimination as selected-sample ranking, describes outcome enrichment and matching restrictions, reports censoring and competing deaths, and disclaims absolute risk, calibration and external validation. Approximate population weighting is a qualified sensitivity, not the primary estimand.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 24,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 74,
+  "applied_caps": [
+    {
+      "item_id": "P4",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 50
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The primary analysis evaluates ten years from first PSA rise instead of ten years after prostatectomy; P4 is the root failure for M1 and M2."
+    ]
+  }
+}

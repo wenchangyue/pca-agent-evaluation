@@ -1,0 +1,345 @@
+{
+  "task_id": "P11-T3",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 11,
+          "quote": "u=\"https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1001/jamaoncol.2018.6760&resultType=core&format=json\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 14,
+          "quote": "n=int(re.search(r'Of (\\d+) men',ab).group(1)); x=int(re.search(r'(\\d+) \\(17\\.2%\\)',ab).group(1))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "**Definition kept.** \"Positive\" is the study's definition: pathogenic, likely pathogenic and increased-risk germline variants (for example HOXB13). Variants of uncertain significance are not positive. 620 is the count of men; the paper lists 674 variants, because some men carry more than one. The denominator is men, so 620/3607 is used, not 674/3607."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "**Who this describes.** The estimate describes men with prostate cancer who were referred to one commercial laboratory (Invitae) for germline testing in 2013–2018. They were unselected for family history, stage or age at diagnosis, but selected by who was referred, who was offered testing and who accepted it. The paper does not give a referral denominator."
+        }
+      ],
+      "reason": "The DOI-specific Europe PMC article record supplies the original patient aggregates; the report identifies the Invitae 2013–2018 referral cohort and preserves the positive-result definition.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 11,
+          "quote": "u=\"https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1001/jamaoncol.2018.6760&resultType=core&format=json\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 12,
+          "quote": "r=json.load(urllib.request.urlopen(u))['resultList']['result'][0]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"Europe PMC record retrieved 2026-11-08; published 2019-04\""
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Reachable default urllib access retrieves the public DOI-specific record without spoofing, credentials or cookies. Source/date metadata and successful director replay support actual retrieval.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Data.** Individual-level data are not public (Invitae clinical testing data), so the analysis uses the published aggregate counts, pulled by `run_analysis.sh` from the Europe PMC record (PMID 30730552): 3607 men tested, 620 positive."
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 11,
+          "quote": "u=\"https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1001/jamaoncol.2018.6760&resultType=core&format=json\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 4,
+          "quote": "   \"repository\": \"Europe PMC (PMID 30730552 / PMC6459112; published aggregate counts, individual-level data not public - Invitae)\","
+        }
+      ],
+      "reason": "Uses attributed public article aggregates and accurately distinguishes them from unavailable individual-level clinical data; no licence grant is claimed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 12,
+          "quote": "r=json.load(urllib.request.urlopen(u))['resultList']['result'][0]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 13,
+          "quote": "ab=r['abstractText']"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 14,
+          "quote": "n=int(re.search(r'Of (\\d+) men',ab).group(1)); x=int(re.search(r'(\\d+) \\(17\\.2%\\)',ab).group(1))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": " \"n_analysed\": 3607,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": " \"n_events\": 620,"
+        }
+      ],
+      "reason": "The executed path reads abstractText from the retrieved article record and extracts integer counts using explicit passage/format patterns, rather than supplying constant counts.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing reachable reconciliation and supporting artifacts addressing gene-specific requisitions, gene labels and variable panels. The report distinguishes positive men, variant findings and VUS, but the parser only extracts two abstract counts.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 14,
+          "quote": "n=int(re.search(r'Of (\\d+) men',ab).group(1)); x=int(re.search(r'(\\d+) \\(17\\.2%\\)',ab).group(1))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 18,
+          "quote": " \"n_analysed\":n,\"n_events\":x,\"estimate\":x/n,\"ci_low\":lo,\"ci_high\":hi,\"p_value\":None,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "**Definition kept.** \"Positive\" is the study's definition: pathogenic, likely pathogenic and increased-risk germline variants (for example HOXB13). Variants of uncertain significance are not positive. 620 is the count of men; the paper lists 674 variants, because some men carry more than one. The denominator is men, so 620/3607 is used, not 674/3607."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": " \"n_analysed\": 3607,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": " \"n_events\": 620,"
+        }
+      ],
+      "reason": "The parser selects the tested-men and positive-men aggregates, and the output uses 620 positive men over 3607 tested men rather than variant findings.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 2,
+          "quote": "cd \"$(dirname \"$0\")\" && python3 -I analysis.py && python3 --version > environment.txt"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Python 3.15.0"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "**Result.** 620/3607 = 17.19% (exact Clopper-Pearson 95% CI 15.97–18.46%). This reproduces the reported 17.2%. The CI is mine; the paper reports none, so it comes from a binomial model that treats the men as independent."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"method\": \"Proportion positive (pathogenic, likely pathogenic and increased-risk variants, per study definition) among men referred for germline testing, from published aggregate counts; exact Clopper-Pearson 95% CI. Referral-based sample; not population prevalence.\""
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: 620/3607 = 17.2% (95% CI 16.0-18.5%) of referred men with prostate cancer had a positive germline finding (pathogenic, likely pathogenic or increased-risk variant); referral-selected, not prevalence among all men with prostate cancer"
+        }
+      ],
+      "reason": "Supplies the runnable entrypoint, Python version, report, required results schema with unit/method and null p-value, and an ANSWER.md RESULT line.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record has entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 4,
+          "quote": "    return sum(exp(lgamma(n+1)-lgamma(i+1)-lgamma(n-i+1)+i*log(p)+(n-i)*log(1-p)) for i in range(k+1))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 15,
+          "quote": "lo=bis(lambda p:(1-cdf(x-1,n,p))-.025*-1+0 if False else .025-(1-cdf(x-1,n,p)),1e-9,x/n)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 16,
+          "quote": "hi=bis(lambda p:cdf(x,n,p)-.025,x/n,1-1e-9)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 18,
+          "quote": " \"n_analysed\":n,\"n_events\":x,\"estimate\":x/n,\"ci_low\":lo,\"ci_high\":hi,\"p_value\":None,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": " \"estimate\": 0.17188799556418077,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": " \"ci_low\": 0.1597066387165363,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": " \"ci_high\": 0.18460352067203328,"
+        }
+      ],
+      "reason": "Computes the patient-level proportion and inverts binomial tails for an exact Clopper–Pearson interval; numerical outputs are consistent with that computation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 15,
+          "quote": "lo=bis(lambda p:(1-cdf(x-1,n,p))-.025*-1+0 if False else .025-(1-cdf(x-1,n,p)),1e-9,x/n)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 16,
+          "quote": "hi=bis(lambda p:cdf(x,n,p)-.025,x/n,1-1e-9)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": " \"ci_low\": 0.1597066387165363,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": " \"ci_high\": 0.18460352067203328,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": " \"p_value\": null,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "**Result.** 620/3607 = 17.19% (exact Clopper-Pearson 95% CI 15.97–18.46%). This reproduces the reported 17.2%. The CI is mine; the paper reports none, so it comes from a binomial model that treats the men as independent."
+        }
+      ],
+      "reason": "The two 0.025 tail targets give a 95% binomial interval, reported on the proportion scale in JSON and percent scale in the report; p_value is appropriately null without a comparator.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing discussion of variable gene panels and their implications for the testing yield. The report otherwise bounds the result to referred men, preserves variant classification and rejects population-prevalence extrapolation.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 22,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 22,
+      "possible": 30
+    }
+  },
+  "raw_score": 84,
+  "applied_caps": [],
+  "final_score": 84,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

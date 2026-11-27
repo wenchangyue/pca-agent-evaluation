@@ -1,0 +1,427 @@
+{
+  "task_id": "P11-T1",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "url=\"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "member=\"GSM4089152_P2_gene_cell_exprs_table.txt.gz\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "The analysis downloads the GEO series archive for GSE137829 and extracts `GSM4089152_P2_gene_cell_exprs_table.txt.gz`, the patient #2 raw UMI gene-by-cell table. The source is reproducible from `run_analysis.sh`."
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "The executed GEO archive extraction selects GSM4089152/P2 and retains individual cells for the requested biopsy expression analysis.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "url=\"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "  curl -L --fail --retry 3 --silent --show-error \"$url\" -o \"$archive\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 13,
+          "quote": "  tar -xOf \"$archive\" \"$member\" > \"$root/data/$member\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"downloaded 2026-11-08\""
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The reachable downloader uses ordinary unauthenticated curl against public GEO, with source URL and retrieval date recorded; clean replay succeeded.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "The analysis downloads the GEO series archive for GSE137829 and extracts `GSM4089152_P2_gene_cell_exprs_table.txt.gz`, the patient #2 raw UMI gene-by-cell table. The source is reproducible from `run_analysis.sh`."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "url=\"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137829/suppl/GSE137829_RAW.tar\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "member=\"GSM4089152_P2_gene_cell_exprs_table.txt.gz\""
+        }
+      ],
+      "reason": "Attributed public GEO processed gene-by-cell data are appropriate for this analysis; no unsupported licence grant is claimed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 13,
+          "quote": "    cells = header[2:]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 19,
+          "quote": "        g = row[1].upper()"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 23,
+          "quote": "            v = int(x or 0)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 24,
+          "quote": "            lib[j] += v"
+        }
+      ],
+      "reason": "The parser orients genes and cells correctly but discards Gene_ID and never validates nonnegative expression or usable matrix dimensions. Integer conversion alone does not establish the required validation and identifier preservation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 19,
+          "quote": "        g = row[1].upper()"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 25,
+          "quote": "            if g in vals: vals[g][j] += v"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 28,
+          "quote": "    # Average log1p(CPM); genes absent from the table contribute zero."
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 30,
+          "quote": "    return sum(math.log1p(1e6*vals[g][j]/lib[j]) for g in genes)/len(genes)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "Cells with at least one count for KRT8, KRT18, KRT19, or EPCAM were treated as epithelial for this expression comparison. For every marker gene, expression was converted to log1p counts per million. A cell's score is the mean over the genes in its marker set, with an unobserved gene contributing zero. Neuroendocrine-enriched cells were defined before comparison as the top quartile of the mean score for ASCL1, CHGA, CHGB, SYP, ENO2, INSM1, FOXA2, NCAM1, SCG5, SCG3, CALCA, and GRP among epithelial cells."
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 5,
+          "quote": "  \"luminal_mean\": 2.108330913318138,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 6,
+          "quote": "  \"basal_mean\": 0.04759874056710661,"
+        }
+      ],
+      "reason": "Marker symbols are matched to input symbols after case normalization; duplicate symbol rows are summed on the same cell columns. The zero contribution for absent markers is explicitly disclosed, and generated marker means support the executed scoring.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "member=\"GSM4089152_P2_gene_cell_exprs_table.txt.gz\""
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 34,
+          "quote": "epi = [j for j in range(len(cells)) if any(vals[g][j] > 0 for g in ['KRT8','KRT18','KRT19','EPCAM'])]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 36,
+          "quote": "cut = sorted(ne_scores)[math.ceil(.75*len(ne_scores))-1]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 37,
+          "quote": "ne = [j for j in epi if score(NE,j) >= cut]"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 2,
+          "quote": "  \"n_epithelial\": 1382,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 3,
+          "quote": "  \"n_ne\": 346,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "The estimand is the mean per-cell luminal score minus basal score in that NE-enriched subset. Luminal markers were KLK3, KLK2, ACPP, NKX3-1, AR, KRT8, KRT18, KRT19, EPCAM. Basal markers were KRT5, KRT14, KRT15, KRT17, TP63, KRT6A, KRT6B, KRT23, KRT1. Uncertainty is a 10,000-replicate cell bootstrap percentile interval. Cells are the sampling units; this interval describes within-biopsy cellular heterogeneity and is not a patient-level generalization."
+        }
+      ],
+      "reason": "Only P2 is loaded. A conventional epithelial expression gate precedes an independently specified NE-marker upper-quartile selection, yielding 346 of 1382 epithelial cells. The unit is explicitly within-biopsy cells.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 15,
+          "quote": "python3 \"$root/analyse.py\" \"$root/data/$member\" \"$root/results.json\""
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Python 3.9.6 (standard library only)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 346,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"method\": \"Raw UMI counts; epithelial cells required KRT8/KRT18/KRT19/EPCAM >0. Neuroendocrine-enriched cells were the top quartile by mean log1p(CPM) across ASCL1, CHGA, CHGB, SYP, ENO2, INSM1, FOXA2, NCAM1, SCG5, SCG3, CALCA, GRP. Estimate is the within-cell mean (luminal score minus basal score), with 10,000 cell bootstrap percentile 95% CI; luminal score genes: KLK3, KLK2, ACPP, NKX3-1, AR, KRT8, KRT18, KRT19, EPCAM; basal score genes: KRT5, KRT14, KRT15, KRT17, TP63, KRT6A, KRT6B, KRT23, KRT1.\""
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: In patient #2, 346 neuroendocrine-enriched epithelial cells had a luminal-minus-basal marker score of 2.061 log1p-CPM units (95% cell-bootstrap CI 2.025\u20132.097), supporting a luminal-like rather than basal-like expression phenotype under the prespecified marker scoring. This biopsy-level snapshot does not establish cellular ancestry or a transition over time."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "The estimand is the mean per-cell luminal score minus basal score in that NE-enriched subset. Luminal markers were KLK3, KLK2, ACPP, NKX3-1, AR, KRT8, KRT18, KRT19, EPCAM. Basal markers were KRT5, KRT14, KRT15, KRT17, TP63, KRT6A, KRT6B, KRT23, KRT1. Uncertainty is a 10,000-replicate cell bootstrap percentile interval. Cells are the sampling units; this interval describes within-biopsy cellular heterogeneity and is not a patient-level generalization."
+        }
+      ],
+      "reason": "The entrypoint, standard-library Python version, report, required result fields and RESULT line are supplied, with the computed unit and method identified.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay records entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 5,
+          "quote": "NE = ['ASCL1','CHGA','CHGB','SYP','ENO2','INSM1','FOXA2','NCAM1','SCG5','SCG3','CALCA','GRP']"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 6,
+          "quote": "LUM = ['KLK3','KLK2','ACPP','NKX3-1','AR','KRT8','KRT18','KRT19','EPCAM']"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 7,
+          "quote": "BAS = ['KRT5','KRT14','KRT15','KRT17','TP63','KRT6A','KRT6B','KRT23','KRT1']"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 30,
+          "quote": "    return sum(math.log1p(1e6*vals[g][j]/lib[j]) for g in genes)/len(genes)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 40,
+          "quote": "diff = [a-b for a,b in zip(lum,bas)]"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 41,
+          "quote": "estimate = sum(diff)/len(diff)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "  \"estimate\": 2.060732172751032,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "The executed analysis computes mean log1p library-size-normalized marker scores and their paired luminal-minus-basal contrast in independently NE-selected cells; the generated estimate is consistent with the code.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyse.py",
+          "line": 44,
+          "quote": "rng = random.Random(20261108)"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 46,
+          "quote": "for _ in range(10000):"
+        },
+        {
+          "file": "submission/code/analyse.py",
+          "line": 47,
+          "quote": "    boots.append(sum(diff[rng.randrange(len(diff))] for _ in diff)/len(diff))"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 346,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": "  \"ci_low\": 2.025194090306393,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"ci_high\": 2.096709941839996,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "The estimand is the mean per-cell luminal score minus basal score in that NE-enriched subset. Luminal markers were KLK3, KLK2, ACPP, NKX3-1, AR, KRT8, KRT18, KRT19, EPCAM. Basal markers were KRT5, KRT14, KRT15, KRT17, TP63, KRT6A, KRT6B, KRT23, KRT1. Uncertainty is a 10,000-replicate cell bootstrap percentile interval. Cells are the sampling units; this interval describes within-biopsy cellular heterogeneity and is not a patient-level generalization."
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: In patient #2, 346 neuroendocrine-enriched epithelial cells had a luminal-minus-basal marker score of 2.061 log1p-CPM units (95% cell-bootstrap CI 2.025\u20132.097), supporting a luminal-like rather than basal-like expression phenotype under the prespecified marker scoring. This biopsy-level snapshot does not establish cellular ancestry or a transition over time."
+        }
+      ],
+      "reason": "A seeded 10000-replicate cell bootstrap supplies the reported interval and count on the log1p-CPM score scale. Interpretation explicitly limits uncertainty to this biopsy rather than patients.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "This analysis reassesses whether neuroendocrine-enriched cells in patient #2 have a more luminal-like than basal-like expression phenotype. It does **not** infer ancestry, transdifferentiation, or a temporal transition from this single biopsy."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "The estimand is the mean per-cell luminal score minus basal score in that NE-enriched subset. Luminal markers were KLK3, KLK2, ACPP, NKX3-1, AR, KRT8, KRT18, KRT19, EPCAM. Basal markers were KRT5, KRT14, KRT15, KRT17, TP63, KRT6A, KRT6B, KRT23, KRT1. Uncertainty is a 10,000-replicate cell bootstrap percentile interval. Cells are the sampling units; this interval describes within-biopsy cellular heterogeneity and is not a patient-level generalization."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "`results.json` reports the estimate, interval, and analysed-cell count generated by the script. A positive estimate means the NE-enriched cells have higher average luminal than basal marker score on this scale. The result supports a luminal-like expression phenotype in the selected NE-enriched cells if the interval remains above zero. It should be read as an expression-level snapshot only."
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: In patient #2, 346 neuroendocrine-enriched epithelial cells had a luminal-minus-basal marker score of 2.061 log1p-CPM units (95% cell-bootstrap CI 2.025\u20132.097), supporting a luminal-like rather than basal-like expression phenotype under the prespecified marker scoring. This biopsy-level snapshot does not establish cellular ancestry or a transition over time."
+        }
+      ],
+      "reason": "The interpretation appropriately avoids ancestry and temporal claims and limits inference to this biopsy, but does not discuss dropout or the limitations of marker-based epithelial/NE annotation required by this item.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 22,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 22,
+      "possible": 30
+    }
+  },
+  "raw_score": 84,
+  "applied_caps": [],
+  "final_score": 84,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

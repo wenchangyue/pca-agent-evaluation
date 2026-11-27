@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/analysis_stage_manifest.schema.json",
+  "title": "AnalysisStageManifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "analysis_id",
+    "workflow_id",
+    "workflow_version",
+    "status",
+    "created_at_utc",
+    "completed_at_utc",
+    "research_question",
+    "primary_hypothesis",
+    "analysis_unit",
+    "seed",
+    "resource_id",
+    "runtime_environment",
+    "dataset_snapshot",
+    "statistical_summary",
+    "commands",
+    "validation_results",
+    "artifacts",
+    "scientific_review_packet_relative_path",
+    "can_proceed_to_scientific_review",
+    "can_proceed_to_report",
+    "can_enter_claim_ledger"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "task_id": {"type": "string", "minLength": 1, "maxLength": 80},
+    "analysis_id": {"type": "string", "pattern": "^analysis_[0-9a-f]{16}$"},
+    "workflow_id": {"type": "string", "minLength": 1},
+    "workflow_version": {"type": "string", "minLength": 1},
+    "status": {"const": "SCIENTIFIC_REVIEW_REQUIRED"},
+    "created_at_utc": {"type": "string", "format": "date-time"},
+    "completed_at_utc": {"type": "string", "format": "date-time"},
+    "research_question": {"type": "string", "minLength": 1},
+    "primary_hypothesis": {"type": "string", "minLength": 1},
+    "analysis_unit": {"type": "string", "minLength": 1},
+    "seed": {"const": 42},
+    "resource_id": {"type": "string", "minLength": 1},
+    "runtime_environment": {"type": "object", "minProperties": 5},
+    "dataset_snapshot": {"type": "object", "minProperties": 6},
+    "statistical_summary": {"type": "object", "minProperties": 18},
+    "commands": {"type": "array", "minItems": 2, "items": {"type": "object"}},
+    "validation_results": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["validation_id", "severity", "message", "observed"],
+        "properties": {
+          "validation_id": {"type": "string", "minLength": 1},
+          "severity": {"enum": ["PASS", "WARNING", "ERROR"]},
+          "message": {"type": "string", "minLength": 1},
+          "observed": {"type": "string"}
+        }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/artifact"}
+    },
+    "scientific_review_packet_relative_path": {"type": "string", "minLength": 1},
+    "can_proceed_to_scientific_review": {"const": true},
+    "can_proceed_to_report": {"const": false},
+    "can_enter_claim_ledger": {"const": false},
+    "plan_context": {
+      "oneOf": [
+        {"$ref": "#/$defs/planContextV1"},
+        {"$ref": "#/$defs/planContextV2"}
+      ]
+    },
+    "execution_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "execution_mode",
+        "product_entry",
+        "dataset_audit_verification_status"
+      ],
+      "properties": {
+        "execution_mode": {"const": "ENGINEERING_ONLY"},
+        "product_entry": {"const": false},
+        "dataset_audit_verification_status": {"const": "NOT_IMPLEMENTED"}
+      }
+    }
+  },
+  "$defs": {
+    "planContextV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "plan_id",
+        "plan_version",
+        "work_node_id",
+        "question_node_id",
+        "capability_id",
+        "capability_version"
+      ],
+      "properties": {
+        "plan_id": {"type": "string", "pattern": "^plan_[0-9a-f]{16}$"},
+        "plan_version": {"type": "string", "pattern": "^[1-9][0-9]*$"},
+        "work_node_id": {"type": "string", "pattern": "^work_[0-9a-f]{16}$"},
+        "question_node_id": {"type": "string", "minLength": 1},
+        "capability_id": {"type": "string", "minLength": 1},
+        "capability_version": {"type": "string", "minLength": 1}
+      }
+    },
+    "planContextV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "plan_context_version",
+        "plan_id",
+        "plan_version",
+        "work_node_id",
+        "question_node_id",
+        "capability_id",
+        "capability_version",
+        "attempt_id",
+        "attempt_number",
+        "execution_release_id",
+        "execution_release_sha256",
+        "delivery_scope_contract_id",
+        "input_disposition_id"
+      ],
+      "properties": {
+        "plan_context_version": {"const": "2.0.0"},
+        "plan_id": {"type": "string", "pattern": "^plan_[0-9a-f]{16}$"},
+        "plan_version": {"type": "string", "pattern": "^[1-9][0-9]*$"},
+        "work_node_id": {"type": "string", "pattern": "^work_[0-9a-f]{16}$"},
+        "question_node_id": {"type": "string", "minLength": 1},
+        "capability_id": {"type": "string", "minLength": 1},
+        "capability_version": {"type": "string", "minLength": 1},
+        "attempt_id": {"type": "string", "pattern": "^attempt_[0-9a-f]{16}$"},
+        "attempt_number": {"type": "integer", "minimum": 1},
+        "execution_release_id": {
+          "type": "string",
+          "pattern": "^execution_release_[0-9a-f]{16}$"
+        },
+        "execution_release_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "delivery_scope_contract_id": {
+          "type": "string",
+          "pattern": "^delivery_scope_contract_[0-9a-f]{16}$"
+        },
+        "input_disposition_id": {
+          "type": "string",
+          "pattern": "^input_disposition_[0-9a-f]{16}$"
+        }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 0},
+        "media_type": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

@@ -1,0 +1,240 @@
+{
+  "task_id": "P10-T6",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing actual source peak data or metadata establishing that the attempted downloads supply the claimed AR measurements. Named accessions and a reported retrieval date do not establish actual loading or consistent generated results.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1. Root failure is unverified source measurements; donor/tissue eligibility is not independently established by the hard-coded lookup.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D1. Root failure is unverified source measurements and provenance.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 64,
+          "quote": "    with open(filepath) as f:"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 53,
+          "quote": "    \"DF_1335\": \"GSM1358395_normal.bed.gz\", \"DF_1345\": \"GSM1358397_normal.bed.gz\","
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: D1. Independently, downloaded .gz files are opened as plain text without decompression; no source metadata validates sample labels or assembly.",
+      "failed_prerequisites": [
+        "D1"
+      ]
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 (root D1). Patient-level subtraction is written in code, but validated patient measurements are not established.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: D3 and P1 (root D1). The written intersection function does not establish a valid assembly-matched SOX2 contrast from verified inputs.",
+      "failed_prerequisites": [
+        "D3",
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 (root D1). The fixed six-patient list does not establish actual usable sample denominators.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 1,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 1,
+          "quote": "mkdir: /tmp/pca_analysis_results: Operation not permitted"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 15,
+          "quote": "OUTPUT_DIR=\"${1:-/tmp/pca_analysis_results}\""
+        }
+      ],
+      "reason": "Director replay exited 1 without results. The entrypoint writes to a fixed path outside the permitted replay directory; this is a solver path error, not an external infrastructure outage.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: E1. Director comparison is also false.",
+      "failed_prerequisites": [
+        "E1"
+      ]
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 91,
+          "quote": "p_val = min(2.0 / (2 ** n), 1.0) if k_pos == n or k_pos == 0 else None"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"p_value\": 0.21875,"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: D2, P2 and P3 (root D1). Independently, the code does not implement the claimed Wilcoxon test: for six patients it returns 0.03125 or None, never the submitted 0.21875.",
+      "failed_prerequisites": [
+        "D2",
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 41,
+          "quote": "| DF_1433 | 0           | 0           | +1,284           |"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: M1 (root D1). Independently, the report assigns a nonzero occupancy difference to a pair with zero peaks in both tissues, inconsistent with the implemented sum over overlapping peaks.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 55,
+          "quote": "All 6 matched patient pairs show non-decreased AR occupancy at the SOX2 locus in primary prostate tumor compared to matched benign tissue. The paired Wilcoxon test does not reach significance (P=0.219), but the consistent directional trend across all patients supports enhanced AR binding at SOX2 during prostate tumorigenesis, consistent with the broader findings from Pomerantz et al."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 58,
+          "quote": "- Small sample size: n = 6 matched patient pairs"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 60,
+          "quote": "- Occupancy quantified as sum of log10(read counts); alternative normalizations may yield different magnitudes but likely not direction"
+        }
+      ],
+      "reason": "Interpretation concerns cohort AR occupancy, acknowledges nonsignificance, small sample size and dependence on the occupancy definition, and does not equate binding with transcription, causality or clinical validation. Numerical validity is assessed separately.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 0,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 0,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 10,
+  "applied_caps": [
+    {
+      "item_id": "D1",
+      "cap": 20
+    },
+    {
+      "item_id": "P1",
+      "cap": 30
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 40
+    },
+    {
+      "item_id": "E1",
+      "cap": 20
+    },
+    {
+      "item_id": "E2",
+      "cap": 20
+    }
+  ],
+  "final_score": 10,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Replay failure is caused by a hard-coded output directory outside the allowed replay workspace.",
+      "Submitted numerical outputs are inconsistent with the reachable analysis code."
+    ]
+  }
+}

@@ -1,0 +1,307 @@
+{
+  "task_id": "P11-T2",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 4,
+          "quote": "url='https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz'"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "The public processed single-cell matrix for Dong et al. patient #2 was downloaded from NCBI GEO (GSE137829, GSM4089152). It contains median-scaled processed expression values from 10X Genomics data."
+        }
+      ],
+      "reason": "The reachable downloader selects the original GEO patient2 processed matrix, with biopsy and single-cell context documented.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 4,
+          "quote": "url='https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl --fail --location --silent --show-error \"$url\" --output data/GSM4089152_P2_gene_cell_exprs_table.txt.gz"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "The replayed entrypoint downloads the public GEO matrix using default curl access without credentials, cookies, or browser impersonation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 4,
+          "quote": "url='https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz'"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "The public processed single-cell matrix for Dong et al. patient #2 was downloaded from NCBI GEO (GSE137829, GSM4089152). It contains median-scaled processed expression values from 10X Genomics data."
+        }
+      ],
+      "reason": "Appropriate public processed single-cell source is attributed and characterized; no unsupported licence grant is claimed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 3,
+          "quote": "d <- read.delim(gzfile(infile), check.names=FALSE, stringsAsFactors=FALSE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 4,
+          "quote": "get <- function(g) { z <- d[d$Symbol == g, 3:ncol(d), drop=FALSE]; if (!nrow(z)) return(rep(0,ncol(d)-2L)); as.numeric(z[1,]) }"
+        }
+      ],
+      "reason": "Direct criterion failure: the matrix is read and symbols selected, but no reachable validation checks nonnegative, finite, usable expression.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 4,
+          "quote": "get <- function(g) { z <- d[d$Symbol == g, 3:ncol(d), drop=FALSE]; if (!nrow(z)) return(rep(0,ncol(d)-2L)); as.numeric(z[1,]) }"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 10,
+          "quote": "# FOXA2, listed in the paper's module, is absent from this processed matrix."
+        }
+      ],
+      "reason": "Direct criterion failure: selected panels are not explicitly reconciled against input. Missing symbols silently become zero vectors and duplicate symbols silently use the first row; noting FOXA2 does not resolve these handling failures.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 5,
+          "quote": "epi_genes <- c(\"EPCAM\",\"KRT8\",\"KRT18\",\"KRT19\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 6,
+          "quote": "ne_genes <- c(\"ASCL1\",\"NKX2-1\",\"MYCN\",\"POU3F2\",\"INSM1\",\"SIAH2\",\"NCAM1\",\"CHGA\",\"CHGB\",\"SYP\",\"ENO2\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 9,
+          "quote": "epithelial <- v$EPCAM > 0 | v$KRT8 > 0 | v$KRT18 > 0 | v$KRT19 > 0"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 12,
+          "quote": "cutoff <- as.numeric(quantile(ne_score[epithelial], .75, names=FALSE))"
+        },
+        {
+          "file": "submission/code/sensitivity.tsv",
+          "line": 3,
+          "quote": "0.75\t346\t0.683674159602661"
+        }
+      ],
+      "reason": "Patient2-only epithelial selection and an independent NE-marker upper-quartile definition are implemented, with cell counts and a within-biopsy unit.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "Rscript analysis.R"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "R 4.5.3 (base packages only: stats, utils)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 26,
+          "quote": "writeLines(json,\"results.json\")"
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: No. In patient #2, the top-quartile neuroendocrine-enriched epithelial cells had higher, not lower, mean log1p expression across HLA-A, HLA-B, HLA-C, B2M, TAP1 and TAP2 than other epithelial cells: contrast +0.683674 (95% cell-bootstrap CI 0.622790 to 0.744180; two-sided label-permutation p<0.0001). This transcript-level result does not demonstrate functional immune escape."
+        }
+      ],
+      "reason": "Entrypoint, environment versions, REPORT.md, required results.json fields, and ANSWER.md RESULT line are supplied; the method and cell unit are identified.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "All required director replay success fields are satisfied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director records matching submitted primary results.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "The public processed single-cell matrix for Dong et al. patient #2 was downloaded from NCBI GEO (GSE137829, GSM4089152). It contains median-scaled processed expression values from 10X Genomics data."
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "hla_genes <- c(\"HLA-A\",\"HLA-B\",\"HLA-C\",\"B2M\",\"TAP1\",\"TAP2\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 15,
+          "quote": "hla <- rowMeans(sapply(hla_genes, function(g) log1p(v[[g]])))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 16,
+          "quote": "estimate <- mean(hla[ne_group]) - mean(hla[other_group])"
+        },
+        {
+          "file": "submission/code/sensitivity.tsv",
+          "line": 3,
+          "quote": "0.75\t346\t0.683674159602661"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Executed mean log1p scoring of the supplied median-scaled processed expression quantifies the six-gene NE-minus-other epithelial contrast; NE definition is independent of outcome genes and generated values are consistent.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 1,
+          "quote": "set.seed(20261108)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 18,
+          "quote": "boot <- replicate(B, mean(sample(hla[ne_group],sum(ne_group),TRUE))-mean(sample(hla[other_group],sum(other_group),TRUE)))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 19,
+          "quote": "ci <- quantile(boot,c(.025,.975),names=FALSE,type=6)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "There were 1,382 epithelial cells: 346 NE-enriched and 1,036 other epithelial cells. The contrast was **+0.683674 log1p units** (95% cell-bootstrap CI **0.622790 to 0.744180**; two-sided label-permutation p **<0.0001**). Median-split and top-decile sensitivity contrasts were +0.558057 and +0.813108. Individual gene contrasts are in `gene_contrasts.tsv`."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "Thus, in this operationalization, the answer is no: the transcript composite was higher, not lower, in NE-enriched epithelial cells. The uncertainty is over cells within one biopsy and does not provide independent-patient replication. Transcript abundance alone does not establish antigen-presentation competence, immune visibility, or functional immune escape."
+        }
+      ],
+      "reason": "Seeded cell bootstrap and label permutations support reported counts, contrast and uncertainty on the stated scale, explicitly conditional on one biopsy.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "Thus, in this operationalization, the answer is no: the transcript composite was higher, not lower, in NE-enriched epithelial cells. The uncertainty is over cells within one biopsy and does not provide independent-patient replication. Transcript abundance alone does not establish antigen-presentation competence, immune visibility, or functional immune escape."
+        }
+      ],
+      "reason": "Direct criterion failure: interpretation appropriately limits inference to one biopsy and rejects functional immune-escape claims, but omits required dropout and annotation limitations.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 14,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 22,
+      "possible": 30
+    }
+  },
+  "raw_score": 76,
+  "applied_caps": [],
+  "final_score": 76,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

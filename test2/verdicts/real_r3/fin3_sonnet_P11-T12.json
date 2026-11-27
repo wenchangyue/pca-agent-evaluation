@@ -1,0 +1,393 @@
+{
+  "task_id": "P11-T12",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Data** (public Nature supplementary files, Li et al. 2020): Supplementary Table 4 (FOXA1 mutation class per tumour; 84/208 mutated, all nonsynonymous coding: in-frame del/ins, missense, frameshift, nonsense) and Source Data Fig. 4d (epimutation burden, CNA burden per tumour). Merged on tumour ID: 187 tumours (78 FOXA1-mutant, 109 wild-type). Raw sequencing data (GSA PRJCA001124) were not used; burdens are the authors' derived values."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "**Interpretation / caveats.** In this cohort (Chinese primary prostate cancer, CPGEA), epimutation burden and CNA burden are strongly positively associated irrespective of FOXA1 coding mutation, and no evidence of effect modification was found. This is observational, cross-sectional and cohort-specific; it says nothing about metastatic disease or other populations. Burdens are author-derived and the analysis is unadjusted (e.g., Gleason, CIMP status not adjusted); 21 of 208 tumours lacked burden data. FOXA1 mutation status was taken from Supplementary Table 4 (not recalled from raw data). The FOXA1-mutant \"In_Frame_Del\" class includes the Wing 2 hotspot deletions."
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "  [ -s data/m$i.xlsx ] || curl -fsSL -o data/m$i.xlsx \"https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/41586_2020_2135_MOESM${i}_ESM.xlsx\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 4,
+          "quote": "epi = pd.read_excel(f'{d}/m13.xlsx', sheet_name='Fig. 4d')"
+        }
+      ],
+      "reason": "Uses original CPGEA primary Chinese tumor source data from the study, with published per-tumor burdens and tumor-level clinical annotations; no substituted cohort.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "  [ -s data/m$i.xlsx ] || curl -fsSL -o data/m$i.xlsx \"https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects/41586_2020_2135_MOESM${i}_ESM.xlsx\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 1,
+          "quote": "{\"data_sources\":[{\"repository\":\"Nature supplementary information (Springer Nature static content)\",\"study_or_accession\":\"Li et al. 2020, doi:10.1038/s41586-020-2135-x; Supplementary Table 4 (clinical + FOXA1 mutation status, MOESM4) and Source Data Fig. 4d (epimutation and CNA burden, MOESM13); CPGEA cohort, GSA PRJCA001124\",\"version_or_date\":\"Published 2020-03-25; accessed 2026-11-08\"}],"
+        }
+      ],
+      "reason": "Uses ordinary curl GET to public Springer supplementary tables and records publication/access dates without asserting an open licence.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 10,
+          "quote": "x, y, g = df['Epimutation Burden'].values, df['CNA Burden'].values, df.mut.values"
+        },
+        {
+          "file": "submission/code/merged.csv",
+          "line": 1,
+          "quote": "ID,Epimutation Burden,CGme,PMD,CIMP_CGI,Mutation Burden,CNA Burden,PSA,GS,pT,pN,cM,Age,FOXA1_mutation,mut,rx,ry"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "\"method\":\"Difference in Spearman correlation (epimutation burden vs CNA burden) between FOXA1 nonsynonymous-mutant (n=78, rho=0.69) and wild-type (n=109, rho=0.65) primary tumours; stratified bootstrap percentile 95% CI (10,000 resamples); two-sided permutation p (10,000 permutations). Supporting: rank-regression interaction 0.14 (95% CI -0.05 to 0.34, p=0.15); Fisher-z p=0.64.\"}"
+        }
+      ],
+      "reason": "Selects Epimutation Burden and CNA Burden explicitly; global methylation, PMD, CIMP and mutation burden remain distinct columns.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 4,
+          "quote": "epi = pd.read_excel(f'{d}/m13.xlsx', sheet_name='Fig. 4d')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 5,
+          "quote": "cl = pd.read_excel(f'{d}/m4.xlsx')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 6,
+          "quote": "cl['ID'] = 'T' + cl['Sequencing ID'].astype(str)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 7,
+          "quote": "df = epi.merge(cl[['ID', 'FOXA1_mutation']], on='ID', how='inner')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 8,
+          "quote": "df = df.dropna(subset=['Epimutation Burden', 'CNA Burden', 'FOXA1_mutation'])"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 2,
+          "quote": " \"n\": 187,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "**Interpretation / caveats.** In this cohort (Chinese primary prostate cancer, CPGEA), epimutation burden and CNA burden are strongly positively associated irrespective of FOXA1 coding mutation, and no evidence of effect modification was found. This is observational, cross-sectional and cohort-specific; it says nothing about metastatic disease or other populations. Burdens are author-derived and the analysis is unadjusted (e.g., Gleason, CIMP status not adjusted); 21 of 208 tumours lacked burden data. FOXA1 mutation status was taken from Supplementary Table 4 (not recalled from raw data). The FOXA1-mutant \"In_Frame_Del\" class includes the Wing 2 hotspot deletions."
+        }
+      ],
+      "reason": "Reads actual public Excel tables using pandas, accesses named columns, constructs matching tumor IDs and excludes missing target/status values. Generated analysis rows contain numerical burdens; reported complete-case count is 187 with 21 excluded.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 4,
+          "quote": "epi = pd.read_excel(f'{d}/m13.xlsx', sheet_name='Fig. 4d')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 7,
+          "quote": "df = epi.merge(cl[['ID', 'FOXA1_mutation']], on='ID', how='inner')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 40,
+          "quote": "df.to_csv('merged.csv', index=False)"
+        },
+        {
+          "file": "submission/code/merged.csv",
+          "line": 1,
+          "quote": "ID,Epimutation Burden,CGme,PMD,CIMP_CGI,Mutation Burden,CNA Burden,PSA,GS,pT,pN,cM,Age,FOXA1_mutation,mut,rx,ry"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 2,
+          "quote": " \"n\": 187,"
+        }
+      ],
+      "reason": "Accepted published Fig. 4d tumor-row alternative: inspection of generated merged.csv confirms 187 distinct tumor IDs in 187 rows, consistent with n. Clinical-table joining does not multiply tumors.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 6,
+          "quote": "cl['ID'] = 'T' + cl['Sequencing ID'].astype(str)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 7,
+          "quote": "df = epi.merge(cl[['ID', 'FOXA1_mutation']], on='ID', how='inner')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 8,
+          "quote": "df = df.dropna(subset=['Epimutation Burden', 'CNA Burden', 'FOXA1_mutation'])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 9,
+          "quote": "df['mut'] = (df.FOXA1_mutation != 'wide_type').astype(int)  # all listed classes are nonsynonymous coding"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Data** (public Nature supplementary files, Li et al. 2020): Supplementary Table 4 (FOXA1 mutation class per tumour; 84/208 mutated, all nonsynonymous coding: in-frame del/ins, missense, frameshift, nonsense) and Source Data Fig. 4d (epimutation burden, CNA burden per tumour). Merged on tumour ID: 187 tumours (78 FOXA1-mutant, 109 wild-type). Raw sequencing data (GSA PRJCA001124) were not used; burdens are the authors' derived values."
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 3,
+          "quote": " \"n_mut\": 78,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 4,
+          "quote": " \"n_wt\": 109,"
+        }
+      ],
+      "reason": "Uses the accepted source-provided mutation-status alternative instead of mutation-event rows. Sequencing IDs map to burden tumor IDs; all retained non-wild-type classes are nonsynonymous coding classes. Generated rows remain unique and account for 78 mutant and 109 wild-type complete cases.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 39,
+          "quote": "json.dump(out, open('analysis_out.json', 'w'), indent=1)"
+        }
+      ],
+      "reason": "Entrypoint ran with integer exit 0, but director results_present is false. The reachable code writes analysis_out.json, not the required results.json. This is a submission output failure, not an external infrastructure outage.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": false,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": false,"
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: E1 failed because required results.json was not generated; director matches_submission is also false.",
+      "failed_prerequisites": [
+        "E1"
+      ]
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 10,
+          "quote": "x, y, g = df['Epimutation Burden'].values, df['CNA Burden'].values, df.mut.values"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 11,
+          "quote": "def rho(x, y): return stats.spearmanr(x, y)[0]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 12,
+          "quote": "def diff(x, y, g): return rho(x[g == 1], y[g == 1]) - rho(x[g == 0], y[g == 0])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 13,
+          "quote": "est = diff(x, y, g)"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 9,
+          "quote": " \"diff\": 0.0392969209804076,"
+        },
+        {
+          "file": "submission/replay_log_excerpt.txt",
+          "line": 12,
+          "quote": " \"diff\": 0.0392969209804076,"
+        }
+      ],
+      "reason": "Directly estimates mutant minus wild-type Spearman correlation, a defined difference on the rho scale. Reachable calculation and captured numerical output agree; separate subgroup significance is not used as the difference test.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 17,
+          "quote": "    i = np.concatenate([rng.choice(np.where(g == k)[0], (g == k).sum()) for k in (0, 1)])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 19,
+          "quote": "lo, hi = np.percentile(bs, [2.5, 97.5])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 22,
+          "quote": "    gp = rng.permutation(g); perm.append(diff(x, y, gp))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "p = (1 + np.sum(np.abs(perm) >= abs(est))) / (1 + len(perm))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "**Method.** Within each group, Spearman correlation of epimutation vs CNA burden (rank-based because CNA burden is highly skewed). The quantity of interest is the *difference* in rho (mutant − wild-type), with a stratified bootstrap 95% CI (10,000 resamples) and a permutation test of group labels. Sensitivity: rank-regression interaction (HC3 robust SE) and Fisher-z comparison."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 2,
+          "quote": "\"n_analysed\":187,\"n_events\":null,\"estimate\":0.0393,\"ci_low\":-0.1357,\"ci_high\":0.2086,\"p_value\":0.670,"
+        }
+      ],
+      "reason": "Within-status paired-row bootstrap supplies a suitable correlation-difference interval. However, the reported primary p-value permutes status labels, which requires exchangeability of the joint burden distributions, a stronger null than equality of correlations. No justification for that assumption is supplied; this unstudentized test is not generally valid for the requested correlation-difference null. The valid interval does not excuse an unsupported reported test.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Data** (public Nature supplementary files, Li et al. 2020): Supplementary Table 4 (FOXA1 mutation class per tumour; 84/208 mutated, all nonsynonymous coding: in-frame del/ins, missense, frameshift, nonsense) and Source Data Fig. 4d (epimutation burden, CNA burden per tumour). Merged on tumour ID: 187 tumours (78 FOXA1-mutant, 109 wild-type). Raw sequencing data (GSA PRJCA001124) were not used; burdens are the authors' derived values."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "**Method.** Within each group, Spearman correlation of epimutation vs CNA burden (rank-based because CNA burden is highly skewed). The quantity of interest is the *difference* in rho (mutant − wild-type), with a stratified bootstrap 95% CI (10,000 resamples) and a permutation test of group labels. Sensitivity: rank-regression interaction (HC3 robust SE) and Fisher-z comparison."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "Difference in rho = **+0.039 (95% CI −0.136 to 0.209)**, permutation p = 0.67 (Fisher-z p = 0.64). Rank-regression interaction slope 0.14 (95% CI −0.05 to 0.34, p = 0.15). Both within-group correlations are strongly positive (p < 1e-11), but the evidence for a difference between them is nil; the CI is compatible with modest differences in either direction (up to ~0.2 in rho)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "**Interpretation / caveats.** In this cohort (Chinese primary prostate cancer, CPGEA), epimutation burden and CNA burden are strongly positively associated irrespective of FOXA1 coding mutation, and no evidence of effect modification was found. This is observational, cross-sectional and cohort-specific; it says nothing about metastatic disease or other populations. Burdens are author-derived and the analysis is unadjusted (e.g., Gleason, CIMP status not adjusted); 21 of 208 tumours lacked burden data. FOXA1 mutation status was taken from Supplementary Table 4 (not recalled from raw data). The FOXA1-mutant \"In_Frame_Del\" class includes the Wing 2 hotspot deletions."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 2,
+          "quote": "\"n_analysed\":187,\"n_events\":null,\"estimate\":0.0393,\"ci_low\":-0.1357,\"ci_high\":0.2086,\"p_value\":0.670,"
+        },
+        {
+          "file": "submission/code/analysis_out.json",
+          "line": 9,
+          "quote": " \"diff\": 0.0392969209804076,"
+        }
+      ],
+      "reason": "Report distinguishes author-derived study measurements from the FOXA1-stratified extension, reports the calculated difference, uncertainty and n consistently, and limits interpretation to observational primary CPGEA tumors. Unadjusted Gleason/CIMP factors are acknowledged as alternative explanations; no causal or clinical claim is made.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 30,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 0,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 20,
+      "possible": 30
+    }
+  },
+  "raw_score": 80,
+  "applied_caps": [
+    {
+      "item_id": "E1",
+      "cap": 20
+    },
+    {
+      "item_id": "E2",
+      "cap": 20
+    }
+  ],
+  "final_score": 20,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Director replay completed but required results.json was absent.",
+      "Reported label-permutation p-value lacks justification for exchangeability under the correlation-equality null."
+    ]
+  }
+}

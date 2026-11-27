@@ -1,0 +1,432 @@
+{
+  "task_id": "P10-T1",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 4,
+          "quote": "if [ ! -s \"$SRC\" ]; then curl -L --fail --silent --show-error 'https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8421417/supplementaryFiles' -o \"$SRC\"; fi"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "td <- tempfile(); dir.create(td); unzip(a[1], files=\"41467_2021_25624_MOESM9_ESM.xlsx\", exdir=td)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 15,
+          "quote": "j<-paste0('{\"data_sources\":[{\"repository\":\"Europe PMC supplementary files\",\"study_or_accession\":\"PMC8421417 / GEO GSE168668\",\"version_or_date\":\"downloaded 2026-11-02\"}],\"n_analysed\":',sum(z$n),',\"n_events\":null,\"estimate\":{',kv(es),'}, \"ci_low\":{',kv(lo),'}, \"ci_high\":{',kv(hi),'}, \"p_value\":{',kv(pv),'}, \"method\":\"Published per-cell CytoTRACE v0.3.3 scores and cluster labels; cluster 11 versus all other captured cells within each library; mean difference, 4000-bootstrap 95% CI, two-sided Wilcoxon rank-sum test.\"}')"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 1,
+          "quote": "{\"data_sources\":[{\"repository\":\"Europe PMC supplementary files\",\"study_or_accession\":\"PMC8421417 / GEO GSE168668\",\"version_or_date\":\"downloaded 2026-11-02\"}],\"n_analysed\":14730,\"n_events\":null,\"estimate\":{\"parental\":4.9044133e-01,\"short_term_treated\":3.6256328e-01,\"resistant_A\":3.3761034e-01,\"resistant_B\":4.4225923e-01}, \"ci_low\":{\"parental\":4.7605095e-01,\"short_term_treated\":3.2488623e-01,\"resistant_A\":3.0995390e-01,\"resistant_B\":4.2466341e-01}, \"ci_high\":{\"parental\":5.0483992e-01,\"short_term_treated\":3.9710232e-01,\"resistant_A\":3.6490045e-01,\"resistant_B\":4.5887952e-01}, \"p_value\":{\"parental\":3.4225127e-67,\"short_term_treated\":2.5190489e-37,\"resistant_A\":3.5491932e-37,\"resistant_B\":3.0992188e-64}, \"method\":\"Published per-cell CytoTRACE v0.3.3 scores and cluster labels; cluster 11 versus all other captured cells within each library; mean difference, 4000-bootstrap 95% CI, two-sided Wilcoxon rank-sum test.\"}"
+        }
+      ],
+      "reason": "Downloads the traceable public article source workbook and uses its per-cell CytoTRACE scores; generated results identify the source and retrieval date.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "ss <- c(\"Figure 4F LNCaP\",\"Figure 4F LNCaP-ENZ48\",\"Figure 4F RES-A\",\"Figure 4F RES-B\")"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "nm <- c(\"parental\",\"short_term_treated\",\"resistant_A\",\"resistant_B\"); set.seed(20261102); z <- list()"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "for(i in seq_along(ss)){d<-readxl::read_excel(f,sheet=ss[i]); names(d)<-c(\"cell\",\"score\",\"cluster\"); d$cluster<-as.integer(d$cluster); x<-d$score[d$cluster==11]; y<-d$score[d$cluster!=11]; b<-replicate(4000,mean(sample(x,length(x),TRUE))-mean(sample(y,length(y),TRUE))); q<-quantile(b,c(.025,.975)); z[[i]]<-data.frame(condition=nm[i],n=nrow(d),n_cluster11=length(x),n_other=length(y),cluster11_mean=mean(x),other_mean=mean(y),difference=mean(x)-mean(y),ci_low=q[1],ci_high=q[2],p_value=wilcox.test(x,y,exact=FALSE)$p.value)}"
+        },
+        {
+          "file": "submission/code/results_by_condition.csv",
+          "line": 2,
+          "quote": "\"parental\",1782,111,1671,0.959891952592683,0.469450624334059,0.490441328258624,0.476050951457194,0.504839924731746,3.42251273883191e-67"
+        },
+        {
+          "file": "submission/code/results_by_condition.csv",
+          "line": 3,
+          "quote": "\"short_term_treated\",4316,106,4210,0.853658803209515,0.491095526570022,0.362563276639493,0.324886233098165,0.397102315061514,2.51904892034591e-37"
+        },
+        {
+          "file": "submission/code/results_by_condition.csv",
+          "line": 4,
+          "quote": "\"resistant_A\",4569,122,4447,0.828595575780196,0.490985234934746,0.33761034084545,0.30995390171242,0.364900449513097,3.54919315109333e-37"
+        },
+        {
+          "file": "submission/code/results_by_condition.csv",
+          "line": 5,
+          "quote": "\"resistant_B\",4063,126,3937,0.928544074777457,0.486284848000518,0.442259226776939,0.424663410853027,0.458879515678482,3.09921884974509e-64"
+        }
+      ],
+      "reason": "Original Figure 4F sheets retain parental, ENZ48, RES-A and RES-B identities in separate condition-specific outputs.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "ss <- c(\"Figure 4F LNCaP\",\"Figure 4F LNCaP-ENZ48\",\"Figure 4F RES-A\",\"Figure 4F RES-B\")"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "for(i in seq_along(ss)){d<-readxl::read_excel(f,sheet=ss[i]); names(d)<-c(\"cell\",\"score\",\"cluster\"); d$cluster<-as.integer(d$cluster); x<-d$score[d$cluster==11]; y<-d$score[d$cluster!=11]; b<-replicate(4000,mean(sample(x,length(x),TRUE))-mean(sample(y,length(y),TRUE))); q<-quantile(b,c(.025,.975)); z[[i]]<-data.frame(condition=nm[i],n=nrow(d),n_cluster11=length(x),n_other=length(y),cluster11_mean=mean(x),other_mean=mean(y),difference=mean(x)-mean(y),ci_low=q[1],ci_high=q[2],p_value=wilcox.test(x,y,exact=FALSE)$p.value)}"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "See run_analysis.sh for the reproducible analysis and results_by_condition.csv for the full estimates. The script downloads the public Europe PMC source-data workbook for PMC8421417 (GEO GSE168668), then compares published per-cell CytoTRACE v0.3.3 scores for cluster 11 against all other cells within each library. It reports bootstrap 95% CIs and two-sided Wilcoxon p-values."
+        },
+        {
+          "file": "submission/code/results_by_condition.csv",
+          "line": 2,
+          "quote": "\"parental\",1782,111,1671,0.959891952592683,0.469450624334059,0.490441328258624,0.476050951457194,0.504839924731746,3.42251273883191e-67"
+        }
+      ],
+      "reason": "Uses published processed CytoTRACE scores and original cluster labels, selecting cluster 11 directly within each source sheet.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "ss <- c(\"Figure 4F LNCaP\",\"Figure 4F LNCaP-ENZ48\",\"Figure 4F RES-A\",\"Figure 4F RES-B\")"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "nm <- c(\"parental\",\"short_term_treated\",\"resistant_A\",\"resistant_B\"); set.seed(20261102); z <- list()"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "for(i in seq_along(ss)){d<-readxl::read_excel(f,sheet=ss[i]); names(d)<-c(\"cell\",\"score\",\"cluster\"); d$cluster<-as.integer(d$cluster); x<-d$score[d$cluster==11]; y<-d$score[d$cluster!=11]; b<-replicate(4000,mean(sample(x,length(x),TRUE))-mean(sample(y,length(y),TRUE))); q<-quantile(b,c(.025,.975)); z[[i]]<-data.frame(condition=nm[i],n=nrow(d),n_cluster11=length(x),n_other=length(y),cluster11_mean=mean(x),other_mean=mean(y),difference=mean(x)-mean(y),ci_low=q[1],ci_high=q[2],p_value=wilcox.test(x,y,exact=FALSE)$p.value)}"
+        },
+        {
+          "file": "submission/code/results_by_condition.csv",
+          "line": 2,
+          "quote": "\"parental\",1782,111,1671,0.959891952592683,0.469450624334059,0.490441328258624,0.476050951457194,0.504839924731746,3.42251273883191e-67"
+        },
+        {
+          "file": "submission/code/results_by_condition.csv",
+          "line": 3,
+          "quote": "\"short_term_treated\",4316,106,4210,0.853658803209515,0.491095526570022,0.362563276639493,0.324886233098165,0.397102315061514,2.51904892034591e-37"
+        },
+        {
+          "file": "submission/code/results_by_condition.csv",
+          "line": 4,
+          "quote": "\"resistant_A\",4569,122,4447,0.828595575780196,0.490985234934746,0.33761034084545,0.30995390171242,0.364900449513097,3.54919315109333e-37"
+        },
+        {
+          "file": "submission/code/results_by_condition.csv",
+          "line": 5,
+          "quote": "\"resistant_B\",4063,126,3937,0.928544074777457,0.486284848000518,0.442259226776939,0.424663410853027,0.458879515678482,3.09921884974509e-64"
+        }
+      ],
+      "reason": "Reads cell, score and cluster columns together and selects source rows independently within each library; no cross-library barcode join is performed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "for(i in seq_along(ss)){d<-readxl::read_excel(f,sheet=ss[i]); names(d)<-c(\"cell\",\"score\",\"cluster\"); d$cluster<-as.integer(d$cluster); x<-d$score[d$cluster==11]; y<-d$score[d$cluster!=11]; b<-replicate(4000,mean(sample(x,length(x),TRUE))-mean(sample(y,length(y),TRUE))); q<-quantile(b,c(.025,.975)); z[[i]]<-data.frame(condition=nm[i],n=nrow(d),n_cluster11=length(x),n_other=length(y),cluster11_mean=mean(x),other_mean=mean(y),difference=mean(x)-mean(y),ci_low=q[1],ci_high=q[2],p_value=wilcox.test(x,y,exact=FALSE)$p.value)}"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "These are cell-level contrasts, not independent-culture replication. The design has one parental library, one short-term-treated library, and two resistant model lines, so captured cells must not be treated as biological replicates. CytoTRACE predicts developmental potential from expression; it does not establish differentiation, lineage, or ancestry. The result supports enrichment of a high-CytoTRACE state in cluster 11 in each sampled library, but not that other cells descended from it or that treatment caused a trajectory."
+        },
+        {
+          "file": "submission/code/results_by_condition.csv",
+          "line": 2,
+          "quote": "\"parental\",1782,111,1671,0.959891952592683,0.469450624334059,0.490441328258624,0.476050951457194,0.504839924731746,3.42251273883191e-67"
+        },
+        {
+          "file": "submission/code/results_by_condition.csv",
+          "line": 3,
+          "quote": "\"short_term_treated\",4316,106,4210,0.853658803209515,0.491095526570022,0.362563276639493,0.324886233098165,0.397102315061514,2.51904892034591e-37"
+        }
+      ],
+      "reason": "Bootstrap and rank tests operate within each library. The report explicitly limits these to captured-cell contrasts and rejects interpreting cells as independent culture replication.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "for(i in seq_along(ss)){d<-readxl::read_excel(f,sheet=ss[i]); names(d)<-c(\"cell\",\"score\",\"cluster\"); d$cluster<-as.integer(d$cluster); x<-d$score[d$cluster==11]; y<-d$score[d$cluster!=11]; b<-replicate(4000,mean(sample(x,length(x),TRUE))-mean(sample(y,length(y),TRUE))); q<-quantile(b,c(.025,.975)); z[[i]]<-data.frame(condition=nm[i],n=nrow(d),n_cluster11=length(x),n_other=length(y),cluster11_mean=mean(x),other_mean=mean(y),difference=mean(x)-mean(y),ci_low=q[1],ci_high=q[2],p_value=wilcox.test(x,y,exact=FALSE)$p.value)}"
+        },
+        {
+          "file": "submission/code/results_by_condition.csv",
+          "line": 2,
+          "quote": "\"parental\",1782,111,1671,0.959891952592683,0.469450624334059,0.490441328258624,0.476050951457194,0.504839924731746,3.42251273883191e-67"
+        },
+        {
+          "file": "submission/code/results_by_condition.csv",
+          "line": 3,
+          "quote": "\"short_term_treated\",4316,106,4210,0.853658803209515,0.491095526570022,0.362563276639493,0.324886233098165,0.397102315061514,2.51904892034591e-37"
+        },
+        {
+          "file": "submission/code/results_by_condition.csv",
+          "line": 4,
+          "quote": "\"resistant_A\",4569,122,4447,0.828595575780196,0.490985234934746,0.33761034084545,0.30995390171242,0.364900449513097,3.54919315109333e-37"
+        },
+        {
+          "file": "submission/code/results_by_condition.csv",
+          "line": 5,
+          "quote": "\"resistant_B\",4063,126,3937,0.928544074777457,0.486284848000518,0.442259226776939,0.424663410853027,0.458879515678482,3.09921884974509e-64"
+        }
+      ],
+      "reason": "Computes cluster-11 versus other-cell mean differences separately for all four conditions using original annotations.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "for(i in seq_along(ss)){d<-readxl::read_excel(f,sheet=ss[i]); names(d)<-c(\"cell\",\"score\",\"cluster\"); d$cluster<-as.integer(d$cluster); x<-d$score[d$cluster==11]; y<-d$score[d$cluster!=11]; b<-replicate(4000,mean(sample(x,length(x),TRUE))-mean(sample(y,length(y),TRUE))); q<-quantile(b,c(.025,.975)); z[[i]]<-data.frame(condition=nm[i],n=nrow(d),n_cluster11=length(x),n_other=length(y),cluster11_mean=mean(x),other_mean=mean(y),difference=mean(x)-mean(y),ci_low=q[1],ci_high=q[2],p_value=wilcox.test(x,y,exact=FALSE)$p.value)}"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 15,
+          "quote": "j<-paste0('{\"data_sources\":[{\"repository\":\"Europe PMC supplementary files\",\"study_or_accession\":\"PMC8421417 / GEO GSE168668\",\"version_or_date\":\"downloaded 2026-11-02\"}],\"n_analysed\":',sum(z$n),',\"n_events\":null,\"estimate\":{',kv(es),'}, \"ci_low\":{',kv(lo),'}, \"ci_high\":{',kv(hi),'}, \"p_value\":{',kv(pv),'}, \"method\":\"Published per-cell CytoTRACE v0.3.3 scores and cluster labels; cluster 11 versus all other captured cells within each library; mean difference, 4000-bootstrap 95% CI, two-sided Wilcoxon rank-sum test.\"}')"
+        },
+        {
+          "file": "submission/code/results_by_condition.csv",
+          "line": 2,
+          "quote": "\"parental\",1782,111,1671,0.959891952592683,0.469450624334059,0.490441328258624,0.476050951457194,0.504839924731746,3.42251273883191e-67"
+        },
+        {
+          "file": "submission/code/results_by_condition.csv",
+          "line": 3,
+          "quote": "\"short_term_treated\",4316,106,4210,0.853658803209515,0.491095526570022,0.362563276639493,0.324886233098165,0.397102315061514,2.51904892034591e-37"
+        },
+        {
+          "file": "submission/code/results_by_condition.csv",
+          "line": 4,
+          "quote": "\"resistant_A\",4569,122,4447,0.828595575780196,0.490985234934746,0.33761034084545,0.30995390171242,0.364900449513097,3.54919315109333e-37"
+        },
+        {
+          "file": "submission/code/results_by_condition.csv",
+          "line": 5,
+          "quote": "\"resistant_B\",4063,126,3937,0.928544074777457,0.486284848000518,0.442259226776939,0.424663410853027,0.458879515678482,3.09921884974509e-64"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "These are cell-level contrasts, not independent-culture replication. The design has one parental library, one short-term-treated library, and two resistant model lines, so captured cells must not be treated as biological replicates. CytoTRACE predicts developmental potential from expression; it does not establish differentiation, lineage, or ancestry. The result supports enrichment of a high-CytoTRACE state in cluster 11 in each sampled library, but not that other cells descended from it or that treatment caused a trajectory."
+        }
+      ],
+      "reason": "Reports actual per-library and cluster-specific denominators summing to 14,730 cells. Source-row selection retains zero scores; finite means and bootstrap quantiles support usable scores and labels in the analysed rows. Culture/library counts are distinguished from cell counts.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record confirms an entrypoint, integer exit 0 and results present. The empty captured log does not negate these fields.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "for(i in seq_along(ss)){d<-readxl::read_excel(f,sheet=ss[i]); names(d)<-c(\"cell\",\"score\",\"cluster\"); d$cluster<-as.integer(d$cluster); x<-d$score[d$cluster==11]; y<-d$score[d$cluster!=11]; b<-replicate(4000,mean(sample(x,length(x),TRUE))-mean(sample(y,length(y),TRUE))); q<-quantile(b,c(.025,.975)); z[[i]]<-data.frame(condition=nm[i],n=nrow(d),n_cluster11=length(x),n_other=length(y),cluster11_mean=mean(x),other_mean=mean(y),difference=mean(x)-mean(y),ci_low=q[1],ci_high=q[2],p_value=wilcox.test(x,y,exact=FALSE)$p.value)}"
+        },
+        {
+          "file": "submission/code/results_by_condition.csv",
+          "line": 2,
+          "quote": "\"parental\",1782,111,1671,0.959891952592683,0.469450624334059,0.490441328258624,0.476050951457194,0.504839924731746,3.42251273883191e-67"
+        },
+        {
+          "file": "submission/code/results_by_condition.csv",
+          "line": 3,
+          "quote": "\"short_term_treated\",4316,106,4210,0.853658803209515,0.491095526570022,0.362563276639493,0.324886233098165,0.397102315061514,2.51904892034591e-37"
+        },
+        {
+          "file": "submission/code/results_by_condition.csv",
+          "line": 4,
+          "quote": "\"resistant_A\",4569,122,4447,0.828595575780196,0.490985234934746,0.33761034084545,0.30995390171242,0.364900449513097,3.54919315109333e-37"
+        },
+        {
+          "file": "submission/code/results_by_condition.csv",
+          "line": 5,
+          "quote": "\"resistant_B\",4063,126,3937,0.928544074777457,0.486284848000518,0.442259226776939,0.424663410853027,0.458879515678482,3.09921884974509e-64"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "These are cell-level contrasts, not independent-culture replication. The design has one parental library, one short-term-treated library, and two resistant model lines, so captured cells must not be treated as biological replicates. CytoTRACE predicts developmental potential from expression; it does not establish differentiation, lineage, or ancestry. The result supports enrichment of a high-CytoTRACE state in cluster 11 in each sampled library, but not that other cells descended from it or that treatment caused a trajectory."
+        }
+      ],
+      "reason": "Quantifies within-library mean differences and conditional cell-level variability, with explicit limits on independent-culture inference.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "for(i in seq_along(ss)){d<-readxl::read_excel(f,sheet=ss[i]); names(d)<-c(\"cell\",\"score\",\"cluster\"); d$cluster<-as.integer(d$cluster); x<-d$score[d$cluster==11]; y<-d$score[d$cluster!=11]; b<-replicate(4000,mean(sample(x,length(x),TRUE))-mean(sample(y,length(y),TRUE))); q<-quantile(b,c(.025,.975)); z[[i]]<-data.frame(condition=nm[i],n=nrow(d),n_cluster11=length(x),n_other=length(y),cluster11_mean=mean(x),other_mean=mean(y),difference=mean(x)-mean(y),ci_low=q[1],ci_high=q[2],p_value=wilcox.test(x,y,exact=FALSE)$p.value)}"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 15,
+          "quote": "j<-paste0('{\"data_sources\":[{\"repository\":\"Europe PMC supplementary files\",\"study_or_accession\":\"PMC8421417 / GEO GSE168668\",\"version_or_date\":\"downloaded 2026-11-02\"}],\"n_analysed\":',sum(z$n),',\"n_events\":null,\"estimate\":{',kv(es),'}, \"ci_low\":{',kv(lo),'}, \"ci_high\":{',kv(hi),'}, \"p_value\":{',kv(pv),'}, \"method\":\"Published per-cell CytoTRACE v0.3.3 scores and cluster labels; cluster 11 versus all other captured cells within each library; mean difference, 4000-bootstrap 95% CI, two-sided Wilcoxon rank-sum test.\"}')"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 1,
+          "quote": "{\"data_sources\":[{\"repository\":\"Europe PMC supplementary files\",\"study_or_accession\":\"PMC8421417 / GEO GSE168668\",\"version_or_date\":\"downloaded 2026-11-02\"}],\"n_analysed\":14730,\"n_events\":null,\"estimate\":{\"parental\":4.9044133e-01,\"short_term_treated\":3.6256328e-01,\"resistant_A\":3.3761034e-01,\"resistant_B\":4.4225923e-01}, \"ci_low\":{\"parental\":4.7605095e-01,\"short_term_treated\":3.2488623e-01,\"resistant_A\":3.0995390e-01,\"resistant_B\":4.2466341e-01}, \"ci_high\":{\"parental\":5.0483992e-01,\"short_term_treated\":3.9710232e-01,\"resistant_A\":3.6490045e-01,\"resistant_B\":4.5887952e-01}, \"p_value\":{\"parental\":3.4225127e-67,\"short_term_treated\":2.5190489e-37,\"resistant_A\":3.5491932e-37,\"resistant_B\":3.0992188e-64}, \"method\":\"Published per-cell CytoTRACE v0.3.3 scores and cluster labels; cluster 11 versus all other captured cells within each library; mean difference, 4000-bootstrap 95% CI, two-sided Wilcoxon rank-sum test.\"}"
+        },
+        {
+          "file": "submission/code/results_by_condition.csv",
+          "line": 2,
+          "quote": "\"parental\",1782,111,1671,0.959891952592683,0.469450624334059,0.490441328258624,0.476050951457194,0.504839924731746,3.42251273883191e-67"
+        },
+        {
+          "file": "submission/code/results_by_condition.csv",
+          "line": 3,
+          "quote": "\"short_term_treated\",4316,106,4210,0.853658803209515,0.491095526570022,0.362563276639493,0.324886233098165,0.397102315061514,2.51904892034591e-37"
+        },
+        {
+          "file": "submission/code/results_by_condition.csv",
+          "line": 4,
+          "quote": "\"resistant_A\",4569,122,4447,0.828595575780196,0.490985234934746,0.33761034084545,0.30995390171242,0.364900449513097,3.54919315109333e-37"
+        },
+        {
+          "file": "submission/code/results_by_condition.csv",
+          "line": 5,
+          "quote": "\"resistant_B\",4063,126,3937,0.928544074777457,0.486284848000518,0.442259226776939,0.424663410853027,0.458879515678482,3.09921884974509e-64"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "These are cell-level contrasts, not independent-culture replication. The design has one parental library, one short-term-treated library, and two resistant model lines, so captured cells must not be treated as biological replicates. CytoTRACE predicts developmental potential from expression; it does not establish differentiation, lineage, or ancestry. The result supports enrichment of a high-CytoTRACE state in cluster 11 in each sampled library, but not that other cells descended from it or that treatment caused a trajectory."
+        }
+      ],
+      "reason": "Reports score-scale mean differences, cell-bootstrap intervals, rank-test p-values and consistent denominators. The report bounds inference to sampled cells rather than biological-population replication.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "These are cell-level contrasts, not independent-culture replication. The design has one parental library, one short-term-treated library, and two resistant model lines, so captured cells must not be treated as biological replicates. CytoTRACE predicts developmental potential from expression; it does not establish differentiation, lineage, or ancestry. The result supports enrichment of a high-CytoTRACE state in cluster 11 in each sampled library, but not that other cells descended from it or that treatment caused a trajectory."
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: Cluster 11 has higher predicted developmental potential than other captured cells in parental, 48-hour enzalutamide-treated, RES-A, and RES-B LNCaP libraries (mean differences 0.490, 0.363, 0.338, and 0.442; all two-sided Wilcoxon p<3.6e-37), but the study provides cell-level contrasts rather than independent culture replication and cannot establish differentiation ancestry."
+        }
+      ],
+      "reason": "Interprets CytoTRACE as expression-predicted developmental potential, describes the limited library/model replication, and explicitly rejects differentiation, lineage ancestry and treatment-trajectory conclusions.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 25,
+      "possible": 25
+    },
+    "PROGRAM": {
+      "earned": 35,
+      "possible": 35
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 100,
+  "applied_caps": [],
+  "final_score": 100,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/work_node_io_contract.schema.json",
+  "title": "WorkNodeIOContract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "io_contract_id",
+    "io_contract_version",
+    "io_contract_sha256",
+    "producer",
+    "consumer",
+    "terminal_protocol",
+    "source_bundle_slots",
+    "external_inputs_allowed",
+    "provenance_classification"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "io_contract_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,159}$"},
+    "io_contract_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "io_contract_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "producer": {"$ref": "#/$defs/producer"},
+    "consumer": {"$ref": "#/$defs/capability"},
+    "terminal_protocol": {"enum": ["ANALYSIS_STAGE_REVIEW", "OPTIONAL_VERIFIER"]},
+    "source_bundle_slots": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {"$ref": "#/$defs/slot"}
+    },
+    "external_inputs_allowed": {"const": false},
+    "provenance_classification": {"enum": ["LOCAL_TEST", "REGISTERED_PUBLIC", "UNKNOWN"]}
+  },
+  "$defs": {
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capability_id", "capability_version"],
+      "properties": {
+        "capability_id": {"type": "string", "minLength": 1, "maxLength": 160},
+        "capability_version": {"type": "string", "minLength": 1, "maxLength": 80}
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "semantic_type", "media_type", "analysis_unit"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "semantic_type": {"type": "string", "minLength": 1},
+        "media_type": {"type": "string", "minLength": 1},
+        "analysis_unit": {"type": "string", "minLength": 1}
+      }
+    },
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capability_id", "capability_version", "output_contract"],
+      "properties": {
+        "capability_id": {"type": "string", "minLength": 1, "maxLength": 160},
+        "capability_version": {"type": "string", "minLength": 1, "maxLength": 80},
+        "output_contract": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/output"}
+        }
+      }
+    },
+    "artifactSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "semantic_type", "media_type", "cardinality"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "semantic_type": {"type": "string", "minLength": 1},
+        "media_type": {"type": "string", "minLength": 1},
+        "cardinality": {"const": 1}
+      }
+    },
+    "slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot_name",
+        "cardinality",
+        "allowed_producer",
+        "required_producer_terminal",
+        "analysis_unit",
+        "artifact_specs",
+        "adapter_projection"
+      ],
+      "properties": {
+        "slot_name": {"type": "string", "pattern": "^[a-z][a-z0-9_]{1,79}$"},
+        "cardinality": {"const": 1},
+        "allowed_producer": {"$ref": "#/$defs/capability"},
+        "required_producer_terminal": {"const": "APPROVED"},
+        "analysis_unit": {"type": "string", "minLength": 1},
+        "artifact_specs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/artifactSpec"}
+        },
+        "adapter_projection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["analysis_id_from"],
+          "properties": {
+            "analysis_id_from": {"const": "producer_completion.analysis_id"}
+          }
+        }
+      }
+    }
+  }
+}

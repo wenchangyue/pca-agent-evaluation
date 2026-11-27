@@ -1,0 +1,372 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/claim_direction_manifest.schema.json",
+  "title": "ClaimDirectionManifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "capability_id",
+    "capability_version",
+    "proposal_prompt_version",
+    "review_prompt_version",
+    "direction_screening_id",
+    "workflow_id",
+    "task_id",
+    "source_relevance_workflow_id",
+    "source_screening_id",
+    "claim_id",
+    "target_claim",
+    "reviewed_at_utc",
+    "proposal_model_provenance",
+    "review_model_provenance",
+    "status",
+    "records",
+    "supports_count",
+    "refutes_count",
+    "mixed_count",
+    "does_not_address_count",
+    "insufficient_evidence_count",
+    "blocked_count",
+    "source_artifacts",
+    "stage_artifacts",
+    "artifact_index_relative_path",
+    "run_event_log_relative_path",
+    "can_proceed_to_evidence_strength_assessment",
+    "can_enter_claim_ledger",
+    "warnings"
+  ],
+  "properties": {
+    "schema_version": {"enum": ["1.0.0", "1.1.0", "1.2.0"]},
+    "capability_id": {
+      "const": "pca.evidence.pubmed_claim_direction_screening"
+    },
+    "capability_version": {"const": "0.1.0"},
+    "proposal_prompt_version": {"const": "pubmed_claim_direction_proposal_v1"},
+    "review_prompt_version": {"const": "pubmed_claim_direction_review_v1"},
+    "direction_screening_id": {
+      "type": "string",
+      "pattern": "^direction_screening_[0-9a-f]{16}$"
+    },
+    "workflow_id": {"type": "string", "pattern": "^direction_[0-9a-f]{16}$"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "source_relevance_workflow_id": {
+      "type": "string",
+      "pattern": "^relevance_[0-9a-f]{16}$"
+    },
+    "source_screening_id": {
+      "type": "string",
+      "pattern": "^screening_[0-9a-f]{16}$"
+    },
+    "claim_id": {"type": "string", "pattern": "^claim_[0-9a-f]{16}$"},
+    "target_claim": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "source_claim_binding_workflow_id": {
+      "type": "string",
+      "pattern": "^claim_binding_[0-9a-f]{16}$"
+    },
+    "source_claim_binding_id": {
+      "type": "string",
+      "pattern": "^claim_binding_result_[0-9a-f]{16}$"
+    },
+    "source_claim_binding_manifest": {
+      "$ref": "#/$defs/claim_binding_artifact"
+    },
+    "reviewed_at_utc": {"type": "string", "format": "date-time"},
+    "proposal_model_provenance": {"$ref": "#/$defs/model_provenance"},
+    "review_model_provenance": {"$ref": "#/$defs/model_provenance"},
+    "status": {"enum": ["APPROVED", "BLOCKED"]},
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pmid",
+          "proposed_direction",
+          "review_action",
+          "final_direction",
+          "proposal_rationale",
+          "review_rationale",
+          "evidence_spans",
+          "proposal_confidence",
+          "review_confidence"
+        ],
+        "properties": {
+          "pmid": {"type": "string", "pattern": "^[0-9]+$"},
+          "proposed_direction": {"$ref": "#/$defs/direction"},
+          "review_action": {"enum": ["AGREE", "OVERRIDE", "BLOCK"]},
+          "final_direction": {
+            "enum": [
+              "SUPPORTS",
+              "REFUTES",
+              "MIXED",
+              "DOES_NOT_ADDRESS",
+              "INSUFFICIENT_EVIDENCE",
+              null
+            ]
+          },
+          "proposal_rationale": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "review_rationale": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "evidence_spans": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 3,
+            "items": {"type": "string", "minLength": 1, "maxLength": 300}
+          },
+          "proposal_confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "review_confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "quantity_audit": {"$ref": "#/$defs/quantity_audit"}
+        }
+      }
+    },
+    "supports_count": {"type": "integer", "minimum": 0, "maximum": 20},
+    "refutes_count": {"type": "integer", "minimum": 0, "maximum": 20},
+    "mixed_count": {"type": "integer", "minimum": 0, "maximum": 20},
+    "does_not_address_count": {"type": "integer", "minimum": 0, "maximum": 20},
+    "insufficient_evidence_count": {"type": "integer", "minimum": 0, "maximum": 20},
+    "blocked_count": {"type": "integer", "minimum": 0, "maximum": 20},
+    "quantity_audited_count": {"type": "integer", "minimum": 0, "maximum": 20},
+    "quantity_complete_count": {"type": "integer", "minimum": 0, "maximum": 20},
+    "quantity_limited_count": {"type": "integer", "minimum": 0, "maximum": 20},
+    "source_artifacts": {
+      "type": "array",
+      "prefixItems": [
+        {"$ref": "#/$defs/relevance_manifest_artifact"},
+        {"$ref": "#/$defs/abstract_artifact"},
+        {"$ref": "#/$defs/claim_binding_artifact"}
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 3
+    },
+    "stage_artifacts": {
+      "type": "array",
+      "prefixItems": [
+        {"$ref": "#/$defs/context_artifact"},
+        {"$ref": "#/$defs/proposal_artifact"},
+        {"$ref": "#/$defs/check_artifact"},
+        {"$ref": "#/$defs/review_artifact"}
+      ],
+      "items": false,
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "artifact_index_relative_path": {"type": "string", "minLength": 1},
+    "run_event_log_relative_path": {"type": "string", "minLength": 1},
+    "can_proceed_to_evidence_strength_assessment": {"type": "boolean"},
+    "can_enter_claim_ledger": {"const": false},
+    "warnings": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    }
+  },
+  "$defs": {
+    "direction": {
+      "enum": [
+        "SUPPORTS",
+        "REFUTES",
+        "MIXED",
+        "DOES_NOT_ADDRESS",
+        "INSUFFICIENT_EVIDENCE"
+      ]
+    },
+    "quantity_audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "abstract_cohort_quantity_matches",
+        "abstract_cooccurrence_quantity_matches",
+        "abstract_test_statistic_matches",
+        "span_cohort_quantity_matches",
+        "span_cooccurrence_quantity_matches",
+        "span_test_statistic_matches",
+        "can_state_magnitude"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "COMPLETE_IN_EVIDENCE_SPANS",
+            "INCOMPLETE_IN_EVIDENCE_SPANS",
+            "QUANTITY_NOT_IN_ABSTRACT",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "abstract_cohort_quantity_matches": {"$ref": "#/$defs/quantity_matches"},
+        "abstract_cooccurrence_quantity_matches": {"$ref": "#/$defs/quantity_matches"},
+        "abstract_test_statistic_matches": {"$ref": "#/$defs/quantity_matches"},
+        "span_cohort_quantity_matches": {"$ref": "#/$defs/quantity_matches"},
+        "span_cooccurrence_quantity_matches": {"$ref": "#/$defs/quantity_matches"},
+        "span_test_statistic_matches": {"$ref": "#/$defs/quantity_matches"},
+        "can_state_magnitude": {"type": "boolean"}
+      }
+    },
+    "quantity_matches": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1, "maxLength": 200}
+    },
+    "model_provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "model", "mode", "reasoning_effort"],
+      "properties": {
+        "provider": {"type": "string", "minLength": 1, "maxLength": 200},
+        "model": {"type": "string", "minLength": 1, "maxLength": 200},
+        "mode": {
+          "enum": [
+            "CODEX_HOST",
+            "CLAUDE_CODE_HOST",
+            "PROVIDER_API",
+            "OTHER_HOST"
+          ]
+        },
+        "reasoning_effort": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_type",
+        "relative_path",
+        "sha256",
+        "byte_size",
+        "media_type"
+      ],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "relevance_manifest_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {"properties": {"artifact_type": {"const": "relevance_screening_manifest"}}, "required": ["artifact_type"]}
+      ]
+    },
+    "abstract_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {"properties": {"artifact_type": {"const": "abstract_snapshot"}}, "required": ["artifact_type"]}
+      ]
+    },
+    "claim_binding_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {"properties": {"artifact_type": {"const": "explicit_claim_binding_manifest"}}, "required": ["artifact_type"]}
+      ]
+    },
+    "context_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {"properties": {"artifact_type": {"const": "claim_direction_context"}}, "required": ["artifact_type"]}
+      ]
+    },
+    "proposal_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {"properties": {"artifact_type": {"const": "claim_direction_proposal"}}, "required": ["artifact_type"]}
+      ]
+    },
+    "check_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {"properties": {"artifact_type": {"const": "claim_direction_check"}}, "required": ["artifact_type"]}
+      ]
+    },
+    "review_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {"properties": {"artifact_type": {"const": "claim_direction_scientific_review"}}, "required": ["artifact_type"]}
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"schema_version": {"enum": ["1.1.0", "1.2.0"]}},
+        "required": ["schema_version"]
+      },
+      "then": {
+        "required": [
+          "source_claim_binding_workflow_id",
+          "source_claim_binding_id",
+          "source_claim_binding_manifest"
+        ],
+        "properties": {"source_artifacts": {"minItems": 3, "maxItems": 3}}
+      },
+      "else": {
+        "properties": {"source_artifacts": {"minItems": 2, "maxItems": 2}},
+        "not": {
+          "anyOf": [
+            {"required": ["source_claim_binding_workflow_id"]},
+            {"required": ["source_claim_binding_id"]},
+            {"required": ["source_claim_binding_manifest"]}
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {"schema_version": {"const": "1.2.0"}},
+        "required": ["schema_version"]
+      },
+      "then": {
+        "required": [
+          "quantity_audited_count",
+          "quantity_complete_count",
+          "quantity_limited_count"
+        ],
+        "properties": {
+          "records": {"items": {"required": ["quantity_audit"]}}
+        }
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {"required": ["quantity_audited_count"]},
+            {"required": ["quantity_complete_count"]},
+            {"required": ["quantity_limited_count"]}
+          ]
+        },
+        "properties": {
+          "records": {"items": {"not": {"required": ["quantity_audit"]}}}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"status": {"const": "BLOCKED"}}, "required": ["status"]},
+      "then": {
+        "properties": {
+          "can_proceed_to_evidence_strength_assessment": {"const": false}
+        }
+      }
+    }
+  ]
+}

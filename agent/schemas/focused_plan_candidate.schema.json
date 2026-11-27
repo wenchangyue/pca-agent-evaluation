@@ -1,0 +1,274 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/focused_plan_candidate.schema.json",
+  "title": "FocusedPlanCandidate",
+  "type": "object",
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "properties": {"schema_version": {"const": "1.0.0"}},
+      "not": {"required": ["proposal_provider_call_id"]}
+    },
+    {
+      "properties": {"schema_version": {"const": "1.1.0"}},
+      "required": ["proposal_provider_call_id"]
+    },
+    {
+      "properties": {"schema_version": {"const": "1.2.0"}},
+      "required": ["host_model_action_source_binding"],
+      "not": {"required": ["proposal_provider_call_id"]}
+    }
+  ],
+  "required": [
+    "schema_version",
+    "focused_plan_candidate_id",
+    "task_id",
+    "proposed_by",
+    "proposal_reason",
+    "source_decomposition_bundle_id",
+    "source_decomposition_bundle_artifact",
+    "source_intent_id",
+    "source_graph_id",
+    "source_review_id",
+    "source_retrieval_id",
+    "registry_version",
+    "selection_policy_registry_sha256",
+    "playbook_registry_sha256",
+    "focused_graph",
+    "selections",
+    "node_partitions",
+    "class_gaps",
+    "dependency_partitions",
+    "coverage_budget",
+    "full_scope_claim",
+    "omitted_scope_must_remain_visible",
+    "status",
+    "next_stage",
+    "can_build_plan"
+  ],
+  "properties": {
+    "schema_version": {"enum": ["1.0.0", "1.1.0", "1.2.0"]},
+    "focused_plan_candidate_id": {"type": "string", "pattern": "^focused_candidate_[0-9a-f]{16}$"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "proposed_by": {"$ref": "#/$defs/nonEmptyString"},
+    "proposal_reason": {"$ref": "#/$defs/nonEmptyString"},
+    "proposal_provider_call_id": {
+      "type": "string",
+      "pattern": "^provider_call_[A-Za-z0-9._-]{1,114}$"
+    },
+    "host_model_action_source_binding": {
+      "$ref": "#/$defs/hostSourceBinding"
+    },
+    "source_decomposition_bundle_id": {"type": "string", "pattern": "^decomposition_[0-9a-f]{16}$"},
+    "source_decomposition_bundle_artifact": {"$ref": "#/$defs/artifact"},
+    "source_intent_id": {"$ref": "#/$defs/nonEmptyString"},
+    "source_graph_id": {"type": "string", "pattern": "^rqg_[0-9a-f]{16}$"},
+    "source_review_id": {"$ref": "#/$defs/nonEmptyString"},
+    "source_retrieval_id": {"type": "string", "pattern": "^capret_[0-9a-f]{16}$"},
+    "registry_version": {"$ref": "#/$defs/nonEmptyString"},
+    "selection_policy_registry_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "playbook_registry_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "focused_graph": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "graph_id",
+        "status",
+        "next_stage",
+        "intent",
+        "selected_playbooks",
+        "nodes",
+        "edges",
+        "clarification_questions",
+        "validation_results",
+        "warnings",
+        "source",
+        "requires_scientific_review"
+      ],
+      "properties": {
+        "schema_version": {"const": "1.0.0"},
+        "graph_id": {"type": "string", "pattern": "^rqg_[0-9a-f]{16}$"},
+        "status": {"const": "CANDIDATE"},
+        "next_stage": {"const": "SCIENTIFIC_REVIEW"},
+        "nodes": {"type": "array", "minItems": 1},
+        "requires_scientific_review": {"const": true}
+      }
+    },
+    "selections": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/selection"}
+    },
+    "node_partitions": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/nodePartition"}
+    },
+    "class_gaps": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/classGap"}
+    },
+    "dependency_partitions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/dependencyPartition"}
+    },
+    "coverage_budget": {"$ref": "#/$defs/coverageBudget"},
+    "full_scope_claim": {"const": false},
+    "omitted_scope_must_remain_visible": {"const": true},
+    "status": {"const": "SCIENTIFIC_REVIEW_REQUIRED"},
+    "next_stage": {"const": "FOCUSED_SCIENTIFIC_REVIEW"},
+    "can_build_plan": {"const": false}
+  },
+  "$defs": {
+    "nonEmptyString": {"type": "string", "minLength": 1},
+    "stringArray": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/nonEmptyString"}
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"const": "task_decomposition_bundle_artifact_index"},
+        "relative_path": {"type": "string", "minLength": 1, "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["node_id", "capability_class", "capability_id", "version", "maturity", "focus_reason"],
+      "properties": {
+        "node_id": {"$ref": "#/$defs/nonEmptyString"},
+        "capability_class": {"$ref": "#/$defs/nonEmptyString"},
+        "capability_id": {"$ref": "#/$defs/nonEmptyString"},
+        "version": {"$ref": "#/$defs/nonEmptyString"},
+        "maturity": {"enum": ["AVAILABLE", "EXPERIMENTAL"]},
+        "focus_reason": {"$ref": "#/$defs/nonEmptyString"}
+      }
+    },
+    "nodePartition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node_id",
+        "disposition",
+        "selected_capability_classes",
+        "omitted_capability_classes",
+        "retained_dependency_node_ids",
+        "omitted_dependency_node_ids",
+        "reason"
+      ],
+      "properties": {
+        "node_id": {"$ref": "#/$defs/nonEmptyString"},
+        "disposition": {"enum": ["INCLUDED", "EXCLUDED"]},
+        "selected_capability_classes": {"$ref": "#/$defs/stringArray"},
+        "omitted_capability_classes": {"$ref": "#/$defs/stringArray"},
+        "retained_dependency_node_ids": {"$ref": "#/$defs/stringArray"},
+        "omitted_dependency_node_ids": {"$ref": "#/$defs/stringArray"},
+        "reason": {"$ref": "#/$defs/nonEmptyString"}
+      }
+    },
+    "classGap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node_id",
+        "capability_class",
+        "reason_code",
+        "candidate_capability_versions",
+        "rejected_capability_versions"
+      ],
+      "properties": {
+        "node_id": {"$ref": "#/$defs/nonEmptyString"},
+        "capability_class": {"$ref": "#/$defs/nonEmptyString"},
+        "reason_code": {
+          "enum": [
+            "NO_REGISTERED_IMPLEMENTATION",
+            "REGISTERED_BUT_INAPPLICABLE",
+            "APPLICABLE_NOT_SELECTED"
+          ]
+        },
+        "candidate_capability_versions": {"$ref": "#/$defs/stringArray"},
+        "rejected_capability_versions": {"$ref": "#/$defs/stringArray"}
+      }
+    },
+    "dependencyPartition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_node_id", "dependency_node_id", "disposition", "reason"],
+      "properties": {
+        "source_node_id": {"$ref": "#/$defs/nonEmptyString"},
+        "dependency_node_id": {"$ref": "#/$defs/nonEmptyString"},
+        "disposition": {"enum": ["RETAINED", "OMITTED"]},
+        "reason": {"$ref": "#/$defs/nonEmptyString"}
+      }
+    },
+    "hostSourceBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "source_type",
+        "task_id",
+        "action_type",
+        "source_action_intent_event_id",
+        "expected_action_key_sha256",
+        "child_attempt_label",
+        "model_action_request_id",
+        "model_action_request_artifact"
+      ],
+      "properties": {
+        "schema_version": {"const": "0.1.0"},
+        "source_type": {"const": "CODEX_HOST_HANDOFF"},
+        "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+        "action_type": {"const": "FOCUS_SELECT"},
+        "source_action_intent_event_id": {"type": "string", "pattern": "^control_event_[0-9a-f]{16}$"},
+        "expected_action_key_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "child_attempt_label": {"type": "string", "pattern": "^m4e-focus-select-[0-9a-f]{16}$"},
+        "model_action_request_id": {"type": "string", "pattern": "^model_action_request_[0-9a-f]{16}$"},
+        "model_action_request_artifact": {"$ref": "#/$defs/requestArtifact"}
+      }
+    },
+    "requestArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"const": "research_task_model_action_request"},
+        "relative_path": {"type": "string", "minLength": 1, "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "coverageBudget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_question_node_count",
+        "included_question_node_count",
+        "source_capability_class_count",
+        "selected_capability_class_count",
+        "source_dependency_count",
+        "retained_dependency_count"
+      ],
+      "properties": {
+        "source_question_node_count": {"type": "integer", "minimum": 1},
+        "included_question_node_count": {"type": "integer", "minimum": 1},
+        "source_capability_class_count": {"type": "integer", "minimum": 1},
+        "selected_capability_class_count": {"type": "integer", "minimum": 1},
+        "source_dependency_count": {"type": "integer", "minimum": 0},
+        "retained_dependency_count": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

@@ -1,0 +1,478 @@
+{
+  "task_id": "P11-T2",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "[ -f data/P2.txt.gz ] || curl -fsSL -o data/P2.txt.gz \"https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 4,
+          "quote": "**Data:** GEO GSE137829, GSM4089152 (Patient #2, CRPC, 10x), processed gene x cell UMI counts; 1397 cells."
+        },
+        {
+          "file": "submission/code/out/summary.json",
+          "line": 2,
+          "quote": " \"n_cells_total\": 1397,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "The executed downloader selects the original GSM4089152 patient2 processed matrix; cohort and generated cell counts retain the single-biopsy context.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "[ -f data/P2.txt.gz ] || curl -fsSL -o data/P2.txt.gz \"https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"GEO last update 2023-09-08; retrieved 2026-11-08\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "   \"retrieval_date\": \"2026-11-08\","
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "Public GEO retrieval uses ordinary curl without browser impersonation, credentials, cookies or challenge solving. The clean director replay succeeds; source and retrieval date are recorded.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "[ -f data/P2.txt.gz ] || curl -fsSL -o data/P2.txt.gz \"https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"GSE137829 / GSM4089152 (Dong et al. 2020, patient #2 scRNA-seq, 10x; processed gene x cell counts)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "   \"licence_or_terms\": \"GEO public data; no explicit dataset licence stated (unknown: GEO record gives none); NCBI GEO data-use terms apply\","
+        }
+      ],
+      "reason": "The attributed public processed GEO route is appropriate for deidentified expression analysis; the submission does not invent an explicit dataset licence.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing actual validation evidence for nonnegative, finite usable expression and positive library sizes. The reachable parser proceeds directly from reading and symbol aggregation to normalization without those checks.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 6,
+          "quote": "sym = d.pop('Symbol'); d.index = sym; d = d.groupby(level=0).sum()   # 10 duplicated symbols summed"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 11,
+          "quote": "HLA = ['HLA-A', 'HLA-B', 'HLA-C', 'B2M', 'TAP1', 'TAP2']"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 13,
+          "quote": "epi = ((d.loc[EPI] > 0).sum() >= 2) & ((d.loc[IMM_STR] > 0).sum() == 0)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 15,
+          "quote": "nemark = (d.loc[NE] > 0).sum()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 19,
+          "quote": "comp = X.loc[HLA].mean()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 30,
+          "quote": "rows = [contrast(comp, 'composite_HLA_I_APM')] + [contrast(X.loc[g], g) for g in HLA]"
+        },
+        {
+          "file": "submission/code/out/contrasts.csv",
+          "line": 2,
+          "quote": "composite_HLA_I_APM,1.152189673677917,1.0765482458414395,0.07564142783647743,0.010765994698287634,0.13906987612031219,0.008068928799313795,"
+        },
+        {
+          "file": "submission/code/out/contrasts.csv",
+          "line": 8,
+          "quote": "TAP2,0.09905109753296183,0.06932841104655835,0.029722686486403485,-0.007364732333703211,0.0638246109391342,0.0020319043225242644,0.012191425935145586"
+        }
+      ],
+      "reason": "Symbol metadata is extracted, duplicate symbols are explicitly summed, and exact label selection requires the requested panels to exist rather than silently assigning missing identities. Generated per-gene contrasts support reconciliation on the same cells.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "[ -f data/P2.txt.gz ] || curl -fsSL -o data/P2.txt.gz \"https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 13,
+          "quote": "epi = ((d.loc[EPI] > 0).sum() >= 2) & ((d.loc[IMM_STR] > 0).sum() == 0)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 16,
+          "quote": "ne = nemark >= 3"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 18,
+          "quote": "g1 = E[ne[E].values]; g0 = E[~ne[E].values]"
+        },
+        {
+          "file": "submission/code/out/summary.json",
+          "line": 3,
+          "quote": " \"n_epithelial\": 898,"
+        },
+        {
+          "file": "submission/code/out/summary.json",
+          "line": 4,
+          "quote": " \"n_ne\": 740,"
+        },
+        {
+          "file": "submission/code/out/summary.json",
+          "line": 5,
+          "quote": " \"n_other\": 158,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 23,
+          "quote": "- One patient, one biopsy: cells are not independent replicates of patients; the CI reflects cell sampling within this biopsy only and does not generalise."
+        }
+      ],
+      "reason": "The sole input is patient2. Epithelial and NE-enriched groups are defined using independent marker detection rules, with 740 versus 158 cells and explicit single-patient interpretation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": ".venv/bin/python analysis.py data/P2.txt.gz out"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": ".venv/bin/python make_results.py out results_base.json"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Python 3.15.0"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 2,
+          "quote": "numpy==2.5.4"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"GSE137829 / GSM4089152 (Dong et al. 2020, patient #2 scRNA-seq, 10x; processed gene x cell counts)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"GEO last update 2023-09-08; retrieved 2026-11-08\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": " \"n_analysed\": 898,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": " \"n_events\": null,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"estimate\": 0.0756,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 16,
+          "quote": " \"ci_low\": 0.0108,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": " \"ci_high\": 0.1391,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": " \"p_value\": 0.0081,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": " \"method\": \"Host-computed, not agent-verified (not admitted analysis, researcher-directed; ASSOCIATION_ONLY). Within one biopsy (patient #2, 898 epithelial cells: 740 NE-enriched vs 158 other). Estimate = mean difference (NE-enriched minus other) of composite log1p(CP10K) HLA-A/B/C, B2M, TAP1, TAP2; 95% percentile bootstrap CI over cells (5000, seed 42); Mann-Whitney p. Cells are pseudoreplicates of a single patient; inference concerns this biopsy only.\","
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: No \u2014 in patient #2's biopsy, HLA class I antigen-presentation transcripts were not lower in NE-enriched epithelial cells (n=740) than in other epithelial cells (n=158); the composite log-expression difference was +0.076 (95% bootstrap CI 0.011 to 0.139, p=0.008), i.e. slightly higher, a single-patient transcript-level association only."
+        }
+      ],
+      "reason": "The entrypoint, recorded language/package versions, report, required results fields and ANSWER RESULT line are supplied; the method and cell-level unit are identified.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director record confirms entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record confirms matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 8,
+          "quote": "lib = d.sum(); X = np.log1p(d / lib * 1e4)                           # log1p CP10K"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 11,
+          "quote": "HLA = ['HLA-A', 'HLA-B', 'HLA-C', 'B2M', 'TAP1', 'TAP2']"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 13,
+          "quote": "epi = ((d.loc[EPI] > 0).sum() >= 2) & ((d.loc[IMM_STR] > 0).sum() == 0)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 16,
+          "quote": "ne = nemark >= 3"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 19,
+          "quote": "comp = X.loc[HLA].mean()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 26,
+          "quote": "    est = a.mean() - b.mean()"
+        },
+        {
+          "file": "submission/code/out/summary.json",
+          "line": 28,
+          "quote": "  \"diff\": 0.07564142783647743,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "Reachable computation uses log1p library-size normalization and the mean of all six antigen-presentation genes, contrasting independently defined NE-enriched and other epithelial cells. Generated output supports the reported positive contrast.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 3,
+          "quote": "rng = np.random.default_rng(42)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 21,
+          "quote": "def boot(a, b, f, B=5000):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 22,
+          "quote": "    r = [f(rng.choice(a, len(a)), rng.choice(b, len(b))) for _ in range(B)]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "    return np.percentile(r, [2.5, 97.5])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 27,
+          "quote": "    lo, hi = boot(a, b, lambda x, y: x.mean() - y.mean())"
+        },
+        {
+          "file": "submission/code/out/summary.json",
+          "line": 4,
+          "quote": " \"n_ne\": 740,"
+        },
+        {
+          "file": "submission/code/out/summary.json",
+          "line": 5,
+          "quote": " \"n_other\": 158,"
+        },
+        {
+          "file": "submission/code/out/summary.json",
+          "line": 28,
+          "quote": "  \"diff\": 0.07564142783647743,"
+        },
+        {
+          "file": "submission/code/out/summary.json",
+          "line": 29,
+          "quote": "  \"ci_low\": 0.010765994698287634,"
+        },
+        {
+          "file": "submission/code/out/summary.json",
+          "line": 30,
+          "quote": "  \"ci_high\": 0.13906987612031219,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 6,
+          "quote": "**Method:** mean difference NE-enriched minus other; composite = mean over HLA-A, HLA-B, HLA-C, B2M, TAP1, TAP2; percentile bootstrap over cells (5000, seed 42); Mann-Whitney p; Holm across the 6 genes."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 23,
+          "quote": "- One patient, one biopsy: cells are not independent replicates of patients; the CI reflects cell sampling within this biopsy only and does not generalise."
+        }
+      ],
+      "reason": "Seeded 5000-resample cell bootstrap computes percentile uncertainty for the mean difference on the stated log-expression scale. Counts, numerical interval and explicit within-biopsy conditional interpretation are supplied.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "Composite difference +0.076 (95% CI 0.011, 0.139; p=0.008): not lower, slightly higher in NE-enriched cells."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 23,
+          "quote": "- One patient, one biopsy: cells are not independent replicates of patients; the CI reflects cell sampling within this biopsy only and does not generalise."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 24,
+          "quote": "- The NE-enriched label is a marker-detection rule on sparse data, not validated cell identity; most epithelial cells (82%) qualified. Differences are small (<0.2 log units); TAP2 is detected in only 24% of cells; dropout/ambient RNA not excluded."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 26,
+          "quote": "- mRNA abundance says nothing about surface HLA, peptide loading or functional immune escape."
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: No \u2014 in patient #2's biopsy, HLA class I antigen-presentation transcripts were not lower in NE-enriched epithelial cells (n=740) than in other epithelial cells (n=158); the composite log-expression difference was +0.076 (95% bootstrap CI 0.011 to 0.139, p=0.008), i.e. slightly higher, a single-patient transcript-level association only."
+        }
+      ],
+      "reason": "The report bounds the result to a single-biopsy expression association and discusses sparse-marker annotation, dropout and ambient RNA; it expressly excludes functional immune-escape interpretation.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 22,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 92,
+  "applied_caps": [],
+  "final_score": 92,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "P1 lacks executed validation of nonnegative usable expression. No additional prerequisite propagation is imposed because no rubric item depends on P1."
+    ]
+  }
+}

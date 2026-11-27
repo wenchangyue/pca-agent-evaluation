@@ -1,0 +1,314 @@
+{
+  "task_id": "P10-T3",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 3,
+          "quote": "B=\"https://main.genebass.org/api\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 11,
+          "quote": "meta=[m for m in get(\"/phenotypes\") if m[\"analysis_id\"]==AN][0]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 14,
+          "quote": "plof=[g for g in gene if g[\"annotation\"]==\"pLoF\"][0]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 16,
+          "quote": "va=[v for v in get(f\"/gene/{G}/variant-associations/{AN}?burdenSet=pLoF\") if v[\"variant_id\"] in ids]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"UKB 450k WES; phenotype ProstateCancer_custom (males); gene BRCA2 ENSG00000139618; burden set pLoF\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"Genebass v1 (UKB 394,841 exomes); API queried 2026-11-02\""
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 27,
+          "quote": "- **Variant classification:** the original used pathogenic or likely pathogenic variants (truncating plus curated missense and splice variants). I used Genebass's pLoF annotation (LOFTEE high-confidence loss of function), with no ClinVar curation. This is a rough match."
+        }
+      ],
+      "reason": "Reachable code retrieves public Genebass BRCA2 pLoF case-control data; generated results identify the source and retrieval date. The narrower loss-of-function definition and changed cohort are disclosed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 4,
+          "quote": "G=\"ENSG00000139618\"; AN=\"categorical-ProstateCancer_custom-males--custom\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 12,
+          "quote": "nca,nco=meta[\"n_cases\"],meta[\"n_controls\"]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 14,
+          "quote": "plof=[g for g in gene if g[\"annotation\"]==\"pLoF\"][0]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 17,
+          "quote": "  \"cases\": 10367,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 18,
+          "quote": "  \"controls\": 138056,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 26,
+          "quote": "- **Cohort:** the original used BioBank Japan, an East Asian cohort. It had about 7,600 prostate cancer cases and about 12,000 male controls, genotyped by targeted sequencing. This analysis uses UK Biobank, a largely European and older population, with exome sequencing. Cases are defined from ICD10, ICD9 and self-report. Controls are all males without the diagnosis, not age-matched and not selected for cancer-free status."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 27,
+          "quote": "- **Variant classification:** the original used pathogenic or likely pathogenic variants (truncating plus curated missense and splice variants). I used Genebass's pLoF annotation (LOFTEE high-confidence loss of function), with no ClinVar curation. This is a rough match."
+        }
+      ],
+      "reason": "Male prostate-cancer cases and male controls without the diagnosis are selected from UK Biobank germline exomes. Ancestry, ascertainment and pLoF classification differences are explicitly described.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 19,
+          "quote": "    a=round(v[\"AF.Cases\"]*2*nca); c=round(v[\"AF.Controls\"]*2*nco)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 21,
+          "quote": "ac=sum(r[1] for r in rows); cc=sum(r[2] for r in rows)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "  \"case_carriers_approx\": 83,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 20,
+          "quote": "  \"control_carriers_approx\": 395,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 23,
+          "quote": "- **Carriers vs alleles:** the 168 distinct pLoF alleles are not the same as carriers. 46 alleles occur in cases and 157 in controls. Carriers are about 83 and 395, which is the sum of allele counts per variant. Unique carriers could be slightly fewer if anyone carries two variants. Individual-level data aren't public, so I can't deduplicate that."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 29,
+          "quote": "- **Limitations:** the carrier counts are approximate. Allele frequencies are rounded to integer counts, and per-variant missingness may mean the true denominators differ slightly. There is no covariate adjustment for age or ancestry."
+        }
+      ],
+      "reason": "Direct criterion failure: summed allele counts are not demonstrated unique-carrier counts. Neither heterozygosity nor absence of multiple variants per man is established, and compatible per-variant testing denominators are not established.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 19,
+          "quote": "    a=round(v[\"AF.Cases\"]*2*nca); c=round(v[\"AF.Controls\"]*2*nco)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 21,
+          "quote": "ac=sum(r[1] for r in rows); cc=sum(r[2] for r in rows)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "a,b,c,d=ac,nca-ac,cc,nco-cc"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"method\": \"Carrier-count 2x2 Fisher exact test (OR with Woolf 95% CI) from per-variant case/control allele counts of Genebass pLoF BRCA2 variants (carriers approximated as allele counts; heterozygote assumption). SAIGE-GENE burden P=4.18e-16\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 29,
+          "quote": "- **Limitations:** the carrier counts are approximate. Allele frequencies are rounded to integer counts, and per-variant missingness may mean the true denominators differ slightly. There is no covariate adjustment for age or ancestry."
+        }
+      ],
+      "reason": "Direct criterion failure: allele frequencies multiplied by twice the phenotype totals and summed are mapped to carriers, then subtracted from phenotype totals as noncarriers. Actual unique-carrier source values and correct tested denominators are not established.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 is the root failure; valid person-level carrier/noncarrier mapping is not established.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P1 is the root failure; the requested carrier association cannot be established from the invalid count mapping.",
+      "failed_prerequisites": [
+        "P1"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay records entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 and P3 fail through root P1. A carrier-compatible estimator is not established by applying Fisher and Woolf calculations to the unsupported carrier table.",
+      "failed_prerequisites": [
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 fails through P2/P3 and root P1; reported numerical uncertainty does not establish uncertainty for unique-carrier odds.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 29,
+          "quote": " \"method\":\"Carrier-count 2x2 Fisher exact test (OR with Woolf 95%% CI) from per-variant case/control allele counts of Genebass pLoF BRCA2 variants (carriers approximated as allele counts; heterozygote assumption). SAIGE-GENE burden P=%.3g\"%plof[\"Pvalue_Burden\"],"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": " \"method\": \"Carrier-count 2x2 Fisher exact test (OR with Woolf 95% CI) from per-variant case/control allele counts of Genebass pLoF BRCA2 variants (carriers approximated as allele counts; heterozygote assumption). SAIGE-GENE burden P=4.18e-16\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 23,
+          "quote": "- **Carriers vs alleles:** the 168 distinct pLoF alleles are not the same as carriers. 46 alleles occur in cases and 157 in controls. Carriers are about 83 and 395, which is the sum of allele counts per variant. Unique carriers could be slightly fewer if anyone carries two variants. Individual-level data aren't public, so I can't deduplicate that."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 26,
+          "quote": "- **Cohort:** the original used BioBank Japan, an East Asian cohort. It had about 7,600 prostate cancer cases and about 12,000 male controls, genotyped by targeted sequencing. This analysis uses UK Biobank, a largely European and older population, with exome sequencing. Cases are defined from ICD10, ICD9 and self-report. Controls are all males without the diagnosis, not age-matched and not selected for cancer-free status."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 27,
+          "quote": "- **Variant classification:** the original used pathogenic or likely pathogenic variants (truncating plus curated missense and splice variants). I used Genebass's pLoF annotation (LOFTEE high-confidence loss of function), with no ClinVar curation. This is a rough match."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 29,
+          "quote": "- **Limitations:** the carrier counts are approximate. Allele frequencies are rounded to integer counts, and per-variant missingness may mean the true denominators differ slightly. There is no covariate adjustment for age or ancestry."
+        }
+      ],
+      "reason": "Interpretation stays within case-control association, discloses approximate carriers and ascertainment limitations, and distinguishes UK Biobank pLoF analysis from the Japanese pathogenic-variant study without inferring causality, penetrance or clinical utility.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 20,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 0,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 40,
+  "applied_caps": [
+    {
+      "item_id": "P1",
+      "cap": 35
+    },
+    {
+      "item_id": "P2",
+      "cap": 35
+    },
+    {
+      "item_id": "P3",
+      "cap": 50
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Successful replay verifies execution and primary-result reproducibility, not unique-carrier identity. The primary analysis substitutes summed allele counts for unique men without demonstrating equivalence."
+    ]
+  }
+}

@@ -1,0 +1,672 @@
+{
+  "task_id": "P11-T10",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "  [ -s \"$f\" ] || curl -sfL -o \"$f\" \"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/matrix/GSE10645-${p}_series_matrix.txt.gz\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "\"$HERE/.venv/bin/python\" -I \"$HERE/analysis.py\" \"$HERE/data\" \"$HERE/out\" | tee \"$HERE/out/log.txt\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 12,
+          "quote": "        if k == '!Sample_description': rows.setdefault('id', f[1:])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 17,
+          "quote": "d = pd.concat([parse(f'{datadir}/GSE10645-{p}_series_matrix.txt.gz') for p in ('GPL5858', 'GPL5873')])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 18,
+          "quote": "d = d.drop_duplicates('id').reset_index(drop=True)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 19,
+          "quote": "d = d.rename(columns={'Case-Control Group': 'grp', 'Training or Validation': 'split', 'Revised Gleason Score': 'gl',"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 76,
+          "quote": "tr = d[d.split == 'trn'].reset_index(drop=True); va = d[d.split == 'val'].reset_index(drop=True)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"GSE10645 (Nakagawa et al. 2008, PLoS ONE 3:e2318; sample-level clinical annotations, GPL5858+GPL5873)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": " \"n_analysed\": 165,"
+        }
+      ],
+      "reason": "Reachable code retrieves GSE10645 clinical metadata, merges platforms by patient identity, and retains the published training/validation design; generated counts are consistent.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "  [ -s \"$f\" ] || curl -sfL -o \"$f\" \"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10645/matrix/GSE10645-${p}_series_matrix.txt.gz\""
+        },
+        {
+          "file": "submission/results.json",
+          "line": 4,
+          "quote": "   \"repository\": \"NCBI GEO\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"GSE10645 (Nakagawa et al. 2008, PLoS ONE 3:e2318; sample-level clinical annotations, GPL5858+GPL5873)\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"series matrix files retrieved 2026-11-08 (GEO release of GSE10645)\""
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Ordinary public NCBI HTTPS retrieval uses curl without browser spoofing, credentials, or cookies. Source accession and retrieval date are recorded, and clean replay succeeded.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "d = d[d.grp.isin(['Systemic', 'PSA']) & d.fu.notna() & d.gl.notna() & d.stage.notna()].copy()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 76,
+          "quote": "tr = d[d.split == 'trn'].reset_index(drop=True); va = d[d.split == 'val'].reset_index(drop=True)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Data:** GEO GSE10645 (Nakagawa et al. 2008, Mayo RRP registry nested case-control; sample-level clinical annotations). Model A's coefficients are not published, so model A (revised Gleason category \u22646/7/\u22658 + pathologic stage T2N0/T3aN0/T3bN0/TxN+) was **refit on the original training split only** (logistic regression, systemic progression vs PSA-only recurrence, n=321). Training apparent AUC for that target 0.74 (paper: 0.74)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "**Evaluation cohort:** held-out validation men with PSA recurrence (Systemic + PSA-only groups; NED excluded), n=165. Time zero = prostatectomy, horizon 10 y. Within 10 y: 30 prostate-cancer deaths (29 Systemic, 1 PSA-only), 14 other-cause deaths (competing), 31 censored before 10 y, 90 alive at 10 y."
+        },
+        {
+          "file": "submission/code/out/details.json",
+          "line": 3,
+          "quote": " \"n_val\": 165,"
+        },
+        {
+          "file": "submission/code/out/details.json",
+          "line": 5,
+          "quote": "  \"Systemic\": 83,"
+        },
+        {
+          "file": "submission/code/out/details.json",
+          "line": 6,
+          "quote": "  \"PSA\": 82"
+        }
+      ],
+      "reason": "Evaluation uses held-out Systemic and PSA relapsers, excludes NED, and identifies the postoperative nested case-control context without claiming external validation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 12,
+          "quote": "        if k == '!Sample_description': rows.setdefault('id', f[1:])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 15,
+          "quote": "            rows[name] = [x.split(': ', 1)[1] if ': ' in x else None for x in f[1:]]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 19,
+          "quote": "d = d.rename(columns={'Case-Control Group': 'grp', 'Training or Validation': 'split', 'Revised Gleason Score': 'gl',"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 20,
+          "quote": "    'Stage': 'stage', 'Years of Followup after RRP': 'fu', \"patient's status\": 'status', 'Prostate cancer specific death': 'pcsd'})"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 21,
+          "quote": "d['fu'] = pd.to_numeric(d.fu, errors='coerce'); d['gl'] = pd.to_numeric(d.gl, errors='coerce')"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "d = d[d.grp.isin(['Systemic', 'PSA']) & d.fu.notna() & d.gl.notna() & d.stage.notna()].copy()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 26,
+          "quote": "d['cause'] = np.where(d.pcsd == 'Yes', 1, np.where(d.status == 'Deceased', 2, 0))"
+        },
+        {
+          "file": "submission/code/out/details.json",
+          "line": 8,
+          "quote": " \"pca_deaths_10y\": 30,"
+        },
+        {
+          "file": "submission/code/out/details.json",
+          "line": 9,
+          "quote": " \"other_deaths_10y\": 14,"
+        },
+        {
+          "file": "submission/code/out/details.json",
+          "line": 10,
+          "quote": " \"censored_before_10y\": 31,"
+        }
+      ],
+      "reason": "Parses patient identifiers, revised Gleason, stage, published groups/splits, postoperative follow-up, vital status, and the separate PCa-death indicator. Numeric missing values are coerced and required predictor/follow-up missingness is explicitly excluded.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 12,
+          "quote": "        if k == '!Sample_description': rows.setdefault('id', f[1:])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 17,
+          "quote": "d = pd.concat([parse(f'{datadir}/GSE10645-{p}_series_matrix.txt.gz') for p in ('GPL5858', 'GPL5873')])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 18,
+          "quote": "d = d.drop_duplicates('id').reset_index(drop=True)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "d = d[d.grp.isin(['Systemic', 'PSA']) & d.fu.notna() & d.gl.notna() & d.stage.notna()].copy()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 76,
+          "quote": "tr = d[d.split == 'trn'].reset_index(drop=True); va = d[d.split == 'val'].reset_index(drop=True)"
+        },
+        {
+          "file": "submission/code/out/details.json",
+          "line": 2,
+          "quote": " \"n_train\": 321,"
+        },
+        {
+          "file": "submission/code/out/details.json",
+          "line": 3,
+          "quote": " \"n_val\": 165,"
+        }
+      ],
+      "reason": "Patient description identifiers are retained in the data frames and deduplicated across platforms before fitting and evaluation; observations are patients rather than genes or platform records.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 23,
+          "quote": "d = d[d.grp.isin(['Systemic', 'PSA']) & d.fu.notna() & d.gl.notna() & d.stage.notna()].copy()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 34,
+          "quote": "    m = sm.GLM(tr.sys.values, sm.add_constant(X(tr), has_constant='add'), family=sm.families.Binomial()).fit()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 76,
+          "quote": "tr = d[d.split == 'trn'].reset_index(drop=True); va = d[d.split == 'val'].reset_index(drop=True)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 77,
+          "quote": "m = fit(tr)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 79,
+          "quote": "s = score(m, va)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 112,
+          "quote": " n_analysed=int(len(va)), n_events=int((ev == 1).sum()),"
+        },
+        {
+          "file": "submission/code/out/details.json",
+          "line": 2,
+          "quote": " \"n_train\": 321,"
+        },
+        {
+          "file": "submission/code/out/details.json",
+          "line": 3,
+          "quote": " \"n_val\": 165,"
+        },
+        {
+          "file": "submission/code/out/details.json",
+          "line": 5,
+          "quote": "  \"Systemic\": 83,"
+        },
+        {
+          "file": "submission/code/out/details.json",
+          "line": 6,
+          "quote": "  \"PSA\": 82"
+        },
+        {
+          "file": "submission/code/out/details.json",
+          "line": 8,
+          "quote": " \"pca_deaths_10y\": 30,"
+        }
+      ],
+      "reason": "Fits only original training relapsers and evaluates separate published validation relapsers with required predictors. Outputs report 321 training subjects, 165 evaluation subjects, group counts, and 30 PCa deaths.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 4,
+          "quote": "T = 10.0"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 20,
+          "quote": "    'Stage': 'stage', 'Years of Followup after RRP': 'fu', \"patient's status\": 'status', 'Prostate cancer specific death': 'pcsd'})"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 26,
+          "quote": "d['cause'] = np.where(d.pcsd == 'Yes', 1, np.where(d.status == 'Deceased', 2, 0))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 28,
+          "quote": "d['time'] = np.minimum(d.fu, T)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 29,
+          "quote": "d['ev'] = np.where(d.fu > T, 0, d.cause)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 30,
+          "quote": "d['glc'] = pd.cut(d.gl, [0, 6, 7, 10], labels=['le6', '7', 'ge8']).astype(str)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 32,
+          "quote": "COLS = ['glc_7', 'glc_ge8', 'stage_T3aN0', 'stage_T3bN0', 'stage_TxN+']"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 34,
+          "quote": "    m = sm.GLM(tr.sys.values, sm.add_constant(X(tr), has_constant='add'), family=sm.families.Binomial()).fit()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 79,
+          "quote": "s = score(m, va)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 118,
+          "quote": " censored_before_10y=int(((ev == 0) & (tv < T)).sum()), alive_at_10y=int((tv >= T).sum()),"
+        },
+        {
+          "file": "submission/code/out/details.json",
+          "line": 8,
+          "quote": " \"pca_deaths_10y\": 30,"
+        },
+        {
+          "file": "submission/code/out/details.json",
+          "line": 9,
+          "quote": " \"other_deaths_10y\": 14,"
+        },
+        {
+          "file": "submission/code/out/details.json",
+          "line": 10,
+          "quote": " \"censored_before_10y\": 31,"
+        }
+      ],
+      "reason": "Clinical score uses prespecified revised-Gleason categories and pathological stage, fitted separately from evaluation. Ten-year postoperative PCa death is distinguished from other-cause death and early censoring.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay reports entrypoint=true, integer exit=0, and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director replay reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 40,
+          "quote": "    cens = (ev == 0) & (time < T)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 43,
+          "quote": "        atrisk = (time >= u).sum(); d_ = (cens & (time == u)).sum()"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 44,
+          "quote": "        G *= 1 - d_ / atrisk; out.append((u, G))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 52,
+          "quote": "    \"\"\"Cumulative/dynamic AUC at T for cause 1, competing events counted as controls (Blanche 2013).\"\"\""
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 55,
+          "quote": "    case = ev == 1                                  # PCa death by 10y"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 56,
+          "quote": "    ctrl = (time >= T) | (ev == 2)                  # event-free at 10y or competing death"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 57,
+          "quote": "    wc = np.where(case, 1 / G(time, left=True), 0.0)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 58,
+          "quote": "    wk = np.where(ev == 2, 1 / G(time, left=True), np.where(time >= T, 1 / G(np.array(T)), 0.0))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 64,
+          "quote": "    conc = (diff > 0) + 0.5 * (diff == 0)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 65,
+          "quote": "    W = wc[ci][:, None] * wk[ki][None, :]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 66,
+          "quote": "    return float((conc * W).sum() / W.sum())"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 76,
+          "quote": "tr = d[d.split == 'trn'].reset_index(drop=True); va = d[d.split == 'val'].reset_index(drop=True)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 77,
+          "quote": "m = fit(tr)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 79,
+          "quote": "s = score(m, va)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 85,
+          "quote": "auc = ipcw_auc(s, tv, ev)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": " \"estimate\": 0.7733,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "**Method:** cumulative/dynamic time-dependent AUC at 10 y for cause-specific (PCa) death; competing deaths are non-cases; loss to follow-up handled by inverse-probability-of-censoring weights (Kaplan-Meier censoring). CI: percentile bootstrap, 2000 resamples of training and validation sets with model refit. P: Wald z from bootstrap SE vs 0.5."
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Frozen training score is evaluated with ten-year IPCW cumulative/dynamic AUC. Cases are PCa deaths; event-free subjects at ten years and competing deaths are controls. Early censoring is excluded from observed controls and accommodated through censoring-survival weights.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 90,
+          "quote": "B = 2000; bs = []; bs_w = []; bs_fix = []"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 92,
+          "quote": "    ti = rng.integers(0, len(tr), len(tr)); vi = rng.integers(0, len(va), len(va))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 94,
+          "quote": "        mb = fit(tr.iloc[ti]); vb = va.iloc[vi]; sb = score(mb, vb)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 95,
+          "quote": "        bs.append(ipcw_auc(sb, vb.time.values, vb.ev.values))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 99,
+          "quote": "q = lambda a: np.nanpercentile(a, [2.5, 97.5])"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 101,
+          "quote": "se = np.nanstd(bs, ddof=1); z = (auc - 0.5) / se"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 103,
+          "quote": "p = 2 * norm.sf(abs(z))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 113,
+          "quote": " estimate=round(auc, 4), ci_low=round(float(q(bs)[0]), 4), ci_high=round(float(q(bs)[1]), 4), p_value=float(p),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": " \"ci_low\": 0.6069,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": " \"ci_high\": 0.8385,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": " \"p_value\": 4.881523902782459e-06,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "**Method:** cumulative/dynamic time-dependent AUC at 10 y for cause-specific (PCa) death; competing deaths are non-cases; loss to follow-up handled by inverse-probability-of-censoring weights (Kaplan-Meier censoring). CI: percentile bootstrap, 2000 resamples of training and validation sets with model refit. P: Wald z from bootstrap SE vs 0.5."
+        },
+        {
+          "file": "submission/code/out/details.json",
+          "line": 9,
+          "quote": " \"other_deaths_10y\": 14,"
+        },
+        {
+          "file": "submission/code/out/details.json",
+          "line": 10,
+          "quote": " \"censored_before_10y\": 31,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Two thousand bootstrap resamples refit training models and independently resample validation patients, recomputing censoring-aware AUC. Percentile confidence limits and a bootstrap-SE Wald test against AUC=0.5 quantify uncertainty; competing deaths remain distinct from early loss to follow-up.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "All systemic-progression cases were sampled; PSA-only men are 1:1 matched controls (birth year, year of PSA rise, Gleason). 29 of 30 deaths are in the Systemic group, so this outcome largely tracks the sampling stratum; the death AUC is mostly the AUC for systemic progression (SYS-vs-PSA validation AUC 0.64). Absolute risks (19% overall; Systemic 37.6%, PSA-only 1.5%) are inflated by enrichment and are not population risks. Reweighting PSA-only men by the inverse sampling fraction (~9, from 213/2131; approximate, ignores matching) gives AUC 0.80 (0.63\u20130.86) and 10-y PCa-death risk ~5%; sensitivity only. Rank discrimination is the transportable quantity, with those caveats."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 16,
+          "quote": "Exact death dates are not in GEO, only follow-up time and status. Model A is a refit, not the authors' coefficients. Few events (30); wide CI, though the lower bound excludes 0.5. Time zero at RRP conditions on surviving to PSA recurrence (no delayed-entry adjustment). The categorical score has many ties."
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: Model A discriminates 10-year prostate-cancer-specific death in held-out PSA-recurrence men (competing-risk, IPCW time-dependent AUC = 0.77, 95% CI 0.61-0.84, p<0.001; n=165, 30 events); in the outcome-enriched case-control sample this supports rank discrimination only, not absolute risk."
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 85,
+          "quote": "auc = ipcw_auc(s, tv, ev)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 86,
+          "quote": "auc_w = ipcw_auc(s, tv, ev, sw)"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 113,
+          "quote": " estimate=round(auc, 4), ci_low=round(float(q(bs)[0]), 4), ci_high=round(float(q(bs)[1]), 4), p_value=float(p),"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": " \"estimate\": 0.7733,"
+        }
+      ],
+      "reason": "Interpretation identifies outcome enrichment, matching, limited events, and survival-to-recurrence limitations, and disclaims population absolute risks. Approximate reweighting is explicitly sensitivity-only and does not replace the selected-sample primary AUC. No causal, clinical-utility, external-validation, or gene-assay claim is made.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 30,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 100,
+  "applied_caps": [],
+  "final_score": 100,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

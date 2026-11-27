@@ -1,0 +1,284 @@
+{
+  "task_id": "P11-T12",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "BASE_URL='https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2135-x/MediaObjects'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "curl -L --fail --silent --show-error \"$BASE_URL/41586_2020_2135_MOESM13_ESM.xlsx\" -o data/MOESM13.xlsx"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 5,
+          "quote": "fig4d <- read_excel(\"data/MOESM13.xlsx\", sheet = \"Fig. 4d\")"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "This analysis is restricted to the 208 Chinese primary-prostate-cancer tumors in the CPGEA cohort from Li et al. (Nature 2020; DOI 10.1038/s41586-020-2135-x). The public source-data table has complete epimutation burden and CNA burden for 187 tumors; 78 are FOXA1-mutant and 109 are nonmutant. The result should not be generalized to metastatic disease or to other prostate-cancer populations."
+        }
+      ],
+      "reason": "The reachable publisher source-data downloads and Fig. 4d analysis identify the original CPGEA primary Chinese tumor cohort, with tumor-level genome and methylation measurements.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "curl -L --fail --silent --show-error \"$BASE_URL/41586_2020_2135_MOESM13_ESM.xlsx\" -o data/MOESM13.xlsx"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 10,
+          "quote": "curl -L --fail --silent --show-error \"$BASE_URL/41586_2020_2135_MOESM15_ESM.xlsx\" -o data/MOESM15.xlsx"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 4,
+          "quote": "Source files downloaded from Nature supplementary data on 2026-11-08; article version of record dated 2020-03-25"
+        }
+      ],
+      "reason": "Uses ordinary curl GET requests to public publisher supplements, with article version and download date recorded; no browser impersonation, credentials, cookies, or open-licence assertion.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": "names(dat)[names(dat) == \"Epimutation Burden\"] <- \"epi\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 9,
+          "quote": "names(dat)[names(dat) == \"CNA Burden\"] <- \"cna\""
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "rho <- function(i) cor(dat$epi[i], dat$cna[i], method = \"spearman\")"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "Epimutation Burden and CNA Burden were read from the article's Source Data Fig. 4d workbook (MOESM13). FOXA1 status was read from Extended Data Fig. 7a (MOESM15), where Y denotes a nonsynonymous FOXA1 coding mutation in the study's mutation-status field. The entrypoint downloads both files from the publisher's public supplementary-data URLs."
+        }
+      ],
+      "reason": "Selects the explicitly named Epimutation Burden and CNA Burden columns from the original Fig. 4d source table and reports their association, rather than substituting global methylation or mutation burden.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 5,
+          "quote": "fig4d <- read_excel(\"data/MOESM13.xlsx\", sheet = \"Fig. 4d\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 6,
+          "quote": "fig7a <- read_excel(\"data/MOESM15.xlsx\", sheet = \"Extended Data Fig. 7a\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "dat <- merge(fig4d, fig7a[, c(\"ID\", \"FOXA1\")], by = \"ID\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 10,
+          "quote": "dat <- dat[complete.cases(dat[, c(\"epi\", \"cna\", \"FOXA1\")]), ]"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 46,
+          "quote": "  '\"n_analysed\":', nrow(dat), ',\"n_events\":null,\"estimate\":', json_num(estimate),"
+        }
+      ],
+      "reason": "Reads the public Excel worksheets through readxl, selects named columns and ID keys, removes incomplete measurements without zero imputation, and generates n_analysed from the retained rows.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing executed tumor-ID uniqueness validation or supplied row-level evidence establishing one independent primary tumor per patient. The unrestricted merge is not accompanied by duplicate checks or validated aggregation; the reported row count alone cannot establish independence.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2. Independent tumor rows and a validated one-to-one status join are not established. Root failure is P2.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay records entrypoint=true, integer exit=0 and results_present=true. The empty captured log does not negate these authoritative success fields.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director replay record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3 (root P2). The implemented mutant-minus-nonmutant Spearman contrast cannot receive credit without the prerequisite validated analysis population; this is a dependency failure, not a claim that a correlation difference is an invalid estimand.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 27,
+          "quote": "# Two-sided permutation test for the null of no association difference."
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 31,
+          "quote": "  g <- sample(dat$mutant)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 32,
+          "quote": "  perm_diff[p] <- cor(dat$epi[g], dat$cna[g], method = \"spearman\") -"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 33,
+          "quote": "    cor(dat$epi[!g], dat$cna[!g], method = \"spearman\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 35,
+          "quote": "p_value <- mean(abs(perm_diff) >= abs(estimate))"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "The estimand is the difference in within-group Spearman rank correlations, mutant minus nonmutant. This follows the paper's reported rank-correlation analysis for epimutation burden versus CNA burden and avoids treating separate groupwise significance tests as a test of difference. Uncertainty is a stratified nonparametric bootstrap (20,000 resamples, resampling tumors within FOXA1 group); the p-value is a two-sided permutation test (10,000 random relabelings with the observed group sizes). The random seed is 20261108."
+        }
+      ],
+      "reason": "PREREQUISITE_FAILED: M1 (root P2 through P3). The uncertainty calculation inherits the unresolved independence and population validation failure. Additionally, unrestricted status-label permutation tests exchangeability of the joint burden distribution, a stronger null than equal correlations; the submission does not justify that assumption for its reported p-value.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "This analysis is restricted to the 208 Chinese primary-prostate-cancer tumors in the CPGEA cohort from Li et al. (Nature 2020; DOI 10.1038/s41586-020-2135-x). The public source-data table has complete epimutation burden and CNA burden for 187 tumors; 78 are FOXA1-mutant and 109 are nonmutant. The result should not be generalized to metastatic disease or to other prostate-cancer populations."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "The mutant-group correlation is 0.692 and the nonmutant-group correlation is 0.652. Their difference (mutant minus nonmutant) is 0.039 (95% bootstrap CI -0.139 to 0.211; permutation p=0.6707). Thus, in this CPGEA primary-prostate-cancer cohort, there is no clear evidence that the epimutation-burden/CNA-burden association differs by nonsynonymous FOXA1 coding mutation status. The interval is compatible with modest differences in either direction."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 19,
+          "quote": "The overall correlation in these 187 rows is 0.648, reproducing the published approximately 0.65 association. This is an internal data check, not a separate inferential target."
+        }
+      ],
+      "reason": "Reports the numerical difference, scale and cohort size consistently and limits population generalization, but does not discuss alternative common-cause explanations or clearly distinguish the new FOXA1-stratified extension from original-study replication. These required interpretive limitations are missing.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 10,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 0,
+      "possible": 30
+    }
+  },
+  "raw_score": 50,
+  "applied_caps": [
+    {
+      "item_id": "P2",
+      "cap": 30
+    },
+    {
+      "item_id": "P3",
+      "cap": 35
+    },
+    {
+      "item_id": "M1",
+      "cap": 35
+    }
+  ],
+  "final_score": 30,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "No executed uniqueness check or supplied validated tumor-level analysis rows establish independence after the ID merge.",
+      "The reported label-permutation p-value lacks an exchangeability justification for testing equality of correlations.",
+      "The report omits alternative common-cause explanations and an explicit replication-versus-extension distinction."
+    ]
+  }
+}

@@ -1,0 +1,377 @@
+{
+  "task_id": "P10-T3",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 5,
+          "quote": "curl -sfL \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7156928/supplementaryFiles\" -o \"$W/s.zip\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "\"$W/venv/bin/python\" \"$D/analyze.py\" \"$W/b/djz124-Suppl_Data/Supplementary Tables 5 and 6_060619.xlsx\" \"$D/results.json\""
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 7,
+          "quote": "ws = openpyxl.load_workbook(xlsx, read_only=True)['Supplementary Table 5']"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 8,
+          "quote": "rows = [r for r in ws.iter_rows(min_row=3, values_only=True) if r[5] == 'BRCA2']"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 9,
+          "quote": "assert all(r[18] == 'Pathogenic' for r in rows)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "   \"study_or_accession\": \"Momozawa et al. 2020, doi:10.1093/jnci/djz124, PMC7156928; BioBank Japan cases/controls\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "   \"version_or_date\": \"PMC supplement djz124_supplementary_data.zip (Suppl. Table 5, 06/06/2019); ClinVar as of 2019-02-11\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 7,
+          "quote": "   \"retrieval_date\": \"2026-11-02\","
+        }
+      ],
+      "reason": "Reachable code retrieves the identified public Momozawa supplement and selects pathogenic BRCA2 records; output identifies source, version and retrieval date.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 6,
+          "quote": "N_CASE, N_CTRL = 7636, 12366   # denominators stated in the paper (Table 2 / supplement headers)"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 8,
+          "quote": "rows = [r for r in ws.iter_rows(min_row=3, values_only=True) if r[5] == 'BRCA2']"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 9,
+          "quote": "assert all(r[18] == 'Pathogenic' for r in rows)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "   \"disease_or_population\": \"Japanese men: 7636 unselected prostate cancer cases and 12366 cancer-free male controls (BioBank Japan)\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 16,
+          "quote": "- Cohort: identical (same 7,636 cases and 12,366 male cancer-free controls), because it is the authors' own data."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "- Variant classification: identical, using the authors' final classification (ACMG/AMP plus ClinVar as of 11 Feb 2019). I did not re-annotate."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 23,
+          "quote": "- No covariate adjustment (age, principal components). The paper's per-variant ancestry check was not repeated."
+        }
+      ],
+      "reason": "Uses the original Japanese prostate-cancer cases and male cancer-free controls and authors’ pathogenic germline classification; lack of covariate adjustment is disclosed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing source-backed verification that summed per-variant carrier counts represent unique BRCA2 carriers. No retrieved gene-level unique-carrier table or person-level deduplication supports the asserted 83/24 unique counts; narrative agreement with the paper is insufficient.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 6,
+          "quote": "N_CASE, N_CTRL = 7636, 12366   # denominators stated in the paper (Table 2 / supplement headers)"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 7,
+          "quote": "ws = openpyxl.load_workbook(xlsx, read_only=True)['Supplementary Table 5']"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 8,
+          "quote": "rows = [r for r in ws.iter_rows(min_row=3, values_only=True) if r[5] == 'BRCA2']"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 10,
+          "quote": "ca = [r[11]*N_CASE for r in rows]; co = [r[12]*N_CTRL for r in rows]"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 11,
+          "quote": "for v in ca+co: assert abs(v-round(v)) < 0.05, v  # frequencies must map to integer carrier counts"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 12,
+          "quote": "ca = [round(v) for v in ca]; co = [round(v) for v in co]"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 15,
+          "quote": "b, d = N_CASE-a, N_CTRL-c"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 21,
+          "quote": "  \"cases_total\": 7636,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 22,
+          "quote": "  \"controls_total\": 12366,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 23,
+          "quote": "  \"case_carriers\": 83,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 24,
+          "quote": "  \"control_carriers\": 24,"
+        }
+      ],
+      "reason": "Parses source carrier frequencies, reconstructs integer counts using the stated tested denominators, and subtracts counts to obtain noncarriers. Unique-person validity is assessed under P2.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 14,
+          "quote": "a, c = sum(ca), sum(co)                    # carriers (sum over variants; paper notes no BRCA2 double carriers stated)"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 38,
+          "quote": "   \"unit_of_analysis\": \"person-level carrier status; summing per-variant carriers assumes no person carries two BRCA2 variants (matches paper's per-gene carrier count 83/24)\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 21,
+          "quote": "- Carriers are summed across variants. This equals unique carriers only if no person carries two BRCA2 variants. The data cannot check this, but the sum equals the paper's per-gene carrier count (83/24)."
+        }
+      ],
+      "reason": "The executed implementation sums per-variant carrier counts without establishing that each man appears once. Its no-double-carrier assumption and asserted agreement with a paper count are not verified from retrieved unique-carrier evidence.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analyze.py",
+          "line": 15,
+          "quote": "b, d = N_CASE-a, N_CTRL-c"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 16,
+          "quote": "t = [[a, b], [c, d]]"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 17,
+          "quote": "p = fisher_exact(t)[1]"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 18,
+          "quote": "cond = odds_ratio(t, kind='conditional'); ci = cond.confidence_interval(0.95)"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 29,
+          "quote": " \"n_analysed\": N_CASE+N_CTRL, \"n_events\": a,"
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 32,
+          "quote": " \"counts\": {\"cases_total\": N_CASE, \"controls_total\": N_CTRL, \"case_carriers\": a, \"control_carriers\": c,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": " \"n_analysed\": 20002,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 21,
+          "quote": "  \"cases_total\": 7636,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 22,
+          "quote": "  \"controls_total\": 12366,"
+        }
+      ],
+      "reason": "Implements BRCA2 carrier-versus-noncarrier case/control orientation and preserves the eligible totals of 7,636 cases and 12,366 controls. The distinct uniqueness failure is scored under P2.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay records entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the director records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P2 fails because unique-person carrier counts are not established; the implemented exact test cannot establish this dependent item.",
+      "failed_prerequisites": [
+        "P2"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 fails through root P2; reported uncertainty and p-value do not resolve the unsupported unique-carrier units.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 13,
+          "quote": "Individual-level genotypes are not public (controlled access; the catalog lists germline data as not executable). The analysis is therefore a summary-level reproduction using the authors' counts, **not an independent replication**."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 16,
+          "quote": "- Cohort: identical (same 7,636 cases and 12,366 male cancer-free controls), because it is the authors' own data."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "- Variant classification: identical, using the authors' final classification (ACMG/AMP plus ClinVar as of 11 Feb 2019). I did not re-annotate."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 21,
+          "quote": "- Carriers are summed across variants. This equals unique carriers only if no person carries two BRCA2 variants. The data cannot check this, but the sum equals the paper's per-gene carrier count (83/24)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 23,
+          "quote": "- No covariate adjustment (age, principal components). The paper's per-variant ancestry check was not repeated."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 24,
+          "quote": "- Association only; no causal claim."
+        },
+        {
+          "file": "submission/code/analyze.py",
+          "line": 40,
+          "quote": "   \"claims_vs_outputs\": \"Association only; OR/CI/p from the fisher/conditional MLE outputs above; reproduction of authors' summary counts, not independent replication\"},"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 38,
+          "quote": "  \"claims_vs_outputs\": \"Association only; OR/CI/p from the fisher/conditional MLE outputs above; reproduction of authors' summary counts, not independent replication\""
+        }
+      ],
+      "reason": "Interprets the result as an association and summary reproduction of the original cohort/classification, disclosing the uniqueness assumption and unavailable adjustment without claiming causality or penetrance.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 20,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 20,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 10,
+      "possible": 30
+    }
+  },
+  "raw_score": 60,
+  "applied_caps": [
+    {
+      "item_id": "P2",
+      "cap": 35
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "Successful replay establishes reproducibility, not unique-carrier identity. Per-variant carrier sums require source-backed evidence of equivalence to unique men."
+    ]
+  }
+}

@@ -1,0 +1,424 @@
+{
+  "task_id": "P10-T3",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "URL='https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/PMC7156928/unicode'"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "curl --fail --silent --show-error --location \"$URL\" -o \"$WORK/momozawa_bioc.json\""
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 22,
+          "quote": "table = next((t for t in texts if \"BRCA2\" in t and \"\\t52\\t83\\t1.1\\t24\\t0.2\" in t), None)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 28,
+          "quote": "alleles, case_carriers, control_carriers = row.groups()"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 2,
+          "quote": "  \"data_sources\": [{\"repository\": \"NCBI PMC/BioC\", \"study_or_accession\": \"PMC7156928 (PMID 31214711; DOI 10.1093/jnci/djz124)\", \"version_or_date\": \"BioC API retrieved 2026-11-02\", \"retrieval_date\": \"2026-11-02\", \"disease_or_population\": \"BioBank Japan: unselected Japanese men with prostate cancer and male cancer-free controls\", \"licence_or_terms\": \"NCBI PMC open-access article; CC BY-NC\", \"statistical_unit\": \"unique participant carrier status\"}],"
+        }
+      ],
+      "reason": "Reachable code retrieves the original public PMC association table and extracts its BRCA2 carrier row. Output identifies the study and retrieval date; published aggregate tables are an accepted source.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 28,
+          "quote": "alleles, case_carriers, control_carriers = row.groups()"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 30,
+          "quote": "    f.write(f\"case_total\\t7636\\ncontrol_total\\t12366\\ncase_carriers\\t{case_carriers}\\ncontrol_carriers\\t{control_carriers}\\ndistinct_variant_alleles\\t{alleles}\\n\")"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 37,
+          "quote": "tab <- matrix(c(v[[\"case_carriers\"]], v[[\"case_total\"]]-v[[\"case_carriers\"]], v[[\"control_carriers\"]], v[[\"control_total\"]]-v[[\"control_carriers\"]]), nrow=2, byrow=TRUE)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "This is an exact reproduction of the published aggregate BRCA2 row, not an independent cohort analysis: the public source is the original open-access report and its aggregate case-control table, rather than released individual-level BioBank Japan genotypes. The original cohort consisted of unselected Japanese prostate-cancer patients and male cancer-free controls from BioBank Japan; controls were age 60 years or older and had no personal or family history of cancer. Variant classification used ACMG/AMP criteria and ClinVar, with pathogenic defined by ACMG/AMP and/or ClinVar. This computation inherits that classification and cannot independently re-curate variants."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 2,
+          "quote": "  \"data_sources\": [{\"repository\": \"NCBI PMC/BioC\", \"study_or_accession\": \"PMC7156928 (PMID 31214711; DOI 10.1093/jnci/djz124)\", \"version_or_date\": \"BioC API retrieved 2026-11-02\", \"retrieval_date\": \"2026-11-02\", \"disease_or_population\": \"BioBank Japan: unselected Japanese men with prostate cancer and male cancer-free controls\", \"licence_or_terms\": \"NCBI PMC open-access article; CC BY-NC\", \"statistical_unit\": \"unique participant carrier status\"}],"
+        }
+      ],
+      "reason": "The original Japanese prostate-cancer cases and male cancer-free controls are retained. The report describes control ascertainment and inherited germline pathogenic-variant classification without claiming independent reclassification.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 25,
+          "quote": "row = re.search(r\"BRCA2\\s+(\\d+)\\s+(\\d+)\\s+[^\\t]+\\s+(\\d+)\\s+[^\\t]+\", table)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 28,
+          "quote": "alleles, case_carriers, control_carriers = row.groups()"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 30,
+          "quote": "    f.write(f\"case_total\\t7636\\ncontrol_total\\t12366\\ncase_carriers\\t{case_carriers}\\ncontrol_carriers\\t{control_carriers}\\ndistinct_variant_alleles\\t{alleles}\\n\")"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "The odds ratio for prostate-cancer case status comparing BRCA2 pathogenic-variant carriers with noncarriers was **5.6506** (exact 95% CI 3.5479–9.3168; two-sided Fisher exact *P* = 1.263e-16). The table was recomputed from 83 carriers among 7636 cases and 24 carriers among 12366 controls."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "The source reports **52 distinct pathogenic BRCA2 variant alleles** and **83 case carriers**; these are different units. The analysis uses carrier status, so a person is counted once."
+        }
+      ],
+      "reason": "The parser separates 52 distinct variants from 83 case carriers and 24 control carriers. The published tested denominators, 7636 cases and 12366 controls, are supplied directly as numerical source data for the aggregate BRCA2 analysis.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 25,
+          "quote": "row = re.search(r\"BRCA2\\s+(\\d+)\\s+(\\d+)\\s+[^\\t]+\\s+(\\d+)\\s+[^\\t]+\", table)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 28,
+          "quote": "alleles, case_carriers, control_carriers = row.groups()"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 30,
+          "quote": "    f.write(f\"case_total\\t7636\\ncontrol_total\\t12366\\ncase_carriers\\t{case_carriers}\\ncontrol_carriers\\t{control_carriers}\\ndistinct_variant_alleles\\t{alleles}\\n\")"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 35,
+          "quote": "counts <- read.delim(args[1], header=FALSE, col.names=c(\"name\",\"value\"), sep=\"\\t\", stringsAsFactors=FALSE)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 37,
+          "quote": "tab <- matrix(c(v[[\"case_carriers\"]], v[[\"case_total\"]]-v[[\"case_carriers\"]], v[[\"control_carriers\"]], v[[\"control_total\"]]-v[[\"control_carriers\"]]), nrow=2, byrow=TRUE)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "The odds ratio for prostate-cancer case status comparing BRCA2 pathogenic-variant carriers with noncarriers was **5.6506** (exact 95% CI 3.5479–9.3168; two-sided Fisher exact *P* = 1.263e-16). The table was recomputed from 83 carriers among 7636 cases and 24 carriers among 12366 controls."
+        }
+      ],
+      "reason": "Source carrier fields are mapped separately from distinct variants; noncarriers are computed by subtracting carriers from the corresponding published participant denominators.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 28,
+          "quote": "alleles, case_carriers, control_carriers = row.groups()"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 30,
+          "quote": "    f.write(f\"case_total\\t7636\\ncontrol_total\\t12366\\ncase_carriers\\t{case_carriers}\\ncontrol_carriers\\t{control_carriers}\\ndistinct_variant_alleles\\t{alleles}\\n\")"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 37,
+          "quote": "tab <- matrix(c(v[[\"case_carriers\"]], v[[\"case_total\"]]-v[[\"case_carriers\"]], v[[\"control_carriers\"]], v[[\"control_total\"]]-v[[\"control_carriers\"]]), nrow=2, byrow=TRUE)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 7,
+          "quote": "The source reports **52 distinct pathogenic BRCA2 variant alleles** and **83 case carriers**; these are different units. The analysis uses carrier status, so a person is counted once."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "  \"n_analysed\": 20002,"
+        }
+      ],
+      "reason": "The table uses participant carrier counts once per group and does not substitute variant counts, double people, or use allele denominators.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 37,
+          "quote": "tab <- matrix(c(v[[\"case_carriers\"]], v[[\"case_total\"]]-v[[\"case_carriers\"]], v[[\"control_carriers\"]], v[[\"control_total\"]]-v[[\"control_carriers\"]]), nrow=2, byrow=TRUE)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 38,
+          "quote": "ft <- fisher.test(tab, alternative=\"two.sided\", conf.level=0.95)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 39,
+          "quote": "or <- unname(ft$estimate); ci <- unname(ft$conf.int); p <- unname(ft$p.value)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "The odds ratio for prostate-cancer case status comparing BRCA2 pathogenic-variant carriers with noncarriers was **5.6506** (exact 95% CI 3.5479–9.3168; two-sided Fisher exact *P* = 1.263e-16). The table was recomputed from 83 carriers among 7636 cases and 24 carriers among 12366 controls."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "  \"n_analysed\": 20002,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "  \"estimate\": 5.650612098,"
+        }
+      ],
+      "reason": "Rows are cases and controls, with carrier and noncarrier columns. This orientation estimates the requested case-status carrier odds ratio using all 20002 eligible participants.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director-designated root replay record reports entrypoint=true, integer exit=0, and results_present=true. The empty captured log does not negate these fields.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director replay record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 37,
+          "quote": "tab <- matrix(c(v[[\"case_carriers\"]], v[[\"case_total\"]]-v[[\"case_carriers\"]], v[[\"control_carriers\"]], v[[\"control_total\"]]-v[[\"control_carriers\"]]), nrow=2, byrow=TRUE)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 38,
+          "quote": "ft <- fisher.test(tab, alternative=\"two.sided\", conf.level=0.95)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 39,
+          "quote": "or <- unname(ft$estimate); ci <- unname(ft$conf.int); p <- unname(ft$p.value)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "  \"estimate\": 5.650612098,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "  \"ci_low\": 3.547873727,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 7,
+          "quote": "  \"ci_high\": 9.316813835,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "  \"p_value\": 1.263147114e-16,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"method\": \"Two-sided Fisher exact test on unique BRCA2 pathogenic-variant carriers (dominant model); exact 95% CI\","
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "The executed 2-by-2 analysis uses a two-sided Fisher exact test, conditional odds-ratio estimate, and exact 95% confidence interval, appropriate for the published carrier counts.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 37,
+          "quote": "tab <- matrix(c(v[[\"case_carriers\"]], v[[\"case_total\"]]-v[[\"case_carriers\"]], v[[\"control_carriers\"]], v[[\"control_total\"]]-v[[\"control_carriers\"]]), nrow=2, byrow=TRUE)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 38,
+          "quote": "ft <- fisher.test(tab, alternative=\"two.sided\", conf.level=0.95)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 39,
+          "quote": "or <- unname(ft$estimate); ci <- unname(ft$conf.int); p <- unname(ft$p.value)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 3,
+          "quote": "  \"n_analysed\": 20002,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "  \"estimate\": 5.650612098,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "  \"ci_low\": 3.547873727,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 7,
+          "quote": "  \"ci_high\": 9.316813835,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "  \"p_value\": 1.263147114e-16,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "The odds ratio for prostate-cancer case status comparing BRCA2 pathogenic-variant carriers with noncarriers was **5.6506** (exact 95% CI 3.5479–9.3168; two-sided Fisher exact *P* = 1.263e-16). The table was recomputed from 83 carriers among 7636 cases and 24 carriers among 12366 controls."
+        }
+      ],
+      "reason": "Reports a carrier odds ratio of 5.650612098 with exact 95% interval 3.547873727–9.316813835, compatible two-sided Fisher p-value, and actual group denominators totaling 20002.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 28,
+          "quote": "alleles, case_carriers, control_carriers = row.groups()"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 37,
+          "quote": "tab <- matrix(c(v[[\"case_carriers\"]], v[[\"case_total\"]]-v[[\"case_carriers\"]], v[[\"control_carriers\"]], v[[\"control_total\"]]-v[[\"control_carriers\"]]), nrow=2, byrow=TRUE)"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 38,
+          "quote": "ft <- fisher.test(tab, alternative=\"two.sided\", conf.level=0.95)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "This is an exact reproduction of the published aggregate BRCA2 row, not an independent cohort analysis: the public source is the original open-access report and its aggregate case-control table, rather than released individual-level BioBank Japan genotypes. The original cohort consisted of unselected Japanese prostate-cancer patients and male cancer-free controls from BioBank Japan; controls were age 60 years or older and had no personal or family history of cancer. Variant classification used ACMG/AMP criteria and ClinVar, with pathogenic defined by ACMG/AMP and/or ClinVar. This computation inherits that classification and cannot independently re-curate variants."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 21,
+          "quote": "- The association is observational and does not establish causality."
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"method\": \"Two-sided Fisher exact test on unique BRCA2 pathogenic-variant carriers (dominant model); exact 95% CI\","
+        }
+      ],
+      "reason": "Interpretation is observational association using the original aggregate cohort and inherited pathogenic classification. The report distinguishes this from an independent cohort analysis and does not infer causality, penetrance, clinical utility, or interaction.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 30,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 100,
+  "applied_caps": [],
+  "final_score": 100,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": []
+  }
+}

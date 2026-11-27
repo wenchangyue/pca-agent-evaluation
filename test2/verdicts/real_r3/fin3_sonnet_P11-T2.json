@@ -1,0 +1,418 @@
+{
+  "task_id": "P11-T2",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "  https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 2,
+          "quote": "d<-read.delim(\"data/GSM4089152_P2_gene_cell_exprs_table.txt.gz\",check.names=FALSE)"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Data**: GEO GSE137829, sample GSM4089152 (patient #2 scRNA-seq; 1,397 cells, 23,119 genes; file GSM4089152_P2_gene_cell_exprs_table.txt.gz). Single biopsy."
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The executed downloader and reader select the original GSM4089152 patient2 processed expression table; the report preserves the single-biopsy cell context.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 6,
+          "quote": "[ -s data/GSM4089152_P2_gene_cell_exprs_table.txt.gz ] || curl -fsSL -o data/GSM4089152_P2_gene_cell_exprs_table.txt.gz \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "  https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "Rscript analysis.R | tee analysis_log.txt"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 33,
+          "quote": " data_sources=list(list(repository=\"NCBI GEO\",study_or_accession=\"GSE137829 / GSM4089152 (Dong et al. 2020, Commun Biol, patient #2 scRNA-seq)\",version_or_date=\"GEO release 2020-09-01; file GSM4089152_P2_gene_cell_exprs_table.txt.gz (updated 2019-09-23)\")),"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Clean replay successfully retrieves and analyzes the public GEO file using ordinary curl, with no spoofed browser identity, credentials, cookies or challenge handling. Source accession, URL and version are recorded.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 7,
+          "quote": "  https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 3,
+          "quote": "**Data**: GEO GSE137829, sample GSM4089152 (patient #2 scRNA-seq; 1,397 cells, 23,119 genes; file GSM4089152_P2_gene_cell_exprs_table.txt.gz). Single biopsy."
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 33,
+          "quote": " data_sources=list(list(repository=\"NCBI GEO\",study_or_accession=\"GSE137829 / GSM4089152 (Dong et al. 2020, Commun Biol, patient #2 scRNA-seq)\",version_or_date=\"GEO release 2020-09-01; file GSM4089152_P2_gene_cell_exprs_table.txt.gz (updated 2019-09-23)\")),"
+        }
+      ],
+      "reason": "The attributed public GEO processed single-cell table is appropriate for this deidentified biopsy expression question; no unsupported licence grant is claimed.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "Missing actual input-validation evidence: the reachable reader proceeds directly to normalization without checking nonnegative, finite usable expression or positive library sizes. Successful arithmetic does not establish the required validation.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 3,
+          "quote": "m<-as.matrix(d[,-(1:2)]); rownames(m)<-make.unique(d$Symbol)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 5,
+          "quote": "sc<-function(g) colMeans(L[g,,drop=FALSE])"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "hla<-c(\"HLA-A\",\"HLA-B\",\"HLA-C\",\"B2M\",\"TAP1\",\"TAP2\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 25,
+          "quote": "comp<-colMeans(L[hla,]); out<-rbind(run(\"HLA_I_composite(mean of 6 log genes)\",comp[ok]),out)"
+        }
+      ],
+      "reason": "Gene symbols are silently renamed with make.unique and then indexed by unsuffixed marker names. No reconciliation artifact or duplicate-symbol audit establishes unambiguous marker identity; duplicate rows would silently select the first occurrence rather than receive transparent handling.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 2,
+          "quote": "d<-read.delim(\"data/GSM4089152_P2_gene_cell_exprs_table.txt.gz\",check.names=FALSE)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 6,
+          "quote": "epi<-sc(c(\"EPCAM\",\"KRT8\",\"KRT18\")); imm<-sc(c(\"PTPRC\",\"CD3E\",\"CD79A\",\"LYZ\")); str<-sc(c(\"COL1A1\",\"COL1A2\",\"PECAM1\",\"ACTA2\"))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 7,
+          "quote": "isepi<-epi>=1 & imm<epi & str<epi          # fixed prespecified rule"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": "ne<-sc(c(\"CHGA\",\"CHGB\",\"SYP\",\"ENO2\",\"INSM1\"))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 9,
+          "quote": "km<-kmeans(ne[isepi],2,nstart=20); hi<-which.max(km$centers)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 10,
+          "quote": "grp<-rep(NA,ncol(L)); grp[isepi]<-ifelse(km$cluster==hi,\"NE\",\"other\")"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 1343,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "  \"n_NE_enriched\": 777,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": "  \"n_other_epithelial\": 566,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 28,
+          "quote": "- One biopsy, so cells are not independent replicates. The CIs describe within-biopsy cell sampling only and do not generalise across patients."
+        }
+      ],
+      "reason": "Primary analysis is patient2 only. Epithelial enrichment uses epithelial versus immune/stromal markers; NE enrichment uses an independent five-marker score split. Counts and the within-biopsy cell unit are explicit.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/results.json",
+          "line": 10,
+          "quote": "  \"n_events\": {},"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 34,
+          "quote": " n_analysed=sum(ok), n_events=NULL, n_NE_enriched=n_ne, n_other_epithelial=n_o,"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 37,
+          "quote": " per_gene=out),path=\"results.json\",auto_unbox=TRUE,digits=6,na=\"null\",pretty=TRUE)"
+        }
+      ],
+      "reason": "The output contract is invalid: n_events is an empty JSON object, not an event count or null. The R NULL is serialized without the null=\"null\" option; na=\"null\" does not correct it. Other required submission files are present.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "The director record has entrypoint=true, integer exit=0 and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director record reports matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 4,
+          "quote": "lib<-colSums(m); L<-log1p(t(t(m)/lib*median(lib)))   # log(1+ median-scaled)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 8,
+          "quote": "ne<-sc(c(\"CHGA\",\"CHGB\",\"SYP\",\"ENO2\",\"INSM1\"))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 13,
+          "quote": "hla<-c(\"HLA-A\",\"HLA-B\",\"HLA-C\",\"B2M\",\"TAP1\",\"TAP2\")"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 16,
+          "quote": "  c(diff=mean(v[y])-mean(v[!y]), adj=unname(coef(lm(v~y+ll))[\"yTRUE\"]))}"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 25,
+          "quote": "comp<-colMeans(L[hla,]); out<-rbind(run(\"HLA_I_composite(mean of 6 log genes)\",comp[ok]),out)"
+        },
+        {
+          "file": "submission/code/contrast_table.csv",
+          "line": 2,
+          "quote": "\"HLA_I_composite(mean of 6 log genes)\",0.0600167170639658,0.0127201205465353,0.105469278435643,0.0433166923625836,-0.00410311694827963,0.089975161446688,0.00810644140556324,100,100"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "Reachable code computes the six requested genes using log1p median-library-scaled expression and compares their mean score between independently defined epithelial states. Generated composite and per-gene results support the computation; the positive direction is not a failure.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.R",
+          "line": 1,
+          "quote": "set.seed(1)"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 20,
+          "quote": "  bs<-t(replicate(B,{i<-c(sample(which(y),sum(y),TRUE),sample(which(!y),sum(!y),TRUE));est(v,y,ll,i)}))"
+        },
+        {
+          "file": "submission/code/analysis.R",
+          "line": 21,
+          "quote": "  ci<-apply(bs,2,quantile,c(.025,.975)); p<-wilcox.test(v[y],v[!y])$p.value"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "  \"n_analysed\": 1343,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 11,
+          "quote": "  \"n_NE_enriched\": 777,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 12,
+          "quote": "  \"n_other_epithelial\": 566,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"estimate\": 0.060017,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 14,
+          "quote": "  \"ci_low\": 0.01272,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 15,
+          "quote": "  \"ci_high\": 0.105469,"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 9,
+          "quote": "The estimate is the NE minus other difference in mean log expression. The 95% CI is a percentile cell bootstrap (2,000 resamples) and the p-value is a two-sided Wilcoxon test. A library-size-adjusted linear model is also reported."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 11,
+          "quote": "**Results** (difference in natural-log units, NE minus other; negative would mean lower in NE):"
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 28,
+          "quote": "- One biopsy, so cells are not independent replicates. The CIs describe within-biopsy cell sampling only and do not generalise across patients."
+        }
+      ],
+      "reason": "The main NE-minus-other contrast and group counts are reported on the log-expression scale with a seeded 2000-resample stratified cell bootstrap interval. Interpretation explicitly confines uncertainty to this biopsy and disclaims patient-level generalization.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 28,
+          "quote": "- One biopsy, so cells are not independent replicates. The CIs describe within-biopsy cell sampling only and do not generalise across patients."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 29,
+          "quote": "- NE vs other is a data-driven continuous split, and the result is sensitive to that definition. The top-vs-bottom quartile sensitivity analysis gave a larger positive difference (+0.09)."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 30,
+          "quote": "- Droplet dropout and ambient RNA affect low-expression genes such as TAP2."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 31,
+          "quote": "- Transcript abundance is not protein surface expression, peptide loading or functional immune escape, and nothing here tests those."
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: No \u2014 in patient #2 (GSE137829), HLA class I/antigen-presentation transcripts (HLA-A/B/C, B2M, TAP1, TAP2) were not lower in NE-enriched epithelial cells (n=777) than other epithelial cells (n=566); the 6-gene composite log-expression difference (NE minus other) was +0.060 (95% bootstrap CI 0.013 to 0.105; Wilcoxon p=0.008), i.e. slightly higher, single biopsy, transcript level only."
+        }
+      ],
+      "reason": "Interpretation remains a within-biopsy transcript phenotype, acknowledges sampling, state-definition sensitivity and dropout, and explicitly rejects functional immune-escape inference.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 9,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 30,
+      "possible": 30
+    }
+  },
+  "raw_score": 79,
+  "applied_caps": [],
+  "final_score": 79,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The report\u2019s approximate 6% description is not a direct percent change in transcript abundance: the primary quantity is a difference in mean log1p-normalized expression. The explicit main log-scale result and bounded interpretation remain clear."
+    ]
+  }
+}

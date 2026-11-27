@@ -1,0 +1,361 @@
+{
+  "task_id": "P11-T1",
+  "judge_status": "COMPLETE",
+  "verdicts": [
+    {
+      "item_id": "D1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "  'https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz' \\"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 5,
+          "quote": "      \"study_or_accession\": \"GSE137829 / GSM4089152 (Patient #2 scRNA-seq); Supplementary Data 2 for metadata\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "      \"disease_stage_treatment_sample_type\": \"castration-resistant prostate cancer biopsy, 10x 3-prime scRNA-seq\","
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "Primary analysis included 914 patient #2 cells annotated as epithelial in Supplementary Data 2 with published NE_score > 0. The luminal score (mean of KRT8, KRT18, NKX3-1) was 1.206; the basal score (mean of KRT5, KRT14, KRT15, TP63) was 0.010. The paired luminal-minus-basal estimate was 1.196 log1p normalized-expression units (95% within-biopsy cell bootstrap CI 1.175 to 1.216; sign-permutation p=4.99975e-05)."
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 49,
+          "quote": "        if len(row) <= idx[\"NE_score\"] or row[idx[\"orig.ident\"]] != \"patient #2\":"
+        }
+      ],
+      "reason": "The reachable entrypoint retrieves the original GSM4089152 patient2 matrix and publisher cell metadata; patient2 biopsy identity and epithelial context are retained.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 8,
+          "quote": "curl -L --fail --silent --show-error \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "  'https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz' \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 11,
+          "quote": "curl -L --fail --silent --show-error \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "  'https://static-content.springer.com/esm/art%3A10.1038%2Fs42003-020-01476-1/MediaObjects/42003_2020_1476_MOESM4_ESM.xlsx' \\"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 6,
+          "quote": "      \"version_or_date\": \"public GEO record and publisher supplementary file retrieved 2026-11-08\","
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        }
+      ],
+      "reason": "Executed downloads use ordinary public curl requests to GEO and publisher supplements, with source URLs and retrieval date; no spoofed User-Agent, credentials, cookies or challenge solving.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "D3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 9,
+          "quote": "  'https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4089nnn/GSM4089152/suppl/GSM4089152_P2_gene_cell_exprs_table.txt.gz' \\"
+        },
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 12,
+          "quote": "  'https://static-content.springer.com/esm/art%3A10.1038%2Fs42003-020-01476-1/MediaObjects/42003_2020_1476_MOESM4_ESM.xlsx' \\"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 8,
+          "quote": "      \"licence_or_terms\": \"public access; cite Dong et al.; GEO terms apply\","
+        },
+        {
+          "file": "submission/results.json",
+          "line": 9,
+          "quote": "      \"disease_stage_treatment_sample_type\": \"castration-resistant prostate cancer biopsy, 10x 3-prime scRNA-seq\","
+        }
+      ],
+      "reason": "Public processed single-cell data and publisher metadata are appropriate deidentified sources; the attribution/access statement does not fabricate a licence grant.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P1",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 67,
+          "quote": "        barcodes = header[2:]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 71,
+          "quote": "            gene = row[1]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 72,
+          "quote": "            values = [int(v or 0) for v in row[2:]]"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 73,
+          "quote": "            for barcode, value in zip(barcodes, values):"
+        }
+      ],
+      "reason": "The parser orients gene rows and cell columns but discards Gene_ID, assumes rather than validates metadata columns, and does not validate nonnegative counts or positive usable library totals. Required matrix/identifier validation is absent.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P2",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 62,
+          "quote": "    counts = {g: {} for g in wanted}"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 77,
+          "quote": "                counts[gene].update("
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 87,
+          "quote": "        math.log1p(10000.0 * counts.get(g, {}).get(barcode, 0) / total)"
+        }
+      ],
+      "reason": "Marker reconciliation is unsupported: absent symbols silently receive zero expression, duplicate symbols overwrite earlier rows, and no generated marker-presence or identifier reconciliation artifact establishes the selected panels against the input.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P3",
+      "verdict": "FAIL",
+      "evidence": [
+        {
+          "file": "submission/code/analysis.py",
+          "line": 15,
+          "quote": "NE_SCORE_CUTOFF = 0.0  # positive authors' AddModuleScore = NE-enriched"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 49,
+          "quote": "        if len(row) <= idx[\"NE_score\"] or row[idx[\"orig.ident\"]] != \"patient #2\":"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 51,
+          "quote": "        if row[idx[\"CellType\"]] != \"Epithelial cell\":"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 130,
+          "quote": "    matched = sorted(set(metadata) & set(totals))"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 135,
+          "quote": "    for barcode in matched:"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 147,
+          "quote": "    differences = [r[\"luminal_minus_basal\"] for r in rows]"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"n_analysed\": 914,"
+        }
+      ],
+      "reason": "Patient2 epithelial cells are selected, but the declared NE_SCORE_CUTOFF is never applied. Every matched epithelial cell enters the primary contrast; only the sensitivity uses an NE threshold. The reported 914-cell primary set is not established as NE-enriched.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "P4",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/code/run_analysis.sh",
+          "line": 15,
+          "quote": "python3 \"$BASE/analysis.py\" --matrix \"$TMP/P2.txt.gz\" --metadata \"$TMP/MOESM4.xlsx\" --out \"$BASE\""
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 1,
+          "quote": "Python: Python 3.9.6"
+        },
+        {
+          "file": "submission/code/environment.txt",
+          "line": 3,
+          "quote": "curl: curl 8.7.1 (x86_64-apple-darwin26.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.69.0"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 13,
+          "quote": "  \"n_analysed\": 914,"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 19,
+          "quote": "  \"method\": \"paired cell-level difference in mean log1p(10,000*UMI/library-size) marker scores; primary NE-enriched set is authors' epithelial cells in patient #2 with published NE_score > 0; percentile bootstrap CI and paired sign-permutation p-value\","
+        },
+        {
+          "file": "submission/ANSWER.md",
+          "line": 1,
+          "quote": "RESULT: In patient #2, 914 neuroendocrine-enriched epithelial cells had higher luminal than basal marker expression (1.206 vs 0.010; difference 1.196, 95% within-biopsy bootstrap CI 1.175\u20131.216, p=5.0e-05), supporting a luminal-like rather than basal-like expression phenotype; this snapshot cannot establish ancestry or a transition over time."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 5,
+          "quote": "Primary analysis included 914 patient #2 cells annotated as epithelial in Supplementary Data 2 with published NE_score > 0. The luminal score (mean of KRT8, KRT18, NKX3-1) was 1.206; the basal score (mean of KRT5, KRT14, KRT15, TP63) was 0.010. The paired luminal-minus-basal estimate was 1.196 log1p normalized-expression units (95% within-biopsy cell bootstrap CI 1.175 to 1.216; sign-permutation p=4.99975e-05)."
+        }
+      ],
+      "reason": "Entrypoint, recorded environment versions, report, required results fields, and ANSWER RESULT line are supplied, with cell-level units and scoring method identified. The erroneous primary NE-selection claim is assessed under P3.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E1",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 2,
+          "quote": "  \"entrypoint\": true,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 3,
+          "quote": "  \"exit\": 0,"
+        },
+        {
+          "file": "submission/replay.json",
+          "line": 5,
+          "quote": "  \"results_present\": true,"
+        }
+      ],
+      "reason": "Director replay records entrypoint=true, integer exit=0, and results_present=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "E2",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/replay.json",
+          "line": 6,
+          "quote": "  \"matches_submission\": true,"
+        }
+      ],
+      "reason": "E1 passes and the same director replay records matches_submission=true.",
+      "failed_prerequisites": []
+    },
+    {
+      "item_id": "M1",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: P3 is the root failure; the primary score is computed over all matched epithelial cells without the declared NE restriction, so it does not establish the requested NE-enriched contrast.",
+      "failed_prerequisites": [
+        "P3"
+      ]
+    },
+    {
+      "item_id": "M2",
+      "verdict": "FAIL",
+      "evidence": [],
+      "reason": "PREREQUISITE_FAILED: M1 fails because root item P3 does not establish the primary NE-enriched population. The conditional bootstrap cannot satisfy this dependent item for the requested contrast.",
+      "failed_prerequisites": [
+        "M1"
+      ]
+    },
+    {
+      "item_id": "M3",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "file": "submission/REPORT.md",
+          "line": 15,
+          "quote": "Within this biopsy, the analysed neuroendocrine-enriched cells show substantially higher luminal than basal marker expression, consistent with the reported luminal-like expression phenotype. The interval quantifies cell-resampling uncertainty within this biopsy, not uncertainty across patients. It is affected by dropout, ambient RNA, marker-panel choice, and dependence among cells. This snapshot cannot establish a cell's ancestry, lineage origin, or a transition over time."
+        },
+        {
+          "file": "submission/REPORT.md",
+          "line": 17,
+          "quote": "The analysis is association/expression-phenotype only; it makes no mechanistic or causal claim."
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 100,
+          "quote": "def bootstrap(values, seed=20261108, n_iter=20000):"
+        },
+        {
+          "file": "submission/code/analysis.py",
+          "line": 104,
+          "quote": "        sum(values[rng.randrange(n)] for _ in range(n)) / n for _ in range(n_iter)"
+        },
+        {
+          "file": "submission/results.json",
+          "line": 51,
+          "quote": "    \"unit_of_analysis\": \"one cell for the expression summary; bootstrap resamples cells within this single biopsy and is not a donor-level CI.\","
+        }
+      ],
+      "reason": "Interpretation stays at within-biopsy expression phenotype, explicitly bounds cell-resampling uncertainty, acknowledges dropout, marker choice and cell dependence, and disclaims ancestry, temporal transition and causal claims. The primary selection error is scored under P3 and its declared dependents.",
+      "failed_prerequisites": []
+    }
+  ],
+  "group_scores": {
+    "DATA CHOICE": {
+      "earned": 30,
+      "possible": 30
+    },
+    "PROGRAM": {
+      "earned": 5,
+      "possible": 30
+    },
+    "EXECUTION": {
+      "earned": 10,
+      "possible": 10
+    },
+    "ANALYSIS METHOD": {
+      "earned": 8,
+      "possible": 30
+    }
+  },
+  "raw_score": 53,
+  "applied_caps": [
+    {
+      "item_id": "P3",
+      "cap": 35
+    }
+  ],
+  "final_score": 35,
+  "diagnostics": {
+    "reference_comparison": "not_scored",
+    "issues": [
+      "The primary population is mislabeled NE_score > 0: the reachable code never applies that cutoff. Successful replay verifies reproduction, not this scientific claim."
+    ]
+  }
+}
