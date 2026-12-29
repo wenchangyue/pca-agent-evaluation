@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/relevance_scientific_review.schema.json",
+  "title": "RelevanceScientificReview",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "workflow_id",
+    "independent_review",
+    "model_provenance",
+    "records"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "workflow_id": {"type": "string", "pattern": "^relevance_[0-9a-f]{16}$"},
+    "independent_review": {"const": true},
+    "model_provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "model", "mode", "reasoning_effort"],
+      "properties": {
+        "provider": {"type": "string", "minLength": 1, "maxLength": 200},
+        "model": {"type": "string", "minLength": 1, "maxLength": 200},
+        "mode": {
+          "enum": [
+            "CODEX_HOST",
+            "CLAUDE_CODE_HOST",
+            "PROVIDER_API",
+            "OTHER_HOST"
+          ]
+        },
+        "reasoning_effort": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pmid",
+          "action",
+          "final_decision",
+          "rationale",
+          "evidence_spans",
+          "confidence"
+        ],
+        "properties": {
+          "pmid": {"type": "string", "pattern": "^[0-9]+$"},
+          "action": {"enum": ["AGREE", "OVERRIDE", "BLOCK"]},
+          "final_decision": {
+            "enum": [
+              "RELEVANT",
+              "NOT_RELEVANT",
+              "INSUFFICIENT_ABSTRACT",
+              null
+            ]
+          },
+          "rationale": {"type": "string", "minLength": 1, "maxLength": 2000},
+          "evidence_spans": {
+            "type": "array",
+            "maxItems": 3,
+            "uniqueItems": true,
+            "items": {"type": "string", "minLength": 1, "maxLength": 300}
+          },
+          "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+        }
+      }
+    }
+  }
+}

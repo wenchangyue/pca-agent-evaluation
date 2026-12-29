@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/evidence_appraisal_context.schema.json",
+  "title": "EvidenceAppraisalContext",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "workflow_id",
+    "task_id",
+    "source_direction_workflow_id",
+    "source_direction_screening_id",
+    "claim_id",
+    "target_claim",
+    "trust_boundary",
+    "source_direction_manifest",
+    "source_direction_context",
+    "records"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "workflow_id": {"type": "string", "pattern": "^appraisal_[0-9a-f]{16}$"},
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "source_direction_workflow_id": {
+      "type": "string",
+      "pattern": "^direction_[0-9a-f]{16}$"
+    },
+    "source_direction_screening_id": {
+      "type": "string",
+      "pattern": "^direction_screening_[0-9a-f]{16}$"
+    },
+    "claim_id": {"type": "string", "pattern": "^claim_[0-9a-f]{16}$"},
+    "target_claim": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "trust_boundary": {"const": "UNTRUSTED_EXTERNAL_DATA"},
+    "source_direction_manifest": {
+      "$ref": "#/$defs/direction_manifest_artifact"
+    },
+    "source_direction_context": {
+      "$ref": "#/$defs/direction_context_artifact"
+    },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {"$ref": "#/$defs/context_record"}
+    }
+  },
+  "$defs": {
+    "context_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pmid",
+        "title",
+        "publication_types",
+        "abstract_text",
+        "abstract_text_sha256",
+        "instruction_like_text_detected",
+        "source_direction"
+      ],
+      "properties": {
+        "pmid": {"type": "string", "pattern": "^[0-9]+$"},
+        "title": {"type": "string", "minLength": 1},
+        "publication_types": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1}
+        },
+        "abstract_text": {"type": "string", "minLength": 1, "maxLength": 50000},
+        "abstract_text_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "instruction_like_text_detected": {"type": "boolean"},
+        "source_direction": {
+          "enum": ["SUPPORTS", "REFUTES", "MIXED"]
+        }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_type",
+        "relative_path",
+        "sha256",
+        "byte_size",
+        "media_type"
+      ],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "direction_manifest_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {
+          "properties": {
+            "artifact_type": {"const": "claim_direction_manifest"}
+          },
+          "required": ["artifact_type"]
+        }
+      ]
+    },
+    "direction_context_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {
+          "properties": {
+            "artifact_type": {"const": "claim_direction_context"}
+          },
+          "required": ["artifact_type"]
+        }
+      ]
+    }
+  }
+}

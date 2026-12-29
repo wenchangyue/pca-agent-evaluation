@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/inference_hypothesis_report_block_review.schema.json",
+  "title": "Inference-Hypothesis Report Block Review",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "workflow_id", "pair_id", "reviewer_id", "independent_review", "model_provenance", "action", "dimension_reviews", "replacement_proposal", "rationale", "classification_confidence"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "workflow_id": {"type": "string", "pattern": "^inference_hypothesis_consumption_[0-9a-f]{16}$"},
+    "pair_id": {"type": "string", "pattern": "^inference_hypothesis_pair_[0-9a-f]{16}$"},
+    "reviewer_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "independent_review": {"const": true},
+    "model_provenance": {"type": "object"},
+    "action": {"enum": ["AGREE", "REVISE", "BLOCK"]},
+    "dimension_reviews": {
+      "type": "array", "minItems": 10, "maxItems": 10,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["dimension", "judgement", "rationale"],
+        "properties": {
+          "dimension": {"type": "string", "minLength": 1},
+          "judgement": {"enum": ["PASS", "CONCERN", "BLOCK"]},
+          "rationale": {"type": "string", "minLength": 1, "maxLength": 5000}
+        }
+      }
+    },
+    "replacement_proposal": {"type": ["object", "null"]},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 10000},
+    "classification_confidence": {"type": "number", "minimum": 0, "maximum": 1}
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/relevance_proposal_bundle.schema.json",
+  "title": "RelevanceProposalBundle",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "relevance_proposal_bundle_id", "bundle_sha256",
+    "task_id", "control_session_id", "relevance_attempt_id",
+    "source_action_intent_event_id", "source_action_intent_sha256", "action_key_sha256",
+    "relevance_entry_id", "relevance_entry_artifact",
+    "relevance_access_decision_id", "relevance_access_decision_artifact",
+    "relevance_execution_release_id", "relevance_execution_release_sha256", "relevance_execution_release_artifact",
+    "model_action_request_id", "model_action_request_artifact",
+    "relevance_workflow_id", "ordered_record_sha256", "record_count",
+    "relevance_runtime_registry_sha256", "capability_descriptor_sha256", "proposal_prompt_version",
+    "model_plan_sha256", "independent_review_minimum", "proposal_executor_identity_sha256",
+    "proposal_host_assertion", "proposal_model_provenance",
+    "proposal_artifact", "deterministic_check_artifact",
+    "local_validator_name", "local_validator_version",
+    "proposal_record_count", "decision_counts", "stage_completion",
+    "trust_boundary", "model_access_authorized", "release_consumed",
+    "screening_executed", "can_enter_claim_direction", "can_enter_claim_ledger"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "relevance_proposal_bundle_id": {"type": "string", "pattern": "^relevance_proposal_bundle_[0-9a-f]{16}$"},
+    "bundle_sha256": {"$ref": "#/$defs/sha256"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "control_session_id": {"type": "string", "pattern": "^control_session_[0-9a-f]{16}$"},
+    "relevance_attempt_id": {"type": "string", "pattern": "^relevance_attempt_[0-9a-f]{16}$"},
+    "source_action_intent_event_id": {"type": "string", "pattern": "^control_event_[0-9a-f]{16}$"},
+    "source_action_intent_sha256": {"$ref": "#/$defs/sha256"},
+    "action_key_sha256": {"$ref": "#/$defs/sha256"},
+    "relevance_entry_id": {"type": "string", "pattern": "^relevance_entry_[0-9a-f]{16}$"},
+    "relevance_entry_artifact": {"$ref": "#/$defs/artifact"},
+    "relevance_access_decision_id": {"type": "string", "pattern": "^relevance_access_decision_[0-9a-f]{16}$"},
+    "relevance_access_decision_artifact": {"$ref": "#/$defs/artifact"},
+    "relevance_execution_release_id": {"type": "string", "pattern": "^relevance_execution_release_[0-9a-f]{16}$"},
+    "relevance_execution_release_sha256": {"$ref": "#/$defs/sha256"},
+    "relevance_execution_release_artifact": {"$ref": "#/$defs/artifact"},
+    "model_action_request_id": {"type": "string", "pattern": "^model_action_request_[0-9a-f]{16}$"},
+    "model_action_request_artifact": {"$ref": "#/$defs/artifact"},
+    "relevance_workflow_id": {"type": "string", "pattern": "^relevance_[0-9a-f]{16}$"},
+    "ordered_record_sha256": {"$ref": "#/$defs/sha256"},
+    "record_count": {"type": "integer", "minimum": 1, "maximum": 20},
+    "relevance_runtime_registry_sha256": {"$ref": "#/$defs/sha256"},
+    "capability_descriptor_sha256": {"$ref": "#/$defs/sha256"},
+    "proposal_prompt_version": {"type": "string", "minLength": 1, "maxLength": 120},
+    "model_plan_sha256": {"$ref": "#/$defs/sha256"},
+    "independent_review_minimum": {"const": "DISTINCT_SESSION_SELF_ASSERTED"},
+    "proposal_executor_identity_sha256": {"$ref": "#/$defs/sha256"},
+    "proposal_host_assertion": {"$ref": "#/$defs/hostAssertion"},
+    "proposal_model_provenance": {"$ref": "#/$defs/modelProvenance"},
+    "proposal_artifact": {"allOf": [{"$ref": "#/$defs/artifact"}, {"properties": {"artifact_type": {"const": "relevance_proposal"}}}]},
+    "deterministic_check_artifact": {"allOf": [{"$ref": "#/$defs/artifact"}, {"properties": {"artifact_type": {"const": "deterministic_check"}}}]},
+    "local_validator_name": {"const": "relevance_proposal_validator"},
+    "local_validator_version": {"const": "1.0.0"},
+    "proposal_record_count": {"type": "integer", "minimum": 1, "maximum": 20},
+    "decision_counts": {
+      "type": "object", "additionalProperties": false,
+      "required": ["RELEVANT", "NOT_RELEVANT", "INSUFFICIENT_ABSTRACT"],
+      "properties": {
+        "RELEVANT": {"type": "integer", "minimum": 0, "maximum": 20},
+        "NOT_RELEVANT": {"type": "integer", "minimum": 0, "maximum": 20},
+        "INSUFFICIENT_ABSTRACT": {"type": "integer", "minimum": 0, "maximum": 20}
+      }
+    },
+    "stage_completion": {
+      "type": "object", "additionalProperties": false,
+      "required": ["RelevanceProposal", "LocalDeterministicCheck", "RelevanceScientificReview"],
+      "properties": {
+        "RelevanceProposal": {"const": "PASS"},
+        "LocalDeterministicCheck": {"const": "PASS"},
+        "RelevanceScientificReview": {"const": "PENDING"}
+      }
+    },
+    "trust_boundary": {"const": "UNTRUSTED_EXTERNAL_DATA"},
+    "model_access_authorized": {"const": true},
+    "release_consumed": {"const": true},
+    "screening_executed": {"const": false},
+    "can_enter_claim_direction": {"const": false},
+    "can_enter_claim_ledger": {"const": false}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "hostAssertion": {
+      "type": "object", "additionalProperties": false,
+      "required": ["stage_name", "host_tool_name", "host_bridge_contract_version", "model_provider_label", "model_name_label", "host_client_label", "host_session_label_sha256", "usage_disposition", "input_tokens", "output_tokens", "cost_usd"],
+      "properties": {
+        "stage_name": {"const": "RelevanceProposal"},
+        "host_tool_name": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,119}$"},
+        "host_bridge_contract_version": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+        "model_provider_label": {"type": "string", "minLength": 1, "maxLength": 80},
+        "model_name_label": {"type": "string", "minLength": 1, "maxLength": 120},
+        "host_client_label": {"type": "string", "minLength": 1, "maxLength": 80},
+        "host_session_label_sha256": {"$ref": "#/$defs/sha256"},
+        "usage_disposition": {"enum": ["UNAVAILABLE", "HOST_REPORTED"]},
+        "input_tokens": {"type": ["integer", "null"], "minimum": 0},
+        "output_tokens": {"type": ["integer", "null"], "minimum": 0},
+        "cost_usd": {"type": ["string", "null"], "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"}
+      }
+    },
+    "modelProvenance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["provider", "model", "mode", "reasoning_effort"],
+      "properties": {
+        "provider": {"type": "string", "minLength": 1, "maxLength": 200},
+        "model": {"type": "string", "minLength": 1, "maxLength": 200},
+        "mode": {"enum": ["CODEX_HOST", "CLAUDE_CODE_HOST", "OTHER_HOST"]},
+        "reasoning_effort": {"type": "string", "minLength": 1, "maxLength": 200}
+      }
+    }
+  }
+}

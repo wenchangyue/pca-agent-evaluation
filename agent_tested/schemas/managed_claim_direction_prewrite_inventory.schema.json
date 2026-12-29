@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/schemas/managed_claim_direction_prewrite_inventory.schema.json",
+  "title": "Managed Claim Direction Pre-write Inventory",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "preparation_id",
+    "task_id",
+    "explicit_claim_result_decision_id",
+    "managed_contract_sha256",
+    "inventory_items",
+    "inventory_status",
+    "inventory_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "preparation_id": {"type": "string", "pattern": "^claim_direction_preparation_[0-9a-f]{16}$"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "explicit_claim_result_decision_id": {"type": "string", "pattern": "^explicit_claim_result_decision_[0-9a-f]{16}$"},
+    "managed_contract_sha256": {"$ref": "#/$defs/sha256"},
+    "inventory_status": {"const": "ELIGIBLE"},
+    "inventory_sha256": {"$ref": "#/$defs/sha256"},
+    "inventory_items": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "claim_ordinal",
+          "claim_id",
+          "inner_direction_workflow_id",
+          "expected_context_sha256",
+          "prewrite_status",
+          "quarantine_required"
+        ],
+        "properties": {
+          "claim_ordinal": {"type": "integer", "minimum": 1, "maximum": 10},
+          "claim_id": {"type": "string", "pattern": "^claim_[0-9a-f]{16}$"},
+          "inner_direction_workflow_id": {"type": "string", "pattern": "^direction_[0-9a-f]{16}$"},
+          "expected_context_sha256": {"$ref": "#/$defs/sha256"},
+          "prewrite_status": {"enum": ["ABSENT", "ADOPTABLE_CONTEXT_ONLY"]},
+          "quarantine_required": {"const": false}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

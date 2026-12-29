@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-agent.local/schemas/evidence_entry_candidate.schema.json",
+  "title": "Evidence Entry Candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "candidate_id", "task_id", "control_session_id",
+    "action_key_sha256", "model_executor_identity_sha256",
+    "source_decomposition_bundle_id", "source_decomposition_bundle_artifact",
+    "source_intent_id", "research_question_graph_id", "scientific_review_id",
+    "capability_retrieval_id", "capability_retrieval_sha256",
+    "capability_registry_sha256", "selection_policy_registry_sha256",
+    "playbook_registry_sha256", "evidence_runtime_registry_sha256",
+    "selected_question_node", "selected_question_node_sha256",
+    "search_registration", "citation_registration",
+    "search_descriptor_snapshot", "search_descriptor_sha256",
+    "citation_descriptor_snapshot", "citation_descriptor_sha256", "ordered_lane",
+    "query", "retmax", "sort", "query_rationale", "entity_query_clause",
+    "included_concepts", "explicit_exclusions", "unresolved_context_snapshot",
+    "unresolved_context_handling", "visible_omissions",
+    "declared_execution_constraints", "full_scope_claim",
+    "network_execution_authorized", "host_model_action_source_binding",
+    "question_bound_pubmed_search_request", "pubmed_search_execution_request",
+    "execution_request_sha256", "candidate_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "candidate_id": {"pattern": "^evidence_entry_candidate_[0-9a-f]{16}$"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "control_session_id": {"type": "string", "minLength": 1},
+    "action_key_sha256": {"$ref": "#/$defs/sha256"},
+    "model_executor_identity_sha256": {"$ref": "#/$defs/sha256"},
+    "source_decomposition_bundle_id": {"type": "string", "pattern": "^decomposition_[0-9a-f]{16}$"},
+    "source_decomposition_bundle_artifact": {"$ref": "#/$defs/artifact"},
+    "source_intent_id": {"type": "string", "minLength": 1},
+    "research_question_graph_id": {"type": "string", "minLength": 1},
+    "scientific_review_id": {"type": "string", "minLength": 1},
+    "capability_retrieval_id": {"type": "string", "minLength": 1},
+    "capability_retrieval_sha256": {"$ref": "#/$defs/sha256"},
+    "capability_registry_sha256": {"$ref": "#/$defs/sha256"},
+    "selection_policy_registry_sha256": {"$ref": "#/$defs/sha256"},
+    "playbook_registry_sha256": {"$ref": "#/$defs/sha256"},
+    "evidence_runtime_registry_sha256": {"$ref": "#/$defs/sha256"},
+    "selected_question_node": {"type": "object"},
+    "selected_question_node_sha256": {"$ref": "#/$defs/sha256"},
+    "search_registration": {"type": "object"},
+    "citation_registration": {"type": "object"},
+    "search_descriptor_snapshot": {"type": "object"},
+    "search_descriptor_sha256": {"$ref": "#/$defs/sha256"},
+    "citation_descriptor_snapshot": {"type": "object"},
+    "citation_descriptor_sha256": {"$ref": "#/$defs/sha256"},
+    "ordered_lane": {
+      "type": "array", "prefixItems": [
+        {"const": "PUBMED_SEARCH"},
+        {"const": "PUBMED_CITATION_VERIFICATION"}
+      ], "items": false, "minItems": 2, "maxItems": 2
+    },
+    "query": {"type": "string", "minLength": 1, "maxLength": 4096},
+    "retmax": {"type": "integer", "minimum": 1, "maximum": 100},
+    "sort": {"enum": ["relevance", "pub_date", "Author", "JournalName"]},
+    "query_rationale": {"type": "string", "minLength": 1},
+    "entity_query_clause": {"type": "string", "minLength": 1},
+    "included_concepts": {"$ref": "#/$defs/strings"},
+    "explicit_exclusions": {"$ref": "#/$defs/strings"},
+    "unresolved_context_snapshot": {"type": "object"},
+    "unresolved_context_handling": {"type": "string", "minLength": 1},
+    "visible_omissions": {"type": "object"},
+    "declared_execution_constraints": {"$ref": "#/$defs/strings"},
+    "full_scope_claim": {"const": false},
+    "network_execution_authorized": {"const": false},
+    "host_model_action_source_binding": {"type": "object"},
+    "question_bound_pubmed_search_request": {"type": "object"},
+    "pubmed_search_execution_request": {"type": "object"},
+    "execution_request_sha256": {"$ref": "#/$defs/sha256"},
+    "candidate_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "strings": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "artifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    }
+  }
+}

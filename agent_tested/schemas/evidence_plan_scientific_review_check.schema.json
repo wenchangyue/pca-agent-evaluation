@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/evidence_plan_scientific_review_check.schema.json",
+  "title": "EvidencePlanScientificReviewDeterministicCheck",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "evidence_plan_review_check_id", "evidence_plan_review_packet_id",
+    "review_packet_sha256", "evidence_plan_review_proposal_id", "review_proposal_sha256",
+    "task_id", "evidence_aware_plan_candidate_id", "candidate_sha256", "checks", "status",
+    "can_request_independent_review", "authority_constraints"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "evidence_plan_review_check_id": {"type": "string", "pattern": "^evidence_plan_review_check_[0-9a-f]{20}$"},
+    "evidence_plan_review_packet_id": {"type": "string", "pattern": "^evidence_plan_review_packet_[0-9a-f]{20}$"},
+    "review_packet_sha256": {"$ref": "#/$defs/sha256"},
+    "evidence_plan_review_proposal_id": {"type": "string", "pattern": "^evidence_plan_review_proposal_[0-9a-f]{20}$"},
+    "review_proposal_sha256": {"$ref": "#/$defs/sha256"},
+    "task_id": {"$ref": "#/$defs/taskId"},
+    "evidence_aware_plan_candidate_id": {"type": "string", "pattern": "^evidence_plan_candidate_[0-9a-f]{16}$"},
+    "candidate_sha256": {"$ref": "#/$defs/sha256"},
+    "checks": {
+      "type": "array", "minItems": 10, "maxItems": 10, "uniqueItems": true,
+      "prefixItems": [
+        {"const": "CURRENT_CANDIDATE_RECOMPILED"}, {"const": "CANDIDATE_IDENTITY_MATCHES"},
+        {"const": "CANDIDATE_SCHEMA_VALID"}, {"const": "ALL_FIVE_NODES_REVIEW_READY"},
+        {"const": "DEPENDENCY_CHAIN_RESOLVED"}, {"const": "EXACT_DECISIONS_CURRENT_AND_APPROVED"},
+        {"const": "REGISTRY_BINDING_CURRENT"}, {"const": "ALL_REVIEW_DIMENSIONS_PRESENT"},
+        {"const": "AFFECTED_WORK_NODE_IDS_VALID"}, {"const": "AUTHORITY_REMAINS_CLOSED"}
+      ],
+      "items": false
+    },
+    "status": {"const": "PASS"},
+    "can_request_independent_review": {"const": true},
+    "authority_constraints": {"$ref": "#/$defs/closedAuthority"}
+  },
+  "$defs": {
+    "taskId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "closedAuthority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["can_persist_plan", "can_execute", "can_create_analysis_attempt", "can_materialize_work_node_completion", "can_append_work_node_event", "can_release_dependents", "can_write_research_task_completion", "can_start_coordinator", "scientific_claim_truth_assessed"],
+      "properties": {
+        "can_persist_plan": {"const": false}, "can_execute": {"const": false}, "can_create_analysis_attempt": {"const": false},
+        "can_materialize_work_node_completion": {"const": false}, "can_append_work_node_event": {"const": false},
+        "can_release_dependents": {"const": false}, "can_write_research_task_completion": {"const": false},
+        "can_start_coordinator": {"const": false}, "scientific_claim_truth_assessed": {"const": false}
+      }
+    }
+  }
+}

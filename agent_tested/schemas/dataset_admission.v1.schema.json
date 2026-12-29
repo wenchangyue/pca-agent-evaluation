@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dataset admission component assessment",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "binding",
+    "binding_sha256",
+    "decision",
+    "components",
+    "blockers",
+    "passport_verified",
+    "execution_authorized"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "dataset_admission.v1"
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_id",
+        "plan_id",
+        "work_node_id",
+        "question_node_id",
+        "recipe_sha256",
+        "intended_use",
+        "statistical_unit",
+        "inputs",
+        "parameters"
+      ],
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "plan_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "work_node_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "question_node_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recipe_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "intended_use": {
+          "type": "string",
+          "minLength": 1
+        },
+        "statistical_unit": {
+          "enum": [
+            "PATIENT",
+            "SPECIMEN",
+            "SAMPLE_RECORD",
+            "CELL",
+            "GENE",
+            "SAMPLE",
+            "CELL\u2192SAMPLE"
+          ]
+        },
+        "inputs": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "dataset_id",
+              "release_id",
+              "sha256"
+            ],
+            "properties": {
+              "dataset_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "release_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "$ref": "#/$defs/hash"
+              },
+              "source_type": {
+                "enum": ["LOCAL_RESEARCHER_TABLE", "PUBLIC_RELEASE"]
+              },
+              "relative_path": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "parameters": {
+          "type": "object"
+        }
+      }
+    },
+    "binding_sha256": {
+      "$ref": "#/$defs/hash"
+    },
+    "decision": {
+      "enum": [
+        "ACCEPT",
+        "ACCEPT_WITH_CONTROLS",
+        "REVIEW_REQUIRED",
+        "REJECT_FOR_THIS_USE"
+      ]
+    },
+    "components": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "component",
+          "status",
+          "decision",
+          "evidence_sha256",
+          "limitations"
+        ],
+        "properties": {
+          "component": {
+            "enum": [
+              "identity_and_reuse",
+              "access_and_license",
+              "cohort_and_endpoint",
+              "measurement_and_processing",
+              "method_and_statistical_unit"
+            ]
+          },
+          "status": {
+            "enum": [
+              "NO_REGISTERED_IMPLEMENTATION",
+              "VERIFIED_COMPONENT"
+            ]
+          },
+          "decision": {
+            "enum": [
+              "ACCEPT",
+              "ACCEPT_WITH_CONTROLS",
+              "REVIEW_REQUIRED",
+              "REJECT_FOR_THIS_USE"
+            ]
+          },
+          "evidence_sha256": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/hash"
+            }
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "blockers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "passport_verified": {
+      "type": "boolean"
+    },
+    "execution_authorized": {
+      "const": false
+    }
+  },
+  "$defs": {
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "passport_verified": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "blockers": {
+            "maxItems": 0
+          },
+          "decision": {
+            "enum": [
+              "ACCEPT",
+              "ACCEPT_WITH_CONTROLS"
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "blockers": {
+            "minItems": 1
+          },
+          "decision": {
+            "enum": [
+              "REVIEW_REQUIRED",
+              "REJECT_FOR_THIS_USE"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

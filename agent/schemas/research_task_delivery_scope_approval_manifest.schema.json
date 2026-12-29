@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/research_task_delivery_scope_approval_manifest.schema.json",
+  "title": "ResearchTaskDeliveryScopeApprovalManifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "capability_id", "capability_version", "approval_id", "workflow_id", "task_id", "delivery_scope_contract_id", "delivery_scope_version", "status", "proposal_contract_status", "contract_artifact", "contract_artifact_index", "stage_artifacts", "artifact_index_relative_path", "run_event_log_relative_path", "reviewer_id", "review_action", "researcher_id", "researcher_action", "researcher_decided_at_utc", "approved_by", "approved_at_utc", "permissions", "warnings"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "capability_id": {"const": "pca.task_completion.delivery_scope_approval"},
+    "capability_version": {"const": "0.1.0"},
+    "approval_id": {"type": "string", "pattern": "^delivery_scope_decision_[0-9a-f]{16}$"},
+    "workflow_id": {"type": "string", "pattern": "^delivery_scope_approval_[0-9a-f]{16}$"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "delivery_scope_contract_id": {"type": "string", "pattern": "^delivery_scope_contract_[0-9a-f]{16}$"},
+    "delivery_scope_version": {"type": "integer", "minimum": 1},
+    "status": {"enum": ["DELIVERY_SCOPE_APPROVED", "BLOCKED"]},
+    "proposal_contract_status": {"const": "PROPOSED"},
+    "contract_artifact": {"$ref": "#/$defs/artifact"},
+    "contract_artifact_index": {"$ref": "#/$defs/artifact"},
+    "stage_artifacts": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"$ref": "#/$defs/artifact"}},
+    "artifact_index_relative_path": {"$ref": "#/$defs/relativePath"},
+    "run_event_log_relative_path": {"$ref": "#/$defs/relativePath"},
+    "reviewer_id": {"type": "string", "minLength": 1},
+    "review_action": {"enum": ["APPROVE", "REVISE", "BLOCK"]},
+    "researcher_id": {"type": "string", "minLength": 1},
+    "researcher_action": {"enum": ["APPROVE", "REJECT"]},
+    "researcher_decided_at_utc": {"$ref": "#/$defs/utcDateTime"},
+    "approved_by": {"type": ["string", "null"], "minLength": 1},
+    "approved_at_utc": {"oneOf": [{"$ref": "#/$defs/utcDateTime"}, {"type": "null"}]},
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["can_enter_e2o", "plan_execution_coverage_approved", "full_research_task_report_authorized", "research_task_completed", "hypothesis_validated", "causal_conclusion_authorized", "clinical_utility_authorized", "clinical_recommendation_authorized"],
+      "properties": {
+        "can_enter_e2o": {"type": "boolean"},
+        "plan_execution_coverage_approved": {"const": false},
+        "full_research_task_report_authorized": {"const": false},
+        "research_task_completed": {"const": false},
+        "hypothesis_validated": {"const": false},
+        "causal_conclusion_authorized": {"const": false},
+        "clinical_utility_authorized": {"const": false},
+        "clinical_recommendation_authorized": {"const": false}
+      }
+    },
+    "warnings": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "string", "minLength": 1}}
+  },
+  "$defs": {
+    "relativePath": {"type": "string", "minLength": 1, "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"},
+    "utcDateTime": {"type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?\\+00:00$"},
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"$ref": "#/$defs/relativePath"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    }
+  }
+}

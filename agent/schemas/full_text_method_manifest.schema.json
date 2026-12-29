@@ -1,0 +1,394 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/full_text_method_manifest.schema.json",
+  "title": "PMC Full-text and Method Resolution Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "capability_id",
+    "capability_version",
+    "materialization_id",
+    "workflow_id",
+    "task_id",
+    "source_appraisal_workflow_id",
+    "source_appraisal_id",
+    "claim_id",
+    "target_claim",
+    "retrieval_date_utc",
+    "retrieved_at_utc",
+    "status",
+    "target_record_count",
+    "eligible_record_count",
+    "unavailable_or_unresolved_count",
+    "manual_triage_pmids",
+    "not_assessable_pmids",
+    "method_registry_version",
+    "method_registry_sha256",
+    "local_input_manifest_sha256",
+    "records",
+    "source_artifacts",
+    "stage_artifacts",
+    "content_artifacts",
+    "artifact_index_relative_path",
+    "run_event_log_relative_path",
+    "risk_of_bias_assessed",
+    "grade_certainty_assessed",
+    "body_of_evidence_synthesized",
+    "can_proceed_to_formal_appraisal",
+    "can_enter_claim_ledger",
+    "warnings"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "capability_id": {
+      "const": "pca.evidence.pubmed_full_text_method_resolution"
+    },
+    "capability_version": {"const": "0.1.0"},
+    "materialization_id": {
+      "type": "string",
+      "pattern": "^fulltext_result_[0-9a-f]{16}$"
+    },
+    "workflow_id": {
+      "type": "string",
+      "pattern": "^fulltext_[0-9a-f]{16}$"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "source_appraisal_workflow_id": {
+      "type": "string",
+      "pattern": "^appraisal_[0-9a-f]{16}$"
+    },
+    "source_appraisal_id": {
+      "type": "string",
+      "pattern": "^appraisal_result_[0-9a-f]{16}$"
+    },
+    "claim_id": {"type": "string", "pattern": "^claim_[0-9a-f]{16}$"},
+    "target_claim": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "retrieval_date_utc": {"type": "string", "format": "date"},
+    "retrieved_at_utc": {"type": "string", "format": "date-time"},
+    "status": {"enum": ["COMPLETE", "PARTIAL", "BLOCKED"]},
+    "target_record_count": {"type": "integer", "minimum": 1, "maximum": 20},
+    "eligible_record_count": {"type": "integer", "minimum": 0, "maximum": 20},
+    "unavailable_or_unresolved_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 20
+    },
+    "manual_triage_pmids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[0-9]+$"}
+    },
+    "not_assessable_pmids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[0-9]+$"}
+    },
+    "method_registry_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "method_registry_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "local_input_manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {"$ref": "#/$defs/record"}
+    },
+    "source_artifacts": {
+      "type": "array",
+      "prefixItems": [
+        {"$ref": "#/$defs/appraisal_manifest_artifact"},
+        {"$ref": "#/$defs/appraisal_context_artifact"}
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "stage_artifacts": {
+      "type": "array",
+      "prefixItems": [
+        {"$ref": "#/$defs/discovery_artifact"},
+        {"$ref": "#/$defs/acquisition_artifact"},
+        {"$ref": "#/$defs/registry_artifact"},
+        {"$ref": "#/$defs/resolution_artifact"}
+      ],
+      "items": false,
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "content_artifacts": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/content_artifact"}
+    },
+    "artifact_index_relative_path": {"type": "string", "minLength": 1},
+    "run_event_log_relative_path": {"type": "string", "minLength": 1},
+    "risk_of_bias_assessed": {"const": false},
+    "grade_certainty_assessed": {"const": false},
+    "body_of_evidence_synthesized": {"const": false},
+    "can_proceed_to_formal_appraisal": {"type": "boolean"},
+    "can_enter_claim_ledger": {"const": false},
+    "warnings": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1, "maxLength": 3000}
+    }
+  },
+  "$defs": {
+    "route_profile": {
+      "enum": [
+        "SYSTEMATIC_REVIEW_APPRAISAL",
+        "RANDOMIZED_INTERVENTION_APPRAISAL",
+        "NONRANDOMIZED_INTERVENTION_APPRAISAL",
+        "DIAGNOSTIC_ACCURACY_APPRAISAL",
+        "PREDICTION_MODEL_APPRAISAL",
+        "OBSERVATIONAL_EXPOSURE_APPRAISAL",
+        "PROGNOSTIC_FACTOR_APPRAISAL",
+        "MECHANISTIC_APPRAISAL",
+        "GENERAL_MANUAL_APPRAISAL",
+        "NOT_ASSESSABLE"
+      ]
+    },
+    "nullable_string": {
+      "anyOf": [
+        {"type": "string", "minLength": 1, "maxLength": 2000},
+        {"type": "null"}
+      ]
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_type",
+        "relative_path",
+        "sha256",
+        "byte_size",
+        "media_type"
+      ],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"enum": ["application/json", "application/xml"]}
+      }
+    },
+    "appraisal_manifest_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {
+          "properties": {
+            "artifact_type": {"const": "evidence_appraisal_manifest"},
+            "media_type": {"const": "application/json"}
+          },
+          "required": ["artifact_type", "media_type"]
+        }
+      ]
+    },
+    "appraisal_context_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {
+          "properties": {
+            "artifact_type": {"const": "evidence_appraisal_context"},
+            "media_type": {"const": "application/json"}
+          },
+          "required": ["artifact_type", "media_type"]
+        }
+      ]
+    },
+    "discovery_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {
+          "properties": {
+            "artifact_type": {"const": "full_text_discovery"},
+            "media_type": {"const": "application/json"}
+          },
+          "required": ["artifact_type", "media_type"]
+        }
+      ]
+    },
+    "acquisition_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {
+          "properties": {
+            "artifact_type": {"const": "full_text_acquisition"},
+            "media_type": {"const": "application/json"}
+          },
+          "required": ["artifact_type", "media_type"]
+        }
+      ]
+    },
+    "registry_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {
+          "properties": {
+            "artifact_type": {"const": "method_registry_snapshot"},
+            "media_type": {"const": "application/json"}
+          },
+          "required": ["artifact_type", "media_type"]
+        }
+      ]
+    },
+    "resolution_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {
+          "properties": {
+            "artifact_type": {"const": "method_resolution"},
+            "media_type": {"const": "application/json"}
+          },
+          "required": ["artifact_type", "media_type"]
+        }
+      ]
+    },
+    "content_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {
+          "properties": {
+            "artifact_type": {
+              "enum": [
+                "pmc_oa_metadata_xml",
+                "pmc_open_access_full_text_xml",
+                "pmc_full_text_section_snapshot",
+                "user_provided_full_text_receipt",
+                "user_provided_full_text_section_snapshot"
+              ]
+            }
+          },
+          "required": ["artifact_type"]
+        }
+      ]
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pmid",
+        "appraisal_route_profile",
+        "discovery_status",
+        "acquisition_status",
+        "pmcid",
+        "doi",
+        "license",
+        "retracted",
+        "release_date",
+        "method_resolution_status",
+        "method_id",
+        "method_version",
+        "method_name",
+        "official_version_label",
+        "official_source_url",
+        "oa_metadata_artifact",
+        "full_text_artifact",
+        "section_snapshot_artifact",
+        "instruction_like_text_detected",
+        "eligible_for_formal_appraisal",
+        "full_text_reason",
+        "method_rationale"
+      ],
+      "properties": {
+        "pmid": {"type": "string", "pattern": "^[0-9]+$"},
+        "appraisal_route_profile": {"$ref": "#/$defs/route_profile"},
+        "discovery_status": {
+          "enum": [
+            "OPEN_ACCESS_DISCOVERED",
+            "NO_PMC_RECORD",
+            "EMBARGOED",
+            "NOT_IN_OA_SUBSET",
+            "LICENSE_UNRESOLVED",
+            "RETRACTED"
+          ]
+        },
+        "acquisition_status": {
+          "enum": [
+            "ACQUIRED_OPEN_ACCESS_XML",
+            "ACQUIRED_USER_PROVIDED_PDF",
+            "NOT_ACQUIRED_NO_PMC_RECORD",
+            "NOT_ACQUIRED_EMBARGOED",
+            "NOT_ACQUIRED_NOT_OPEN_ACCESS",
+            "NOT_ACQUIRED_LICENSE_UNRESOLVED",
+            "NOT_ACQUIRED_RETRACTED"
+          ]
+        },
+        "pmcid": {
+          "anyOf": [
+            {"type": "string", "pattern": "^PMC[0-9]+$"},
+            {"type": "null"}
+          ]
+        },
+        "doi": {"$ref": "#/$defs/nullable_string"},
+        "license": {"$ref": "#/$defs/nullable_string"},
+        "retracted": {
+          "anyOf": [{"type": "boolean"}, {"type": "null"}]
+        },
+        "release_date": {"$ref": "#/$defs/nullable_string"},
+        "method_resolution_status": {
+          "enum": [
+            "ACTIVE_METHOD_RESOLVED",
+            "MANUAL_METHOD_SELECTION_REQUIRED",
+            "NO_METHOD_APPLICABLE"
+          ]
+        },
+        "method_id": {
+          "anyOf": [
+            {"type": "string", "pattern": "^pca\\.method\\.[a-z0-9_]+$"},
+            {"type": "null"}
+          ]
+        },
+        "method_version": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+            },
+            {"type": "null"}
+          ]
+        },
+        "method_name": {"$ref": "#/$defs/nullable_string"},
+        "official_version_label": {"$ref": "#/$defs/nullable_string"},
+        "official_source_url": {
+          "anyOf": [
+            {"type": "string", "pattern": "^https://", "maxLength": 2000},
+            {"type": "null"}
+          ]
+        },
+        "oa_metadata_artifact": {
+          "anyOf": [{"$ref": "#/$defs/content_artifact"}, {"type": "null"}]
+        },
+        "full_text_artifact": {
+          "anyOf": [{"$ref": "#/$defs/content_artifact"}, {"type": "null"}]
+        },
+        "section_snapshot_artifact": {
+          "anyOf": [{"$ref": "#/$defs/content_artifact"}, {"type": "null"}]
+        },
+        "instruction_like_text_detected": {"type": "boolean"},
+        "eligible_for_formal_appraisal": {"type": "boolean"},
+        "full_text_reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "method_rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-agent.local/schemas/relevance_model_access_cancellation.schema.json",
+  "title": "RelevanceModelAccessCancellation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "relevance_access_cancellation_id", "cancellation_sha256", "task_id",
+    "control_session_id", "relevance_entry_id", "relevance_entry_artifact",
+    "relevance_access_decision_id", "relevance_access_decision_artifact",
+    "relevance_execution_release_id", "relevance_execution_release_sha256",
+    "relevance_execution_release_artifact", "researcher_id", "researcher_assurance",
+    "cancellation_reason", "confirmation", "cancelled_at_utc"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "relevance_access_cancellation_id": {"type": "string", "pattern": "^relevance_access_cancellation_[0-9a-f]{16}$"},
+    "cancellation_sha256": {"$ref": "#/$defs/sha256"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "control_session_id": {"type": "string", "pattern": "^control_session_[0-9a-f]{16}$"},
+    "relevance_entry_id": {"type": "string", "pattern": "^relevance_entry_[0-9a-f]{16}$"},
+    "relevance_entry_artifact": {"allOf": [{"$ref": "#/$defs/artifact"}, {"properties": {"artifact_type": {"const": "relevance_screening_entry"}}}]},
+    "relevance_access_decision_id": {"type": "string", "pattern": "^relevance_access_decision_[0-9a-f]{16}$"},
+    "relevance_access_decision_artifact": {"allOf": [{"$ref": "#/$defs/artifact"}, {"properties": {"artifact_type": {"const": "relevance_model_access_decision"}}}]},
+    "relevance_execution_release_id": {"type": "string", "pattern": "^relevance_execution_release_[0-9a-f]{16}$"},
+    "relevance_execution_release_sha256": {"$ref": "#/$defs/sha256"},
+    "relevance_execution_release_artifact": {"allOf": [{"$ref": "#/$defs/artifact"}, {"properties": {"artifact_type": {"const": "relevance_execution_release"}}}]},
+    "researcher_id": {"type": "string", "minLength": 1, "maxLength": 500},
+    "researcher_assurance": {"const": "SELF_ASSERTED_LOCAL_RESEARCHER"},
+    "cancellation_reason": {"type": "string", "minLength": 1, "maxLength": 500},
+    "confirmation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["confirms_unconsumed_release_cancellation_is_final"],
+      "properties": {
+        "confirms_unconsumed_release_cancellation_is_final": {"const": true}
+      }
+    },
+    "cancelled_at_utc": {"type": "string", "format": "date-time"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    }
+  }
+}

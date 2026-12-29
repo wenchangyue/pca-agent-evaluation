@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/focused_plan_candidate_artifact_index.schema.json",
+  "title": "FocusedPlanCandidateArtifactIndex",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_index_id",
+    "task_id",
+    "focused_plan_candidate_id",
+    "status",
+    "persisted_at_utc",
+    "source_decomposition_bundle_artifact",
+    "credential_scan",
+    "files"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "artifact_index_id": {
+      "type": "string",
+      "pattern": "^focused_candidate_index_[0-9a-f]{16}$"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "focused_plan_candidate_id": {
+      "type": "string",
+      "pattern": "^focused_candidate_[0-9a-f]{16}$"
+    },
+    "status": {"const": "SCIENTIFIC_REVIEW_REQUIRED"},
+    "persisted_at_utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?\\+00:00$"
+    },
+    "source_decomposition_bundle_artifact": {
+      "$ref": "#/$defs/artifactReference"
+    },
+    "credential_scan": {"$ref": "#/$defs/credentialScan"},
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "allOf": [
+          {"$ref": "#/$defs/artifactReference"},
+          {"properties": {"artifact_type": {"const": "focused_plan_candidate"}}}
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "artifactReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_type",
+        "relative_path",
+        "sha256",
+        "byte_size",
+        "media_type"
+      ],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+        },
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "credentialScan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "rejected_field_names"],
+      "properties": {
+        "status": {"const": "PASS"},
+        "rejected_field_names": {
+          "const": [
+            "api_key",
+            "apikey",
+            "authorization",
+            "email",
+            "ncbi_api_key",
+            "ncbi_email",
+            "secret",
+            "token"
+          ]
+        }
+      }
+    }
+  }
+}

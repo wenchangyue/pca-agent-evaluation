@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/method_route_catalog.schema.json",
+  "title": "Method Route Catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "registry_version", "bindings"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "registry_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "bindings": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "items": {"$ref": "#/$defs/binding"}
+    }
+  },
+  "$defs": {
+    "route_profile": {
+      "enum": [
+        "SYSTEMATIC_REVIEW_APPRAISAL",
+        "RANDOMIZED_INTERVENTION_APPRAISAL",
+        "NONRANDOMIZED_INTERVENTION_APPRAISAL",
+        "DIAGNOSTIC_ACCURACY_APPRAISAL",
+        "PREDICTION_MODEL_APPRAISAL",
+        "OBSERVATIONAL_EXPOSURE_APPRAISAL",
+        "PROGNOSTIC_FACTOR_APPRAISAL",
+        "MECHANISTIC_APPRAISAL",
+        "GENERAL_MANUAL_APPRAISAL",
+        "NOT_ASSESSABLE"
+      ]
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "route_profile",
+        "status",
+        "method_id",
+        "method_version",
+        "rationale"
+      ],
+      "properties": {
+        "route_profile": {"$ref": "#/$defs/route_profile"},
+        "status": {
+          "enum": [
+            "ACTIVE_METHOD_RESOLVED",
+            "MANUAL_METHOD_SELECTION_REQUIRED",
+            "NO_METHOD_APPLICABLE"
+          ]
+        },
+        "method_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^pca\\.method\\.[a-z0-9_]+$"
+            },
+            {"type": "null"}
+          ]
+        },
+        "method_version": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+            },
+            {"type": "null"}
+          ]
+        },
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 2000}
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {"const": "ACTIVE_METHOD_RESOLVED"}
+            },
+            "required": ["status"]
+          },
+          "then": {
+            "properties": {
+              "method_id": {"type": "string"},
+              "method_version": {"type": "string"}
+            }
+          },
+          "else": {
+            "properties": {
+              "method_id": {"type": "null"},
+              "method_version": {"type": "null"}
+            }
+          }
+        }
+      ]
+    }
+  }
+}

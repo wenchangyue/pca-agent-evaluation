@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/focused_plan_registry_snapshot.schema.json",
+  "title": "FocusedPlanRegistrySnapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "registry_version",
+    "selection_policy_registry_sha256",
+    "playbook_registry_sha256",
+    "capability_registry_files",
+    "selection_policy_registry_file",
+    "research_playbook_files",
+    "analysis_workflow_registrations"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "registry_version": {"type": "string", "minLength": 1},
+    "selection_policy_registry_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "playbook_registry_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "capability_registry_files": {
+      "type": "array",
+      "minItems": 2,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/jsonSource"}
+    },
+    "selection_policy_registry_file": {
+      "$ref": "#/$defs/jsonSource"
+    },
+    "research_playbook_files": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/jsonSource"}
+    },
+    "analysis_workflow_registrations": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "workflow_id",
+          "workflow_version",
+          "capability_id",
+          "capability_version",
+          "adapter"
+        ],
+        "properties": {
+          "workflow_id": {"type": "string", "minLength": 1},
+          "workflow_version": {"type": "string", "minLength": 1},
+          "capability_id": {"type": "string", "minLength": 1},
+          "capability_version": {"type": "string", "minLength": 1},
+          "adapter": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "jsonSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["filename", "sha256", "content"],
+      "properties": {
+        "filename": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*\\.json$"
+        },
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "content": {"type": "object"}
+      }
+    }
+  }
+}

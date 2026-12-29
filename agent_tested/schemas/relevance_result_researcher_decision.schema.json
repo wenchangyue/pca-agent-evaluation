@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/relevance_result_researcher_decision.schema.json",
+  "title": "RelevanceResultResearcherDecision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "relevance_result_decision_id", "decision_sha256",
+    "task_id", "control_session_id", "relevance_entry_id", "relevance_access_decision_id",
+    "relevance_attempt_id", "relevance_execution_release_sha256", "relevance_proposal_bundle_id",
+    "relevance_result_bundle_id", "relevance_result_bundle_artifact", "screening_id",
+    "screening_manifest_artifact", "result_status", "counts", "actual_independence_assurance",
+    "runtime_verifiable_model_identity", "action", "researcher_id", "researcher_assurance",
+    "decision_reason", "confirmations", "decided_at_utc", "can_enter_claim_direction",
+    "can_enter_claim_ledger"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "relevance_result_decision_id": {"type": "string", "pattern": "^relevance_result_decision_[0-9a-f]{16}$"},
+    "decision_sha256": {"$ref": "#/$defs/sha256"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "control_session_id": {"type": "string", "pattern": "^control_session_[0-9a-f]{16}$"},
+    "relevance_entry_id": {"type": "string", "pattern": "^relevance_entry_[0-9a-f]{16}$"},
+    "relevance_access_decision_id": {"type": "string", "pattern": "^relevance_access_decision_[0-9a-f]{16}$"},
+    "relevance_attempt_id": {"type": "string", "pattern": "^relevance_attempt_[0-9a-f]{16}$"},
+    "relevance_execution_release_sha256": {"$ref": "#/$defs/sha256"},
+    "relevance_proposal_bundle_id": {"type": "string", "pattern": "^relevance_proposal_bundle_[0-9a-f]{16}$"},
+    "relevance_result_bundle_id": {"type": "string", "pattern": "^relevance_result_bundle_[0-9a-f]{16}$"},
+    "relevance_result_bundle_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {"properties": {"artifact_type": {"const": "relevance_result_bundle_artifact_index"}}}
+      ]
+    },
+    "screening_id": {"type": "string", "pattern": "^screening_[0-9a-f]{16}$"},
+    "screening_manifest_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {"properties": {"artifact_type": {"const": "relevance_screening_manifest"}}}
+      ]
+    },
+    "result_status": {"enum": ["APPROVED", "BLOCKED"]},
+    "counts": {"$ref": "#/$defs/counts"},
+    "actual_independence_assurance": {"enum": ["DISTINCT_SESSION_SELF_ASSERTED", "DISTINCT_MODEL_FAMILY_SELF_ASSERTED"]},
+    "runtime_verifiable_model_identity": {"const": false},
+    "action": {"enum": ["ACCEPT", "REJECT"]},
+    "researcher_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "researcher_assurance": {"const": "SELF_ASSERTED_LOCAL_RESEARCHER"},
+    "decision_reason": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "confirmations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reviewed_exact_screening_manifest",
+        "reviewed_decision_counts_overrides_and_blocks",
+        "understands_abstract_only_relevance_scope",
+        "understands_relevance_is_not_claim_support_or_quality",
+        "understands_model_identity_is_self_asserted",
+        "understands_no_automatic_downstream_permission"
+      ],
+      "properties": {
+        "reviewed_exact_screening_manifest": {"const": true},
+        "reviewed_decision_counts_overrides_and_blocks": {"const": true},
+        "understands_abstract_only_relevance_scope": {"const": true},
+        "understands_relevance_is_not_claim_support_or_quality": {"const": true},
+        "understands_model_identity_is_self_asserted": {"const": true},
+        "understands_no_automatic_downstream_permission": {"const": true}
+      }
+    },
+    "decided_at_utc": {"type": "string", "format": "date-time"},
+    "can_enter_claim_direction": {"const": false},
+    "can_enter_claim_ledger": {"const": false}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"action": {"const": "ACCEPT"}}, "required": ["action"]},
+      "then": {
+        "properties": {
+          "result_status": {"const": "APPROVED"},
+          "counts": {
+            "allOf": [
+              {"$ref": "#/$defs/counts"},
+              {"properties": {"blocked": {"const": 0}}}
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["relevant", "not_relevant", "insufficient_abstract", "overrides", "blocked"],
+      "properties": {
+        "relevant": {"type": "integer", "minimum": 0, "maximum": 20},
+        "not_relevant": {"type": "integer", "minimum": 0, "maximum": 20},
+        "insufficient_abstract": {"type": "integer", "minimum": 0, "maximum": 20},
+        "overrides": {"type": "integer", "minimum": 0, "maximum": 20},
+        "blocked": {"type": "integer", "minimum": 0, "maximum": 20}
+      }
+    }
+  }
+}

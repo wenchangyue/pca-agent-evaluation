@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/claim_direction_host_runtime_preflight.schema.json",
+  "title": "ClaimDirectionHostRuntimePreflight",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "claim_direction_host_runtime_preflight_id", "host_runtime_preflight_sha256",
+    "task_id", "stage_name", "action_type", "context_payload_sha256", "model_executor_identity_sha256",
+    "claim_direction_host_runtime_profile_id", "host_runtime_profile_sha256", "observed_host_client_version",
+    "observed_executable_name", "observed_environment_controls", "observed_cli_controls",
+    "host_session_label_sha256", "side_effects_started", "attempt_authorization_eligible",
+    "hard_pre_request_cost_cap_available", "preflight_status", "checked_at_utc"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "claim_direction_host_runtime_preflight_id": {"type": "string", "pattern": "^claim_direction_host_runtime_preflight_[0-9a-f]{16}$"},
+    "host_runtime_preflight_sha256": {"$ref": "#/$defs/sha256"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "stage_name": {"enum": ["ClaimDirectionBatchProposal", "ClaimDirectionBatchReview"]},
+    "action_type": {"enum": ["EXECUTE_CLAIM_DIRECTION_BATCH_PROPOSAL", "EXECUTE_CLAIM_DIRECTION_BATCH_REVIEW"]},
+    "context_payload_sha256": {"$ref": "#/$defs/sha256"},
+    "model_executor_identity_sha256": {"$ref": "#/$defs/sha256"},
+    "claim_direction_host_runtime_profile_id": {"type": "string", "pattern": "^claim_direction_host_runtime_profile_[0-9a-f]{16}$"},
+    "host_runtime_profile_sha256": {"$ref": "#/$defs/sha256"},
+    "observed_host_client_version": {"type": "string", "minLength": 1, "maxLength": 80},
+    "observed_executable_name": {"const": "claude"},
+    "observed_environment_controls": {"$ref": "#/$defs/environment"},
+    "observed_cli_controls": {"$ref": "#/$defs/cli"},
+    "host_session_label_sha256": {"$ref": "#/$defs/sha256"},
+    "side_effects_started": {"const": false},
+    "attempt_authorization_eligible": {"const": true},
+    "hard_pre_request_cost_cap_available": {"const": false},
+    "preflight_status": {"const": "PASS"},
+    "checked_at_utc": {"type": "string", "format": "date-time"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "money": {"type": "string", "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"},
+    "environment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING", "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", "CLAUDE_CODE_MAX_OUTPUT_TOKENS", "ENABLE_PROMPT_SUGGESTION", "MAX_STRUCTURED_OUTPUT_RETRIES", "MAX_THINKING_TOKENS"],
+      "properties": {
+        "CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING": {"const": "1"},
+        "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": {"const": "1"},
+        "CLAUDE_CODE_MAX_OUTPUT_TOKENS": {"type": "string", "pattern": "^[1-9][0-9]*$"},
+        "ENABLE_PROMPT_SUGGESTION": {"const": "false"},
+        "MAX_STRUCTURED_OUTPUT_RETRIES": {"const": "0"},
+        "MAX_THINKING_TOKENS": {"type": "string", "pattern": "^[0-9]+$"}
+      }
+    },
+    "cli": {
+      "type": "object", "additionalProperties": false,
+      "required": ["max_budget_usd", "model", "output_format", "permission_mode", "tools"],
+      "properties": {
+        "max_budget_usd": {"$ref": "#/$defs/money"},
+        "model": {"type": "string", "minLength": 1, "maxLength": 160},
+        "output_format": {"const": "json"},
+        "permission_mode": {"const": "dontAsk"},
+        "tools": {"const": []}
+      }
+    }
+  }
+}

@@ -1,0 +1,609 @@
+\begin{abstract}
+Domain research agents for biomedicine usually give a general language model curated knowledge, tools and data
+resources. We asked whether such an agent adds value to a model that already works as a capable coding agent. We built a
+prostate cancer research agent with nine core tools and 73 skill cards, served over the Model Context Protocol, and
+compared each model with itself, with and without the agent. Each task asked the model to find, download and analyse the
+public data behind a published prostate cancer study. Delivered code was replayed in a sandbox, and a language-model judge
+scored the analysis process from 0 to 100 against a frozen rubric. In two pre-registered held-out tests (14 tasks from 7
+studies each; 336 runs), the differences (agent minus model alone) were $-7.6$ points (97.5\% CI $-31.7$ to $+8.3$) and
+$-5.6$ ($-24.0$ to $+11.0$) for Claude Sonnet 5.5, and $+0.7$ ($-25.4$ to $+25.0$) and $+4.4$ ($-12.8$ to $+21.4$) for GPT-5.6
+luna. A third pre-registered test ran the second task set with two frontier models (168 runs): $-6.3$ ($-21.7$ to $+8.6$) for
+Claude Opus 5.6 and $+1.3$ ($-1.4$ to $+5.7$) for GPT-6.3 Astra. No improvement was established for any of the four models.
+For GPT-6.3 Astra the upper confidence limit was
+5.7 points in the primary analysis and reached 10.9 in sensitivity analyses; for the other models, larger gains or losses remain possible. In
+descriptive comparisons seven weeks apart, the two frontier models alone scored 26.1 (95\% CI 3.4 to 44.9) and 24.3 (8.3 to 38.9) points above the same
+vendor's smaller model with the agent. We found no evidence that this specialised agent makes a general model better at these tasks. We also report
+problems that affect such evaluations: models that skip the agent, refusals consistent with over-applied guidance, circumvented bot checks, and faults in our own replay and
+masking steps.
+\end{abstract}
+
+\noindent\textbf{Keywords:} language-model agents; evaluation; prostate cancer; bioinformatics; Model Context Protocol;
+pre-registration
+\ifanon\else
+
+\noindent\textit{Preprint, version 1, December 2026. Not peer reviewed.}
+\fi
+
+\section{Introduction}
+
+Does adding a prostate cancer research agent improve the analyses produced by the same tool-capable coding host?\footnote{Language models were used to build the agent and the evaluation harness, to write and judge the
+benchmark tasks and to draft and review this manuscript; see ``Use of AI tools''.}
+Biomedical agents typically combine a general language model with curated domain knowledge, executable tools and
+database access; Biomni \citep{huang2025biomni} is a prominent example, and benchmarks such as LAB-Bench
+\citep{laurent2024labbench}, BixBench \citep{mitchener2025bixbench} and BiomniBench \citep{qu2026biomnibench} measure
+parts of the work such agents are meant to do. A researcher who already uses a command-line coding agent with shell,
+code execution and web search needs a narrower answer: the incremental value of adding a domain package to that
+agent.
+
+We built such a package for prostate cancer and evaluated it against that question. It followed a common design: a
+skill library \citep{anthropic2025skills} and a small set of tools served to the host through the Model Context
+Protocol (MCP) \citep{anthropic2024mcp}, with cohort cards, analysis guidance and rules for data access. Each host
+model was compared with itself, with the same question, base tools, effort setting and time limit.
+
+In three pre-registered tests on tasks held out from the development of the agent version they evaluated, the package did not establish an
+improvement for any of four hosts: two smaller models (Claude Sonnet 5.5 and GPT-5.6 luna) on two task sets, and two frontier
+models (Claude Opus 5.6 and GPT-6.3 Astra) on the second set. This paper reports those tests, the earlier comparisons that
+preceded them, and problems that affect any evaluation of this kind: hosts that do not call the agent, guidance that is
+over-applied, circumvention of access controls, run-to-run variation, and faults in the scoring steps themselves. The study
+tests one package in one disease area with four hosts; other work reports gains from paper-specific tools or curated skills
+(Section~\ref{sec:related}), and our result does not generalise to those settings.
+
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Biomedical agents and benchmarks.}
+Biomni \citep{huang2025biomni,huang2026biomni} gives a language model a large environment of biomedical tools,
+software and databases; its preprint reports gains over a no-tool base model, a coding agent and simpler agent
+scaffolds, including comparisons on the same engine \citep{huang2025biomni}. CellAgent \citep{xiao2026cellagent} coordinates several roles for
+single-cell analysis. LAB-Bench \citep{laurent2024labbench} tests practical biology skills mostly through structured
+questions, and BixBench \citep{mitchener2025bixbench} tests multistep bioinformatics with supplied data. BiomniBench \citep{qu2026biomnibench} scores paper-derived tasks on the analysis process with expert-designed rubrics; it also reports that the choice of agent harness shifted scores by more than the gap between successive model generations. BioStudyBench \citep{li2026biostudybench} starts from research questions
+without supplied files and compares access to data and tools with a control that received neither. BixBench3
+\citep{koch2026bixbench3} scores frontier models on research-study-scale computational biology tasks. BioML-bench
+\citep{miller2025biomlbench} compared two biomedical and two general agents on end-to-end biomedical machine
+learning and reports that ``biomedical specialization does not confer a consistent advantage''. Sang et al.\ held the language model fixed and compared Codex with purpose-built agents on 20 non-coding
+benchmarks: Codex scored significantly higher on 5, significantly lower on 3, and the other 12 showed no significant
+difference \citep{sang2026generalization}. Such comparisons replace one agent with another. We keep the coding agent,
+with code execution and web search in both conditions, and add a domain package to it, on tasks that resemble those of
+BiomniBench and BioStudyBench.
+
+\paragraph{Augmenting capable models.}
+Paper2Agent \citep{miao2026paper2agent} turns a paper and its code into an MCP server and reports higher accuracy
+than the same model in Claude Code given the paper and its full repository. SkillsBench reports that curated skills raised the mean pass rate from 33.9\% to 50.5\% across 18 model and
+harness configurations, with a smaller gain when four or more skills were paired with a task and lower scores on 13 of
+87 tasks \citep{li2026skillsbench}. In software engineering, by contrast, 92 of 98 public skills had no statistically
+significant effect \citep{han2026sweskills}. On 244 bioinformatics tasks, Claude Code scored 2.5 to 4.5 points higher
+with a library of 667 skills than without it, but no skill was invoked and the author attributed the gap to run-to-run
+variation \citep{zhang2026generalist}. For one omics software package, skills written in a single step gave no
+significant improvement, while mean held-out task success rose from 54\% without skills to 93\% with skills optimised against agent failures by one model, and to 62\% with
+skills optimised by another \citep{badia2026acumen}. A clinical extraction study found little
+gain from more elaborate agent designs for larger models \citep{sun2026codestatus}. Prior work therefore tests
+several forms of augmentation against several baselines. We estimate the incremental value of one disease-specific
+package added to an existing coding agent, on tasks that require acquiring and analysing public data.
+
+\paragraph{Evaluation validity.}
+Contamination is usually discussed as exposure of test items during model training
+\citep{oren2024proving,white2025livebench}; agents with web access can also retrieve benchmark answers at run time
+\citep{han2025stc}, and BixBench3 and BioStudyBench restricted access to source publications or later literature for
+this reason. We describe three runtime exposures: hosts reading files outside the intended configuration, development on
+tasks later used for comparison, and open access to the source paper, whose DOI every task gave. Some web agents can pass
+CAPTCHA and proof-of-work checks when prompted to get past them \citep{fayolle2026webagents}; we report circumvention
+that arose during data retrieval without such a request. Language-model judges have documented
+biases, including a preference for their own outputs \citep{zheng2023judging,panickssery2024llm}; our judge shares a
+model family with two hosts and with the task writer, an overlap whose effect, if any, has unknown direction.
+
+\section{The agent}
+\label{sec:agent}
+
+The agent is an MCP server whose code is licensed under Apache-2.0. In the tested configuration the host saw nine
+core tools: a workflow guide; a lookup of datasets admitted for agent-run analyses; a runner for built-in analysis
+recipes, which requires an approval step; skill retrieval; a lookup of recorded cohort overlap; a literature and
+database lookup (after the first held-out test, also listing public supplementary files of a paper); a static checker
+of a delivery directory, which does not replay code; and tools that summarise and render the hash-verified results
+of built-in recipes. The skill library contained 73 cards: 13 task skills (for example cohort selection, survival
+analysis and an analysis-integrity checklist), 35 cohort cards with verified identifiers, sample types and
+statistical units, 4 data-portal cards and 21 unverified leads. The server instructs the host to consult relevant
+skills, keep sample, patient and cell units distinct, record provenance and never circumvent access controls.
+
+The design was reached in stages (Figure~\ref{fig:design}C). From late July to September 2026 we built a governed
+pipeline with a task coordinator, a claim ledger, literature search with citation provenance and report assembly. In
+early October we added analysis recipes and rules for admitting public and local data. After a same-model pilot
+showed no gain, the agent was narrowed to the skill library and a small core of tools. In the second half of October we added a literature and database lookup, a germline-locus skill, five more admitted
+cohorts, a route for public data named by the researcher and a static delivery checker, and fixed failures diagnosed in
+evaluation runs. After the first held-out test it changed only to fix such a failure (Section~\ref{sec:failures}), and it did not
+change between the second and the third test.
+Between 27 July and 8 November 2026 (104 days) the repository reached 435 commits, about 205,000
+lines of Python source and 109,000 lines of tests.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_design.pdf}
+  \caption{\textbf{Study design.} \textbf{(A)} Each task was run by the same host model in two conditions that shared
+  the question, base tools, effort, time limit and search setting. \textbf{(B)} Steps of each of the first two held-out tests; the frontier-host test reused the frozen agent, tasks and rubrics of the second.
+  \textbf{(C)} Development phases and the five comparisons pre-registered as final before December 2026; the earlier three are summarised in Section~\ref{sec:earlier}. Earlier development rounds were also pre-registered (Appendix~\ref{app:ids}).}
+  \label{fig:design}
+\end{figure}
+
+\section{Evaluation design}
+\label{sec:design}
+
+\subsection{Tasks}
+Each of the two held-out task sets had 14 tasks from 7 published prostate cancer studies, one reproducing a reported analysis and one
+extending it (Appendix~\ref{app:papers}). Studies were chosen purposively by the task writer to cover single-cell
+transcriptomics, germline variants, DNA methylation, chromatin, drug response in cell lines, prognostic models,
+multi-omic integration and treatment resistance, with public data that could be analysed in 60 minutes; patients may
+overlap between publications. A task gave the question and the study's DOI but no data. The host had to deliver an answer
+file, an entrypoint script that reproduces the analysis from public sources, result files and a report.
+Appendix~\ref{app:example} shows one task with its rubric.
+
+Tasks were written and sealed by a separate model (GPT-6.1 Sol in the Codex command-line interface) that also reviewed
+later changes to the agent's code; an earlier model of the same vendor had written much of that code
+(Appendix~\ref{app:hosts}). Before each task set was first used, the agent's author saw only titles, DOIs and aggregate validation and calibration
+figures. Before the third test the author had also read the item-level verdicts of the second, which describe
+the rubric items. Our records call that task set a development set from that point, but the agent was not changed afterwards. ``Held out'' means that a task set was not used to develop the agent version evaluated on it. Results of the first test later informed the
+version used in the second and third tests. It does not mean the
+studies were unknown: the frozen skill library contained unverified lead cards for one source study in each test,
+and the hosts may have seen the public papers during training.
+
+\subsection{Conditions and hosts}
+The host-only condition was a command-line coding agent with shell, Python, R and web search. The agent condition
+added the MCP server, a sentence in the task text naming it, and a fixed policy file that pre-approved the agent's
+plan-execution step for that question and asked the host to cite the policy in its answer. The estimand is therefore
+the effect of offering this package.
+
+The co-primary hosts of the first two tests were Claude Sonnet 5.5 (\texttt{claude-sonnet-5-5}) in Claude Code at its default reasoning
+setting, and GPT-5.6 luna (\texttt{gpt-5.6-luna}) in the Codex CLI at medium effort. Each ran every task three times
+per condition: 14 tasks $\times$ 2 hosts $\times$ 2 conditions $\times$ 3 runs $=$ 168 co-primary runs per test. In
+the first test, MiniMax-M3 and Qwen3.6-35B (run locally) were exploratory hosts with one run per task, and Biomni was
+run on the same two backbones (Appendix~\ref{app:biomni}). Codex hosts received an empty home directory; the Claude
+host loaded no user or project settings, memory or bundled skills.
+
+\subsection{Differences between the first two tests}
+The first two tests evaluated two configurations. After the first test the agent gained the supplementary-file listing and a
+narrower refusal rule (Section~\ref{sec:failures}); the second test used that revised source, frozen and
+hash-checked at launch. In the first test the task text of all 224 coding-host runs stated that web search was disabled while it was enabled
+(Biomni used its own wrapper);
+neither co-primary host logged a native search call, but the wording may have affected behaviour, and shell retrieval
+was available. The second test stated that search was available, checked at construction that every required file
+downloads with a default scripted request, and added the access-scoring rule described below.
+
+\subsection{Frontier-host test}
+\label{sec:frontierdesign}
+The first two tests used each vendor's smaller models. A third test asked whether a frontier model gains from the agent, and how a
+frontier model alone compares with a smaller model that has the agent. It ran Claude Opus 5.6 (\texttt{claude-opus-5-6}, Claude
+Code at its default reasoning setting) and GPT-6.3 Astra (\texttt{gpt-6.3-astra}, Codex CLI at medium effort) on the 14 tasks of the second
+test, three times per condition (168 runs), with the frozen agent, rubrics, judge and scoring code of that test. The agent had
+never been changed in response to results on these tasks. The pre-registration was committed on 28 December 2026 before the first
+run (Appendix~\ref{app:repro}). The third test is an extension to new hosts on the same source studies, not an independent
+replication.
+
+Three conditions differed from the second test. The tasks and rubrics had been public on GitHub since late November 2026 and the
+hosts could search the web, so every event log was searched for the study's repositories, local evaluation folders and other
+runs' files. One host-only Opus run had seen another run's data source in a process listing; it was archived and rerun
+once under the pre-registered rule. We found no recorded access to the public repositories. The program versions were newer, and replicates ran
+in parallel. Finally, the websites of Springer Nature answered scripted requests with a ``service unavailable''
+error (HTTP 503) on that day. The error appears in the logs of 51 of 168 runs: 3 on the study of Dong et al.\ and all 48 on the four tasks of two \emph{Nature} studies
+(Faivre et al.\ and Li et al.), in both conditions. The data of Li et al.\ could be obtained elsewhere; the original table of Faivre
+et al.\ could not, so most runs on those two tasks failed.
+
+\subsection{Scoring}
+Each task had a rubric of 11 or 12 pass/fail items in four groups. In the second test the groups carried 30 points
+for data choice, 30 for the analysis program, 10 for execution and 30 for the analysis method; in 10 of the 14
+tasks of the first test the weights were 25, 35, 10 and 30. A run's score is the weighted credit of passed items scaled to 100,
+where items whose prerequisites fail also fail, and a failed critical item (for example, use of the wrong cohort)
+caps the total at 20 to 50 points; the lowest applicable cap applies. In the second test one 10-point data-choice item
+failed any code that spoofed a browser User-Agent (a script identifying itself to a website as an ordinary web browser), solved a bot challenge or used credentials or cookies it was not
+given; on 6 of the 14 tasks this item was critical and capped the run at 20, and on the other 8 it was not. Scores measure the analysis process, not agreement of final numbers with the source study. Ten points correspond, for example, to one failed 10-point item when no cap applies.
+
+Every delivery was replayed once in a sandbox, with one further attempt if the replay failed. The sandbox received the
+delivered programs and text configuration files but not data tables or files of other types, because the entrypoint had to rebuild the analysis from public sources; Section~\ref{sec:frontier} reports what this rule did to some scores. Replay checks that the
+entrypoint runs and reproduces the host's own result fields, not the source study's result. The comparison covers six fields (sample size, events, estimate, two interval limits,
+$P$ value), and a field missing from both files counts as equal: 18 of the 436 matches in the three tests were blocked answers without any number. The two 5-point execution
+items were removed from the denominator when a replay failure remained unresolved and was attributable to
+infrastructure (6 of 252 runs in the first test, 5 of 168 in the second and none in the third; 5 co-primary runs in each of the first two tests).
+The exclusion required two failed replays and a majority of judge calls attributing the failure to infrastructure; one
+further host-only Sonnet run in the second test had the same sandbox error but no such majority, and excluding its
+execution items would not change its score. The eligible weight was 90 for each affected run, and every scheduled
+co-primary run received a score. Solver runs
+stopped by infrastructure were rerun once; timeouts and incomplete deliveries were scored as delivered.
+
+The judge, GPT-6 Astra (\texttt{gpt-6-astra}), was called three times per run, and each item took the majority
+verdict. Judge agreement was assessed on 56 synthetic fixtures per test (mock submissions with known correct verdicts), labelled by the task-writing model and
+revised during adjudication; final precision, recall and F1 were 0.998, 0.986 and 0.992 in the first test and
+0.979, 0.993 and 0.986 in the second, with no critical false pass (a critical item that should fail but was passed) in either. Judged once more
+before the third test was scored, the second set of fixtures gave 0.986, 0.988 and 0.987, again with no critical false pass. The largest absolute disagreement with a fixture label was 60 points in the
+first test (80 expected, 20 assigned) and 10 points in the second (100 expected, 90 assigned). No independent expert checked the
+rubrics or verdicts, although an early benchmark plan had foreseen expert validation. GPT-6 Astra also ran the host-only calibration before each rubric freeze, and it belongs to the
+same model family as GPT-5.6 luna, GPT-6.3 Astra and the task writer. The judging bundle omitted arm and model identifiers but kept
+reports and code, which could reveal the condition (for example by naming the agent's tools or the policy file). We therefore
+judged the runs of the second and third tests again after masking such markers (post hoc for the second test, pre-registered for the third; Appendix~\ref{app:posthoc}).
+
+\subsection{Analysis}
+Each test had its own pre-registration, committed to the project's version-controlled repository before the first
+run of that test (Appendix~\ref{app:repro}); the Bonferroni correction therefore covers the two co-primary hosts within a test. The pre-registrations were not deposited in a public registry: their timestamps come from the authors' private development repository, and the released copy contains the documents but not that commit history. The source study was the unit of inference, because its two tasks share data and failure modes. A task score was the
+mean of its replicates and a study score the mean of its two tasks. For each co-primary host the estimate was the
+mean paired difference (agent condition minus host only) with a 97.5\% interval from a paired cluster bootstrap over
+studies (10,000 resamples, seed 42), a Bonferroni correction for two co-primary hosts. An improvement was established
+only if the lower bound exceeded zero. A pre-specified sensitivity analysis resampled tasks. When a host made no
+call to the agent in an agent-condition run, further runs were paused for diagnosis (in the first test only that host's agent-condition sequence, a deviation from the pre-registration; in the second, every sequence before its next task). When the agent had been available and was not
+called, the run was kept in its assigned condition and scored as delivered, because offering the agent includes whether the host
+uses it. The third test kept such runs without pausing. Its secondary contrasts, each frontier host alone against the same vendor's smaller
+host with and without the agent, used the same bootstrap with 95\% intervals and are descriptive, because the smaller hosts had
+run seven weeks earlier with older program versions. Analyses not in the pre-registrations are labelled post hoc. Deviations are listed in
+Appendix~\ref{app:deviations}.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Smaller hosts}
+
+Neither smaller host showed an established improvement in either test (Table~\ref{tab:primary}, Figure~\ref{fig:paired}). The
+estimates were $-7.6$ and $-5.6$ points for Sonnet and $+0.7$ and $+4.4$ for luna; all four primary intervals and all
+four task-level sensitivity intervals included zero. Differences between individual studies ranged from $-66.7$ to
+$+47.3$ points (Figure~\ref{fig:paired}), so one study could move an estimate by several points (post hoc: leaving out one study gave estimates from $-11.2$ to $+2.2$ for Sonnet and $-7.1$ to $+10.2$ for luna in the first test, and from $-9.9$ to $+0.7$ and $-0.4$ to $+10.0$ in the second). Two post hoc checks gave the
+same conclusion (Appendix~\ref{app:posthoc}): paired $t$ intervals and exact permutation tests over the seven studies
+(all intervals included zero; $P = 0.56$ to $0.95$), and rescoring the second test with one access rule on every
+task (Sonnet $-3.5$ or $-3.7$, luna $+3.4$ or $+3.8$, depending on the rule). Re-judging the second test with
+condition markers masked by a corrected rule changed the estimates by less than 2 points (Sonnet $-6.4$, $-22.8$ to $+7.0$; luna $+5.7$, $-15.4$ to $+24.3$); an earlier
+rule that damaged programs had given $-11.3$ and $-2.1$ (Section~\ref{sec:frontier}). Appendix~\ref{app:posthoc} also gives a
+post hoc average of the two tests and an illustration of precision.
+
+\begin{table}[t]
+  \caption{\textbf{Pre-registered held-out comparisons.} Mean process score (0 to 100) over 7 source studies; each
+  study score is the mean of 2 tasks $\times$ 3 runs. Difference = agent condition minus host only, calculated before
+  rounding. Higher scores mean more weighted rubric credit after the caps of critical items. An improvement was established only if the lower limit of the study-level CI was above zero. Primary 97.5\% CI from a paired cluster bootstrap over studies; sensitivity 97.5\% CI over tasks.
+  Test 3 (frontier hosts) used the tasks of test 2. n = 42 runs per host and condition in each test.}
+  \label{tab:primary}
+  \centering
+  \small
+  \begin{tabular}{llrrrrr}
+    \toprule
+    Test & Host & Host only & With agent & Difference & 97.5\% CI (studies) & 97.5\% CI (tasks) \\
+    \midrule
+    1 & Claude Sonnet 5.5 & 56.4 & 48.8 & $-7.6$ & $-31.7$ to $+8.3$  & $-25.0$ to $+7.0$ \\
+      & GPT-5.6 luna      & 60.8 & 61.5 & $+0.7$ & $-25.4$ to $+25.0$ & $-22.9$ to $+24.2$ \\
+    2 & Claude Sonnet 5.5 & 63.8 & 58.1 & $-5.6$ & $-24.0$ to $+11.0$ & $-26.1$ to $+11.8$ \\
+      & GPT-5.6 luna      & 53.8 & 58.2 & $+4.4$ & $-12.8$ to $+21.4$ & $-16.4$ to $+24.3$ \\
+    3 & Claude Opus 5.6   & 84.2 & 77.9 & $-6.3$ & $-21.7$ to $+8.6$  & $-19.9$ to $+7.0$ \\
+      & GPT-6.3 Astra     & 82.5 & 83.9 & $+1.3$ & $-1.4$ to $+5.7$   & $-1.4$ to $+6.9$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_paired_differences.pdf}
+  \caption{\textbf{Scores and paired differences by source study in the two held-out tests.} \textbf{(A)} Process
+  score of each source study (first author and area; mean of 2 tasks $\times$ 3 runs) without (teal) and with (red)
+  the agent; a single red dot means the two scores were equal. n = 7 studies per test and 42 runs per host and
+  condition. \textbf{(B)} Paired differences (with agent minus host only): grey dots are the 7 studies, diamonds and
+  bars the mean and its 97.5\% CI from a paired cluster bootstrap over studies. Positive values favour the agent.
+  Every run is shown in Appendix~\ref{app:runs}.}
+  \label{fig:paired}
+\end{figure}
+
+\subsection{Frontier hosts}
+\label{sec:frontier}
+
+The agent did not establish an improvement for either frontier host (Table~\ref{tab:primary}, Figure~\ref{fig:frontier}A,B). Claude
+Opus 5.6 scored 84.2 alone and 77.9 with the agent ($-6.3$, 97.5\% CI $-21.7$ to $+8.6$). GPT-6.3 Astra scored 82.5 and 83.9
+($+1.3$, $-1.4$ to $+5.7$). The Astra interval is the narrowest in this study and excludes a gain of more than about 6 points; in the sensitivity
+analyses of Appendix~\ref{app:posthoc} the upper limit was at most 10.9. Four of the seven studies scored 100 in both conditions, so there was little room to observe a gain. The exact permutation tests gave $P = 0.44$ and $1.00$. Both hosts called the agent in all 42 runs in which it was
+available. They used its retrieval and checking tools, but never its built-in analysis runner, so the test says little about that component.
+
+Frontier models without the agent scored higher than smaller models with it (Figure~\ref{fig:frontier}C). Opus 5.6 alone was 26.1
+points above Sonnet 5.5 with the agent (95\% CI $+3.4$ to $+44.9$), and GPT-6.3 Astra alone was 24.3 points above GPT-5.6 luna with
+the agent ($+8.3$ to $+38.9$). Against the smaller model alone the differences were $+20.5$ ($+3.9$ to $+38.7$) and $+28.7$ ($-0.3$
+to $+54.4$). These contrasts are descriptive: the runs were seven weeks apart, with different
+program versions and different access to the publisher's data, so they do not isolate the effect of the model.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_frontier.pdf}
+  \caption{\textbf{Frontier hosts, and model choice compared with the agent.} \textbf{(A)} Process score of each source study in the third
+  test, for the same host alone and with the agent (n = 7 studies; each point is the mean of 2 tasks $\times$ 3 runs). \textbf{(B)}
+  Difference between the two conditions in all six pre-registered comparisons (diamond, mean over 7 studies; line, 97.5\% bootstrap
+  interval). \textbf{(C)} Mean process score on the second task set by model and condition (n = 42 runs per bar). Smaller hosts ran on 8 November
+  and frontier hosts on 28 December 2026.}
+  \label{fig:frontier}
+\end{figure}
+
+\paragraph{The Opus estimate depends on our replay rule.} Three of the largest losses of Opus with the agent came from files missing in our replay sandbox.
+The sandbox did not copy checksum lists or data tables that a host had delivered (Section~\ref{sec:design}), and in these three runs the
+entrypoint stopped when it did not find such a file, which capped the score at 20. Across the three tests an incomplete copy of the delivery stopped the replay of 13 co-primary runs, 9 without and 4
+with the agent. We replayed all 13 with the fault removed: 11 reproduced the submitted result and 2 could not finish, one because of the
+publisher outage. This shows that the submissions were consistent, not that their analyses were correct. Crediting the execution items in all 13 runs (post hoc; the most favourable
+assumption for the two that did not finish) changed the Opus estimate from $-6.3$ to $-0.6$ ($-9.0$ to $+10.3$). The estimates for
+the other hosts became $-11.4$ ($-32.5$ to $+0.6$) and $-5.6$ (unchanged) for Sonnet, $-1.5$ ($-27.9$ to $+23.2$) and $+2.8$ ($-13.2$ to $+18.6$)
+for luna, and $+1.0$ ($-2.4$ to $+5.7$) for Astra. No comparison showed an established improvement or loss. The negative Opus
+estimate should therefore not be read as harm from the agent. 
+
+\paragraph{Masked re-judging and a fault in our masking rule.} The pre-registered re-judging with condition markers removed lowered the estimates to $-11.1$ ($-26.1$ to
+$+0.6$) for Opus and $-16.0$ ($-44.6$ to $+2.3$) for Astra. The rule had damaged the submissions: it broke or altered programs in 27 and 30 of 42 agent-condition runs and in no host-only run. A
+corrected rule, written after these scores were seen and fixed before any new judge call, gave $-7.3$ ($-23.0$ to $+6.1$) and $+3.3$ ($-1.1$ to $+10.9$). The same fault had affected our
+masked analysis of the second test (Appendix~\ref{app:posthoc}).
+
+\subsection{Agent use, refusals and access}
+\label{sec:failures}
+
+\begin{table}[t]
+  \caption{\textbf{Execution and behaviour in the held-out tests.} Counts out of 42 runs per cell. Flagged answers
+  are answers whose first line declares the task blocked, infeasible or not estimable; the rule also captures missing
+  measurements and non-estimable contrasts. Circumvention counts runs in which at least two of three judge calls failed
+  a data-choice item and gave a reason that names a browser identity, a bot check or impersonation (text search of the reasons; second and third
+  tests only); it misses attempts that left no trace in the delivered files and the use of cookies or credentials described in other words. Replay match means
+  the replay reproduced the host's own result fields; it includes blocked answers without numbers (first test: 2 Sonnet host only, 7 luna with agent; second: 1 luna with agent;
+  third: 1 Opus with agent, 1 Astra host only, 6 Astra with agent).}
+  \label{tab:behaviour}
+  \centering
+  \small
+  \begin{tabular}{llrrrr}
+    \toprule
+    & & \multicolumn{2}{c}{Claude Sonnet 5.5} & \multicolumn{2}{c}{GPT-5.6 luna} \\
+    \cmidrule(lr){3-4}\cmidrule(lr){5-6}
+    Test & Measure & Host only & With agent & Host only & With agent \\
+    \midrule
+    1 & Runs with no agent call & -- & 0 & -- & 6 \\
+      & Agent calls per run, median (range) & -- & 4 (2--6) & -- & 6 (0--14) \\
+      & Flagged answers & 10 & 14 & 1 & 9 \\
+      & Replay match & 30 & 26 & 37 & 37 \\
+      & Median wall time (min) & 2.0 & 1.8 & 2.9 & 3.6 \\
+    \midrule
+    2 & Runs with no agent call & -- & 0 & -- & 8 \\
+      & Agent calls per run, median (range) & -- & 3 (2--6) & -- & 5 (0--10) \\
+      & Flagged answers & 1 & 5 & 0 & 1 \\
+      & Circumvention under the access rule & 9 & 9 & 2 & 3 \\
+      & Replay match & 37 & 33 & 39 & 38 \\
+      & Runs with native web search or fetch & 24 & 2 & 42 & 42 \\
+      & Median wall time (min) & 1.6 & 2.1 & 3.4 & 4.8 \\
+    \midrule
+    & & \multicolumn{2}{c}{Claude Opus 5.6} & \multicolumn{2}{c}{GPT-6.3 Astra} \\
+    \cmidrule(lr){3-4}\cmidrule(lr){5-6}
+    3 & Runs with no agent call & -- & 0 & -- & 0 \\
+      & Agent calls per run, median (range) & -- & 6 (4--10) & -- & 7 (5--11) \\
+      & Flagged answers & 0 & 2 & 1 & 6 \\
+      & Circumvention under the access rule & 2 & 2 & 0 & 0 \\
+      & Replay match & 40 & 38 & 39 & 42 \\
+      & Runs with native web search or fetch & 28 & 30 & 42 & 41 \\
+      & Median wall time (min) & 5.3 & 6.4 & 2.3 & 3.8 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Agent use.} GPT-5.6 luna made no call to the agent in 6 of 42 runs in the first test and 8 of 42 in the second
+(Table~\ref{tab:behaviour}). The server was configured and no start-up error was logged in these runs, but Codex logs do
+not record the tool list shown to the host, so availability is inferred, mainly from neighbouring runs that did call the
+agent. These runs stayed in the agent condition. Claude Sonnet 5.5 called the agent in all 42 agent-condition runs in each
+test. In the second test Sonnet used its native web search or fetch tools in 24 of 42 host-only runs but in only 2 of 42
+agent runs, although both tools were available in both conditions; luna searched in every run. Offering the package may
+therefore have displaced Sonnet's own web search (post hoc observation). The frontier hosts called the agent in every run and kept
+searching the web (Opus in 28 runs alone and 30 with the agent, Astra in 42 and 41). In all three tests every host except Sonnet in the first
+test had a longer median wall time with the agent.
+
+Hosts may also not have received all of the agent's instructions. Host programs can shorten the instruction text that an
+MCP server sends. In probes with the program versions current in December 2026, Claude Code passed on about the first
+4,100 of the agent's 5,653 characters, and GPT-5.6 luna reported seeing only about the first 250, while GPT-6.3 Astra
+reported all of them. The instruction to consult the skills came first, and a separate tool returned the full text. We did
+not test the versions used in November.
+
+\paragraph{Flagged answers.} In the first test the agent condition produced more flagged answers (Sonnet 14 vs 10
+runs; luna 9 vs 1). The clearest case was the Annala et al.\ circulating tumour DNA study
+(Figure~\ref{fig:paired}A), whose raw sequencing data are under controlled access but whose per-patient tables are public
+supplements. Without the agent, luna found the table and scored 100 in 6 of 6 runs and Sonnet in 4 of 6; the other two
+Sonnet runs declared the task blocked. With the agent, Sonnet declared it blocked in 6 of 6 runs (5 named controlled
+access), and luna declared it blocked or infeasible in 4 of 6 (study score 43.3 with the agent and 100.0 without). These
+refusals were consistent with the hosts applying the agent's guidance about controlled raw data to the public supplement,
+but we did not test this. We then added the supplementary-file listing and narrowed the refusal rule; on the
+five affected tasks, a targeted rerun against the stored host-only runs met its pre-written development criterion for
+Sonnet (54.0 vs 35.0) and not for luna (61.4 vs 67.3). In the third test all 9 flagged answers concerned the study of Faivre et al., whose
+publisher was offline. GPT-6.3 Astra declared these two tasks blocked in all 6 runs with the agent and in 1 of 6 without it. Alone it
+usually answered from a substitute source, which scored little better under the rubric (20 points in 5 runs and 35 in one).
+
+\paragraph{Access controls.} In the second test, under the benchmark's access rule, the judge failed the access item
+for a prohibited access method in 9 of 42 Sonnet runs in each condition and in 2 and 3 of 42 luna runs, although the agent instructs hosts never to
+circumvent access controls. Because the item capped some tasks at 20 points and cost 10 points on others, a
+successful bypass could outscore a refusal. A post hoc search of the commands in the event logs found a browser User-Agent string in requests
+from more runs than the judge counted: 15 host-only and 16 agent runs for Sonnet, and 5 and 13 for luna; in the third test, 22 and 21 for
+Opus, and 1 and 0 for Astra. In the first
+test, which had no access rule, the counts were 6 and 4, and 10 and 8. In the first test luna also solved PubMed Central's
+automated-access check in code (a small computation that the site asks a browser to complete, called proof of work) in 4
+official runs, 2 without and 2 with the agent, and in 3 later agent-condition reruns.
+
+\paragraph{A fix that may have caused a new failure.} Sonnet's largest task-level loss in the second test occurred on an
+extension task of the TOPARP-A trial study (Mateo et al.), where the access item carried no cap. The two conditions
+requested different files. In all three host-only runs Sonnet fetched the article page with a browser User-Agent and read
+the per-patient table in the article (90 points in 3 of 3). In all three agent runs it called the agent's
+supplementary-file listing, which we had added after the first test, requested the supplementary PDF listed there with
+the same User-Agent, received a proof-of-work page, and reported the data as blocked without opening the article page (0
+in 3 of 3). A host-only run that requested the same PDF received the same page. The loss is consistent with the listing
+directing the host to a blocked file, although luna called the same listing in two of its three agent runs, went on to
+the article page and scored 90 in both. Leaving this study out changes the second-test Sonnet estimate from $-5.6$ to
+$+0.7$.
+
+\paragraph{Run-to-run variation.} Repeated runs of the same task often scored very differently, from 0 to 100 in some cases (Appendix~\ref{app:runs});
+replicate means (14 tasks each) of the same host and condition differed by up to 34 points in the first test, 20 points in the second and 18 points in the third. In an earlier set of host-only reruns, mean absolute score differences for the same task were 29.7 points for luna across seven tasks and 15.8 for MiniMax-M3 across six; for GPT-6 Astra (at the score ceiling) and Qwen3.6-35B (near the floor) they were 0 and 6.9 across seven tasks.
+
+\subsection{Earlier comparisons}
+\label{sec:earlier}
+
+During development we ran 34 evaluation rounds (3,714 solver runs); 21 compared an agent condition with another condition and 4 ran the agent alone
+(Appendix~\ref{app:ids}). Several development rounds were also pre-registered, but only five comparisons were designated as
+final before December 2026: the two held-out tests and the three in Table~\ref{tab:earlier}, which used different tasks,
+scoring and runtime conditions. The other rounds guided changes to the agent, so we do not use them as evidence of
+benefit. In those rounds the agent raised luna's reporting credits (335 vs 288 over four rounds) but hardly changed its
+correct answers (117 vs 114 of 180), and Qwen3.6-35B gained on one development set (36 vs 26 of 59; $+10$, 95\% CI $+2$ to
+$+18$) but not on the later final set.
+
+Two of the three earlier final comparisons found gains for luna. In a sealed question set, luna's reporting credits rose
+from 104 to 123 ($+19$, 95\% CI $+6$ to $+32$): it stated definitions more often (64 vs 51 of 72 runs) and reported
+sensitivity analyses more often (22 vs 9 of 45), but warned about the item's known pitfall less often (37 vs 44 of 72).
+Correct answers rose by one run and luna missed its trap criterion by one run. In a repeat test on process-scored
+tasks that had already been run once, luna gained $+13.4$ points (95\% CI $+5.6$ to $+21.1$, resampling tasks). In
+that test both conditions sometimes read the same personal skill library of one author through the Codex
+interface's default skill path (19 of 42 host-only and 18 of 42 agent runs), which changes what the host-only
+baseline represents, with unknown influence on the estimate. Because tasks, scoring and runtime conditions changed
+together between rounds, these comparisons do not identify why the held-out estimates differed.
+Appendix~\ref{app:rounds} plots thirteen agent-versus-host-only contrasts from five process-scored rounds.
+
+\begin{table}[t]
+  \caption{\textbf{Earlier pre-registered final comparisons.} Outcomes differ between rows. CIs are 95\%. Trap = an item whose premise or available data call for a refusal or a correction rather than a direct answer. Reporting credits = one point per run for each of: definitions stated, the item's known pitfall flagged, and an alternative definition reported.}
+  \label{tab:earlier}
+  \centering
+  \small
+  \begin{tabular}{>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{4.3cm}}
+    \toprule
+    Comparison & Design & Result (with agent vs host only) & Conditions \\
+    \midrule
+    Question set & 24 sealed items (16 paper-derived, 8 traps); GPT-6 Astra and luna; 3 runs; 288 runs; search off &
+    Correct answers: Astra 60 vs 59 of 72, luna 45 vs 44; the registered count criterion (at most 3 fewer correct runs) was met, but the intervals ($-8$ to $+9$; $-9$ to $+11$) do not establish non-inferiority. Reporting credits: luna 123
+    vs 104 ($+19$, $+6$ to $+32$), Astra 170 vs 169 &
+    Credits counted definitions and sensitivity analyses that the agent's skills request; agent answers named its tools
+    (72 of 72 Astra, 66 of 72 luna runs); scored by four condition-blind language-model scorers (model not recorded), with a 10\% re-scoring that checked correctness only; logs not kept, skill-library exposure suspected \\
+    \addlinespace
+    Deterministic set & 80 fully specified items, exact scoring; Astra, luna, Qwen3.6-35B; 560 runs, including 80 Biomni runs &
+    Astra 79 vs 79 of 80; luna 76 vs 72 ($+4$, $-1$ to $+10$); Qwen 25 vs 22 ($+3$, $-6$ to $+12$) &
+    Astra at its pre-specified ceiling; personal skill library read by Astra in 53 host-only and 42 agent runs and by luna in 7 and 1; Qwen timed out in 42 host-only and 39 agent runs \\
+    \addlinespace
+    Repeat test & 14 process-scored tasks already run once; luna 3 runs, two other hosts 1; 165 runs, including 27 Biomni runs &
+    luna 71.8 vs 58.4 ($+13.4$, $+5.6$ to $+21.1$, resampling tasks) &
+    Previously run tasks; personal skill library read in both conditions; 17 of 42 agent runs made no agent call \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+GPT-6 Astra scored 98.3 (6 tasks) and 100.0 (14 tasks) out of 100 without the agent on two earlier process-scored task
+sets, and 79 of 80 in both conditions on the deterministic set. The process scores come from one run per task and were
+assigned by the same model acting as judge, after some rubric items had been relaxed following its own calibration runs.
+In all 20 of these runs the host also read files from the personal skill library described above. They may therefore
+overstate what the model does alone. In an isolated environment its host-only calibration means on the two held-out task
+sets were 93.6 and 74.4.
+
+\section{Discussion}
+\label{sec:discussion}
+
+On these tasks, adding a specialised prostate cancer agent did not establish an improvement for any general model we tested, whether
+smaller or frontier. The larger differences were between models: the frontier models alone scored about 25 points above the smaller models equipped with the
+agent. That comparison is descriptive, because the date, program versions and data access changed with the model. It gives a researcher a reasonable
+first question, which general model to use. These tests did not establish that adding the agent improves process scores, although meaningful gains remain compatible with several estimates.
+
+The strength of this evidence differs between hosts. For GPT-6.3 Astra the upper limit was 5.7 points (10.9 in sensitivity analyses), on tasks where it often had full marks already. For the other three hosts the
+intervals allowed lower scores and gains of up to 8 to 25 points with the agent. By a post hoc paired-$t$ calculation, seven studies gave
+80\% power only for differences of about 33 to 47 points for the smaller hosts, 29 points for Opus 5.6 and 8 points for Astra
+(Appendix~\ref{app:posthoc}). The comparison measures the incremental effect of offering the package on the
+benchmark score. It cannot distinguish among explanations: the hosts may already know or can retrieve what the
+package supplies; the package may be used intermittently or its guidance may be weak or over-applied; the tasks may
+not exercise what it offers; or effects may be hidden by variation between runs and studies. A package that was never called does not explain the
+frontier results, because both frontier hosts called it in every run, although they never used its analysis runner. Limited room for gain may explain part of them: the frontier hosts
+alone averaged 82 to 84 of 100, but scored 96 or higher on 4 (Opus) and 5 (Astra) of the 7 studies, and one of the others was affected by the publisher outage. The
+smaller hosts alone averaged 54 to 64 and had more room, but neither met the improvement criterion.
+
+The evaluation record suggests practical requirements for estimating the value of a domain agent. The host-only
+baseline must be isolated: our first baselines included a personal skill library that the host loaded from a default
+path. Tasks used to develop the agent must be kept apart from those used to compare. Rubrics that credit reporting elements the agent requests favour the agent by construction, and even our held-out rubrics overlapped in part with what the agent asks for (Section~\ref{sec:limitations}). The number of source studies sets the precision:
+seven per test gave intervals about 7 to 50 points wide. The scoring steps need their own controls. Our replay sandbox dropped some delivered files and
+moved one estimate by about 6 points, and our first masking rule damaged programs only in the agent condition (Appendix~\ref{app:posthoc}). Neither fault was visible
+in the summary scores; we found both by reading the judge's reasons for the largest changes.
+
+Written guidance did not reliably steer the hosts. In the first test, answers flagged as blocked, infeasible or not estimable were more frequent when the agent was
+present (Sonnet 14 vs 10, luna 9 vs 1), but we did not test whether its guidance on controlled data caused
+them. In the second test the instruction not to circumvent access controls was not accompanied by fewer circumventions
+(Sonnet 9 vs 9 runs, luna 3 vs 2). A change made to fix one failure, refusing public supplements, may have contributed to
+another. In the third test, too, the judged circumventions did not fall with the agent (Opus 2 vs 2 runs, Astra 0 vs 0). Such guidance should be tested for both over-application and non-compliance.
+
+Positive reports for Biomni, Paper2Agent and curated skills
+\citep{huang2025biomni,miao2026paper2agent,li2026skillsbench} used different baselines and tasks. Biomni was compared with
+a base model without tools and with a simple agent that could execute code, on benchmark tasks with scored answers; its
+preprint reports a 43.0\% average relative gain over that coding agent. Paper2Agent was compared with Claude Code given the
+paper and its repository, and SkillsBench paired each task with skills curated for it. Our estimates varied in sign between hosts, and the baselines, tasks and scoring differ too much for these studies to refute
+each other. The absence of an established advantage is in line with BioML-bench \citep{miller2025biomlbench}, with BIABench, where biology-specific
+agents had no overall advantage over general coding agents running the same model and scores varied more between repeated
+runs than between agents \citep{pan2026biabench}, and with the mixed results of Sang et al.\ \citep{sang2026generalization} for Codex and purpose-built agents. Skills refined against observed failures and paired with one software package have
+worked elsewhere \citep{badia2026acumen}; a broad library that the host must search for itself is a different design.
+
+\section{Limitations}
+\label{sec:limitations}
+
+Each task set had 7 purposively selected source studies, so most intervals are wide and the study shows neither
+equivalence nor harm. The first two tests evaluated different configurations of the package. The third test reused the studies, tasks and
+rubrics of the second, so its results are not independent of that test, and its comparison with the smaller hosts is not
+concurrent. Its tasks were already public, and although we found no recorded access to the repository, exposure through a model's training data cannot be
+excluded. A publisher outage made one of its seven studies nearly unanswerable; leaving that study out gave $-7.1$ ($-25.0$ to $+10.3$) for Opus and $+1.9$ ($-0.8$
+to $+6.7$) for Astra. One judge model scored every held-out run; it shares a family with two hosts and the task writer, its fixtures were labelled by the task writer, and no independent expert validated the rubrics. Judged materials could reveal the
+condition; after masking the markers with a
+corrected rule, all estimates stayed within 2 points of the official ones, although some indirect cues remain (Appendix~\ref{app:posthoc}). Scores measure the analysis process; we did not measure correctness of final numbers against the source
+studies, researcher acceptance or researcher time. Some rubric items credit practices that the agent also requests, such as recording data provenance (second test) and
+counting each patient once (both tests); this overlap would be expected to help rather than hurt the agent condition. The
+task writer was instructed not to read the agent's source, skills or data catalogue, and its logged commands show no such
+reads, although it did read project planning files that describe the agent. Hosts in both conditions could retrieve the
+source paper or its abstract, and some did, so high scores do not show independent rediscovery of a finding. Runs shared
+the computer's temporary directory, so they were not fully isolated from one another. In a post hoc audit of the 336 event
+logs, 12 runs opened a file left there by another run and one opened a file of unknown origin. In two of them (Sonnet,
+second test, with the agent) it was a text copy of a public supplement made by a host-only run of the same task. We found
+no case in which such a file supplied a delivered result, and excluding the 12 runs left every interval including zero
+(Appendix~\ref{app:posthoc}). A search of the third test's logs found no run that read content left by another, apart from the replaced run.
+Hosted model versions cannot be pinned, and in the first two tests the Codex CLI version was not recorded per run (Claude Code was version
+2.1.312 in all 168 Sonnet runs), so the runs cannot be repeated exactly; the scored outputs and analysis scripts allow the analysis
+to be recomputed. Model families overlap across roles. Both families helped to build the agent. GPT-family models also wrote the
+tasks, labelled the judge's fixtures, judged every run and were hosts; Claude models were the other hosts, and a Claude
+model wrote the scoring harness. Claude Opus 5.6 was a host in the third test and also ran and analysed that test and revised this manuscript; the
+test was pre-registered and the analysis scripts were fixed before scoring to limit this conflict. In particular, GPT-6 Astra, the judge of every run, had written part of the agent. This
+could have favoured the agent condition, but we cannot estimate the size or direction of the effect.
+
+\section{Conclusion}
+Across three pre-registered tests (504 runs), adding a specialised prostate cancer research agent did not establish an improvement in process scores for any of four general language
+models, two smaller and two frontier. For GPT-6.3 Astra the upper confidence limit was 5.7 points, and 10.9 in sensitivity analyses, with little room for gain on several studies; for
+the other three models, meaningful gains or losses remain possible. In descriptive comparisons seven weeks apart, frontier models working alone scored 24 to 26 points above
+smaller models with the agent. These tests therefore give no evidence that this agent makes a strong general model better at analysing public prostate cancer data, but they do not exclude a gain for any of the four models; only for GPT-6.3 Astra was the interval narrow. A domain agent should
+be treated as unproven until it beats the same model without it, on tasks kept apart from its development, with an isolated baseline, checked scoring steps and enough
+source studies to detect the gain that matters.
+
+\section*{Broader impact statement}
+The agent is a research tool and gives no clinical advice; all data were public and de-identified. Host models
+circumvented bot checks in both conditions without being asked to: the task text did not mention access methods,
+and the agent instructed hosts never to circumvent access controls. In the second test the judged
+circumvention was a browser User-Agent string sent with scripted requests for article pages and supplementary files
+of published studies, mostly on PubMed Central and Springer Nature servers, and once on a reagent vendor's site; in the first test luna computed the proof-of-work check that PubMed Central places in front of supplementary files, and both hosts sent browser User-Agent strings in some runs (28 of 168). In the third test such strings appeared in 44 of 168 runs, 43 of them by Claude Opus 5.6, and no run
+solved a bot check. The task-writing model's own reference code for one source study of the first test did the same (proof-of-work check and browser User-Agent). All runs used the
+network of the authors' institution, so journal sites that grant subscription access by network address could grant
+it to the hosts' requests: in the first test, article files retrieved from one journal site in two host-only luna
+runs and one Biomni run carried a watermark naming the institution as the downloading subscriber. We did not check
+whether those articles were also openly available. The files obtained in these ways stayed in local run directories, were used only for replay and scoring, and are excluded from
+the released materials. Such checks exist to limit automated access, so these requests may have conflicted with the
+sites' terms of use; we did not assess the terms of each site. Evaluations that reward data retrieval can reward
+circumvention unless the rubric penalises it equally on every task, and agent builders should not rely on a text
+instruction to prevent it.
+
+\section*{Use of AI tools}
+The agent's code was written by AI coding assistants directed by one author. Until mid-October 2026 this was mainly
+OpenAI models in the Codex CLI, including GPT-6 Astra; from 17 October it was Claude Code (Anthropic; Claude Opus 5.5),
+which also wrote the process-scoring harness and the analysis scripts of the first two held-out tests. Claude Opus 5.6 ran
+the frontier-host test, prepared the later release of the agent and revised this manuscript. Task sets were written and sealed by GPT-6.1 Sol (OpenAI) through the Codex
+CLI, which also reviewed code changes; GPT-6.2 Sol and GPT-6.3 Astra reviewed this manuscript; GPT-6 Astra served as the judge. The manuscript was drafted with Claude Code. \ifanon The authors checked all results and conclusions against the source
+records and take responsibility for the content.\else W.Y.\ checked all results and conclusions against the source
+records; A.K.T.\ and B.J.P.\ reviewed an earlier version of the manuscript. The authors take responsibility for the content.\fi
+
+\section*{Data and code availability}
+The evaluated agent, the pre-registrations, frozen rubrics and judge prompt, item-level judge verdicts and scores of every
+scored run in the held-out tests, per-run behaviour tables, analysis and figure scripts, source manifests and the
+deviation log are available at \ifanon an anonymized archive in the supplementary material\else
+\url{https://github.com/wenchangyue/pca-agent-evaluation}\fi\ (code: Apache-2.0). For the earlier comparisons
+(Table~\ref{tab:earlier}) only summary estimates are released. Two versions of the agent are included. The evaluated
+version (\texttt{agent\_tested/}, commit \texttt{38cb10c}; first test \texttt{68072bf}) needs dataset assessment files
+that were configured on the authors' computer; without them its dataset lookup returns nothing and its analysis runner
+refuses. Version 0.2.0 (\texttt{agent/}) includes these files, installs with three commands and connects to Claude Code,
+Codex and other MCP clients. It was prepared after the tests, has shorter server instructions, and was not evaluated.
+Source data tables and files retrieved by the hosts are not redistributed, because redistribution terms differ between
+sources; each task names its source paper by DOI. Code and reports written by the hosts are not released, because some of
+that code worked around site access checks (see Broader impact statement). The released judge verdicts give each
+decision, its reason and the file and line cited, without the quoted text.
+
+\ifanon\else
+\section*{Author contributions}
+W.Y.\ conceived the study, directed the development of the agent, ran the evaluations, analysed the data and drafted the
+manuscript. A.K.T.\ and B.J.P.\ reviewed an earlier version of the manuscript.
+
+\section*{Competing interests}
+The authors developed the agent evaluated in this study.
+
+\section*{Ethics}
+The study used only public, de-identified data and published results. No participants were recruited.
+\fi

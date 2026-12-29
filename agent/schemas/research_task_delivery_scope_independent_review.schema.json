@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/research_task_delivery_scope_independent_review.schema.json",
+  "title": "ResearchTaskDeliveryScopeIndependentReview",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "workflow_id", "delivery_scope_contract_id", "reviewer_id", "independent_review", "action", "dimension_reviews", "review_reason", "reviewed_at_utc"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "workflow_id": {"type": "string", "pattern": "^delivery_scope_approval_[0-9a-f]{16}$"},
+    "delivery_scope_contract_id": {"type": "string", "pattern": "^delivery_scope_contract_[0-9a-f]{16}$"},
+    "reviewer_id": {"type": "string", "minLength": 1},
+    "independent_review": {"const": true},
+    "action": {"enum": ["APPROVE", "REVISE", "BLOCK"]},
+    "dimension_reviews": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "prefixItems": [
+        {"$ref": "#/$defs/researchScope"},
+        {"$ref": "#/$defs/deliveryCompleteness"},
+        {"$ref": "#/$defs/acceptanceTestability"},
+        {"$ref": "#/$defs/rootPlanAlignment"},
+        {"$ref": "#/$defs/timingDisclosure"},
+        {"$ref": "#/$defs/safetyBoundaries"}
+      ],
+      "items": false
+    },
+    "review_reason": {"type": "string", "minLength": 1},
+    "reviewed_at_utc": {"type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?\\+00:00$"}
+  },
+  "$defs": {
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dimension", "judgement", "rationale"],
+      "properties": {
+        "dimension": {"type": "string"},
+        "judgement": {"enum": ["PASS", "CONCERN", "BLOCK"]},
+        "rationale": {"type": "string", "minLength": 1}
+      }
+    },
+    "researchScope": {"allOf": [{"$ref": "#/$defs/review"}, {"properties": {"dimension": {"const": "RESEARCH_SCOPE_COVERAGE"}}}]},
+    "deliveryCompleteness": {"allOf": [{"$ref": "#/$defs/review"}, {"properties": {"dimension": {"const": "DELIVERY_ITEM_COMPLETENESS"}}}]},
+    "acceptanceTestability": {"allOf": [{"$ref": "#/$defs/review"}, {"properties": {"dimension": {"const": "ACCEPTANCE_CRITERIA_TESTABILITY"}}}]},
+    "rootPlanAlignment": {"allOf": [{"$ref": "#/$defs/review"}, {"properties": {"dimension": {"const": "ROOT_PLAN_ALIGNMENT"}}}]},
+    "timingDisclosure": {"allOf": [{"$ref": "#/$defs/review"}, {"properties": {"dimension": {"const": "TIMING_AND_CHANGE_DISCLOSURE"}}}]},
+    "safetyBoundaries": {"allOf": [{"$ref": "#/$defs/review"}, {"properties": {"dimension": {"const": "SAFETY_AND_PERMISSION_BOUNDARIES"}}}]}
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0.0",
+  "capability_id": "pca.genomics.spop_erg_mutual_exclusivity",
+  "version": "0.1.0",
+  "name": "SPOP mutation and ERG structural-variant mutual-exclusivity analysis",
+  "description": "Retrieve a minimal TCGA-PRAD cBioPortal slice, validate one-primary-tumor-per-patient structure and molecular identities, test the prespecified SPOP–ERG association using a two-sided Fisher exact test, create Source Data and a publication-style figure, and require separate scientific review.",
+  "capability_class": "genomic_analysis",
+  "maturity": "EXPERIMENTAL",
+  "supported_subject_types": [
+    "gene"
+  ],
+  "supported_question_types": [
+    "genomic",
+    "analysis",
+    "characteristics"
+  ],
+  "input_types": [
+    "Approved ResearchQuestionNode",
+    "Verified cBioPortal study and profiles",
+    "Registered workflow contract"
+  ],
+  "output_types": [
+    "AnalysisStageManifest",
+    "TumorLevelBinaryMatrix",
+    "ContingencyTable",
+    "StatisticalResult",
+    "FigureSourceData",
+    "AnalysisFigure",
+    "ScientificReviewPacket"
+  ],
+  "prerequisites": [
+    "HTTPS network access",
+    "Rscript with ggplot2 and Cairo",
+    "One prespecified primary molecular association hypothesis"
+  ],
+  "adapter": "pca_research_agent.analysis.spop_erg.SpopErgMutualExclusivityWorkflow",
+  "workflow": "workflows/spop_erg_mutual_exclusivity_v1",
+  "tool_ids": [
+    "cbioportal.public_api",
+    "r.base",
+    "r.ggplot2"
+  ],
+  "resource_ids": [
+    "cbioportal.prad_tcga_pan_can_atlas_2018"
+  ],
+  "validator_ids": [
+    "pca.analysis.cbioportal_identity_validator",
+    "pca.analysis.sample_independence_validator",
+    "pca.analysis.method_applicability_validator",
+    "pca.analysis.statistical_output_validator",
+    "pca.analysis.biological_plausibility_validator",
+    "pca.analysis.artifact_integrity_validator",
+    "pca.analysis.scientific_review_validator"
+  ],
+  "guardrail_ids": [
+    "minimal_remote_data_slice",
+    "one_sample_per_patient",
+    "protein_altering_spop_definition",
+    "erg_involving_structural_variant_definition",
+    "two_sided_fisher_for_sparse_2x2",
+    "single_prespecified_primary_hypothesis",
+    "association_not_causation",
+    "source_data_before_plotting",
+    "independent_scientific_review_required"
+  ],
+  "distribution_mode": "CORE_BUNDLED",
+  "execution_mode": "COMPOSITE",
+  "network_required": true,
+  "known_failure_modes": [
+    "wrong_study_or_cancer_type",
+    "duplicate_patient_samples",
+    "wrong_gene_or_profile",
+    "unrecognized_mutation_class",
+    "non_erg_structural_variant",
+    "api_response_too_large",
+    "r_runtime_or_package_missing",
+    "statistical_output_inconsistency",
+    "type_3_pdf_font",
+    "artifact_tampering",
+    "scientific_review_disagreement"
+  ],
+  "fallback_capability_ids": [],
+  "test_evidence": [
+    "tests/unit/test_cbioportal_analysis.py",
+    "tests/unit/test_analysis_review.py",
+    "workflows/spop_erg_mutual_exclusivity_v1/analyze.R",
+    "workflows/spop_erg_mutual_exclusivity_v1/plot.R"
+  ],
+  "availability_reason": "The workflow has explicit cohort, exposure, outcome and statistical contracts plus deterministic validation, immutable artifacts and a separate scientific-review gate. It remains EXPERIMENTAL because only one molecular relationship and one cohort have been implemented and expert-reviewed evaluation is not yet available."
+}

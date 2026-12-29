@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/researcher_adjudication_decision.schema.json",
+  "title": "ROBINS-E Researcher Adjudication Decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "workflow_id",
+    "claim_id",
+    "researcher_id",
+    "decision",
+    "confirmation_statement",
+    "reviewed_record_pmids",
+    "reviewed_domain_ids",
+    "reviewed_difference_paths",
+    "reviewed_overall_judgement",
+    "replacement_proposal",
+    "rationale"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "workflow_id": {"type": "string", "pattern": "^adjudication_[0-9a-f]{16}$"},
+    "claim_id": {"type": "string", "pattern": "^claim_[0-9a-f]{16}$"},
+    "researcher_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "decision": {"enum": ["APPROVE", "REVISE", "BLOCK"]},
+    "confirmation_statement": {
+      "enum": [
+        "I confirm all final ROBINS-E domain and overall judgements.",
+        "I replace the proposal with the attached complete ROBINS-E adjudication.",
+        "I block final ROBINS-E adjudication for the reasons recorded."
+      ]
+    },
+    "reviewed_record_pmids": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[0-9]+$"}
+    },
+    "reviewed_domain_ids": {
+      "const": [
+        "ROBINS_E_D1",
+        "ROBINS_E_D2",
+        "ROBINS_E_D3",
+        "ROBINS_E_D4",
+        "ROBINS_E_D5",
+        "ROBINS_E_D6",
+        "ROBINS_E_D7"
+      ]
+    },
+    "reviewed_difference_paths": {
+      "type": "array",
+      "maxItems": 10000,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["pmid", "field_path"],
+        "properties": {
+          "pmid": {"type": "string", "pattern": "^[0-9]+$"},
+          "field_path": {"type": "string", "minLength": 1, "maxLength": 500}
+        }
+      }
+    },
+    "reviewed_overall_judgement": {"const": true},
+    "replacement_proposal": {
+      "type": ["object", "null"]
+    },
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 5000}
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"decision": {"const": "APPROVE"}},
+        "required": ["decision"]
+      },
+      "then": {
+        "properties": {
+          "confirmation_statement": {
+            "const": "I confirm all final ROBINS-E domain and overall judgements."
+          },
+          "replacement_proposal": {"const": null}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {"decision": {"const": "REVISE"}},
+        "required": ["decision"]
+      },
+      "then": {
+        "properties": {
+          "confirmation_statement": {
+            "const": "I replace the proposal with the attached complete ROBINS-E adjudication."
+          },
+          "replacement_proposal": {"type": "object"}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {"decision": {"const": "BLOCK"}},
+        "required": ["decision"]
+      },
+      "then": {
+        "properties": {
+          "confirmation_statement": {
+            "const": "I block final ROBINS-E adjudication for the reasons recorded."
+          },
+          "replacement_proposal": {"const": null}
+        }
+      }
+    }
+  ]
+}

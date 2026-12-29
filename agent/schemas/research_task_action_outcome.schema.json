@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/research_task_action_outcome.schema.json",
+  "title": "ResearchTaskActionOutcome",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "action_outcome_id",
+    "task_id",
+    "control_session_id",
+    "source_action_intent_event_id",
+    "source_action_intent_sha256",
+    "action_type",
+    "action_key_sha256",
+    "payload_sha256",
+    "plan_id",
+    "work_node_id",
+    "attempt_number",
+    "execution_release_id",
+    "execution_release_artifact",
+    "prior_outcome_id",
+    "outcome_class",
+    "source_work_node_event_id",
+    "source_work_node_event_sha256",
+    "source_artifacts",
+    "error_code",
+    "retry_decision_id",
+    "retry_decision_artifact"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "action_outcome_id": {
+      "type": "string",
+      "pattern": "^action_outcome_[0-9a-f]{16}$"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "control_session_id": {
+      "type": "string",
+      "pattern": "^control_session_[0-9a-f]{16}$"
+    },
+    "source_action_intent_event_id": {
+      "type": "string",
+      "pattern": "^control_event_[0-9a-f]{16}$"
+    },
+    "source_action_intent_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "action_type": {
+      "enum": [
+        "EXECUTE_NEXT_WORK_NODE",
+        "FINALIZE_WORK_NODE_REVIEW",
+        "RECOVER_INTERRUPTED_WORK_NODE_ATTEMPT",
+        "DECIDE_WORK_NODE_RETRY"
+      ]
+    },
+    "action_key_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "payload_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "plan_id": {"type": "string", "pattern": "^plan_[0-9a-f]{16}$"},
+    "work_node_id": {"type": "string", "pattern": "^work_[0-9a-f]{16}$"},
+    "attempt_number": {"type": "integer", "minimum": 1},
+    "execution_release_id": {
+      "type": ["string", "null"],
+      "pattern": "^execution_release_[0-9a-f]{16}$"
+    },
+    "execution_release_artifact": {
+      "oneOf": [
+        {"$ref": "#/$defs/executionReleaseArtifact"},
+        {"type": "null"}
+      ]
+    },
+    "prior_outcome_id": {
+      "type": ["string", "null"],
+      "pattern": "^action_outcome_[0-9a-f]{16}$"
+    },
+    "outcome_class": {
+      "enum": [
+        "EXECUTION_REVIEW_REQUIRED",
+        "EXECUTION_FAILED_RETRYABLE",
+        "EXECUTION_BLOCKED",
+        "EXECUTION_TERMINAL_COMPLETED",
+        "EXECUTION_TERMINAL_BLOCKED",
+        "INTERRUPTED_ATTEMPT_ABANDONED",
+        "REVIEW_COMPLETED",
+        "REVIEW_REVISION_REQUIRED",
+        "REVIEW_BLOCKED",
+        "RETRY_AUTHORIZED",
+        "RETRY_ABANDONED_FOR_REPLAN"
+      ]
+    },
+    "source_work_node_event_id": {
+      "type": ["string", "null"],
+      "pattern": "^plan_event_[0-9a-f]{16}$"
+    },
+    "source_work_node_event_sha256": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source_artifacts": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/artifact"}
+    },
+    "error_code": {"type": ["string", "null"], "pattern": "^[A-Z][A-Z0-9_]{1,119}$"},
+    "retry_decision_id": {
+      "type": ["string", "null"],
+      "pattern": "^retry_decision_[0-9a-f]{16}$"
+    },
+    "retry_decision_artifact": {
+      "oneOf": [
+        {"$ref": "#/$defs/retryDecisionArtifact"},
+        {"type": "null"}
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "outcome_class": {
+            "enum": ["RETRY_AUTHORIZED", "RETRY_ABANDONED_FOR_REPLAN"]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "retry_decision_id": {"type": "string"},
+          "retry_decision_artifact": {"$ref": "#/$defs/retryDecisionArtifact"}
+        }
+      },
+      "else": {
+        "properties": {
+          "retry_decision_id": {"const": null},
+          "retry_decision_artifact": {"const": null}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome_class": {
+            "enum": [
+              "EXECUTION_REVIEW_REQUIRED",
+              "EXECUTION_FAILED_RETRYABLE",
+              "EXECUTION_TERMINAL_COMPLETED",
+              "EXECUTION_TERMINAL_BLOCKED",
+              "INTERRUPTED_ATTEMPT_ABANDONED",
+              "REVIEW_COMPLETED",
+              "REVIEW_REVISION_REQUIRED",
+              "REVIEW_BLOCKED",
+              "RETRY_AUTHORIZED",
+              "RETRY_ABANDONED_FOR_REPLAN"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "source_work_node_event_id": {"type": "string"},
+          "source_work_node_event_sha256": {"type": "string"}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+        },
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "executionReleaseArtifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {"properties": {"artifact_type": {"const": "work_node_execution_release"}}}
+      ]
+    },
+    "retryDecisionArtifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {"properties": {"artifact_type": {"const": "work_node_retry_decision"}}}
+      ]
+    }
+  }
+}

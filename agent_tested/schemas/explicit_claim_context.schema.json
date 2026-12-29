@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/explicit_claim_context.schema.json",
+  "title": "ExplicitClaimContext",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "workflow_id", "task_id", "attempt_label",
+    "source_relevance_workflow_id", "source_screening_id",
+    "research_question_graph_id", "research_question_node_id", "research_question",
+    "trust_boundary", "source_relevance_manifest", "source_abstract_snapshot",
+    "relevant_pmids"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "workflow_id": {"type": "string", "pattern": "^claim_binding_[0-9a-f]{16}$"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "attempt_label": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"},
+    "source_relevance_workflow_id": {"type": "string", "pattern": "^relevance_[0-9a-f]{16}$"},
+    "source_screening_id": {"type": "string", "pattern": "^screening_[0-9a-f]{16}$"},
+    "research_question_graph_id": {"type": "string", "minLength": 1},
+    "research_question_node_id": {"type": "string", "minLength": 1},
+    "research_question": {"type": "string", "minLength": 1, "maxLength": 5000},
+    "trust_boundary": {"const": "UNTRUSTED_EXTERNAL_DATA"},
+    "source_relevance_manifest": {"$ref": "#/$defs/relevance_manifest"},
+    "source_abstract_snapshot": {"$ref": "#/$defs/abstract_snapshot"},
+    "relevant_pmids": {
+      "type": "array", "minItems": 1, "maxItems": 20, "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[0-9]+$"}
+    }
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "relevance_manifest": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {"properties": {"artifact_type": {"const": "relevance_screening_manifest"}}, "required": ["artifact_type"]}
+      ]
+    },
+    "abstract_snapshot": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {"properties": {"artifact_type": {"const": "abstract_snapshot"}}, "required": ["artifact_type"]}
+      ]
+    }
+  }
+}

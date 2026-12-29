@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/analysis_result_admission_manifest.schema.json",
+  "title": "Analysis Result Admission Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "capability_id", "capability_version", "admission_id",
+    "workflow_id", "task_id", "claim_id", "source_analysis_id",
+    "source_analysis_workflow_id", "source_analysis_workflow_version",
+    "status", "final_proposal", "claim_record", "ledger_snapshot",
+    "source_artifacts", "stage_artifacts", "artifact_index_relative_path",
+    "run_event_log_relative_path", "researcher_id", "researcher_action",
+    "researcher_decided_at_utc", "claim_ledger_entry_created",
+    "can_enter_claim_ledger", "can_proceed_to_analysis_result_report_generation",
+    "causal_conclusion_authorized", "clinical_utility_authorized",
+    "clinical_recommendation_authorized", "warnings"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "capability_id": {"const": "pca.claim_ledger.analysis_result_admission"},
+    "capability_version": {"const": "0.1.0"},
+    "admission_id": {"type": "string", "pattern": "^analysis_result_admission_result_[0-9a-f]{16}$"},
+    "workflow_id": {"type": "string", "pattern": "^analysis_result_admission_[0-9a-f]{16}$"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "claim_id": {"type": "string", "pattern": "^claim_[0-9a-f]{16}$"},
+    "source_analysis_id": {"type": "string", "pattern": "^analysis_[0-9a-f]{16}$"},
+    "source_analysis_workflow_id": {"type": "string", "minLength": 1},
+    "source_analysis_workflow_version": {"type": "string", "minLength": 1},
+    "status": {"enum": ["ADMITTED", "BLOCKED"]},
+    "final_proposal": {"type": "object"},
+    "claim_record": {"type": ["object", "null"]},
+    "ledger_snapshot": {"oneOf": [{"$ref": "#/$defs/artifact"}, {"type": "null"}]},
+    "source_artifacts": {"type": "array", "minItems": 7, "maxItems": 7, "items": {"$ref": "#/$defs/artifact"}},
+    "stage_artifacts": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"$ref": "#/$defs/artifact"}},
+    "artifact_index_relative_path": {"type": "string", "minLength": 1},
+    "run_event_log_relative_path": {"type": "string", "minLength": 1},
+    "researcher_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "researcher_action": {"enum": ["APPROVE", "REVISE", "BLOCK"]},
+    "researcher_decided_at_utc": {"type": "string", "format": "date-time"},
+    "claim_ledger_entry_created": {"type": "boolean"},
+    "can_enter_claim_ledger": {"type": "boolean"},
+    "can_proceed_to_analysis_result_report_generation": {"type": "boolean"},
+    "causal_conclusion_authorized": {"const": false},
+    "clinical_utility_authorized": {"const": false},
+    "clinical_recommendation_authorized": {"const": false},
+    "warnings": {"type": "array", "items": {"type": "string", "minLength": 1}}
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"type": "string", "minLength": 1}
+      }
+    }
+  },
+  "allOf": [{
+    "if": {"properties": {"status": {"const": "ADMITTED"}}, "required": ["status"]},
+    "then": {"properties": {
+      "claim_record": {"type": "object"}, "ledger_snapshot": {"$ref": "#/$defs/artifact"},
+      "claim_ledger_entry_created": {"const": true}, "can_enter_claim_ledger": {"const": true},
+      "can_proceed_to_analysis_result_report_generation": {"const": true}
+    }},
+    "else": {"properties": {
+      "claim_record": {"type": "null"}, "ledger_snapshot": {"type": "null"},
+      "claim_ledger_entry_created": {"const": false}, "can_enter_claim_ledger": {"const": false},
+      "can_proceed_to_analysis_result_report_generation": {"const": false}
+    }}
+  }]
+}

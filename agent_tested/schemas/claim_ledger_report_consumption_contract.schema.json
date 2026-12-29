@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/claim_ledger_report_consumption_contract.schema.json",
+  "title": "ClaimLedger Report Consumption Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "contract_id",
+    "version",
+    "source_capability_id",
+    "source_capability_version",
+    "allowed_record_types",
+    "placement_policy",
+    "prohibited_sections",
+    "required_disclosures",
+    "review_dimensions",
+    "project_safety_policy",
+    "method_boundary"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "contract_id": {"const": "pca.reporting.claim_ledger_consumption_v1"},
+    "version": {"const": "0.1.0"},
+    "source_capability_id": {"const": "pca.claim_ledger.evidence_admission"},
+    "source_capability_version": {"const": "0.1.0"},
+    "allowed_record_types": {
+      "const": ["SOURCE_EVIDENCE", "UNANSWERED"]
+    },
+    "placement_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["SOURCE_EVIDENCE", "UNANSWERED"],
+      "properties": {
+        "SOURCE_EVIDENCE": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "EVIDENCE_STATEMENT_WITH_CERTAINTY",
+            "UNCERTAINTY_STATEMENT_ONLY"
+          ],
+          "properties": {
+            "EVIDENCE_STATEMENT_WITH_CERTAINTY": {"$ref": "#/$defs/placement"},
+            "UNCERTAINTY_STATEMENT_ONLY": {"$ref": "#/$defs/placement"}
+          }
+        },
+        "UNANSWERED": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["UNCERTAINTY_STATEMENT_ONLY"],
+          "properties": {
+            "UNCERTAINTY_STATEMENT_ONLY": {"$ref": "#/$defs/placement"}
+          }
+        }
+      }
+    },
+    "prohibited_sections": {
+      "type": "array",
+      "minItems": 6,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "required_disclosures": {
+      "type": "array",
+      "minItems": 8,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "review_dimensions": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "project_safety_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_statement_rewrite_allowed",
+        "scope_broadening_allowed",
+        "certainty_regrading_allowed",
+        "limitation_omission_allowed",
+        "citation_omission_allowed",
+        "abstract_or_conclusion_placement_allowed",
+        "causal_conclusion_allowed",
+        "clinical_utility_claim_allowed",
+        "clinical_recommendation_allowed",
+        "whole_report_generation_allowed",
+        "automatic_researcher_approval_allowed",
+        "latest_ledger_snapshot_required"
+      ],
+      "properties": {
+        "source_statement_rewrite_allowed": {"const": false},
+        "scope_broadening_allowed": {"const": false},
+        "certainty_regrading_allowed": {"const": false},
+        "limitation_omission_allowed": {"const": false},
+        "citation_omission_allowed": {"const": false},
+        "abstract_or_conclusion_placement_allowed": {"const": false},
+        "causal_conclusion_allowed": {"const": false},
+        "clinical_utility_claim_allowed": {"const": false},
+        "clinical_recommendation_allowed": {"const": false},
+        "whole_report_generation_allowed": {"const": false},
+        "automatic_researcher_approval_allowed": {"const": false},
+        "latest_ledger_snapshot_required": {"const": true}
+      }
+    },
+    "method_boundary": {"type": "string", "minLength": 1, "maxLength": 3000}
+  },
+  "$defs": {
+    "placement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["block_kind", "target_section"],
+      "properties": {
+        "block_kind": {"enum": ["REVIEWED_EVIDENCE", "EVIDENCE_GAP"]},
+        "target_section": {
+          "enum": ["EVIDENCE_SYNTHESIS", "EVIDENCE_GAPS_AND_LIMITATIONS"]
+        }
+      }
+    }
+  }
+}

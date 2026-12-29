@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/deployment_identity_assurance_policy_catalog.schema.json",
+  "title": "Deployment Identity Assurance Policy Reference Catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "catalog_version", "status", "standards_basis",
+    "default_policy", "global_invariants", "profiles"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "catalog_version": {"const": "0.1.0"},
+    "status": {"const": "REFERENCE_PROFILES_ONLY_NO_ACTIVE_POLICY"},
+    "standards_basis": {
+      "type": "array", "minItems": 1, "maxItems": 1,
+      "prefixItems": [{"$ref": "#/$defs/standard"}], "items": false
+    },
+    "default_policy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "active_profile_id", "accepts_self_declared_unverified", "can_authorize_materialization"],
+      "properties": {
+        "status": {"const": "NOT_CONFIGURED"},
+        "active_profile_id": {"type": "null"},
+        "accepts_self_declared_unverified": {"const": false},
+        "can_authorize_materialization": {"const": false}
+      }
+    },
+    "global_invariants": {
+      "type": "array", "minItems": 6, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/nonempty"}
+    },
+    "profiles": {
+      "type": "array", "minItems": 4, "maxItems": 4,
+      "items": {"$ref": "#/$defs/profile"}
+    }
+  },
+  "$defs": {
+    "nonempty": {"type": "string", "minLength": 1},
+    "standard": {
+      "type": "object", "additionalProperties": false,
+      "required": ["standard_id", "publication", "published", "url", "usage", "verification_status", "verified_on"],
+      "properties": {
+        "standard_id": {"const": "NIST_SP_800_63_4"},
+        "publication": {"const": "Digital Identity Guidelines"},
+        "published": {"const": "2025-07"},
+        "url": {"const": "https://csrc.nist.gov/pubs/sp/800/63/4/final"},
+        "usage": {"const": "TERMINOLOGY_AND_RISK_MODEL_ONLY_NOT_A_CONFORMANCE_CLAIM"},
+        "verification_status": {"const": "PRIMARY_SOURCE_VERIFIED"},
+        "verified_on": {"const": "2026-08-11"}
+      }
+    },
+    "profile": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "profile_id", "profile_version", "deployment_mode", "title",
+        "recommendation_status", "minimum_project_assurance",
+        "accepts_self_declared_unverified", "nist_mapping_status",
+        "threat_assumptions", "required_adapter_evidence", "stop_conditions"
+      ],
+      "properties": {
+        "profile_id": {"type": "string", "pattern": "^identity_profile_[a-z0-9_]+_0_1_0$"},
+        "profile_version": {"const": "0.1.0"},
+        "deployment_mode": {
+          "enum": ["LOCAL_SINGLE_USER", "SHARED_WORKSTATION", "INSTITUTIONAL_FEDERATED", "REMOTE_MULTI_USER"]
+        },
+        "title": {"$ref": "#/$defs/nonempty"},
+        "recommendation_status": {"const": "REFERENCE_ONLY_NOT_ACTIVE"},
+        "minimum_project_assurance": {
+          "enum": [
+            "LOCAL_OS_SESSION_ATTESTED",
+            "AUTHENTICATED_ACCOUNT_MFA",
+            "FEDERATED_MFA_AUTHENTICATED",
+            "PHISHING_RESISTANT_MFA_AUTHENTICATED"
+          ]
+        },
+        "accepts_self_declared_unverified": {"const": false},
+        "nist_mapping_status": {"const": "INFORMATIVE_ONLY_NOT_ASSESSED_OR_CERTIFIED"},
+        "threat_assumptions": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"$ref": "#/$defs/nonempty"}
+        },
+        "required_adapter_evidence": {
+          "type": "array", "minItems": 4, "uniqueItems": true,
+          "items": {"$ref": "#/$defs/nonempty"}
+        },
+        "stop_conditions": {
+          "type": "array", "minItems": 3, "uniqueItems": true,
+          "items": {"$ref": "#/$defs/nonempty"}
+        }
+      }
+    }
+  }
+}

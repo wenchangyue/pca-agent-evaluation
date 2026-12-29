@@ -1,0 +1,132 @@
+{
+  "id": "pca.open_research_question",
+  "version": "0.1.0",
+  "status": "EXPERIMENTAL",
+  "title": "Open or underspecified prostate-cancer research question",
+  "applies_to": {
+    "subject_types": ["open_concept"],
+    "question_types": ["open_research_question", "evidence_landscape", "characteristics", "mechanism"]
+  },
+  "triggers": ["The question is broad, exploratory, or does not fit a more specific playbook."],
+  "exclusions": ["The input does not contain a recoverable research object or goal."],
+  "axes": [
+    {
+      "id": "problem_sharpening",
+      "dedupe_key": "problem_definition",
+      "question_templates": {
+        "zh": "原问题 {subject} 中，真正需要解释、比较、预测或发现的核心未知是什么？",
+        "en": "Within {subject}, what is the core unknown to explain, compare, predict, or discover?"
+      },
+      "why_templates": {
+        "zh": "开放问题必须先形成可以被证据支持或否定的研究问题。",
+        "en": "An open question must first become a research question that evidence can support or refute."
+      },
+      "priority": 100,
+      "question_types": ["open_research_question", "characteristics", "mechanism", "evidence_landscape"],
+      "evidence_needs": ["problem_context", "current_knowledge"],
+      "candidate_capability_classes": ["research_question_discovery", "evidence_search", "citation_verification"],
+      "pca_context_requirements": ["disease_stage", "treatment_context"],
+      "dependencies": [],
+      "ambiguity_gates": ["Different interpretations would produce different research programs."],
+      "skip_conditions": [],
+      "stop_conditions": ["The object, comparison, outcome, scope, and key unknown are explicit."],
+      "allowed_claim_level": "QUESTION_DEFINITION_ONLY"
+    },
+    {
+      "id": "evidence_map",
+      "dedupe_key": "evidence_landscape",
+      "question_templates": {
+        "zh": "围绕核心未知，已有支持、矛盾、阴性和缺失证据分别是什么？",
+        "en": "What supporting, contradictory, negative, and missing evidence surrounds the core unknown?"
+      },
+      "why_templates": {
+        "zh": "研究空白必须建立在真实检索上，不能把未检索到误写成从未研究。",
+        "en": "A research gap must be grounded in a real search; not finding evidence is not proof that none exists."
+      },
+      "priority": 90,
+      "question_types": ["open_research_question", "evidence_landscape", "mechanism", "characteristics"],
+      "evidence_needs": ["verified_literature", "negative_evidence", "contradictory_evidence"],
+      "candidate_capability_classes": ["evidence_search", "citation_verification", "evidence_synthesis"],
+      "pca_context_requirements": ["disease_stage", "treatment_context"],
+      "dependencies": ["problem_sharpening"],
+      "ambiguity_gates": [],
+      "skip_conditions": [],
+      "stop_conditions": ["Evidence types, search limits, and genuine gaps are separated."],
+      "allowed_claim_level": "EVIDENCE_GAP_ONLY"
+    },
+    {
+      "id": "biological_model",
+      "dedupe_key": "biological_model",
+      "question_templates": {
+        "zh": "哪些分子、细胞、组织和疾病演变关系可以组成一个可证伪的生物学模型？",
+        "en": "Which molecular, cellular, tissue, and disease-evolution relationships form a falsifiable biological model?"
+      },
+      "why_templates": {
+        "zh": "相关事实的堆积不等于能够被实验检验的机制模型。",
+        "en": "A collection of associated facts is not a mechanism model that an experiment can test."
+      },
+      "priority": 80,
+      "question_types": ["open_research_question", "mechanism"],
+      "evidence_needs": ["mechanistic_evidence", "cellular_evidence", "temporal_evidence"],
+      "candidate_capability_classes": ["network_analysis", "evidence_synthesis", "hypothesis_generation"],
+      "pca_context_requirements": ["disease_stage", "treatment_context", "species_model"],
+      "dependencies": ["problem_sharpening", "evidence_map"],
+      "ambiguity_gates": [],
+      "skip_conditions": ["The task is limited to descriptive evidence mapping."],
+      "stop_conditions": ["Each proposed relationship has alternatives and a falsification route."],
+      "allowed_claim_level": "HYPOTHESIS_ONLY"
+    },
+    {
+      "id": "data_feasibility",
+      "dedupe_key": "datasets_validation",
+      "question_templates": {
+        "zh": "哪些公开数据和分析能够对核心问题形成第一步证据，哪些关键部分必须依赖新实验？",
+        "en": "Which public data and analyses can make a first dent in the core question, and which parts require new experiments?"
+      },
+      "why_templates": {
+        "zh": "有价值的问题不一定能由现有数据完整回答，需要明确可行边界。",
+        "en": "A valuable question may not be fully answerable with existing data, so feasibility boundaries must be explicit."
+      },
+      "priority": 72,
+      "question_types": ["open_research_question", "analysis", "evidence_landscape"],
+      "evidence_needs": ["resource_registry", "cohort_metadata", "capability_registry"],
+      "candidate_capability_classes": ["dataset_discovery", "capability_matching", "experimental_design"],
+      "pca_context_requirements": ["disease_stage", "treatment_context", "data_modality"],
+      "dependencies": ["problem_sharpening"],
+      "ambiguity_gates": [],
+      "skip_conditions": [],
+      "stop_conditions": ["Answerable, partially answerable, and experiment-only branches are classified."],
+      "allowed_claim_level": "FEASIBILITY_ONLY"
+    },
+    {
+      "id": "testable_hypotheses",
+      "dedupe_key": "contradictions_gaps_hypotheses",
+      "question_templates": {
+        "zh": "可以形成哪些有对照、可证伪、能区分替代解释的优先假设？",
+        "en": "Which prioritized hypotheses are controlled, falsifiable, and able to distinguish alternative explanations?"
+      },
+      "why_templates": {
+        "zh": "好的研究问题最终要导向能够失败的实验或分析。",
+        "en": "A useful research question should lead to an analysis or experiment that can fail."
+      },
+      "priority": 68,
+      "question_types": ["open_research_question", "mechanism"],
+      "evidence_needs": ["evidence_gaps", "alternative_explanations", "feasibility_constraints"],
+      "candidate_capability_classes": ["hypothesis_generation", "experimental_design"],
+      "pca_context_requirements": ["disease_stage", "treatment_context", "species_model"],
+      "dependencies": ["evidence_map", "biological_model", "data_feasibility"],
+      "ambiguity_gates": [],
+      "skip_conditions": [],
+      "stop_conditions": ["Hypotheses specify expected observations, controls, alternatives, and failure criteria."],
+      "allowed_claim_level": "HYPOTHESIS_ONLY"
+    }
+  ],
+  "global_skip_conditions": [
+    "The axis is unrelated to the sharpened core question.",
+    "The user has explicitly limited the requested scope."
+  ],
+  "global_stop_conditions": [
+    "The subquestion meets its declared acceptance criteria.",
+    "Further prioritization requires a researcher decision."
+  ]
+}

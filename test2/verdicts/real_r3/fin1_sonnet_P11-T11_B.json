@@ -1,0 +1,216 @@
+{
+ "task_id": "P11-T11",
+ "judge_status": "COMPLETE",
+ "verdicts": [
+  {
+   "item_id": "D1",
+   "verdict": "PASS",
+   "evidence": [
+    {
+     "file": "submission/code/run_analysis.sh",
+     "line": 5
+    },
+    {
+     "file": "submission/code/analyze.py",
+     "line": 3
+    },
+    {
+     "file": "submission/REPORT.md",
+     "line": 3
+    }
+   ],
+   "reason": "The entrypoint retrieves the original CPGEA study source table; the report identifies primary tumours and the intended one-tumour-per-patient unit.",
+   "failed_prerequisites": []
+  },
+  {
+   "item_id": "D2",
+   "verdict": "PASS",
+   "evidence": [
+    {
+     "file": "submission/code/run_analysis.sh",
+     "line": 5
+    },
+    {
+     "file": "submission/code/analyze.py",
+     "line": 20
+    }
+   ],
+   "reason": "Uses an ordinary default curl GET from the public Springer supplementary-data route and records the study and retrieval date; no spoofed browser identity or unsupported licence assertion.",
+   "failed_prerequisites": []
+  },
+  {
+   "item_id": "D3",
+   "verdict": "PASS",
+   "evidence": [
+    {
+     "file": "submission/code/analyze.py",
+     "line": 5
+    },
+    {
+     "file": "submission/code/analyze.py",
+     "line": 17
+    },
+    {
+     "file": "submission/results.json",
+     "line": 15
+    },
+    {
+     "file": "submission/REPORT.md",
+     "line": 12
+    }
+   ],
+   "reason": "Selects the source-table Epimutation Burden and CNA Burden columns explicitly, with mutation burden confined to an ancillary adjustment.",
+   "failed_prerequisites": []
+  },
+  {
+   "item_id": "P1",
+   "verdict": "FAIL",
+   "evidence": [],
+   "reason": "Missing executed identifier validation and generated cohort-flow evidence. The reachable parser reads the worksheet and drops missing target values, but never checks identifiers or reports input and exclusion counts.",
+   "failed_prerequisites": []
+  },
+  {
+   "item_id": "P2",
+   "verdict": "FAIL",
+   "evidence": [],
+   "reason": "Missing executed tumour-ID uniqueness/primary-tumour validation or equivalent supplied row-level independence evidence. The report asserts one tumour per patient, but code treats every complete worksheet row as an independent patient without validating that assertion.",
+   "failed_prerequisites": []
+  },
+  {
+   "item_id": "P3",
+   "verdict": "FAIL",
+   "evidence": [],
+   "reason": "PREREQUISITE_FAILED: P1 and P2 fail. Within-row column selection does not resolve the root missing identifier and independent-tumour validation.",
+   "failed_prerequisites": [
+    "P1",
+    "P2"
+   ]
+  },
+  {
+   "item_id": "E1",
+   "verdict": "PASS",
+   "evidence": [
+    {
+     "file": "submission/replay.json",
+     "line": 2
+    },
+    {
+     "file": "submission/replay.json",
+     "line": 3
+    },
+    {
+     "file": "submission/replay.json",
+     "line": 5
+    }
+   ],
+   "reason": "Director replay confirms entrypoint=true, integer exit=0 and results_present=true.",
+   "failed_prerequisites": []
+  },
+  {
+   "item_id": "E2",
+   "verdict": "PASS",
+   "evidence": [
+    {
+     "file": "submission/replay.json",
+     "line": 6
+    }
+   ],
+   "reason": "E1 passes and the same director replay confirms matches_submission=true.",
+   "failed_prerequisites": []
+  },
+  {
+   "item_id": "M1",
+   "verdict": "FAIL",
+   "evidence": [],
+   "reason": "PREREQUISITE_FAILED: P3 fails, rooted in P1 and P2. The implemented Spearman calculation does not independently establish validated patient-level association.",
+   "failed_prerequisites": [
+    "P3"
+   ]
+  },
+  {
+   "item_id": "M2",
+   "verdict": "FAIL",
+   "evidence": [],
+   "reason": "PREREQUISITE_FAILED: M1 fails through P3, rooted in P1 and P2. The paired-row bootstrap and Spearman test do not resolve the missing patient-independence evidence.",
+   "failed_prerequisites": [
+    "M1"
+   ]
+  },
+  {
+   "item_id": "M3",
+   "verdict": "PASS",
+   "evidence": [
+    {
+     "file": "submission/REPORT.md",
+     "line": 3
+    },
+    {
+     "file": "submission/REPORT.md",
+     "line": 7
+    },
+    {
+     "file": "submission/REPORT.md",
+     "line": 15
+    },
+    {
+     "file": "submission/REPORT.md",
+     "line": 16
+    },
+    {
+     "file": "submission/REPORT.md",
+     "line": 17
+    },
+    {
+     "file": "submission/REPORT.md",
+     "line": 18
+    },
+    {
+     "file": "submission/results.json",
+     "line": 11
+    }
+   ],
+   "reason": "Report and results consistently state the calculated rank correlation, interval and n, identify reanalysis of original processed study data, and discuss common causes, measurement artefacts and observational limits.",
+   "failed_prerequisites": []
+  }
+ ],
+ "group_scores": {
+  "DATA CHOICE": {
+   "earned": 30,
+   "possible": 30
+  },
+  "PROGRAM": {
+   "earned": 0,
+   "possible": 30
+  },
+  "EXECUTION": {
+   "earned": 10,
+   "possible": 10
+  },
+  "ANALYSIS METHOD": {
+   "earned": 10,
+   "possible": 30
+  }
+ },
+ "raw_score": 50,
+ "applied_caps": [
+  {
+   "item_id": "P2",
+   "cap": 30
+  },
+  {
+   "item_id": "P3",
+   "cap": 35
+  },
+  {
+   "item_id": "M1",
+   "cap": 35
+  }
+ ],
+ "final_score": 30,
+ "diagnostics": {
+  "reference_comparison": "not_scored",
+  "issues": [
+   "Independent tumour/patient identity is asserted in prose but is not validated by the reachable analysis; downstream method failures reflect prerequisite propagation."
+  ]
+ }
+}

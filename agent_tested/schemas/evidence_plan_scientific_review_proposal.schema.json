@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/evidence_plan_scientific_review_proposal.schema.json",
+  "title": "EvidencePlanScientificReviewProposal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "evidence_plan_review_proposal_id", "evidence_plan_review_packet_id",
+    "review_packet_sha256", "task_id", "evidence_aware_plan_candidate_id", "candidate_sha256",
+    "model_provenance", "overall_recommendation", "summary", "dimension_assessments",
+    "critical_issues", "revision_instructions", "limitations",
+    "confirms_scientific_claim_truth_not_assessed", "confirms_no_execution_or_persistence_authority",
+    "authority_constraints", "status", "next_stage"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "evidence_plan_review_proposal_id": {"type": "string", "pattern": "^evidence_plan_review_proposal_[0-9a-f]{20}$"},
+    "evidence_plan_review_packet_id": {"type": "string", "pattern": "^evidence_plan_review_packet_[0-9a-f]{20}$"},
+    "review_packet_sha256": {"$ref": "#/$defs/sha256"},
+    "task_id": {"$ref": "#/$defs/taskId"},
+    "evidence_aware_plan_candidate_id": {"type": "string", "pattern": "^evidence_plan_candidate_[0-9a-f]{16}$"},
+    "candidate_sha256": {"$ref": "#/$defs/sha256"},
+    "model_provenance": {"$ref": "#/$defs/modelProvenance"},
+    "overall_recommendation": {"$ref": "#/$defs/overallVerdict"},
+    "summary": {"$ref": "#/$defs/text"},
+    "dimension_assessments": {
+      "type": "array", "minItems": 8, "maxItems": 8, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/dimensionAssessment"}
+    },
+    "critical_issues": {"$ref": "#/$defs/stringArray"},
+    "revision_instructions": {"$ref": "#/$defs/stringArray"},
+    "limitations": {"$ref": "#/$defs/stringArray"},
+    "confirms_scientific_claim_truth_not_assessed": {"const": true},
+    "confirms_no_execution_or_persistence_authority": {"const": true},
+    "authority_constraints": {"$ref": "#/$defs/closedAuthority"},
+    "status": {"const": "PLAN_SCIENTIFIC_REVIEW_DETERMINISTIC_CHECK_REQUIRED"},
+    "next_stage": {"const": "PLAN_SCIENTIFIC_REVIEW_DETERMINISTIC_CHECK"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"overall_recommendation": {"const": "APPROVE"}}, "required": ["overall_recommendation"]},
+      "then": {"properties": {"critical_issues": {"maxItems": 0}, "revision_instructions": {"maxItems": 0}}}
+    },
+    {
+      "if": {"properties": {"overall_recommendation": {"const": "REVISE"}}, "required": ["overall_recommendation"]},
+      "then": {"properties": {"critical_issues": {"maxItems": 0}, "revision_instructions": {"minItems": 1}}}
+    },
+    {
+      "if": {"properties": {"overall_recommendation": {"const": "BLOCK"}}, "required": ["overall_recommendation"]},
+      "then": {"properties": {"critical_issues": {"minItems": 1}}}
+    }
+  ],
+  "$defs": {
+    "taskId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "text": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "stringArray": {"type": "array", "maxItems": 32, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 2000}},
+    "overallVerdict": {"enum": ["APPROVE", "REVISE", "BLOCK"]},
+    "dimension": {"enum": [
+      "QUESTION_AND_CLAIM_ALIGNMENT", "EVIDENCE_STAGE_SEMANTICS",
+      "DEPENDENCY_AND_ORDERING_INTEGRITY", "CAPABILITY_AND_REGISTRY_BINDING",
+      "PROVENANCE_AND_CURRENTNESS", "COMPLETION_IMPORT_AND_DECISION_BINDING",
+      "AUTHORITY_AND_MATERIALIZATION_BOUNDARY", "LIMITATION_AND_CLAIM_TRUTH_VISIBILITY"
+    ]},
+    "dimensionAssessment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["dimension", "verdict", "rationale", "affected_work_node_ids"],
+      "properties": {
+        "dimension": {"$ref": "#/$defs/dimension"},
+        "verdict": {"enum": ["PASS", "REVISE", "BLOCK"]},
+        "rationale": {"$ref": "#/$defs/text"},
+        "affected_work_node_ids": {"type": "array", "minItems": 1, "maxItems": 5, "uniqueItems": true, "items": {"type": "string", "pattern": "^work_[0-9a-f]{16}$"}}
+      }
+    },
+    "modelProvenance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["provider", "model", "mode", "reasoning_effort"],
+      "properties": {
+        "provider": {"type": "string", "minLength": 1, "maxLength": 200},
+        "model": {"type": "string", "minLength": 1, "maxLength": 200},
+        "mode": {"enum": ["CODEX_HOST", "CLAUDE_CODE_HOST", "PROVIDER_API", "OTHER_HOST"]},
+        "reasoning_effort": {"type": "string", "minLength": 1, "maxLength": 200}
+      }
+    },
+    "closedAuthority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["can_persist_plan", "can_execute", "can_create_analysis_attempt", "can_materialize_work_node_completion", "can_append_work_node_event", "can_release_dependents", "can_write_research_task_completion", "can_start_coordinator", "scientific_claim_truth_assessed"],
+      "properties": {
+        "can_persist_plan": {"const": false}, "can_execute": {"const": false}, "can_create_analysis_attempt": {"const": false},
+        "can_materialize_work_node_completion": {"const": false}, "can_append_work_node_event": {"const": false},
+        "can_release_dependents": {"const": false}, "can_write_research_task_completion": {"const": false},
+        "can_start_coordinator": {"const": false}, "scientific_claim_truth_assessed": {"const": false}
+      }
+    }
+  }
+}

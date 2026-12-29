@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/task_completion_approved_report_selection.schema.json",
+  "title": "TaskCompletionApprovedReportSelection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "selection_id",
+    "task_id",
+    "coverage_matrix_id",
+    "candidate_reports",
+    "selected_report_workflow_id",
+    "selected_report_result_id",
+    "selected_report_manifest_artifact",
+    "researcher_id",
+    "selection_reason",
+    "confirmation",
+    "selected_at_utc",
+    "selection_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "selection_id": {"type": "string", "pattern": "^approved_report_selection_[0-9a-f]{16}$"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "coverage_matrix_id": {"type": "string", "pattern": "^coverage_matrix_[0-9a-f]{16}$"},
+    "candidate_reports": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 128,
+      "items": {"$ref": "#/$defs/candidate"}
+    },
+    "selected_report_workflow_id": {"type": "string", "pattern": "^research_task_report_workflow_[0-9a-f]{16}$"},
+    "selected_report_result_id": {"type": "string", "pattern": "^research_task_report_result_[0-9a-f]{16}$"},
+    "selected_report_manifest_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {"properties": {"artifact_type": {"const": "research_task_report_manifest"}}}
+      ]
+    },
+    "researcher_id": {"type": "string", "minLength": 1, "maxLength": 160},
+    "selection_reason": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "confirmation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "confirmed_exact_candidate_inventory",
+        "confirmed_selected_report_identity"
+      ],
+      "properties": {
+        "confirmed_exact_candidate_inventory": {"const": true},
+        "confirmed_selected_report_identity": {"const": true}
+      }
+    },
+    "selected_at_utc": {"type": "string", "format": "date-time"},
+    "selection_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "$defs": {
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "report_workflow_id",
+        "report_result_id",
+        "report_manifest_artifact"
+      ],
+      "properties": {
+        "report_workflow_id": {"type": "string", "pattern": "^research_task_report_workflow_[0-9a-f]{16}$"},
+        "report_result_id": {"type": "string", "pattern": "^research_task_report_result_[0-9a-f]{16}$"},
+        "report_manifest_artifact": {
+          "allOf": [
+            {"$ref": "#/$defs/artifact"},
+            {"properties": {"artifact_type": {"const": "research_task_report_manifest"}}}
+          ]
+        }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    }
+  }
+}

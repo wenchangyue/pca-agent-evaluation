@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/appraisal_dossier_proposal.schema.json",
+  "title": "Appraisal Dossier Proposal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "workflow_id",
+    "claim_id",
+    "model_provenance",
+    "records"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "workflow_id": {"type": "string", "pattern": "^dossier_[0-9a-f]{16}$"},
+    "claim_id": {"type": "string", "pattern": "^claim_[0-9a-f]{16}$"},
+    "model_provenance": {"$ref": "#/$defs/provenance"},
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {"$ref": "#/$defs/record"}
+    }
+  },
+  "$defs": {
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "model", "mode", "reasoning_effort"],
+      "properties": {
+        "provider": {"type": "string", "minLength": 1, "maxLength": 200},
+        "model": {"type": "string", "minLength": 1, "maxLength": 200},
+        "mode": {"enum": ["CODEX_HOST", "PROVIDER_API", "LOCAL_FALLBACK"]},
+        "reasoning_effort": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "span": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "span_id",
+        "source_type",
+        "source_id",
+        "start_char",
+        "end_char",
+        "quote",
+        "quote_sha256"
+      ],
+      "properties": {
+        "span_id": {
+          "type": "string",
+          "pattern": "^span_[A-Za-z0-9._-]{1,80}$"
+        },
+        "source_type": {
+          "enum": ["FULL_TEXT_SECTION", "TARGET_CLAIM"]
+        },
+        "source_id": {"type": "string", "minLength": 1, "maxLength": 100},
+        "start_char": {"type": "integer", "minimum": 0},
+        "end_char": {"type": "integer", "minimum": 1},
+        "quote": {"type": "string", "minLength": 1, "maxLength": 1000},
+        "quote_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_status",
+        "value",
+        "evidence_span_ids",
+        "rationale"
+      ],
+      "properties": {
+        "source_status": {
+          "enum": [
+            "EXPLICIT_FULL_TEXT",
+            "EXPLICIT_TARGET_CLAIM",
+            "SYNTHESIZED",
+            "NOT_IDENTIFIED"
+          ]
+        },
+        "value": {
+          "anyOf": [
+            {"type": "string", "minLength": 1, "maxLength": 3000},
+            {"type": "null"}
+          ]
+        },
+        "evidence_span_ids": {
+          "type": "array",
+          "maxItems": 10,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^span_[A-Za-z0-9._-]{1,80}$"
+          }
+        },
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 2000}
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {"source_status": {"const": "NOT_IDENTIFIED"}},
+            "required": ["source_status"]
+          },
+          "then": {
+            "properties": {
+              "value": {"type": "null"},
+              "evidence_span_ids": {"maxItems": 0}
+            }
+          },
+          "else": {
+            "properties": {
+              "value": {"type": "string"},
+              "evidence_span_ids": {"minItems": 1}
+            }
+          }
+        }
+      ]
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pmid",
+        "pmcid",
+        "method_id",
+        "method_version",
+        "target_contract_id",
+        "target_contract_version",
+        "evidence_spans",
+        "result_profile",
+        "causal_effect_target",
+        "limitations",
+        "classification_confidence"
+      ],
+      "properties": {
+        "pmid": {"type": "string", "pattern": "^[0-9]+$"},
+        "pmcid": {
+          "anyOf": [
+            {"type": "string", "pattern": "^PMC[0-9]+$"},
+            {"type": "null"}
+          ]
+        },
+        "method_id": {"type": "string", "minLength": 1},
+        "method_version": {"type": "string", "minLength": 1},
+        "target_contract_id": {"type": "string", "minLength": 1},
+        "target_contract_version": {"type": "string", "minLength": 1},
+        "evidence_spans": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 60,
+          "items": {"$ref": "#/$defs/span"}
+        },
+        "result_profile": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {"$ref": "#/$defs/field"}
+        },
+        "causal_effect_target": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {"$ref": "#/$defs/field"}
+        },
+        "limitations": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {"type": "string", "minLength": 1, "maxLength": 1000}
+        },
+        "classification_confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    }
+  }
+}

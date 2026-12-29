@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/claim_direction_host_runtime_profile.schema.json",
+  "title": "ClaimDirectionHostRuntimeProfile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "claim_direction_host_runtime_profile_id", "host_runtime_profile_sha256",
+    "profile_name", "profile_revision", "host_client_label", "host_client_version", "executable_name",
+    "execution_mode", "model_provider_label", "model_name_label", "allowed_canonical_model_ids",
+    "requested_max_output_tokens", "output_token_control", "output_schema_profile", "schema_adapter_version",
+    "structured_output_retry_count", "maximum_underlying_model_calls", "reasoning_effort", "max_thinking_tokens",
+    "environment_controls", "cli_controls", "prompt_suggestions_disabled", "nonessential_traffic_disabled",
+    "tools_disabled", "external_web_allowed", "new_session_required", "resume_session_allowed",
+    "auxiliary_model_policy", "host_session_budget_stop_usd", "cost_control_semantics",
+    "hard_pre_request_cost_cap", "subscription_billing_may_differ"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "claim_direction_host_runtime_profile_id": {"type": "string", "pattern": "^claim_direction_host_runtime_profile_[0-9a-f]{16}$"},
+    "host_runtime_profile_sha256": {"$ref": "#/$defs/sha256"},
+    "profile_name": {"const": "CLAUDE_CODE_HEADLESS_STRUCTURED_V1"},
+    "profile_revision": {"const": "0.1.0"},
+    "host_client_label": {"const": "Claude Code"},
+    "host_client_version": {"type": "string", "minLength": 1, "maxLength": 80},
+    "executable_name": {"const": "claude"},
+    "execution_mode": {"const": "SUBSCRIPTION_HOST_SOFT_BUDGET"},
+    "model_provider_label": {"type": "string", "minLength": 1, "maxLength": 160},
+    "model_name_label": {"type": "string", "minLength": 1, "maxLength": 160},
+    "allowed_canonical_model_ids": {"type": "array", "minItems": 1, "maxItems": 8, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 160}},
+    "requested_max_output_tokens": {"type": "integer", "minimum": 1, "maximum": 1000000},
+    "output_token_control": {"const": "CLAUDE_CODE_MAX_OUTPUT_TOKENS_ENV"},
+    "output_schema_profile": {"type": "string", "minLength": 1, "maxLength": 160},
+    "schema_adapter_version": {"type": "string", "minLength": 1, "maxLength": 80},
+    "structured_output_retry_count": {"const": 0},
+    "maximum_underlying_model_calls": {"const": 1},
+    "reasoning_effort": {"type": "string", "minLength": 1, "maxLength": 160},
+    "max_thinking_tokens": {"type": "integer", "minimum": 0, "maximum": 1000000},
+    "environment_controls": {"$ref": "#/$defs/environment"},
+    "cli_controls": {"$ref": "#/$defs/cli"},
+    "prompt_suggestions_disabled": {"const": true},
+    "nonessential_traffic_disabled": {"const": true},
+    "tools_disabled": {"const": true},
+    "external_web_allowed": {"const": false},
+    "new_session_required": {"const": true},
+    "resume_session_allowed": {"const": false},
+    "auxiliary_model_policy": {"const": "FORBID_UNDECLARED_MODELS"},
+    "host_session_budget_stop_usd": {"$ref": "#/$defs/money"},
+    "cost_control_semantics": {"const": "HOST_REPORTED_API_EQUIVALENT_SOFT_STOP"},
+    "hard_pre_request_cost_cap": {"const": false},
+    "subscription_billing_may_differ": {"const": true}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "money": {"type": "string", "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"},
+    "environment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING", "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", "CLAUDE_CODE_MAX_OUTPUT_TOKENS", "ENABLE_PROMPT_SUGGESTION", "MAX_STRUCTURED_OUTPUT_RETRIES", "MAX_THINKING_TOKENS"],
+      "properties": {
+        "CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING": {"const": "1"},
+        "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": {"const": "1"},
+        "CLAUDE_CODE_MAX_OUTPUT_TOKENS": {"type": "string", "pattern": "^[1-9][0-9]*$"},
+        "ENABLE_PROMPT_SUGGESTION": {"const": "false"},
+        "MAX_STRUCTURED_OUTPUT_RETRIES": {"const": "0"},
+        "MAX_THINKING_TOKENS": {"type": "string", "pattern": "^[0-9]+$"}
+      }
+    },
+    "cli": {
+      "type": "object", "additionalProperties": false,
+      "required": ["max_budget_usd", "model", "output_format", "permission_mode", "tools"],
+      "properties": {
+        "max_budget_usd": {"$ref": "#/$defs/money"},
+        "model": {"type": "string", "minLength": 1, "maxLength": 160},
+        "output_format": {"const": "json"},
+        "permission_mode": {"const": "dontAsk"},
+        "tools": {"const": []}
+      }
+    }
+  }
+}

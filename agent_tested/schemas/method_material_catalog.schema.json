@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/method_material_catalog.schema.json",
+  "title": "Official Method Material Catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "catalog_version", "bindings"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "catalog_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "bindings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/binding"}
+    }
+  },
+  "$defs": {
+    "nullable_https": {
+      "anyOf": [
+        {"type": "string", "pattern": "^https://", "maxLength": 2000},
+        {"type": "null"}
+      ]
+    },
+    "nullable_positive_integer": {
+      "anyOf": [
+        {"type": "integer", "minimum": 1},
+        {"type": "null"}
+      ]
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method_id",
+        "method_version",
+        "status",
+        "source_page_url",
+        "download_url",
+        "allowed_hosts",
+        "media_type",
+        "max_bytes",
+        "max_pages",
+        "extraction_strategy",
+        "required_markers",
+        "license",
+        "redistribution_policy",
+        "verified_on",
+        "rationale"
+      ],
+      "properties": {
+        "method_id": {
+          "type": "string",
+          "pattern": "^pca\\.method\\.[a-z0-9_]+$"
+        },
+        "method_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "status": {
+          "enum": ["RUNTIME_FETCH_VERIFIED", "PENDING_VERIFICATION"]
+        },
+        "source_page_url": {
+          "type": "string",
+          "pattern": "^https://",
+          "maxLength": 2000
+        },
+        "download_url": {"$ref": "#/$defs/nullable_https"},
+        "allowed_hosts": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9.-]+$",
+            "maxLength": 253
+          }
+        },
+        "media_type": {
+          "anyOf": [
+            {"const": "application/pdf"},
+            {"type": "null"}
+          ]
+        },
+        "max_bytes": {"$ref": "#/$defs/nullable_positive_integer"},
+        "max_pages": {"$ref": "#/$defs/nullable_positive_integer"},
+        "extraction_strategy": {
+          "anyOf": [
+            {"const": "PYPDF_TEXT_V1"},
+            {"type": "null"}
+          ]
+        },
+        "required_markers": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1, "maxLength": 500}
+        },
+        "license": {"type": "string", "minLength": 1, "maxLength": 1000},
+        "redistribution_policy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "verified_on": {
+          "anyOf": [
+            {"type": "string", "format": "date"},
+            {"type": "null"}
+          ]
+        },
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 2000}
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {"const": "RUNTIME_FETCH_VERIFIED"}
+            },
+            "required": ["status"]
+          },
+          "then": {
+            "properties": {
+              "download_url": {"type": "string"},
+              "allowed_hosts": {"minItems": 1},
+              "media_type": {"type": "string"},
+              "max_bytes": {"type": "integer"},
+              "max_pages": {"type": "integer"},
+              "extraction_strategy": {"type": "string"},
+              "required_markers": {"minItems": 3},
+              "verified_on": {"type": "string"}
+            }
+          },
+          "else": {
+            "properties": {
+              "download_url": {"type": "null"},
+              "allowed_hosts": {"maxItems": 0},
+              "media_type": {"type": "null"},
+              "max_bytes": {"type": "null"},
+              "max_pages": {"type": "null"},
+              "extraction_strategy": {"type": "null"},
+              "required_markers": {"maxItems": 0},
+              "verified_on": {"type": "null"}
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/claim_direction_attempt_authorization.schema.json",
+  "title": "ClaimDirectionAttemptAuthorization",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "claim_direction_attempt_authorization_id", "authorization_sha256",
+    "task_id", "control_session_id", "action_type", "stage_name",
+    "claim_direction_attempt_id", "claim_direction_entry_id",
+    "claim_direction_access_decision_id", "claim_direction_execution_release_sha256",
+    "batch_digest", "model_action_request_id", "model_action_request_artifact",
+    "model_executor_identity_sha256", "attempt_index", "maximum_attempts",
+    "predecessor_rejected_attempt_id", "predecessor_rejected_attempt_artifact",
+    "context_payload_sha256", "context_payload_byte_size", "context_payload_input_tokens",
+    "executor_input_token_ceiling", "executor_max_output_tokens", "requested_max_output_tokens",
+    "output_tokenizer_id", "output_tokenizer_version", "tokenizer_descriptor_sha256",
+    "per_attempt_cost_usd_ceiling", "release_stage_leg_sha256", "single_use",
+    "attempts_strictly_serial", "authorization_status", "receipt_created", "inner_writes",
+    "attempt_token_sha256"
+  ],
+  "properties": {
+    "schema_version": {"enum": ["0.1.0", "0.2.0"]},
+    "claim_direction_attempt_authorization_id": {"type": "string", "pattern": "^claim_direction_attempt_authorization_[0-9a-f]{16}$"},
+    "authorization_sha256": {"$ref": "#/$defs/sha256"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "control_session_id": {"type": "string", "pattern": "^control_session_[0-9a-f]{16}$"},
+    "action_type": {"enum": ["EXECUTE_CLAIM_DIRECTION_BATCH_PROPOSAL", "EXECUTE_CLAIM_DIRECTION_BATCH_REVIEW"]},
+    "stage_name": {"enum": ["ClaimDirectionBatchProposal", "ClaimDirectionBatchReview"]},
+    "claim_direction_attempt_id": {"type": "string", "pattern": "^claim_direction_attempt_[0-9a-f]{16}$"},
+    "claim_direction_entry_id": {"type": "string", "pattern": "^claim_direction_entry_[0-9a-f]{16}$"},
+    "claim_direction_access_decision_id": {"type": "string", "pattern": "^claim_direction_access_decision_[0-9a-f]{16}$"},
+    "claim_direction_execution_release_sha256": {"$ref": "#/$defs/sha256"},
+    "batch_digest": {"$ref": "#/$defs/sha256"},
+    "model_action_request_id": {"type": "string", "pattern": "^model_action_request_[0-9a-f]{16}$"},
+    "model_action_request_artifact": {"allOf": [{"$ref": "#/$defs/artifact"}, {"properties": {"artifact_type": {"const": "research_task_model_action_request"}}}]},
+    "model_executor_identity_sha256": {"$ref": "#/$defs/sha256"},
+    "attempt_index": {"type": "integer", "minimum": 1, "maximum": 2},
+    "maximum_attempts": {"const": 2},
+    "predecessor_rejected_attempt_id": {"oneOf": [{"type": "string", "pattern": "^claim_direction_rejected_attempt_[0-9a-f]{16}$"}, {"type": "null"}]},
+    "predecessor_rejected_attempt_artifact": {"oneOf": [{"$ref": "#/$defs/artifact"}, {"type": "null"}]},
+    "context_payload_sha256": {"$ref": "#/$defs/sha256"},
+    "context_payload_byte_size": {"type": "integer", "minimum": 1},
+    "context_payload_input_tokens": {"type": "integer", "minimum": 1},
+    "executor_input_token_ceiling": {"type": "integer", "minimum": 1},
+    "executor_max_output_tokens": {"type": "integer", "minimum": 1},
+    "requested_max_output_tokens": {"type": "integer", "minimum": 1},
+    "output_tokenizer_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "output_tokenizer_version": {"type": "string", "minLength": 1, "maxLength": 64},
+    "tokenizer_descriptor_sha256": {"$ref": "#/$defs/sha256"},
+    "per_attempt_cost_usd_ceiling": {"type": "number", "minimum": 0, "maximum": 10000},
+    "release_stage_leg_sha256": {"$ref": "#/$defs/sha256"},
+    "single_use": {"const": true},
+    "attempts_strictly_serial": {"const": true},
+    "authorization_status": {"const": "AUTHORIZED_FOR_ONE_HOST_SIDE_EFFECT"},
+    "receipt_created": {"const": false},
+    "inner_writes": {"const": 0},
+    "attempt_token_sha256": {"$ref": "#/$defs/sha256"},
+    "host_runtime_profile_sha256": {"$ref": "#/$defs/sha256"},
+    "host_runtime_preflight_sha256": {"$ref": "#/$defs/sha256"},
+    "claim_direction_host_runtime_profile_id": {"type": "string", "pattern": "^claim_direction_host_runtime_profile_[0-9a-f]{16}$"},
+    "claim_direction_host_runtime_preflight_id": {"type": "string", "pattern": "^claim_direction_host_runtime_preflight_[0-9a-f]{16}$"},
+    "cost_control_semantics": {"const": "HOST_REPORTED_API_EQUIVALENT_SOFT_STOP"},
+    "host_session_budget_stop_usd": {"type": "string", "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"},
+    "hard_pre_request_cost_cap": {"const": false}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"attempt_index": {"const": 1}}},
+      "then": {"properties": {"predecessor_rejected_attempt_id": {"const": null}, "predecessor_rejected_attempt_artifact": {"const": null}}},
+      "else": {"properties": {"predecessor_rejected_attempt_id": {"type": "string"}, "predecessor_rejected_attempt_artifact": {"$ref": "#/$defs/artifact"}}}
+    },
+    {
+      "if": {"properties": {"schema_version": {"const": "0.2.0"}}},
+      "then": {
+        "required": [
+          "host_runtime_profile_sha256", "host_runtime_preflight_sha256",
+          "claim_direction_host_runtime_profile_id",
+          "claim_direction_host_runtime_preflight_id", "cost_control_semantics",
+          "host_session_budget_stop_usd", "hard_pre_request_cost_cap"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    }
+  }
+}

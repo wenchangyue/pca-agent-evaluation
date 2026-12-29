@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/semantic_dispatch_failure_terminal.schema.json",
+  "title": "SemanticDispatchFailureTerminal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "failure_terminal_id", "task_id", "control_session_id",
+    "control_session_request_sha256", "source_action_intent_event_id",
+    "source_action_key_sha256", "model_action_request_id",
+    "model_action_request_artifact", "model_executor_identity_sha256",
+    "attempt_number", "structured_result_sha256", "stage_receipts_sha256",
+    "failure_code", "failure_reason", "retry_authorized", "status"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "failure_terminal_id": {
+      "type": "string",
+      "pattern": "^semantic_dispatch_failure_terminal_[0-9a-f]{16}$"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "control_session_id": {
+      "type": "string",
+      "pattern": "^control_session_[0-9a-f]{16}$"
+    },
+    "control_session_request_sha256": {"$ref": "#/$defs/sha256"},
+    "source_action_intent_event_id": {
+      "type": "string",
+      "pattern": "^control_event_[0-9a-f]{16}$"
+    },
+    "source_action_key_sha256": {"$ref": "#/$defs/sha256"},
+    "model_action_request_id": {
+      "type": "string",
+      "pattern": "^model_action_request_[0-9a-f]{16}$"
+    },
+    "model_action_request_artifact": {"$ref": "#/$defs/artifact"},
+    "model_executor_identity_sha256": {"$ref": "#/$defs/sha256"},
+    "attempt_number": {"const": 1},
+    "structured_result_sha256": {"$ref": "#/$defs/sha256"},
+    "stage_receipts_sha256": {"$ref": "#/$defs/sha256"},
+    "failure_code": {
+      "enum": ["OUTPUT_CONTRACT_INVALID", "HOST_RECEIPT_INVALID"]
+    },
+    "failure_reason": {"type": "string", "minLength": 1, "maxLength": 1000},
+    "retry_authorized": {"const": false},
+    "status": {"const": "SEMANTIC_CLASSIFICATION_ATTEMPT_REJECTED"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    }
+  }
+}

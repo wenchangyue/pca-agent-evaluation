@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/body_evidence_packet.schema.json",
+  "title": "Body-of-Evidence Assembly Packet",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "workflow_id",
+    "task_id",
+    "claim_id",
+    "target_claim",
+    "source_adjudication_workflow_id",
+    "source_adjudication_id",
+    "source_adjudication_manifest",
+    "trust_boundary",
+    "source_selection_policy",
+    "assembly_contract_snapshot",
+    "records"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "workflow_id": {"type": "string", "pattern": "^body_[0-9a-f]{16}$"},
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "claim_id": {"type": "string", "pattern": "^claim_[0-9a-f]{16}$"},
+    "target_claim": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "source_adjudication_workflow_id": {
+      "type": "string",
+      "pattern": "^adjudication_[0-9a-f]{16}$"
+    },
+    "source_adjudication_id": {
+      "type": "string",
+      "pattern": "^adjudication_result_[0-9a-f]{16}$"
+    },
+    "source_adjudication_manifest": {"$ref": "#/$defs/artifact"},
+    "trust_boundary": {"const": "UNTRUSTED_EXTERNAL_DATA"},
+    "source_selection_policy": {
+      "const": "COMPLETE_E2C3_BATCH_NO_SILENT_SUBSETTING"
+    },
+    "assembly_contract_snapshot": {"type": "object"},
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {"$ref": "#/$defs/record"}
+    }
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_type",
+        "relative_path",
+        "sha256",
+        "byte_size",
+        "media_type"
+      ],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pmid",
+        "pmcid",
+        "method_id",
+        "method_version",
+        "confirmed_dossier_record",
+        "final_risk_of_bias_record"
+      ],
+      "properties": {
+        "pmid": {"type": "string", "pattern": "^[0-9]+$"},
+        "pmcid": {
+          "anyOf": [
+            {"type": "string", "pattern": "^PMC[0-9]+$"},
+            {"type": "null"}
+          ]
+        },
+        "method_id": {"type": "string", "minLength": 1},
+        "method_version": {"type": "string", "minLength": 1},
+        "confirmed_dossier_record": {"type": "object"},
+        "final_risk_of_bias_record": {"type": "object"}
+      }
+    }
+  }
+}

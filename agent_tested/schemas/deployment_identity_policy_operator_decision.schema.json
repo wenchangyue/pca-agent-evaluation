@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/deployment_identity_policy_operator_decision.schema.json",
+  "title": "Deployment Identity Policy Operator Decision Contract",
+  "$comment": "Contract only. No current Host or MCP method accepts this object.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "identity_policy_operator_decision_id", "decision_identity_sha256",
+    "identity_policy_selection_check_id", "selection_check_sha256", "deployment_instance_id",
+    "selected_profile_id", "action", "decision_reason", "decided_at_utc",
+    "assertion_expires_at_utc", "operator_subject",
+    "identity_adapter_assertion_id", "identity_adapter_assertion_sha256",
+    "decision_source", "status", "next_stage", "authority"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "identity_policy_operator_decision_id": {
+      "type": "string", "pattern": "^identity_policy_operator_decision_[0-9a-f]{20}$"
+    },
+    "decision_identity_sha256": {"$ref": "#/$defs/sha256"},
+    "identity_policy_selection_check_id": {
+      "type": "string", "pattern": "^identity_policy_selection_check_[0-9a-f]{20}$"
+    },
+    "selection_check_sha256": {"$ref": "#/$defs/sha256"},
+    "deployment_instance_id": {
+      "type": "string", "pattern": "^deployment_[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "selected_profile_id": {"type": "string", "pattern": "^identity_profile_[a-z0-9_]+_0_1_0$"},
+    "action": {
+      "enum": ["SELECT_FOR_ACTIVATION_VALIDATION", "REQUEST_SELECTION_REVISION", "REJECT_SELECTION"]
+    },
+    "decision_reason": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "decided_at_utc": {"type": "string", "format": "date-time"},
+    "assertion_expires_at_utc": {"type": "string", "format": "date-time"},
+    "operator_subject": {"type": "string", "minLength": 1},
+    "identity_adapter_assertion_id": {
+      "type": "string", "pattern": "^identity_adapter_assertion_[0-9a-f]{20}$"
+    },
+    "identity_adapter_assertion_sha256": {"$ref": "#/$defs/sha256"},
+    "decision_source": {"const": "VERIFIED_IDENTITY_ADAPTER_BOUND_OPERATOR_INPUT"},
+    "status": {
+      "enum": ["SELECTED_FOR_ACTIVATION_VALIDATION", "SELECTION_REVISION_REQUIRED", "SELECTION_REJECTED"]
+    },
+    "next_stage": {
+      "enum": ["SEPARATE_POLICY_ACTIVATION_VALIDATION", "REVISE_SELECTION_PROPOSAL", "STOP_SELECTION"]
+    },
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "can_request_policy_activation_validation", "can_activate_policy",
+        "can_revoke_policy", "can_assert_actor_authentication",
+        "can_create_authenticated_successor_decision", "can_create_materialization_authorization",
+        "can_materialize_work_node_completion", "can_append_work_node_event",
+        "can_release_dependents", "can_start_coordinator"
+      ],
+      "properties": {
+        "can_request_policy_activation_validation": {"type": "boolean"},
+        "can_activate_policy": {"const": false},
+        "can_revoke_policy": {"const": false},
+        "can_assert_actor_authentication": {"const": false},
+        "can_create_authenticated_successor_decision": {"const": false},
+        "can_create_materialization_authorization": {"const": false},
+        "can_materialize_work_node_completion": {"const": false},
+        "can_append_work_node_event": {"const": false},
+        "can_release_dependents": {"const": false},
+        "can_start_coordinator": {"const": false}
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"action": {"const": "SELECT_FOR_ACTIVATION_VALIDATION"}}},
+      "then": {
+        "properties": {
+          "status": {"const": "SELECTED_FOR_ACTIVATION_VALIDATION"},
+          "next_stage": {"const": "SEPARATE_POLICY_ACTIVATION_VALIDATION"},
+          "authority": {
+            "properties": {"can_request_policy_activation_validation": {"const": true}}
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"action": {"const": "REQUEST_SELECTION_REVISION"}}},
+      "then": {
+        "properties": {
+          "status": {"const": "SELECTION_REVISION_REQUIRED"},
+          "next_stage": {"const": "REVISE_SELECTION_PROPOSAL"},
+          "authority": {
+            "properties": {"can_request_policy_activation_validation": {"const": false}}
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"action": {"const": "REJECT_SELECTION"}}},
+      "then": {
+        "properties": {
+          "status": {"const": "SELECTION_REJECTED"},
+          "next_stage": {"const": "STOP_SELECTION"},
+          "authority": {
+            "properties": {"can_request_policy_activation_validation": {"const": false}}
+          }
+        }
+      }
+    }
+  ]
+}

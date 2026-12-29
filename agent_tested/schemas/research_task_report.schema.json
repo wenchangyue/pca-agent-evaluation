@@ -1,0 +1,405 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/research_task_report.schema.json",
+  "title": "Source-bound Full ResearchTask Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "report_id", "report_version", "task_id", "report_kind",
+    "body_status", "title", "generated_at_utc", "generated_by",
+    "source_report_writing_packet_id", "source_coverage_matrix_id",
+    "source_coverage_epoch_id", "source_delivery_scope_contract_id",
+    "section_order", "sections", "narrative_units", "abstract",
+    "discussion", "conclusion", "coverage_gaps", "required_coverage_gaps",
+    "writing_mode_reason_codes", "e2m_source_status", "permissions"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "report_id": {"type": "string", "pattern": "^research_task_report_[0-9a-f]{16}$"},
+    "report_version": {"const": 1},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "report_kind": {"const": "SOURCE_BOUND_FULL_RESEARCH_TASK_REPORT"},
+    "body_status": {"enum": ["COMPLETE_BODY", "PARTIAL"]},
+    "title": {"const": "Source-bound ResearchTask report"},
+    "generated_at_utc": {"$ref": "#/$defs/utcDateTime"},
+    "generated_by": {"const": "CONTROLLED_E2P_RESEARCH_TASK_REPORT_WRITER_V0.1"},
+    "source_report_writing_packet_id": {
+      "type": "string", "pattern": "^report_writing_packet_[0-9a-f]{16}$"
+    },
+    "source_coverage_matrix_id": {
+      "type": "string", "pattern": "^coverage_matrix_[0-9a-f]{16}$"
+    },
+    "source_coverage_epoch_id": {
+      "type": "string", "pattern": "^coverage_epoch_[0-9a-f]{16}$"
+    },
+    "source_delivery_scope_contract_id": {
+      "type": "string", "pattern": "^delivery_scope_contract_[0-9a-f]{16}$"
+    },
+    "section_order": {
+      "const": [
+        "RESEARCH_QUESTION_AND_CONTEXT",
+        "DELIVERY_SCOPE_AND_EXECUTION_COVERAGE",
+        "LITERATURE_EVIDENCE",
+        "DATA_COHORTS_AND_METHODS",
+        "ANALYSIS_RESULTS_AND_SOURCE_DATA",
+        "ADMITTED_INFERENCES_AND_UNTESTED_HYPOTHESES",
+        "CONFLICTS_QC_AND_VALIDATION",
+        "INCOMPLETE_FAILED_EXCLUDED_AND_UNANSWERED",
+        "LIMITATIONS",
+        "REPRODUCIBILITY_AND_PROVENANCE",
+        "NEXT_RESEARCH_STEPS"
+      ]
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 11,
+      "maxItems": 11,
+      "items": {"$ref": "#/$defs/reportSection"}
+    },
+    "narrative_units": {
+      "type": "array",
+      "minItems": 11,
+      "items": {"$ref": "#/$defs/bodyNarrativeUnit"}
+    },
+    "abstract": {"$ref": "#/$defs/optionalSpecialSection"},
+    "discussion": {"$ref": "#/$defs/optionalSpecialSection"},
+    "conclusion": {"$ref": "#/$defs/optionalSpecialSection"},
+    "coverage_gaps": {
+      "type": "array", "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "required_coverage_gaps": {
+      "type": "array", "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "writing_mode_reason_codes": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {
+        "enum": [
+          "ALL_REQUIRED_SCOPE_AND_DELIVERY_SATISFIED",
+          "REQUIRED_SCOPE_OR_DELIVERY_NOT_SATISFIED",
+          "NO_REQUIRED_SCOPE_ITEMS",
+          "NO_REQUIRED_DELIVERY_ITEMS"
+        ]
+      }
+    },
+    "e2m_source_status": {
+      "enum": ["CURRENT_LEDGER_MATCH", "STALE_LEDGER", "ABSENT"]
+    },
+    "permissions": {"$ref": "#/$defs/closedPermissions"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"body_status": {"const": "COMPLETE_BODY"}}, "required": ["body_status"]},
+      "then": {
+        "properties": {
+          "required_coverage_gaps": {"maxItems": 0},
+          "writing_mode_reason_codes": {
+            "const": ["ALL_REQUIRED_SCOPE_AND_DELIVERY_SATISFIED"]
+          },
+          "e2m_source_status": {"const": "CURRENT_LEDGER_MATCH"}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "utcDateTime": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?\\+00:00$"
+    },
+    "scopeId": {"type": "string", "pattern": "^scope_[0-9a-f]{16}$"},
+    "recordId": {"type": "string", "pattern": "^claim_record_[0-9a-f]{16}$"},
+    "contentUnitId": {
+      "type": "string", "pattern": "^combined_report_content_[0-9a-f]{16}$"
+    },
+    "sectionId": {
+      "enum": [
+        "RESEARCH_QUESTION_AND_CONTEXT",
+        "DELIVERY_SCOPE_AND_EXECUTION_COVERAGE",
+        "LITERATURE_EVIDENCE",
+        "DATA_COHORTS_AND_METHODS",
+        "ANALYSIS_RESULTS_AND_SOURCE_DATA",
+        "ADMITTED_INFERENCES_AND_UNTESTED_HYPOTHESES",
+        "CONFLICTS_QC_AND_VALIDATION",
+        "INCOMPLETE_FAILED_EXCLUDED_AND_UNANSWERED",
+        "LIMITATIONS",
+        "REPRODUCIBILITY_AND_PROVENANCE",
+        "NEXT_RESEARCH_STEPS"
+      ]
+    },
+    "narrativeSectionId": {
+      "enum": [
+        "RESEARCH_QUESTION_AND_CONTEXT",
+        "DELIVERY_SCOPE_AND_EXECUTION_COVERAGE",
+        "LITERATURE_EVIDENCE",
+        "DATA_COHORTS_AND_METHODS",
+        "ANALYSIS_RESULTS_AND_SOURCE_DATA",
+        "ADMITTED_INFERENCES_AND_UNTESTED_HYPOTHESES",
+        "CONFLICTS_QC_AND_VALIDATION",
+        "INCOMPLETE_FAILED_EXCLUDED_AND_UNANSWERED",
+        "LIMITATIONS",
+        "REPRODUCIBILITY_AND_PROVENANCE",
+        "NEXT_RESEARCH_STEPS",
+        "ABSTRACT",
+        "DISCUSSION",
+        "CONCLUSION"
+      ]
+    },
+    "reportSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["section_id", "position", "heading", "narrative_unit_ids"],
+      "properties": {
+        "section_id": {"$ref": "#/$defs/sectionId"},
+        "position": {"type": "integer", "minimum": 1, "maximum": 11},
+        "heading": {"type": "string", "minLength": 1, "maxLength": 300},
+        "narrative_unit_ids": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^narrative_unit_[0-9a-f]{16}$"}
+        }
+      }
+    },
+    "bodyNarrativeUnit": {
+      "allOf": [
+        {"$ref": "#/$defs/narrativeUnit"},
+        {"properties": {"section": {"$ref": "#/$defs/sectionId"}}}
+      ]
+    },
+    "narrativeUnit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "narrative_unit_id", "section", "position", "text", "unit_role",
+        "source_scope_item_ids", "source_scope_record_link_ids",
+        "source_claim_record_ids", "source_content_unit_ids", "source_artifact_ids",
+        "allowed_claim_strength", "scope", "numeric_token_trace",
+        "citation_trace", "review_status"
+      ],
+      "properties": {
+        "narrative_unit_id": {
+          "type": "string", "pattern": "^narrative_unit_[0-9a-f]{16}$"
+        },
+        "section": {"$ref": "#/$defs/narrativeSectionId"},
+        "position": {"type": "integer", "minimum": 1},
+        "text": {"type": "string", "minLength": 1, "maxLength": 20000},
+        "unit_role": {
+          "enum": ["VERBATIM", "PARAPHRASE", "SYNTHESIS", "METHOD", "LIMITATION", "NEXT_STEP"]
+        },
+        "source_scope_item_ids": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"$ref": "#/$defs/scopeId"}
+        },
+        "source_scope_record_link_ids": {
+          "type": "array", "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^scope_record_link_[0-9a-f]{16}$"}
+        },
+        "source_claim_record_ids": {
+          "type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/recordId"}
+        },
+        "source_content_unit_ids": {
+          "type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/contentUnitId"}
+        },
+        "source_artifact_ids": {
+          "type": "array", "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^source_artifact_[0-9a-f]{16}$"}
+        },
+        "allowed_claim_strength": {
+          "enum": [
+            "NON_CLAIM", "EVIDENCE_CERTAINTY_BOUND", "UNANSWERED_ONLY",
+            "ASSOCIATION_ONLY", "UNTESTED_HYPOTHESIS", "FUTURE_RESEARCH_ONLY"
+          ]
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["scope_item_ids", "claim_record_scopes"],
+          "properties": {
+            "scope_item_ids": {
+              "type": "array", "minItems": 1, "uniqueItems": true,
+              "items": {"$ref": "#/$defs/scopeId"}
+            },
+            "claim_record_scopes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["claim_record_id", "scope"],
+                "properties": {
+                  "claim_record_id": {"$ref": "#/$defs/recordId"},
+                  "scope": {"type": "object"}
+                }
+              }
+            }
+          }
+        },
+        "numeric_token_trace": {
+          "type": "array", "items": {"$ref": "#/$defs/numericTrace"}
+        },
+        "citation_trace": {
+          "type": "array", "items": {"$ref": "#/$defs/citationTrace"}
+        },
+        "review_status": {"enum": ["PENDING_INDEPENDENT_REVIEW", "APPROVED"]}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"unit_role": {"enum": ["VERBATIM", "PARAPHRASE"]}}, "required": ["unit_role"]},
+          "then": {
+            "properties": {
+              "source_scope_record_link_ids": {"minItems": 1},
+              "source_claim_record_ids": {"minItems": 1},
+              "source_content_unit_ids": {"minItems": 1},
+              "source_artifact_ids": {"minItems": 1},
+              "allowed_claim_strength": {
+                "enum": ["EVIDENCE_CERTAINTY_BOUND", "UNANSWERED_ONLY", "ASSOCIATION_ONLY", "UNTESTED_HYPOTHESIS"]
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties": {"unit_role": {"const": "SYNTHESIS"}}, "required": ["unit_role"]},
+          "then": {
+            "properties": {
+              "source_scope_record_link_ids": {"minItems": 1},
+              "source_claim_record_ids": {"minItems": 1},
+              "source_artifact_ids": {"minItems": 1},
+              "allowed_claim_strength": {"const": "ASSOCIATION_ONLY"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"unit_role": {"const": "METHOD"}}, "required": ["unit_role"]},
+          "then": {
+            "properties": {
+              "source_artifact_ids": {"minItems": 1},
+              "allowed_claim_strength": {"const": "NON_CLAIM"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"unit_role": {"const": "LIMITATION"}}, "required": ["unit_role"]},
+          "then": {
+            "properties": {"allowed_claim_strength": {"const": "NON_CLAIM"}},
+            "anyOf": [
+              {"properties": {"source_claim_record_ids": {"minItems": 1}}},
+              {"properties": {"source_artifact_ids": {"minItems": 1}}}
+            ]
+          }
+        },
+        {
+          "if": {"properties": {"unit_role": {"const": "NEXT_STEP"}}, "required": ["unit_role"]},
+          "then": {
+            "properties": {"allowed_claim_strength": {"const": "FUTURE_RESEARCH_ONLY"}},
+            "anyOf": [
+              {"properties": {"source_claim_record_ids": {"minItems": 1}}},
+              {"properties": {"source_artifact_ids": {"minItems": 1}}}
+            ]
+          }
+        },
+        {
+          "if": {"properties": {"source_claim_record_ids": {"minItems": 1}}, "required": ["source_claim_record_ids"]},
+          "then": {"properties": {"source_scope_record_link_ids": {"minItems": 1}}}
+        }
+      ]
+    },
+    "numericTrace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numeric_text", "start", "end", "source_object_type", "source_object_id",
+        "source_json_pointer", "source_value"
+      ],
+      "properties": {
+        "numeric_text": {"type": "string", "minLength": 1, "maxLength": 200},
+        "start": {"type": "integer", "minimum": 0},
+        "end": {"type": "integer", "minimum": 1},
+        "source_object_type": {
+          "enum": ["CLAIM_RECORD", "CONTENT_UNIT", "CITATION", "SCOPE_ROW", "DELIVERY_ROW"]
+        },
+        "source_object_id": {"type": "string", "minLength": 1},
+        "source_json_pointer": {"type": "string", "pattern": "^(?:/.*)?$"},
+        "source_value": {}
+      }
+    },
+    "citationTrace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["citation_marker", "start", "end", "citation_id"],
+      "properties": {
+        "citation_marker": {"type": "string", "pattern": "^\\[@[A-Z]+\\]$"},
+        "start": {"type": "integer", "minimum": 0},
+        "end": {"type": "integer", "minimum": 1},
+        "citation_id": {
+          "type": "string", "pattern": "^combined_report_citation_[0-9a-f]{16}$"
+        }
+      }
+    },
+    "optionalSpecialSection": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["section_kind", "heading", "narrative_units", "subgate_status"],
+          "properties": {
+            "section_kind": {"enum": ["ABSTRACT", "DISCUSSION", "CONCLUSION"]},
+            "heading": {"type": "string", "minLength": 1, "maxLength": 300},
+            "narrative_units": {"type": "array", "minItems": 1},
+            "subgate_status": {"enum": ["PENDING_INDEPENDENT_REVIEW", "APPROVED"]}
+          },
+          "allOf": [
+            {
+              "if": {"properties": {"section_kind": {"const": "ABSTRACT"}}, "required": ["section_kind"]},
+              "then": {"properties": {"narrative_units": {"items": {"$ref": "#/$defs/abstractNarrativeUnit"}}}}
+            },
+            {
+              "if": {"properties": {"section_kind": {"const": "DISCUSSION"}}, "required": ["section_kind"]},
+              "then": {"properties": {"narrative_units": {"items": {"$ref": "#/$defs/discussionNarrativeUnit"}}}}
+            },
+            {
+              "if": {"properties": {"section_kind": {"const": "CONCLUSION"}}, "required": ["section_kind"]},
+              "then": {"properties": {"narrative_units": {"items": {"$ref": "#/$defs/conclusionNarrativeUnit"}}}}
+            }
+          ]
+        }
+      ]
+    },
+    "abstractNarrativeUnit": {
+      "allOf": [
+        {"$ref": "#/$defs/narrativeUnit"},
+        {"properties": {"section": {"const": "ABSTRACT"}}}
+      ]
+    },
+    "discussionNarrativeUnit": {
+      "allOf": [
+        {"$ref": "#/$defs/narrativeUnit"},
+        {"properties": {"section": {"const": "DISCUSSION"}}}
+      ]
+    },
+    "conclusionNarrativeUnit": {
+      "allOf": [
+        {"$ref": "#/$defs/narrativeUnit"},
+        {"properties": {"section": {"const": "CONCLUSION"}}}
+      ]
+    },
+    "closedPermissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "complete_body_generated", "can_proceed_to_task_completion_decision",
+        "can_mark_research_task_complete", "hypothesis_validated",
+        "causal_conclusion_authorized", "clinical_utility_authorized",
+        "clinical_recommendation_authorized"
+      ],
+      "properties": {
+        "complete_body_generated": {"type": "boolean"},
+        "can_proceed_to_task_completion_decision": {"const": false},
+        "can_mark_research_task_complete": {"const": false},
+        "hypothesis_validated": {"const": false},
+        "causal_conclusion_authorized": {"const": false},
+        "clinical_utility_authorized": {"const": false},
+        "clinical_recommendation_authorized": {"const": false}
+      }
+    }
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/work_node_retry_decision.schema.json",
+  "title": "WorkNodeRetryDecision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "retry_decision_id",
+    "task_id",
+    "plan_id",
+    "plan_version",
+    "work_node_id",
+    "failed_attempt_number",
+    "failed_work_node_event_id",
+    "failed_work_node_event_sha256",
+    "failed_action_outcome_id",
+    "failed_action_outcome_artifact",
+    "source_execution_release_id",
+    "source_execution_release_artifact",
+    "source_work_node_sha256",
+    "source_capability_id",
+    "source_capability_version",
+    "source_scope_binding",
+    "source_input_disposition_id",
+    "decision",
+    "retry_attempt_number",
+    "decided_by",
+    "decided_at_utc",
+    "rationale"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "retry_decision_id": {
+      "type": "string",
+      "pattern": "^retry_decision_[0-9a-f]{16}$"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "plan_id": {"type": "string", "pattern": "^plan_[0-9a-f]{16}$"},
+    "plan_version": {"type": "integer", "minimum": 1},
+    "work_node_id": {"type": "string", "pattern": "^work_[0-9a-f]{16}$"},
+    "failed_attempt_number": {"type": "integer", "minimum": 1},
+    "failed_work_node_event_id": {
+      "type": "string",
+      "pattern": "^plan_event_[0-9a-f]{16}$"
+    },
+    "failed_work_node_event_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "failed_action_outcome_id": {
+      "type": "string",
+      "pattern": "^action_outcome_[0-9a-f]{16}$"
+    },
+    "failed_action_outcome_artifact": {"$ref": "#/$defs/actionOutcomeArtifact"},
+    "source_execution_release_id": {
+      "type": "string",
+      "pattern": "^execution_release_[0-9a-f]{16}$"
+    },
+    "source_execution_release_artifact": {"$ref": "#/$defs/executionReleaseArtifact"},
+    "source_work_node_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "source_capability_id": {"type": "string", "minLength": 1, "maxLength": 160},
+    "source_capability_version": {"type": "string", "minLength": 1, "maxLength": 80},
+    "source_scope_binding": {"$ref": "#/$defs/scopeBinding"},
+    "source_input_disposition_id": {
+      "type": "string",
+      "pattern": "^input_disposition_[0-9a-f]{16}$"
+    },
+    "decision": {
+      "enum": ["RETRY_UNCHANGED_WORK_NODE", "ABANDON_FOR_REPLAN"]
+    },
+    "retry_attempt_number": {"type": ["integer", "null"], "minimum": 2},
+    "decided_by": {"type": "string", "minLength": 1, "maxLength": 160},
+    "decided_at_utc": {"type": "string", "format": "date-time"},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 2000}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"decision": {"const": "RETRY_UNCHANGED_WORK_NODE"}}},
+      "then": {"properties": {"retry_attempt_number": {"type": "integer"}}},
+      "else": {"properties": {"retry_attempt_number": {"const": null}}}
+    }
+  ],
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+        },
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "executionReleaseArtifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {"properties": {"artifact_type": {"const": "work_node_execution_release"}}}
+      ]
+    },
+    "actionOutcomeArtifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {"properties": {"artifact_type": {"const": "research_task_action_outcome"}}}
+      ]
+    },
+    "scopeArtifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {
+          "properties": {
+            "artifact_type": {
+              "enum": [
+                "research_task_delivery_scope_contract",
+                "research_task_delivery_scope_approval_manifest"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "deliveryDigest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["delivery_item_id", "sha256"],
+      "properties": {
+        "delivery_item_id": {"type": "string", "pattern": "^delivery_[0-9a-f]{16}$"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "scopeBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "delivery_scope_contract_id",
+        "delivery_scope_version",
+        "delivery_scope_contract_artifact",
+        "delivery_scope_approval_id",
+        "delivery_scope_approval_artifact",
+        "scope_item_id",
+        "scope_item_sha256",
+        "required_delivery_item_digests"
+      ],
+      "properties": {
+        "schema_version": {"const": "1.0.0"},
+        "delivery_scope_contract_id": {
+          "type": "string",
+          "pattern": "^delivery_scope_contract_[0-9a-f]{16}$"
+        },
+        "delivery_scope_version": {"type": "integer", "minimum": 1},
+        "delivery_scope_contract_artifact": {"$ref": "#/$defs/scopeArtifact"},
+        "delivery_scope_approval_id": {
+          "type": "string",
+          "pattern": "^delivery_scope_decision_[0-9a-f]{16}$"
+        },
+        "delivery_scope_approval_artifact": {"$ref": "#/$defs/scopeArtifact"},
+        "scope_item_id": {"type": "string", "pattern": "^scope_[0-9a-f]{16}$"},
+        "scope_item_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "required_delivery_item_digests": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/deliveryDigest"}
+        }
+      }
+    }
+  }
+}

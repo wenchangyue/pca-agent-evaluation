@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.1.0",
+  "workflow_id": "pca.survival.cox_lifelines_verifier",
+  "version": "0.1.1",
+  "maturity": "EXPERIMENTAL",
+  "distribution_mode": "ON_DEMAND",
+  "purpose": "Cross-check the prespecified primary and adjusted Cox estimates from an approved TP53–PFS R survival analysis using an independently implemented lifelines environment whose complete dependency closure is version- and hash-locked.",
+  "source_workflow": {
+    "workflow_id": "pca.survival.tp53_pfs",
+    "version": "0.1.0",
+    "required_status": "APPROVED"
+  },
+  "approved_update": {
+    "candidate_id": "candidate_bcd51363ddc17d61",
+    "package_name": "lifelines",
+    "package_version": "0.30.3",
+    "distribution_filename": "lifelines-0.30.3-py3-none-any.whl",
+    "distribution_sha256": "44802480a28d6cb836c7fea4a54ec0ba220eb31c6d7444589637a8bd66066e8c",
+    "verifier_profile_id": "python_lifelines_cox_crosscheck_v2",
+    "verifier_profile_sha256": "21999b78ae89ee74eeed8868c62255db2c765d08a28822e4eddb285298719551",
+    "verifier_script_sha256": "96715aacd8e1b8de88af4e1849954b8b57b63d7d8b9704911fdf4232b9ad1427",
+    "dependency_lock_filename": "requirements.lock",
+    "dependency_lock_sha256": "e7698ee233aa4178f9680ff9f45e0b780b8f6ee728fa45aa85c76b0f7687e055",
+    "vendor_dependency": {
+      "package_name": "autograd-gamma",
+      "package_version": "0.5.0",
+      "wheel_filename": "autograd_gamma-0.5.0-py3-none-any.whl",
+      "wheel_sha256": "eea068a4364460de8e9918c7eb6dbdaad8f1a8ddcba0e30ea8a69138d58c61ff",
+      "official_source_sdist_sha256": "f27abb7b8bb9cffc8badcbf59f3fe44a9db39e124ecacf1992b6d952934ac9c4"
+    }
+  },
+  "dependency_lock_sha256": "e7698ee233aa4178f9680ff9f45e0b780b8f6ee728fa45aa85c76b0f7687e055",
+  "vendor_wheel_sha256": "eea068a4364460de8e9918c7eb6dbdaad8f1a8ddcba0e30ea8a69138d58c61ff",
+  "installation_contract": {
+    "online_dependencies": "uv pip install --require-hashes --only-binary :all: --no-deps --requirements requirements.lock",
+    "vendor_dependency": "uv pip install --no-deps autograd_gamma-0.5.0-py3-none-any.whl",
+    "lifelines": "uv pip install --no-deps lifelines-0.30.3-py3-none-any.whl",
+    "post_install_checks": [
+      "uv pip check",
+      "exact installed package inventory comparison",
+      "lifelines import and version check"
+    ]
+  },
+  "comparison_contract": {
+    "exact_fields": [
+      "n_total",
+      "events_total",
+      "adjusted_n",
+      "adjusted_events"
+    ],
+    "relative_tolerance_1e-4": [
+      "primary_hazard_ratio",
+      "primary_ci_low",
+      "primary_ci_high",
+      "adjusted_tp53_hazard_ratio",
+      "adjusted_tp53_ci_low",
+      "adjusted_tp53_ci_high"
+    ],
+    "absolute_tolerance_1e-4": [
+      "primary_wald_p",
+      "adjusted_tp53_wald_p"
+    ],
+    "boundary_rule": "A difference exactly equal to 1e-4 passes; a larger difference blocks.",
+    "seed": 42
+  },
+  "primary_implementation": "R survival",
+  "hard_boundaries": [
+    "The verifier is optional and is never selected as the primary survival analysis.",
+    "A verifier PASS does not strengthen the biological or clinical claim beyond the approved primary analysis.",
+    "A verifier BLOCKED result cannot silently modify, replace or delete the primary analysis.",
+    "The verifier cannot enter ClaimLedger.",
+    "The lifelines package is installed only in a temporary isolated environment and is not a default project dependency.",
+    "Every online dependency must match a tracked version and SHA-256; package dependency resolution is disabled during installation."
+  ],
+  "supersedes": {
+    "capability_version": "0.1.0",
+    "reason": "Security hardening after independent review: complete hash-locked dependency closure, real Runtime failure-path tests, and runtime Schema validation."
+  }
+}

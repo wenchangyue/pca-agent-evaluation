@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/research_task_milestone_manifest_v2.schema.json",
+  "title": "ResearchTaskMilestoneManifestV2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "milestone_id",
+    "status",
+    "research_question",
+    "completed_at_utc",
+    "plan",
+    "evidence_artifacts",
+    "analyses",
+    "gates",
+    "result_summary",
+    "limitations",
+    "superseded_attempts"
+  ],
+  "properties": {
+    "schema_version": {"const": "2.0.0"},
+    "task_id": {"type": "string", "minLength": 1, "maxLength": 80},
+    "milestone_id": {"type": "string", "pattern": "^M[0-9]+[a-z]?$"},
+    "status": {"const": "COMPLETE"},
+    "research_question": {"type": "string", "minLength": 1},
+    "completed_at_utc": {"type": "string", "format": "date-time"},
+    "plan": {"$ref": "#/$defs/artifact"},
+    "evidence_artifacts": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/artifact"}
+    },
+    "analyses": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "analysis_id",
+          "workflow_id",
+          "workflow_version",
+          "stage_manifest",
+          "scientific_review",
+          "final_manifest",
+          "report_manifest"
+        ],
+        "properties": {
+          "analysis_id": {"type": "string", "pattern": "^analysis_[0-9a-f]{16}$"},
+          "workflow_id": {"type": "string", "minLength": 1},
+          "workflow_version": {"type": "string", "minLength": 1},
+          "stage_manifest": {"$ref": "#/$defs/artifact"},
+          "scientific_review": {"$ref": "#/$defs/artifact"},
+          "final_manifest": {"$ref": "#/$defs/artifact"},
+          "report_manifest": {"$ref": "#/$defs/artifact"}
+        }
+      }
+    },
+    "gates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "plan_integrity_verified",
+        "deterministic_analysis_qc_passed",
+        "scientific_analysis_review_approved",
+        "report_complete",
+        "can_enter_claim_ledger"
+      ],
+      "properties": {
+        "plan_integrity_verified": {"const": true},
+        "deterministic_analysis_qc_passed": {"const": true},
+        "scientific_analysis_review_approved": {"const": true},
+        "report_complete": {"const": true},
+        "can_enter_claim_ledger": {"const": false}
+      }
+    },
+    "result_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "analysis_unit",
+        "counts",
+        "effect_estimates",
+        "interpretation",
+        "claim_boundary"
+      ],
+      "properties": {
+        "analysis_unit": {"type": "string", "minLength": 1},
+        "counts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/count"}
+        },
+        "effect_estimates": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/effect_estimate"}
+        },
+        "interpretation": {"type": "string", "minLength": 1},
+        "claim_boundary": {"type": "string", "minLength": 1}
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "superseded_attempts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["analysis_id", "reason"],
+        "properties": {
+          "analysis_id": {"type": "string", "pattern": "^analysis_[0-9a-f]{16}$"},
+          "reason": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["relative_path", "sha256", "status"],
+      "properties": {
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "status": {"type": "string", "minLength": 1}
+      }
+    },
+    "count": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "value"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "value": {"type": "integer", "minimum": 0}
+      }
+    },
+    "effect_estimate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "measure", "estimate", "ci_low", "ci_high", "p_value", "model"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "measure": {"type": "string", "minLength": 1},
+        "estimate": {"type": "number"},
+        "ci_low": {"type": "number"},
+        "ci_high": {"type": "number"},
+        "p_value": {"type": "number", "minimum": 0, "maximum": 1},
+        "model": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

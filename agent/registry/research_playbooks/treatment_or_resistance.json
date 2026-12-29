@@ -1,0 +1,154 @@
+{
+  "id": "pca.treatment_or_resistance",
+  "version": "0.1.0",
+  "status": "EXPERIMENTAL",
+  "title": "Treatment response, resistance, and disease evolution",
+  "applies_to": {
+    "subject_types": ["treatment", "gene_or_protein", "pathway", "disease_entity"],
+    "question_types": ["treatment_resistance", "mechanism", "biomarker", "analysis", "characteristics"]
+  },
+  "triggers": ["The question concerns treatment response, resistance, or treatment-associated evolution."],
+  "exclusions": ["Individual treatment recommendations."],
+  "axes": [
+    {
+      "id": "treatment_exposure_phenotype",
+      "dedupe_key": "treatment_context_definition",
+      "question_templates": {
+        "zh": "如何定义 {treatment} 下的暴露、反应、耐药和进展表型？",
+        "en": "How should exposure, response, resistance, and progression phenotypes be defined under {treatment}?"
+      },
+      "why_templates": {
+        "zh": "治疗名称相同但剂量、顺序、时间和耐药定义不同，不能视为同一暴露。",
+        "en": "The same treatment label can hide different dose, sequence, timing, and resistance definitions."
+      },
+      "priority": 100,
+      "question_types": ["treatment_resistance", "analysis", "characteristics"],
+      "evidence_needs": ["treatment_definitions", "clinical_annotations", "sampling_timeline"],
+      "candidate_capability_classes": ["terminology_resolution", "cohort_validation"],
+      "pca_context_requirements": ["treatment_context", "disease_stage", "time_origin"],
+      "dependencies": [],
+      "ambiguity_gates": ["Treatment exposure or resistance phenotype changes cohort eligibility."],
+      "skip_conditions": [],
+      "stop_conditions": ["Exposure, response, resistance, progression, and timing are operationally defined."],
+      "allowed_claim_level": "DEFINITION_ONLY"
+    },
+    {
+      "id": "baseline_predictors",
+      "dedupe_key": "baseline_predictors",
+      "question_templates": {
+        "zh": "治疗前哪些分子、细胞和临床特征与后续反应或耐药相关？",
+        "en": "Which pretreatment molecular, cellular, and clinical features are associated with later response or resistance?"
+      },
+      "why_templates": {
+        "zh": "治疗前预测因素与治疗后获得性改变回答的是不同问题。",
+        "en": "Pretreatment predictors and post-treatment acquired changes answer different questions."
+      },
+      "priority": 88,
+      "question_types": ["treatment_resistance", "biomarker", "analysis"],
+      "evidence_needs": ["pretreatment_samples", "response_annotations", "clinical_covariates"],
+      "candidate_capability_classes": ["biomarker_analysis", "treatment_response_analysis"],
+      "pca_context_requirements": ["treatment_context", "disease_stage", "clinical_endpoint"],
+      "dependencies": ["treatment_exposure_phenotype"],
+      "ambiguity_gates": ["The intended predictive time point or outcome is unspecified."],
+      "skip_conditions": ["No pretreatment samples or response labels exist."],
+      "stop_conditions": ["Prediction time, outcome, covariates, and validation status are explicit."],
+      "allowed_claim_level": "PREDICTIVE_ASSOCIATION_UNLESS_EXTERNALLY_VALIDATED"
+    },
+    {
+      "id": "acquired_mechanisms",
+      "dedupe_key": "resistance_mechanisms",
+      "question_templates": {
+        "zh": "治疗前后哪些基因组、转录、表观遗传、蛋白和通路变化可能与耐药获得相关？",
+        "en": "Which genomic, transcriptomic, epigenetic, protein, and pathway changes may be associated with acquired resistance?"
+      },
+      "why_templates": {
+        "zh": "治疗后差异可能来自患者选择、取样部位或时间，而不一定是耐药机制。",
+        "en": "Post-treatment differences may reflect patient selection, sampling site, or time rather than a resistance mechanism."
+      },
+      "priority": 86,
+      "question_types": ["treatment_resistance", "mechanism", "analysis"],
+      "evidence_needs": ["paired_or_longitudinal_samples", "multiomics_data", "functional_evidence"],
+      "candidate_capability_classes": ["longitudinal_analysis", "bulk_analysis", "genomic_analysis", "pathway_analysis"],
+      "pca_context_requirements": ["treatment_context", "specimen_site", "analysis_unit", "time_origin"],
+      "dependencies": ["treatment_exposure_phenotype"],
+      "ambiguity_gates": [],
+      "skip_conditions": ["Only unpaired cross-cohort data are available and cannot support the intended claim."],
+      "stop_conditions": ["Paired evidence, confounding, functional support, and alternative explanations are separated."],
+      "allowed_claim_level": "RESISTANCE_ASSOCIATION_UNLESS_FUNCTIONALLY_VALIDATED"
+    },
+    {
+      "id": "lineage_clonal_evolution",
+      "dedupe_key": "lineage_evolution",
+      "question_templates": {
+        "zh": "治疗过程中是否存在克隆选择、谱系可塑性或细胞状态转变，证据强度如何？",
+        "en": "Is there evidence of clonal selection, lineage plasticity, or cell-state transition during treatment?"
+      },
+      "why_templates": {
+        "zh": "群体比例变化和单个细胞发生转变不是同一个结论。",
+        "en": "A change in population proportions is not the same as a transition within individual cells."
+      },
+      "priority": 82,
+      "question_types": ["treatment_resistance", "mechanism", "cell_state"],
+      "evidence_needs": ["longitudinal_data", "clonal_evidence", "single_cell_data", "lineage_evidence"],
+      "candidate_capability_classes": ["trajectory_analysis", "clonal_analysis", "cell_identity_mapping"],
+      "pca_context_requirements": ["treatment_context", "analysis_unit", "species_model"],
+      "dependencies": ["treatment_exposure_phenotype"],
+      "ambiguity_gates": [],
+      "skip_conditions": ["No longitudinal or lineage-resolving evidence exists."],
+      "stop_conditions": ["Selection, state change, transition inference, and lineage proof are labeled separately."],
+      "allowed_claim_level": "EVOLUTION_HYPOTHESIS_UNLESS_LONGITUDINALLY_VALIDATED"
+    },
+    {
+      "id": "microenvironment_response",
+      "dedupe_key": "treatment_tme",
+      "question_templates": {
+        "zh": "治疗如何改变微环境和细胞间关系，这些变化与反应或耐药有什么关联？",
+        "en": "How does treatment alter the microenvironment and cell-cell relationships, and how are these changes associated with response or resistance?"
+      },
+      "why_templates": {
+        "zh": "肿瘤内在耐药和微环境介导耐药需要不同证据与分析。",
+        "en": "Tumor-intrinsic and microenvironment-mediated resistance require different evidence and analyses."
+      },
+      "priority": 74,
+      "question_types": ["treatment_resistance", "cell_state", "mechanism"],
+      "evidence_needs": ["treatment_annotated_tissue", "single_cell_data", "spatial_data"],
+      "candidate_capability_classes": ["single_cell_analysis", "spatial_analysis", "cell_communication_analysis"],
+      "pca_context_requirements": ["biological_compartment", "treatment_context", "specimen_site"],
+      "dependencies": ["treatment_exposure_phenotype"],
+      "ambiguity_gates": ["Tumor-intrinsic and microenvironment questions are conflated."],
+      "skip_conditions": ["No tissue-level or cell-resolved evidence is available."],
+      "stop_conditions": ["Compartment, cell identity, treatment timing, and association limits are explicit."],
+      "allowed_claim_level": "MICROENVIRONMENT_ASSOCIATION_ONLY"
+    },
+    {
+      "id": "validation_intervention",
+      "dedupe_key": "therapeutic_validation",
+      "question_templates": {
+        "zh": "候选耐药机制需要哪些独立队列、模型和干预实验才能支持逆转耐药的主张？",
+        "en": "Which independent cohorts, models, and intervention experiments are required to support a resistance-reversal claim?"
+      },
+      "why_templates": {
+        "zh": "耐药关联不能直接变成可治疗靶点。",
+        "en": "A resistance association does not automatically establish a treatable target."
+      },
+      "priority": 68,
+      "question_types": ["treatment_resistance", "mechanism", "open_research_question"],
+      "evidence_needs": ["independent_cohorts", "perturbation_models", "combination_interventions"],
+      "candidate_capability_classes": ["cross_cohort_validation", "experimental_design", "evidence_synthesis"],
+      "pca_context_requirements": ["treatment_context", "species_model"],
+      "dependencies": ["treatment_exposure_phenotype", "acquired_mechanisms"],
+      "ambiguity_gates": [],
+      "skip_conditions": [],
+      "stop_conditions": ["Validation hierarchy and claims that remain hypothetical are explicit."],
+      "allowed_claim_level": "INTERVENTION_HYPOTHESIS_ONLY"
+    }
+  ],
+  "global_skip_conditions": [
+    "The axis is unrelated to the stated treatment question.",
+    "Required treatment annotations are unavailable."
+  ],
+  "global_stop_conditions": [
+    "The subquestion meets its declared acceptance criteria.",
+    "Further work requires a new experiment or researcher decision."
+  ]
+}

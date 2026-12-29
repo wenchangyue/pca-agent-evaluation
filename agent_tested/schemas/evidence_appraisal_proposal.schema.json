@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/evidence_appraisal_proposal.schema.json",
+  "title": "EvidenceAppraisalProposal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "workflow_id",
+    "claim_id",
+    "claim_type",
+    "claim_type_evidence_spans",
+    "claim_type_rationale",
+    "claim_type_classification_confidence",
+    "model_provenance",
+    "records"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "workflow_id": {"type": "string", "pattern": "^appraisal_[0-9a-f]{16}$"},
+    "claim_id": {"type": "string", "pattern": "^claim_[0-9a-f]{16}$"},
+    "claim_type": {"$ref": "#/$defs/claim_type"},
+    "claim_type_evidence_spans": {
+      "$ref": "#/$defs/nonempty_evidence_spans"
+    },
+    "claim_type_rationale": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "claim_type_classification_confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "model_provenance": {"$ref": "#/$defs/model_provenance"},
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {"$ref": "#/$defs/proposal_record"}
+    }
+  },
+  "$defs": {
+    "claim_type": {
+      "enum": [
+        "INTERVENTION_EFFECT",
+        "DIAGNOSTIC_ACCURACY",
+        "PROGNOSTIC_FACTOR",
+        "PREDICTION_MODEL",
+        "ETIOLOGIC_ASSOCIATION",
+        "MECHANISTIC",
+        "DESCRIPTIVE",
+        "OTHER"
+      ]
+    },
+    "study_design": {
+      "enum": [
+        "SYSTEMATIC_REVIEW_META_ANALYSIS",
+        "RANDOMIZED_TRIAL",
+        "NONRANDOMIZED_INTERVENTION",
+        "PROSPECTIVE_COHORT",
+        "RETROSPECTIVE_COHORT",
+        "CASE_CONTROL",
+        "CROSS_SECTIONAL",
+        "DIAGNOSTIC_ACCURACY",
+        "PREDICTION_MODEL_DEVELOPMENT",
+        "PREDICTION_MODEL_VALIDATION",
+        "HUMAN_MECHANISTIC",
+        "PRECLINICAL_ANIMAL",
+        "IN_VITRO",
+        "CASE_SERIES_OR_REPORT",
+        "NARRATIVE_REVIEW",
+        "OTHER",
+        "NOT_ASSESSABLE"
+      ]
+    },
+    "evidence_spans": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {"type": "string", "minLength": 1, "maxLength": 300}
+    },
+    "nonempty_evidence_spans": {
+      "allOf": [
+        {"$ref": "#/$defs/evidence_spans"},
+        {"minItems": 1}
+      ]
+    },
+    "reporting_signals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sample_size_reported",
+        "effect_estimate_reported",
+        "uncertainty_interval_reported",
+        "sample_size_spans",
+        "effect_estimate_spans",
+        "uncertainty_interval_spans"
+      ],
+      "properties": {
+        "sample_size_reported": {"type": "boolean"},
+        "effect_estimate_reported": {"type": "boolean"},
+        "uncertainty_interval_reported": {"type": "boolean"},
+        "sample_size_spans": {"$ref": "#/$defs/evidence_spans"},
+        "effect_estimate_spans": {"$ref": "#/$defs/evidence_spans"},
+        "uncertainty_interval_spans": {"$ref": "#/$defs/evidence_spans"}
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {"sample_size_reported": {"const": true}},
+            "required": ["sample_size_reported"]
+          },
+          "then": {"properties": {"sample_size_spans": {"minItems": 1}}},
+          "else": {"properties": {"sample_size_spans": {"maxItems": 0}}}
+        },
+        {
+          "if": {
+            "properties": {"effect_estimate_reported": {"const": true}},
+            "required": ["effect_estimate_reported"]
+          },
+          "then": {"properties": {"effect_estimate_spans": {"minItems": 1}}},
+          "else": {"properties": {"effect_estimate_spans": {"maxItems": 0}}}
+        },
+        {
+          "if": {
+            "properties": {"uncertainty_interval_reported": {"const": true}},
+            "required": ["uncertainty_interval_reported"]
+          },
+          "then": {
+            "properties": {"uncertainty_interval_spans": {"minItems": 1}}
+          },
+          "else": {
+            "properties": {"uncertainty_interval_spans": {"maxItems": 0}}
+          }
+        }
+      ]
+    },
+    "proposal_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pmid",
+        "study_design",
+        "design_evidence_spans",
+        "reporting_signals",
+        "rationale",
+        "limitations",
+        "classification_confidence"
+      ],
+      "properties": {
+        "pmid": {"type": "string", "pattern": "^[0-9]+$"},
+        "study_design": {"$ref": "#/$defs/study_design"},
+        "design_evidence_spans": {"$ref": "#/$defs/evidence_spans"},
+        "reporting_signals": {"$ref": "#/$defs/reporting_signals"},
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 2000},
+        "limitations": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {"type": "string", "minLength": 1, "maxLength": 500}
+        },
+        "classification_confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {"study_design": {"const": "NOT_ASSESSABLE"}},
+            "required": ["study_design"]
+          },
+          "then": {
+            "properties": {"design_evidence_spans": {"maxItems": 0}}
+          },
+          "else": {
+            "properties": {"design_evidence_spans": {"minItems": 1}}
+          }
+        }
+      ]
+    },
+    "model_provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "model", "mode", "reasoning_effort"],
+      "properties": {
+        "provider": {"type": "string", "minLength": 1, "maxLength": 200},
+        "model": {"type": "string", "minLength": 1, "maxLength": 200},
+        "mode": {
+          "enum": [
+            "CODEX_HOST",
+            "CLAUDE_CODE_HOST",
+            "PROVIDER_API",
+            "OTHER_HOST"
+          ]
+        },
+        "reasoning_effort": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    }
+  }
+}

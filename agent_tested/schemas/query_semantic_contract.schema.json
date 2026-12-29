@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-agent.local/schemas/query_semantic_contract.schema.json",
+  "title": "QuerySemanticContract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "parser_version", "validation_mode", "approved_query",
+    "approved_query_sha256", "compile_status", "reason_codes", "canonical_ast",
+    "canonical_ast_sha256", "leaves", "requires_exact_boolean_topology",
+    "allows_automatic_term_mapping", "contract_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "parser_version": {"const": "pubmed_explicit_field_boolean_v1"},
+    "validation_mode": {"enum": ["PROSPECTIVE_GATE", "RETROSPECTIVE_AUDIT"]},
+    "approved_query": {"type": "string", "minLength": 1, "maxLength": 4096},
+    "approved_query_sha256": {"$ref": "#/$defs/sha256"},
+    "compile_status": {"enum": ["SUPPORTED", "BLOCKED", "UNSUPPORTED_FOR_PROSPECTIVE_GATE"]},
+    "reason_codes": {"$ref": "#/$defs/reasonCodes"},
+    "canonical_ast": {
+      "oneOf": [{"type": "null"}, {"$ref": "#/$defs/queryNode"}]
+    },
+    "canonical_ast_sha256": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/sha256"}]},
+    "leaves": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/queryLeaf"}
+    },
+    "requires_exact_boolean_topology": {"const": true},
+    "allows_automatic_term_mapping": {"const": false},
+    "contract_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "reasonCodes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "QUERY_AST_PARSE_FAILED",
+          "QUERY_CONTRACT_UNSUPPORTED",
+          "UNQUOTED_MULTIWORD_TERM"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "queryLeaf": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["leaf_id", "term", "quoted", "field", "boolean_path"],
+      "properties": {
+        "leaf_id": {"type": "string", "pattern": "^leaf_[0-9]{3}$"},
+        "term": {"type": "string", "minLength": 1},
+        "quoted": {"type": "boolean"},
+        "field": {"enum": ["Title/Abstract", "MeSH Terms"]},
+        "boolean_path": {"type": "string", "minLength": 1}
+      }
+    },
+    "queryNode": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "leaf"],
+          "properties": {
+            "kind": {"const": "LEAF"},
+            "leaf": {"$ref": "#/$defs/queryLeaf"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "children"],
+          "properties": {
+            "kind": {"enum": ["AND", "OR"]},
+            "children": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/queryNode"}}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "children"],
+          "properties": {
+            "kind": {"const": "NOT"},
+            "children": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/queryNode"}}
+          }
+        }
+      ]
+    }
+  }
+}

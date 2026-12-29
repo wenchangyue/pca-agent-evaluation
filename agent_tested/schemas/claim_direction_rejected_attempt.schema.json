@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/claim_direction_rejected_attempt.schema.json",
+  "title": "ClaimDirectionRejectedAttempt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "claim_direction_rejected_attempt_id", "rejection_sha256",
+    "task_id", "control_session_id", "action_type", "stage_name",
+    "claim_direction_attempt_id", "claim_direction_attempt_authorization_id",
+    "claim_direction_attempt_authorization_artifact", "attempt_index",
+    "model_action_request_id", "model_executor_identity_sha256",
+    "observed_model_executor_identity_sha256", "attempt_token_sha256",
+    "output_kind", "output_artifact", "output_sha256", "output_byte_size",
+    "host_assertion", "failure_code", "failure_reason", "usage_envelope_breaches",
+    "attempt_consumed", "outer_validation_passed", "inner_writes", "receipt_created",
+    "can_retry", "attempts_remaining", "recorded_at_utc"
+  ],
+  "properties": {
+    "schema_version": {"enum": ["0.1.0", "0.2.0"]},
+    "claim_direction_rejected_attempt_id": {"type": "string", "pattern": "^claim_direction_rejected_attempt_[0-9a-f]{16}$"},
+    "rejection_sha256": {"$ref": "#/$defs/sha256"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "control_session_id": {"type": "string", "pattern": "^control_session_[0-9a-f]{16}$"},
+    "action_type": {"enum": ["EXECUTE_CLAIM_DIRECTION_BATCH_PROPOSAL", "EXECUTE_CLAIM_DIRECTION_BATCH_REVIEW"]},
+    "stage_name": {"enum": ["ClaimDirectionBatchProposal", "ClaimDirectionBatchReview"]},
+    "claim_direction_attempt_id": {"type": "string", "pattern": "^claim_direction_attempt_[0-9a-f]{16}$"},
+    "claim_direction_attempt_authorization_id": {"type": "string", "pattern": "^claim_direction_attempt_authorization_[0-9a-f]{16}$"},
+    "claim_direction_attempt_authorization_artifact": {"allOf": [{"$ref": "#/$defs/artifact"}, {"properties": {"artifact_type": {"const": "claim_direction_attempt_authorization"}}}]},
+    "attempt_index": {"type": "integer", "minimum": 1, "maximum": 2},
+    "model_action_request_id": {"type": "string", "pattern": "^model_action_request_[0-9a-f]{16}$"},
+    "model_executor_identity_sha256": {"$ref": "#/$defs/sha256"},
+    "observed_model_executor_identity_sha256": {"$ref": "#/$defs/sha256"},
+    "attempt_token_sha256": {"$ref": "#/$defs/sha256"},
+    "output_kind": {"enum": ["JSON_OBJECT", "RAW_TEXT"]},
+    "output_artifact": {"allOf": [{"$ref": "#/$defs/artifact"}, {"properties": {"artifact_type": {"const": "claim_direction_rejected_raw_output"}}}]},
+    "output_sha256": {"$ref": "#/$defs/sha256"},
+    "output_byte_size": {"type": "integer", "minimum": 1},
+    "host_assertion": {"$ref": "#/$defs/hostAssertion"},
+    "host_runtime_profile_sha256": {"$ref": "#/$defs/sha256"},
+    "host_runtime_preflight_sha256": {"$ref": "#/$defs/sha256"},
+    "host_usage_report_status": {"enum": ["PERSISTED", "MISSING_OR_INVALID"]},
+    "claim_direction_host_usage_report_id": {"type": ["string", "null"], "pattern": "^claim_direction_host_usage_report_[0-9a-f]{16}$"},
+    "host_usage_report_sha256": {"oneOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+    "host_usage_report_artifact": {"oneOf": [{"allOf": [{"$ref": "#/$defs/artifact"}, {"properties": {"artifact_type": {"const": "claim_direction_host_usage_report"}}}]}, {"type": "null"}]},
+    "host_runtime_usage_envelope_breaches": {"type": "array", "uniqueItems": true, "items": {"enum": ["HOST_TERMINAL_NOT_COMPLETED", "STRUCTURED_OUTPUT_MISSING", "UNDERLYING_MODEL_CALL_LIMIT_EXCEEDED", "DECLARED_MODEL_MISSING", "MODEL_PROVIDER_LABEL_MISMATCH", "UNDECLARED_AUXILIARY_MODEL", "OUTPUT_TOKEN_CEILING_EXCEEDED", "SOFT_BUDGET_STOP_EXCEEDED"]}},
+    "failure_code": {"enum": ["OUTPUT_SCHEMA_INVALID", "OUTPUT_TRUNCATED", "OUTPUT_SCIENTIFIC_VALIDATION_FAILED", "OUTPUT_ATTRIBUTION_LOST", "HOST_RUNTIME_ENVELOPE_BREACH", "CONFLICTING_BYTES"]},
+    "failure_reason": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "usage_envelope_breaches": {"type": "array", "uniqueItems": true, "items": {"enum": ["INPUT_TOKEN_CEILING_EXCEEDED", "OUTPUT_TOKEN_CEILING_EXCEEDED", "COST_CEILING_EXCEEDED"]}},
+    "attempt_consumed": {"const": true},
+    "outer_validation_passed": {"const": false},
+    "inner_writes": {"const": 0},
+    "receipt_created": {"const": false},
+    "can_retry": {"type": "boolean"},
+    "attempts_remaining": {"type": "integer", "minimum": 0, "maximum": 1},
+    "recorded_at_utc": {"type": "string", "format": "date-time"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"schema_version": {"const": "0.2.0"}}},
+      "then": {
+        "required": [
+          "host_runtime_profile_sha256", "host_runtime_preflight_sha256",
+          "host_usage_report_status", "claim_direction_host_usage_report_id",
+          "host_usage_report_sha256", "host_usage_report_artifact",
+          "host_runtime_usage_envelope_breaches"
+        ]
+      }
+    },
+    {
+      "if": {"properties": {"host_usage_report_status": {"const": "PERSISTED"}}, "required": ["host_usage_report_status"]},
+      "then": {
+        "properties": {
+          "claim_direction_host_usage_report_id": {"type": "string"},
+          "host_usage_report_sha256": {"$ref": "#/$defs/sha256"},
+          "host_usage_report_artifact": {"$ref": "#/$defs/artifact"}
+        }
+      },
+      "else": {
+        "properties": {
+          "claim_direction_host_usage_report_id": {"const": null},
+          "host_usage_report_sha256": {"const": null},
+          "host_usage_report_artifact": {"const": null},
+          "host_runtime_usage_envelope_breaches": {"maxItems": 0}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "hostAssertion": {
+      "type": "object", "additionalProperties": false,
+      "required": ["stage_name", "host_tool_name", "host_bridge_contract_version", "model_provider_label", "model_name_label", "host_client_label", "host_session_label_sha256", "usage_disposition", "input_tokens", "output_tokens", "cost_usd"],
+      "properties": {
+        "stage_name": {"enum": ["ClaimDirectionBatchProposal", "ClaimDirectionBatchReview"]},
+        "host_tool_name": {"type": "string", "minLength": 1, "maxLength": 120},
+        "host_bridge_contract_version": {"type": "string", "minLength": 1, "maxLength": 80},
+        "model_provider_label": {"type": "string", "minLength": 1, "maxLength": 80},
+        "model_name_label": {"type": "string", "minLength": 1, "maxLength": 120},
+        "host_client_label": {"type": "string", "minLength": 1, "maxLength": 80},
+        "host_session_label_sha256": {"$ref": "#/$defs/sha256"},
+        "usage_disposition": {"enum": ["UNAVAILABLE", "HOST_REPORTED"]},
+        "input_tokens": {"type": ["integer", "null"], "minimum": 0},
+        "output_tokens": {"type": ["integer", "null"], "minimum": 0},
+        "cost_usd": {"type": ["string", "null"], "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$"}
+      }
+    }
+  }
+}

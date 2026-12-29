@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/relevance_result_bundle.schema.json",
+  "title": "RelevanceResultBundle",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "relevance_result_bundle_id", "bundle_sha256", "task_id", "control_session_id",
+    "relevance_attempt_id", "source_action_intent_event_id", "source_action_intent_sha256", "action_key_sha256",
+    "relevance_entry_id", "relevance_entry_artifact", "relevance_access_decision_id", "relevance_access_decision_artifact",
+    "relevance_execution_release_id", "relevance_execution_release_sha256", "relevance_execution_release_artifact",
+    "relevance_proposal_bundle_id", "relevance_proposal_bundle_artifact", "proposal_model_action_request_artifact", "proposal_model_action_receipt_artifact",
+    "review_model_action_request_id", "review_model_action_request_artifact", "relevance_workflow_id",
+    "relevance_runtime_registry_sha256", "capability_descriptor_sha256", "blind_review_prompt_version",
+    "review_mapper_name", "review_mapper_version", "review_mapper_truth_table_sha256", "model_plan_sha256",
+    "independent_review_minimum", "actual_independence_assurance", "runtime_verifiable_model_identity",
+    "review_executor_identity_sha256", "review_host_assertion", "review_model_provenance",
+    "blind_assessment_artifact", "scientific_review_artifact", "screening_manifest_artifact", "screening_artifact_index_artifact",
+    "screening_id", "status", "records", "counts", "warnings", "stage_completion",
+    "model_access_authorized", "release_consumed", "screening_executed", "can_enter_claim_direction", "can_enter_claim_ledger"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "relevance_result_bundle_id": {"type": "string", "pattern": "^relevance_result_bundle_[0-9a-f]{16}$"},
+    "bundle_sha256": {"$ref": "#/$defs/sha256"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "control_session_id": {"type": "string", "pattern": "^control_session_[0-9a-f]{16}$"},
+    "relevance_attempt_id": {"type": "string", "pattern": "^relevance_attempt_[0-9a-f]{16}$"},
+    "source_action_intent_event_id": {"type": "string", "pattern": "^control_event_[0-9a-f]{16}$"},
+    "source_action_intent_sha256": {"$ref": "#/$defs/sha256"},
+    "action_key_sha256": {"$ref": "#/$defs/sha256"},
+    "relevance_entry_id": {"type": "string", "pattern": "^relevance_entry_[0-9a-f]{16}$"},
+    "relevance_entry_artifact": {"$ref": "#/$defs/artifact"},
+    "relevance_access_decision_id": {"type": "string", "pattern": "^relevance_access_decision_[0-9a-f]{16}$"},
+    "relevance_access_decision_artifact": {"$ref": "#/$defs/artifact"},
+    "relevance_execution_release_id": {"type": "string", "pattern": "^relevance_execution_release_[0-9a-f]{16}$"},
+    "relevance_execution_release_sha256": {"$ref": "#/$defs/sha256"},
+    "relevance_execution_release_artifact": {"$ref": "#/$defs/artifact"},
+    "relevance_proposal_bundle_id": {"type": "string", "pattern": "^relevance_proposal_bundle_[0-9a-f]{16}$"},
+    "relevance_proposal_bundle_artifact": {"$ref": "#/$defs/artifact"},
+    "proposal_model_action_request_artifact": {"$ref": "#/$defs/artifact"},
+    "proposal_model_action_receipt_artifact": {"$ref": "#/$defs/artifact"},
+    "review_model_action_request_id": {"type": "string", "pattern": "^model_action_request_[0-9a-f]{16}$"},
+    "review_model_action_request_artifact": {"$ref": "#/$defs/artifact"},
+    "relevance_workflow_id": {"type": "string", "pattern": "^relevance_[0-9a-f]{16}$"},
+    "relevance_runtime_registry_sha256": {"$ref": "#/$defs/sha256"},
+    "capability_descriptor_sha256": {"$ref": "#/$defs/sha256"},
+    "blind_review_prompt_version": {"const": "pubmed_relevance_blind_review_v1"},
+    "review_mapper_name": {"const": "blind_assessment_to_review_action"},
+    "review_mapper_version": {"const": "1.0.0"},
+    "review_mapper_truth_table_sha256": {"$ref": "#/$defs/sha256"},
+    "model_plan_sha256": {"$ref": "#/$defs/sha256"},
+    "independent_review_minimum": {"const": "DISTINCT_SESSION_SELF_ASSERTED"},
+    "actual_independence_assurance": {"enum": ["DISTINCT_SESSION_SELF_ASSERTED", "DISTINCT_MODEL_FAMILY_SELF_ASSERTED"]},
+    "runtime_verifiable_model_identity": {"const": false},
+    "review_executor_identity_sha256": {"$ref": "#/$defs/sha256"},
+    "review_host_assertion": {"$ref": "#/$defs/hostAssertion"},
+    "review_model_provenance": {"$ref": "#/$defs/modelProvenance"},
+    "blind_assessment_artifact": {"allOf": [{"$ref": "#/$defs/artifact"}, {"properties": {"artifact_type": {"const": "relevance_blind_scientific_assessment"}}}]},
+    "scientific_review_artifact": {"allOf": [{"$ref": "#/$defs/artifact"}, {"properties": {"artifact_type": {"const": "scientific_review"}}}]},
+    "screening_manifest_artifact": {"allOf": [{"$ref": "#/$defs/artifact"}, {"properties": {"artifact_type": {"const": "relevance_screening_manifest"}}}]},
+    "screening_artifact_index_artifact": {"allOf": [{"$ref": "#/$defs/artifact"}, {"properties": {"artifact_type": {"const": "relevance_screening_artifact_index"}}}]},
+    "screening_id": {"type": "string", "pattern": "^screening_[0-9a-f]{16}$"},
+    "status": {"enum": ["APPROVED", "BLOCKED"]},
+    "records": {"type": "array", "minItems": 1, "maxItems": 20, "items": {"$ref": "#/$defs/finalRecord"}},
+    "counts": {
+      "type": "object", "additionalProperties": false,
+      "required": ["relevant", "not_relevant", "insufficient_abstract", "overrides", "blocked"],
+      "properties": {
+        "relevant": {"type": "integer", "minimum": 0, "maximum": 20},
+        "not_relevant": {"type": "integer", "minimum": 0, "maximum": 20},
+        "insufficient_abstract": {"type": "integer", "minimum": 0, "maximum": 20},
+        "overrides": {"type": "integer", "minimum": 0, "maximum": 20},
+        "blocked": {"type": "integer", "minimum": 0, "maximum": 20}
+      }
+    },
+    "warnings": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "stage_completion": {
+      "type": "object", "additionalProperties": false,
+      "required": ["RelevanceProposal", "LocalDeterministicCheck", "RelevanceScientificReview", "TerminalManifest"],
+      "properties": {
+        "RelevanceProposal": {"const": "PASS"},
+        "LocalDeterministicCheck": {"const": "PASS"},
+        "RelevanceScientificReview": {"const": "PASS"},
+        "TerminalManifest": {"const": "PASS"}
+      }
+    },
+    "model_access_authorized": {"const": true},
+    "release_consumed": {"const": true},
+    "screening_executed": {"const": true},
+    "can_enter_claim_direction": {"const": false},
+    "can_enter_claim_ledger": {"const": false}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "hostAssertion": {
+      "type": "object", "additionalProperties": false,
+      "required": ["stage_name", "host_tool_name", "host_bridge_contract_version", "model_provider_label", "model_name_label", "host_client_label", "host_session_label_sha256", "usage_disposition", "input_tokens", "output_tokens", "cost_usd"],
+      "properties": {
+        "stage_name": {"const": "RelevanceScientificReview"},
+        "host_tool_name": {"type": "string"}, "host_bridge_contract_version": {"type": "string"},
+        "model_provider_label": {"type": "string"}, "model_name_label": {"type": "string"}, "host_client_label": {"type": "string"},
+        "host_session_label_sha256": {"$ref": "#/$defs/sha256"},
+        "usage_disposition": {"enum": ["UNAVAILABLE", "HOST_REPORTED"]},
+        "input_tokens": {"type": ["integer", "null"], "minimum": 0}, "output_tokens": {"type": ["integer", "null"], "minimum": 0},
+        "cost_usd": {"type": ["string", "null"]}
+      }
+    },
+    "modelProvenance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["provider", "model", "mode", "reasoning_effort"],
+      "properties": {"provider": {"type": "string"}, "model": {"type": "string"}, "mode": {"enum": ["CODEX_HOST", "CLAUDE_CODE_HOST", "OTHER_HOST"]}, "reasoning_effort": {"type": "string"}}
+    },
+    "finalRecord": {
+      "type": "object", "additionalProperties": false,
+      "required": ["pmid", "proposed_decision", "review_action", "final_decision", "proposal_rationale", "review_rationale", "evidence_spans", "proposal_confidence", "review_confidence"],
+      "properties": {
+        "pmid": {"type": "string", "pattern": "^[0-9]+$"},
+        "proposed_decision": {"enum": ["RELEVANT", "NOT_RELEVANT", "INSUFFICIENT_ABSTRACT"]},
+        "review_action": {"enum": ["AGREE", "OVERRIDE", "BLOCK"]},
+        "final_decision": {"enum": ["RELEVANT", "NOT_RELEVANT", "INSUFFICIENT_ABSTRACT", null]},
+        "proposal_rationale": {"type": "string"}, "review_rationale": {"type": "string"},
+        "evidence_spans": {"type": "array", "maxItems": 3, "items": {"type": "string"}},
+        "proposal_confidence": {"type": "number", "minimum": 0, "maximum": 1}, "review_confidence": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    }
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/evidence_completion_import_researcher_decision.schema.json",
+  "title": "Evidence Completion Import Researcher Decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "completion_import_researcher_decision_id",
+    "decision_identity_sha256",
+    "task_id",
+    "research_question_graph_id",
+    "research_question_node_id",
+    "stage",
+    "capability_id",
+    "capability_version",
+    "completion_import_check_id",
+    "check_identity_sha256",
+    "check_artifact_sha256",
+    "completion_import_candidate_id",
+    "candidate_sha256",
+    "work_unit_binding_id",
+    "work_unit_identity_sha256",
+    "action",
+    "researcher_id",
+    "researcher_role",
+    "researcher_identity_assurance",
+    "decision_source",
+    "automated_decision",
+    "decision_reason",
+    "reviewed_exact_deterministic_check",
+    "reviewed_exact_candidate_and_work_unit_binding",
+    "confirms_current_state_revalidation_required",
+    "confirms_scientific_truth_not_assessed",
+    "confirms_no_completion_or_dependent_release",
+    "current_state_revalidated",
+    "researcher_decision_status",
+    "status",
+    "next_stage",
+    "authority_constraints"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "completion_import_researcher_decision_id": {
+      "type": "string",
+      "pattern": "^completion_import_decision_[0-9a-f]{16}$"
+    },
+    "decision_identity_sha256": {"$ref": "#/$defs/sha256"},
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "research_question_graph_id": {"$ref": "#/$defs/text"},
+    "research_question_node_id": {"$ref": "#/$defs/text"},
+    "stage": {
+      "enum": [
+        "EVIDENCE_SEARCH",
+        "CITATION_VERIFICATION",
+        "RELEVANCE_SCREENING",
+        "CLAIM_DIRECTION_SCREENING",
+        "APPRAISAL_READINESS"
+      ]
+    },
+    "capability_id": {"$ref": "#/$defs/text"},
+    "capability_version": {"$ref": "#/$defs/text"},
+    "completion_import_check_id": {
+      "type": "string",
+      "pattern": "^completion_import_check_[0-9a-f]{16}$"
+    },
+    "check_identity_sha256": {"$ref": "#/$defs/sha256"},
+    "check_artifact_sha256": {"$ref": "#/$defs/sha256"},
+    "completion_import_candidate_id": {
+      "type": "string",
+      "pattern": "^completion_import_candidate_[0-9a-f]{16}$"
+    },
+    "candidate_sha256": {"$ref": "#/$defs/sha256"},
+    "work_unit_binding_id": {
+      "type": "string",
+      "pattern": "^work_unit_binding_[0-9a-f]{16}$"
+    },
+    "work_unit_identity_sha256": {"$ref": "#/$defs/sha256"},
+    "action": {"enum": ["APPROVE", "REJECT"]},
+    "researcher_id": {"$ref": "#/$defs/text"},
+    "researcher_role": {"const": "RESEARCHER_DECISION_MAKER"},
+    "researcher_identity_assurance": {"const": "SELF_DECLARED_UNVERIFIED"},
+    "decision_source": {"const": "EXPLICIT_RESEARCHER_INPUT"},
+    "automated_decision": {"const": false},
+    "decision_reason": {"$ref": "#/$defs/text"},
+    "reviewed_exact_deterministic_check": {"const": true},
+    "reviewed_exact_candidate_and_work_unit_binding": {"const": true},
+    "confirms_current_state_revalidation_required": {"const": true},
+    "confirms_scientific_truth_not_assessed": {"const": true},
+    "confirms_no_completion_or_dependent_release": {"const": true},
+    "current_state_revalidated": {"const": true},
+    "researcher_decision_status": {"enum": ["APPROVED", "REJECTED"]},
+    "status": {
+      "enum": [
+        "RESEARCHER_APPROVED_EXACT_CHECK",
+        "RESEARCHER_REJECTED_EXACT_CHECK"
+      ]
+    },
+    "next_stage": {
+      "enum": [
+        "EVIDENCE_AWARE_COMPLETION_CONTRACT_NOT_IMPLEMENTED",
+        "NEW_CURRENT_CHECK_AND_RESEARCHER_DECISION_REQUIRED"
+      ]
+    },
+    "authority_constraints": {"$ref": "#/$defs/authority"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"action": {"const": "APPROVE"}}},
+      "then": {
+        "properties": {
+          "researcher_decision_status": {"const": "APPROVED"},
+          "status": {"const": "RESEARCHER_APPROVED_EXACT_CHECK"},
+          "next_stage": {
+            "const": "EVIDENCE_AWARE_COMPLETION_CONTRACT_NOT_IMPLEMENTED"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "researcher_decision_status": {"const": "REJECTED"},
+          "status": {"const": "RESEARCHER_REJECTED_EXACT_CHECK"},
+          "next_stage": {
+            "const": "NEW_CURRENT_CHECK_AND_RESEARCHER_DECISION_REQUIRED"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "text": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "can_materialize_work_node_completion",
+        "work_node_completion_materialized",
+        "can_release_dependents",
+        "releases_dependents",
+        "can_write_research_task_completion",
+        "can_start_coordinator",
+        "scientific_claim_truth_assessed"
+      ],
+      "properties": {
+        "can_materialize_work_node_completion": {"const": false},
+        "work_node_completion_materialized": {"const": false},
+        "can_release_dependents": {"const": false},
+        "releases_dependents": {"const": false},
+        "can_write_research_task_completion": {"const": false},
+        "can_start_coordinator": {"const": false},
+        "scientific_claim_truth_assessed": {"const": false}
+      }
+    }
+  }
+}

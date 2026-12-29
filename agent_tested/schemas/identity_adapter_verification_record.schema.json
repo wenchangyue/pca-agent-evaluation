@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/identity_adapter_verification_record.schema.json",
+  "title": "Identity Adapter Independent Verification Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_id",
+    "record_version",
+    "adapter_binding",
+    "verification_status",
+    "runtime_eligible",
+    "review_independence",
+    "reviewed_by",
+    "reviewed_at_utc",
+    "review_artifact",
+    "verified_contract_bindings",
+    "checks",
+    "blockers",
+    "authority"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "record_id": {
+      "type": "string",
+      "pattern": "^identity_adapter_verification_record_[a-z0-9_]+_0_1_0$"
+    },
+    "record_version": {"const": "0.1.0"},
+    "adapter_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["adapter_id", "adapter_version", "descriptor_identity_sha256"],
+      "properties": {
+        "adapter_id": {
+          "type": "string",
+          "pattern": "^identity_adapter_[a-z0-9_.-]+$"
+        },
+        "adapter_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "descriptor_identity_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "verification_status": {
+      "enum": [
+        "PENDING_INDEPENDENT_VERIFICATION",
+        "VERIFIED_FOR_RUNTIME",
+        "REJECTED"
+      ]
+    },
+    "runtime_eligible": {"type": "boolean"},
+    "review_independence": {
+      "enum": ["NOT_YET_REVIEWED", "INDEPENDENT_REVIEW_COMPLETED"]
+    },
+    "reviewed_by": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@-]{0,127}$"
+        }
+      ]
+    },
+    "reviewed_at_utc": {
+      "oneOf": [
+        {"type": "null"},
+        {"type": "string", "format": "date-time"}
+      ]
+    },
+    "review_artifact": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/artifactReference"}
+      ]
+    },
+    "verified_contract_bindings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/contractReference"}
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["check_id", "status", "evidence_artifacts"],
+        "properties": {
+          "check_id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]{0,127}$"
+          },
+          "status": {"enum": ["PENDING", "PASS", "FAIL"]},
+          "evidence_artifacts": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/artifactReference"
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {"properties": {"status": {"const": "PASS"}}},
+            "then": {"properties": {"evidence_artifacts": {"minItems": 1}}}
+          }
+        ]
+      }
+    },
+    "blockers": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9_]{0,127}$"
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "can_emit_verified_assertion",
+        "can_accept_operator_decision",
+        "can_activate_policy",
+        "can_authorize_materialization"
+      ],
+      "properties": {
+        "can_emit_verified_assertion": {"type": "boolean"},
+        "can_accept_operator_decision": {"const": false},
+        "can_activate_policy": {"const": false},
+        "can_authorize_materialization": {"const": false}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "review_independence": {"const": "INDEPENDENT_REVIEW_COMPLETED"}
+        }
+      },
+      "then": {
+        "properties": {
+          "reviewed_by": {"type": "string"},
+          "reviewed_at_utc": {"type": "string", "format": "date-time"},
+          "review_artifact": {"$ref": "#/$defs/artifactReference"}
+        }
+      },
+      "else": {
+        "properties": {
+          "reviewed_by": {"type": "null"},
+          "reviewed_at_utc": {"type": "null"},
+          "review_artifact": {"type": "null"}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "contractReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "relative_path", "sha256"],
+      "properties": {
+        "schema_version": {"const": "0.1.0"},
+        "relative_path": {
+          "type": "string",
+          "pattern": "^schemas/[A-Za-z0-9_.-]+\\.json$"
+        },
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "artifactReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["relative_path", "sha256"],
+      "properties": {
+        "relative_path": {
+          "type": "string",
+          "pattern": "^(?:docs|runtime|registry|tests)/(?:[A-Za-z0-9][A-Za-z0-9_.-]*/)*[A-Za-z0-9][A-Za-z0-9_.-]*$"
+        },
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    }
+  }
+}

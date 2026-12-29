@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/deployment_identity_policy_selection_check.schema.json",
+  "title": "Deployment Identity Policy Selection Check",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "identity_policy_selection_check_id", "check_identity_sha256",
+    "identity_policy_selection_proposal_id", "proposal_sha256", "deployment_instance_id",
+    "selected_profile_id", "selected_profile_identity_sha256", "catalog_identity_sha256",
+    "checks", "blockers", "eligible_for_operator_review",
+    "eligible_for_authenticated_operator_decision", "current_policy_state",
+    "active_profile_id", "status", "next_stage", "authority"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "identity_policy_selection_check_id": {
+      "type": "string", "pattern": "^identity_policy_selection_check_[0-9a-f]{20}$"
+    },
+    "check_identity_sha256": {"$ref": "#/$defs/sha256"},
+    "identity_policy_selection_proposal_id": {
+      "type": "string", "pattern": "^identity_policy_selection_proposal_[0-9a-f]{20}$"
+    },
+    "proposal_sha256": {"$ref": "#/$defs/sha256"},
+    "deployment_instance_id": {"$ref": "#/$defs/deploymentInstanceId"},
+    "selected_profile_id": {"type": "string", "pattern": "^identity_profile_[a-z0-9_]+_0_1_0$"},
+    "selected_profile_identity_sha256": {"$ref": "#/$defs/sha256"},
+    "catalog_identity_sha256": {"$ref": "#/$defs/sha256"},
+    "checks": {
+      "type": "array", "minItems": 9, "maxItems": 9, "uniqueItems": true,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["check", "status"],
+        "properties": {
+          "check": {
+            "enum": [
+              "CURRENT_CATALOG_REPLAYED", "CATALOG_DEFAULT_DENY_CONFIRMED",
+              "SELECTED_PROFILE_EXISTS_EXACTLY_ONCE", "SELECTED_PROFILE_REFERENCE_ONLY",
+              "SELF_DECLARED_IDENTITY_REJECTED", "DEPLOYMENT_INSTANCE_BOUND_UNVERIFIED",
+              "ADAPTER_ASSERTION_CONTRACT_BOUND", "OPERATOR_DECISION_CONTRACT_BOUND",
+              "ACTIVATION_AND_DOWNSTREAM_AUTHORITY_CLOSED"
+            ]
+          },
+          "status": {"const": "PASS"}
+        }
+      }
+    },
+    "blockers": {
+      "type": "array", "minItems": 3, "maxItems": 3, "uniqueItems": true,
+      "prefixItems": [
+        {"const": "VERIFIED_IDENTITY_ADAPTER_REQUIRED"},
+        {"const": "AUTHENTICATED_OPERATOR_DECISION_REQUIRED"},
+        {"const": "ACTIVE_POLICY_NOT_CREATED"}
+      ],
+      "items": false
+    },
+    "eligible_for_operator_review": {"const": true},
+    "eligible_for_authenticated_operator_decision": {"const": false},
+    "current_policy_state": {"const": "NOT_CONFIGURED"},
+    "active_profile_id": {"type": "null"},
+    "status": {"const": "BLOCKED_BEFORE_AUTHENTICATED_OPERATOR_DECISION"},
+    "next_stage": {"const": "VERIFY_IDENTITY_ADAPTER"},
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "can_present_selection_to_operator", "can_accept_operator_decision",
+        "can_activate_policy", "can_revoke_policy", "can_assert_actor_authentication",
+        "can_create_authenticated_successor_decision", "can_create_materialization_authorization",
+        "can_materialize_work_node_completion", "can_append_work_node_event",
+        "can_release_dependents", "can_start_coordinator"
+      ],
+      "properties": {
+        "can_present_selection_to_operator": {"const": true},
+        "can_accept_operator_decision": {"const": false},
+        "can_activate_policy": {"const": false},
+        "can_revoke_policy": {"const": false},
+        "can_assert_actor_authentication": {"const": false},
+        "can_create_authenticated_successor_decision": {"const": false},
+        "can_create_materialization_authorization": {"const": false},
+        "can_materialize_work_node_completion": {"const": false},
+        "can_append_work_node_event": {"const": false},
+        "can_release_dependents": {"const": false},
+        "can_start_coordinator": {"const": false}
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "deploymentInstanceId": {
+      "type": "string", "pattern": "^deployment_[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/research_task_report_workflow_packet.schema.json",
+  "title": "ResearchTask Report Workflow Source Receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "workflow_id", "task_id", "proposal_report_id",
+    "proposer_id", "source_report_writing_packet_id",
+    "source_report_writing_packet_sha256", "source_packet_artifact",
+    "source_packet_artifact_index", "submitted_at_utc"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "workflow_id": {"type": "string", "pattern": "^research_task_report_workflow_[0-9a-f]{16}$"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "proposal_report_id": {"type": "string", "pattern": "^research_task_report_[0-9a-f]{16}$"},
+    "proposer_id": {"$ref": "#/$defs/actorId"},
+    "source_report_writing_packet_id": {"type": "string", "pattern": "^report_writing_packet_[0-9a-f]{16}$"},
+    "source_report_writing_packet_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "source_packet_artifact": {"$ref": "#/$defs/artifact"},
+    "source_packet_artifact_index": {"$ref": "#/$defs/artifact"},
+    "submitted_at_utc": {"$ref": "#/$defs/utcDateTime"}
+  },
+  "$defs": {
+    "actorId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._@-]{0,199}$"},
+    "utcDateTime": {"type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?\\+00:00$"},
+    "artifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

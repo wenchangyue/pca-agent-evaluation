@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.org/schemas/research_intent.schema.json",
+  "title": "ResearchIntent",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "intent_id",
+    "raw_text",
+    "normalized_text",
+    "language",
+    "source",
+    "confidence",
+    "task_mode",
+    "subjects",
+    "question_types",
+    "context",
+    "desired_outputs",
+    "constraints",
+    "critical_ambiguities",
+    "notes"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "intent_id": {"type": "string", "minLength": 1},
+    "raw_text": {"type": "string", "minLength": 1},
+    "normalized_text": {"type": "string", "minLength": 1},
+    "language": {"enum": ["zh", "en"]},
+    "source": {"enum": ["STRUCTURED_MODEL", "PLAYBOOK_FALLBACK"]},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "task_mode": {"type": "string", "minLength": 1},
+    "subjects": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["input_name", "subject_type", "normalized_name", "identity_status"],
+        "properties": {
+          "input_name": {"type": "string", "minLength": 1},
+          "subject_type": {"type": "string", "minLength": 1},
+          "normalized_name": {"type": "string", "minLength": 1},
+          "identity_status": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "question_types": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "disease",
+        "disease_stage",
+        "subtype",
+        "specimen_site",
+        "treatment_context",
+        "species_model",
+        "comparator",
+        "clinical_endpoint",
+        "time_origin",
+        "analysis_unit",
+        "data_modality",
+        "biological_compartment"
+      ],
+      "properties": {
+        "disease": {"$ref": "#/$defs/contextValue"},
+        "disease_stage": {"$ref": "#/$defs/contextValue"},
+        "subtype": {"$ref": "#/$defs/contextValue"},
+        "specimen_site": {"$ref": "#/$defs/contextValue"},
+        "treatment_context": {"$ref": "#/$defs/contextValue"},
+        "species_model": {"$ref": "#/$defs/contextValue"},
+        "comparator": {"$ref": "#/$defs/contextValue"},
+        "clinical_endpoint": {"$ref": "#/$defs/contextValue"},
+        "time_origin": {"$ref": "#/$defs/contextValue"},
+        "analysis_unit": {"$ref": "#/$defs/contextValue"},
+        "data_modality": {"$ref": "#/$defs/contextValue"},
+        "biological_compartment": {"$ref": "#/$defs/contextValue"}
+      }
+    },
+    "desired_outputs": {"type": "array", "items": {"type": "string"}},
+    "constraints": {"type": "array", "items": {"type": "string"}},
+    "critical_ambiguities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["field", "reason", "question"],
+        "properties": {
+          "field": {"type": "string", "minLength": 1},
+          "reason": {"type": "string", "minLength": 1},
+          "question": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "notes": {"type": "array", "items": {"type": "string"}}
+  },
+  "$defs": {
+    "contextValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["values", "status", "evidence"],
+      "properties": {
+        "values": {"type": "array", "items": {"type": "string"}},
+        "status": {"enum": ["EXPLICIT", "INFERRED", "UNRESOLVED"]},
+        "evidence": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

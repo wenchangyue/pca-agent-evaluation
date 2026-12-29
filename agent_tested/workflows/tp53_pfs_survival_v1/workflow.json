@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0.0",
+  "workflow_id": "pca.survival.tp53_pfs",
+  "version": "0.1.0",
+  "maturity": "EXPERIMENTAL",
+  "research_question": "In primary prostate adenocarcinoma from TCGA-PRAD PanCancer Atlas, is protein-altering TP53 mutation status associated with progression-free survival as recorded by cBioPortal?",
+  "primary_hypothesis": "Patients whose primary tumor carries at least one protein-altering TP53 somatic mutation have a different progression hazard from patients with TP53-wild-type tumors.",
+  "null_hypothesis": "The progression hazard is equal between the prespecified TP53-mutant and TP53-wild-type groups.",
+  "research_subjects": [
+    {
+      "type": "gene",
+      "symbol": "TP53",
+      "entrez_gene_id": 7157
+    }
+  ],
+  "prostate_cancer_context": {
+    "disease": "Prostate adenocarcinoma",
+    "disease_stage": "Primary localized disease represented in TCGA-PRAD",
+    "specimen": "Primary solid tumor",
+    "treatment_context": "Treatment is not modeled because a complete, analysis-ready treatment timeline is not available in this registered slice",
+    "analysis_unit": "One patient represented by one sequenced primary tumor sample",
+    "data_modality": [
+      "Somatic mutation",
+      "Patient-level clinical data",
+      "Structural variant for ERG sensitivity adjustment"
+    ]
+  },
+  "resource": {
+    "resource_id": "cbioportal.prad_tcga_pan_can_atlas_2018",
+    "study_id": "prad_tcga_pan_can_atlas_2018",
+    "mutation_profile_id": "prad_tcga_pan_can_atlas_2018_mutations",
+    "structural_variant_profile_id": "prad_tcga_pan_can_atlas_2018_structural_variants",
+    "sequenced_sample_list_id": "prad_tcga_pan_can_atlas_2018_sequenced",
+    "access_mode": "REMOTE_API_MINIMAL_SLICE"
+  },
+  "exposure_definition": {
+    "name": "TP53-mutant",
+    "rule": "At least one cBioPortal somatic TP53 mutation record for Entrez Gene 7157 with a prespecified protein-altering Variant_Classification.",
+    "reference_group": "TP53-wild-type among samples in the mutation-profile sequenced sample list",
+    "cutoff_selection": "No data-driven cutoff; the binary mutation rule is prespecified"
+  },
+  "endpoint_definition": {
+    "name": "Progression-free survival",
+    "time_field": "PFS_MONTHS",
+    "status_field": "PFS_STATUS",
+    "event_value": "1:PROGRESSION",
+    "censor_value": "0:CENSORED",
+    "time_origin": "Used as supplied by the cBioPortal PanCancer Atlas clinical record; the API field descriptor does not provide a more granular origin definition",
+    "important_boundary": "PFS is not relabeled as biochemical recurrence-free survival"
+  },
+  "statistical_plan": {
+    "primary_model": "Univariable Cox proportional-hazards model with TP53 mutation status as the sole predictor",
+    "primary_effect": "Hazard ratio with Wald 95% confidence interval and two-sided Wald P value",
+    "descriptive_analysis": "Kaplan-Meier estimates with an at-risk table and a two-sided log-rank test",
+    "proportional_hazards_check": "Schoenfeld-residual cox.zph test for TP53 and the global model; P < 0.05 blocks a constant-hazard-ratio report",
+    "sensitivity_model": "Cox model adjusted for diagnosis age, pathological T stage grouped as T2 versus T3/T4, and ERG-involving structural-variant status",
+    "sensitivity_model_gate": "At least 10 complete-case events per fitted coefficient and maximum variance inflation factor below 5",
+    "alpha": 0.05,
+    "multiple_testing": "None; one prespecified primary hypothesis. Descriptive and adjusted analyses are explicitly secondary or sensitivity analyses",
+    "seed": 42
+  },
+  "figure_contract": {
+    "message": "Display progression-free survival over time in the two prespecified TP53 groups without implying causality or clinical utility",
+    "chart_type": "Kaplan-Meier curve with at-risk table",
+    "footprint": "4 by 3 layout units",
+    "dimensions_mm": [
+      122,
+      90
+    ],
+    "font": "Arial 6–7 pt",
+    "required_on_panel": [
+      "n for both groups",
+      "univariable Cox hazard ratio and 95% confidence interval",
+      "two-sided log-rank P value",
+      "at-risk counts"
+    ]
+  },
+  "known_limitations": [
+    "This is a single-cohort observational association and does not establish causality, prediction performance, treatment response, or clinical utility.",
+    "The PFS time origin and source-event curation are not fully characterized by the API field descriptor and must be treated as provided by cBioPortal.",
+    "The endpoint is cBioPortal PFS and must not be relabeled as biochemical recurrence-free survival.",
+    "The study API does not expose a Gleason clinical attribute for this cohort, so the sensitivity model cannot adjust for Gleason grade.",
+    "The adjusted model uses complete cases and is a sensitivity analysis, not proof that TP53 is an independent clinical biomarker.",
+    "ERG structural-variant status is a molecular covariate, not a substitute for all prostate-cancer subtype or clinical variables.",
+    "The cBioPortal public API is mutable upstream; every run retains raw-response hashes, identifiers, import date, and retrieval time."
+  ],
+  "outputs": [
+    "Immutable raw API slices",
+    "Patient-level survival analysis matrix",
+    "Univariable and adjusted Cox results",
+    "Log-rank result",
+    "Proportional-hazards diagnostics",
+    "Kaplan-Meier and at-risk Source Data",
+    "PDF and PNG figure",
+    "Deterministic QC",
+    "Independent scientific review packet",
+    "Provenance manifest"
+  ]
+}

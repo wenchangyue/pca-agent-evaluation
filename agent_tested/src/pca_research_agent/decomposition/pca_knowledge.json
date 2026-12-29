@@ -1,0 +1,74 @@
+{
+  "version": "0.1.0",
+  "reviewed_on": "2026-09-29",
+  "review_status": "SOURCE_CHECKED_AUTHOR_REVIEWED_NOT_EXPERT_VALIDATED",
+  "sources": {
+    "nci_hormone": {
+      "title": "Hormone Therapy for Prostate Cancer", "url": "https://www.cancer.gov/types/prostate/prostate-hormone-therapy-fact-sheet",
+      "locator": "How does hormone therapy work; types of hormone therapy; relapsed/recurrent prostate cancer",
+      "support": "Castration resistance is growth despite very low androgen levels, not necessarily androgen independence; hormone treatments act through different mechanisms; biochemical recurrence concerns rising PSA after local treatment.",
+      "identity_status": "VERIFIED_OFFICIAL_PAGE", "publication_status": "NOT_CHECKED", "claim_support": "SUPPORTED"
+    },
+    "nci_os": {
+      "title": "Overall survival", "url": "https://www.cancer.gov/publications/dictionaries/cancer-terms/def/overall-survival",
+      "locator": "Definition", "support": "Overall survival measures time alive from a specified starting event such as diagnosis or treatment.",
+      "identity_status": "VERIFIED_OFFICIAL_PAGE", "publication_status": "NOT_CHECKED", "claim_support": "SUPPORTED"
+    },
+    "pcwg4": {
+      "title": "Trial Design and Objectives for Patients With Prostate Cancer: Recommendations From the Prostate Cancer Working Group 4.",
+      "url": "https://europepmc.org/article/MED/41744290", "doi": "10.1200/jco-25-02834", "year": 2026,
+      "locator": "Abstract: Results and Conclusion; Europe PMC core record",
+      "support": "Disease-state and previous-therapy terminology, eligibility, endpoints, imaging and biomarker context of use require explicit characterization. Guidance extends to earlier androgen-pathway-modulator-naive/sensitive states.",
+      "identity_status": "VERIFIED_REGISTRY", "publication_status": "NOT_CHECKED", "claim_support": "SUPPORTED_ABSTRACT_ONLY"
+    },
+    "organoid_pairs": {
+      "title": "Prostate cancer patient-derived organoids: detailed outcome from a prospective cohort of 81 clinical specimens.",
+      "url": "https://europepmc.org/article/MED/33934365", "doi": "10.1002/path.5698", "year": 2021,
+      "locator": "Abstract: tumor-organoid characterization and benign-like overgrowth; Europe PMC core record",
+      "support": "Tumor-organoid paired phenotypic and molecular characterization revealed benign-like overgrowth of primary cancer organoids over time.",
+      "identity_status": "VERIFIED_REGISTRY", "publication_status": "NOT_CHECKED", "claim_support": "SUPPORTED_ABSTRACT_ONLY"
+    }
+  },
+  "cards": [
+    {
+      "id": "disease_state", "match": {"always": true}, "source_ids": ["nci_hormone", "pcwg4"],
+      "fact": "Disease extent and androgen-treatment sensitivity describe different dimensions. Castration resistance does not establish absence of androgen signaling.",
+      "planning_rule": "Keep localized/recurrent/metastatic status separate from treatment exposure and sensitivity; do not pool unlike states without an explicit comparison strategy.",
+      "rule_basis": "PROJECT_METHOD_POLICY_INFORMED_BY_SOURCES", "axes": ["disease_treatment_context", "cohort_eligibility", "human_disease_distribution"],
+      "pitfall": "Do not label an untreated metastatic cohort castration-resistant merely because it is metastatic.",
+      "refresh_when": "Disease-state terminology or source recommendation changes."
+    },
+    {
+      "id": "treatment_timing", "match": {"question_types": ["treatment_resistance"], "known_context": ["treatment_context"]}, "source_ids": ["nci_hormone", "pcwg4"],
+      "fact": "Prior therapies and androgen-pathway treatment context matter to disease characterization; androgen production suppression and receptor blockade are different interventions.",
+      "planning_rule": "Distinguish pretreatment predictors from on-treatment or acquired-resistance changes. Record drug/class, treatment sequence and biopsy timing; never use a later measurement as a baseline predictor.",
+      "rule_basis": "PROJECT_METHOD_POLICY_INFORMED_BY_SOURCES", "axes": ["treatment_exposure_phenotype", "baseline_predictors", "acquired_mechanisms"],
+      "pitfall": "A treatment label alone does not identify treatment line or the timing of a specimen.",
+      "refresh_when": "Treatment terminology changes; do not use this card as a current prescribing guideline."
+    },
+    {
+      "id": "endpoint_identity", "match": {"question_types": ["prognosis", "biomarker"], "known_context": ["clinical_endpoint"]}, "source_ids": ["nci_os", "nci_hormone", "pcwg4"],
+      "fact": "Survival, biochemical recurrence and progression assessments address different outcomes; endpoint interpretation depends on its definition and starting event.",
+      "planning_rule": "Keep OS, BCR and progression endpoints separate. Require the dataset's event, censoring and time-origin definitions before execution; do not silently rename PFS/PFI/rPFS or substitute OS for BCR.",
+      "rule_basis": "PROJECT_METHOD_POLICY_INFORMED_BY_SOURCES", "axes": ["clinical_association", "population_endpoint", "analysis_unit_endpoint", "intended_use"],
+      "pitfall": "These are planning distinctions, not universal event cutoffs or current trial endpoint criteria.",
+      "refresh_when": "Endpoint version or cohort definition changes; consult the applicable protocol."
+    },
+    {
+      "id": "specimen_and_unit", "match": {"subject_types": ["cohort", "cell_state"], "question_types": ["cell_state"], "known_context": ["specimen_site", "analysis_unit"]}, "source_ids": ["pcwg4", "organoid_pairs"],
+      "fact": "Patient/tumor characterization and paired tissue-model characterization are distinct from simply counting collected specimens.",
+      "planning_rule": "Record patient, lesion, specimen, aliquot and cell identifiers separately; retain site and sampling time. Repeated samples or many cells do not create independent patients. Compare like specimen types or explicitly model the difference.",
+      "rule_basis": "PROJECT_STATISTICAL_UNIT_POLICY_NOT_A_QUOTED_GUIDELINE", "axes": ["cohort_eligibility", "analysis_unit_endpoint", "compartment_question", "cell_composition"],
+      "pitfall": "A metastatic-site difference or cell-composition change can be mistaken for a tumor-cell-intrinsic state.",
+      "refresh_when": "Task changes sampling unit, tissue site or experimental design."
+    },
+    {
+      "id": "model_translation", "match": {"question_types": ["cross_species_translation"], "context_values": {"species_model": ["mouse", "murine", "cell_line", "organoid", "xenograft", "pdx"]}}, "source_ids": ["organoid_pairs"],
+      "fact": "Patient-derived organoid identity may change during culture; paired molecular and phenotypic validation matters.",
+      "planning_rule": "Keep human-patient association, cell-line perturbation and animal findings as separate evidence classes. Check model identity, passage and species mapping. A model-specific mechanism supports a human hypothesis, not proof of patient benefit.",
+      "rule_basis": "PROJECT_TRANSLATION_POLICY_WITH_ORGANOID_PRIMARY_EVIDENCE", "axes": ["identity_cross_species", "experimental_model_identity", "cross_species_compatibility", "cross_model_triangulation", "validation_gaps"],
+      "pitfall": "Patient-derived does not mean patient-equivalent; animal and cell-line evidence do not supply patient survival outcomes.",
+      "refresh_when": "Model identity, passage or source evidence changes."
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/research_report_manifest.schema.json",
+  "title": "ResearchReport Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "capability_id",
+    "capability_version",
+    "assembly_id",
+    "workflow_id",
+    "report_id",
+    "report_version",
+    "task_id",
+    "ledger_id",
+    "source_snapshot_version",
+    "status",
+    "report_kind",
+    "report_status",
+    "selected_record_ids",
+    "final_proposal",
+    "research_report",
+    "source_artifacts",
+    "stage_artifacts",
+    "report_json_artifact",
+    "report_markdown_artifact",
+    "artifact_index_relative_path",
+    "run_event_log_relative_path",
+    "researcher_id",
+    "researcher_action",
+    "researcher_decided_at_utc",
+    "research_report_created",
+    "human_readable_report_created",
+    "can_release_to_researcher",
+    "complete_research_report_generated",
+    "can_mark_research_task_complete",
+    "abstract_conclusion_authorized",
+    "causal_conclusion_authorized",
+    "clinical_utility_authorized",
+    "clinical_recommendation_authorized",
+    "warnings"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "capability_id": {"const": "pca.reporting.research_report_assembly"},
+    "capability_version": {"const": "0.1.0"},
+    "assembly_id": {"type": "string", "pattern": "^research_report_result_[0-9a-f]{16}$"},
+    "workflow_id": {"type": "string", "pattern": "^research_report_assembly_[0-9a-f]{16}$"},
+    "report_id": {"type": "string", "pattern": "^research_report_[0-9a-f]{16}$"},
+    "report_version": {"const": 1},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "ledger_id": {"type": "string", "pattern": "^claim_ledger_[0-9a-f]{16}$"},
+    "source_snapshot_version": {"type": "integer", "minimum": 1},
+    "status": {"enum": ["EVIDENCE_REPORT_APPROVED", "BLOCKED"]},
+    "report_kind": {"const": "EVIDENCE_ONLY_RESEARCH_REPORT"},
+    "report_status": {"const": "PARTIAL"},
+    "selected_record_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^claim_record_[0-9a-f]{16}$"}
+    },
+    "final_proposal": {"type": "object"},
+    "research_report": {"type": ["object", "null"]},
+    "source_artifacts": {"type": "array", "minItems": 2, "items": {"type": "object"}},
+    "stage_artifacts": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"type": "object"}},
+    "report_json_artifact": {"type": ["object", "null"]},
+    "report_markdown_artifact": {"type": ["object", "null"]},
+    "artifact_index_relative_path": {"type": "string", "minLength": 1},
+    "run_event_log_relative_path": {"type": "string", "minLength": 1},
+    "researcher_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "researcher_action": {"enum": ["APPROVE", "REVISE", "BLOCK"]},
+    "researcher_decided_at_utc": {"type": "string", "format": "date-time"},
+    "research_report_created": {"type": "boolean"},
+    "human_readable_report_created": {"type": "boolean"},
+    "can_release_to_researcher": {"type": "boolean"},
+    "complete_research_report_generated": {"const": false},
+    "can_mark_research_task_complete": {"const": false},
+    "abstract_conclusion_authorized": {"const": false},
+    "causal_conclusion_authorized": {"const": false},
+    "clinical_utility_authorized": {"const": false},
+    "clinical_recommendation_authorized": {"const": false},
+    "warnings": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"status": {"const": "EVIDENCE_REPORT_APPROVED"}},
+        "required": ["status"]
+      },
+      "then": {
+        "properties": {
+          "research_report": {"type": "object"},
+          "report_json_artifact": {"type": "object"},
+          "report_markdown_artifact": {"type": "object"},
+          "research_report_created": {"const": true},
+          "human_readable_report_created": {"const": true},
+          "can_release_to_researcher": {"const": true}
+        }
+      },
+      "else": {
+        "properties": {
+          "research_report": {"type": "null"},
+          "report_json_artifact": {"type": "null"},
+          "report_markdown_artifact": {"type": "null"},
+          "research_report_created": {"const": false},
+          "human_readable_report_created": {"const": false},
+          "can_release_to_researcher": {"const": false}
+        }
+      }
+    }
+  ]
+}

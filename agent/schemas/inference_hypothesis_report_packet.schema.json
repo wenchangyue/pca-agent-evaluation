@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/inference_hypothesis_report_packet.schema.json",
+  "title": "Inference-Hypothesis Report Packet",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "task_id", "workflow_id", "ledger_id", "snapshot_version",
+    "source_ledger_snapshot", "source_admission_manifest", "source_pair",
+    "expected_report_block", "prohibited_sections", "required_disclosures",
+    "contract_snapshot", "trust_boundary"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "workflow_id": {"type": "string", "pattern": "^inference_hypothesis_consumption_[0-9a-f]{16}$"},
+    "ledger_id": {"type": "string", "pattern": "^claim_ledger_[0-9a-f]{16}$"},
+    "snapshot_version": {"type": "integer", "minimum": 1},
+    "source_ledger_snapshot": {"$ref": "#/$defs/ledger_artifact"},
+    "source_admission_manifest": {"$ref": "#/$defs/e2k_artifact"},
+    "source_pair": {"$ref": "#/$defs/source_pair"},
+    "expected_report_block": {"$ref": "#/$defs/report_block"},
+    "prohibited_sections": {"type": "array", "minItems": 6, "uniqueItems": true, "items": {"type": "string"}},
+    "required_disclosures": {"type": "array", "minItems": 13, "maxItems": 13, "uniqueItems": true, "items": {"type": "string"}},
+    "contract_snapshot": {"type": "object"},
+    "trust_boundary": {"const": "LATEST_VERIFIED_LINKED_INFERENCE_HYPOTHESIS_PAIR_ONLY"}
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "ledger_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {"properties": {"artifact_type": {"const": "claim_ledger_snapshot"}}}
+      ]
+    },
+    "e2k_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {"properties": {"artifact_type": {"const": "cross_source_inference_admission_manifest"}}}
+      ]
+    },
+    "source_pair": {
+      "type": "object", "additionalProperties": false,
+      "required": ["pair_id", "inference_record", "hypothesis_record"],
+      "properties": {
+        "pair_id": {"type": "string", "pattern": "^inference_hypothesis_pair_[0-9a-f]{16}$"},
+        "inference_record": {"type": "object"},
+        "hypothesis_record": {"type": "object"}
+      }
+    },
+    "report_block": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "schema_version", "block_id", "pair_id", "block_kind", "target_section",
+        "inference_record", "hypothesis_record", "disclosures", "prohibited_sections",
+        "provenance", "source_statement_rewritten", "scope_or_conflict_changed",
+        "limitations_boundaries_or_falsification_omitted", "hypothesis_validation_changed",
+        "whole_report_generated", "integrated_report_assembly_authorized",
+        "research_task_completed", "abstract_conclusion_authorized",
+        "causal_conclusion_authorized", "clinical_utility_authorized",
+        "clinical_recommendation_authorized"
+      ],
+      "properties": {
+        "schema_version": {"const": "1.0.0"},
+        "block_id": {"type": "string", "pattern": "^inference_hypothesis_block_[0-9a-f]{16}$"},
+        "pair_id": {"type": "string", "pattern": "^inference_hypothesis_pair_[0-9a-f]{16}$"},
+        "block_kind": {"const": "REVIEWED_INFERENCE_AND_HYPOTHESIS"},
+        "target_section": {"const": "INFERENCE_AND_HYPOTHESIS"},
+        "inference_record": {"type": "object"},
+        "hypothesis_record": {"type": "object"},
+        "disclosures": {
+          "type": "object", "additionalProperties": false,
+          "required": ["required", "source_statements_and_context_disclosed", "shared_scope_and_conflict_disclosed", "limitations_boundaries_and_falsification_disclosed", "uncertainty_prediction_and_validation_disclosed", "association_only", "hypothesis_untested"],
+          "properties": {
+            "required": {"type": "array", "minItems": 13, "maxItems": 13, "uniqueItems": true, "items": {"type": "string"}},
+            "source_statements_and_context_disclosed": {"const": true},
+            "shared_scope_and_conflict_disclosed": {"const": true},
+            "limitations_boundaries_and_falsification_disclosed": {"const": true},
+            "uncertainty_prediction_and_validation_disclosed": {"const": true},
+            "association_only": {"const": true},
+            "hypothesis_untested": {"const": true}
+          }
+        },
+        "prohibited_sections": {"type": "array", "minItems": 6, "uniqueItems": true, "items": {"type": "string"}},
+        "provenance": {
+          "type": "object", "additionalProperties": false,
+          "required": ["ledger_id", "ledger_snapshot_id", "ledger_snapshot_version", "ledger_snapshot", "source_e2k_admission_manifest", "source_report_id", "source_report_workflow_id", "source_report_assembly_id", "source_artifacts"],
+          "properties": {
+            "ledger_id": {"type": "string", "pattern": "^claim_ledger_[0-9a-f]{16}$"},
+            "ledger_snapshot_id": {"type": "string", "pattern": "^ledger_snapshot_[0-9]{6}_[0-9a-f]{16}$"},
+            "ledger_snapshot_version": {"type": "integer", "minimum": 1},
+            "ledger_snapshot": {"$ref": "#/$defs/ledger_artifact"},
+            "source_e2k_admission_manifest": {"$ref": "#/$defs/e2k_artifact"},
+            "source_report_id": {"type": "string", "pattern": "^combined_research_report_[0-9a-f]{16}$"},
+            "source_report_workflow_id": {"type": "string", "pattern": "^combined_research_report_assembly_[0-9a-f]{16}$"},
+            "source_report_assembly_id": {"type": "string", "pattern": "^combined_research_report_result_[0-9a-f]{16}$"},
+            "source_artifacts": {"type": "array", "minItems": 3, "items": {"$ref": "#/$defs/artifact"}}
+          }
+        },
+        "source_statement_rewritten": {"const": false},
+        "scope_or_conflict_changed": {"const": false},
+        "limitations_boundaries_or_falsification_omitted": {"const": false},
+        "hypothesis_validation_changed": {"const": false},
+        "whole_report_generated": {"const": false},
+        "integrated_report_assembly_authorized": {"const": false},
+        "research_task_completed": {"const": false},
+        "abstract_conclusion_authorized": {"const": false},
+        "causal_conclusion_authorized": {"const": false},
+        "clinical_utility_authorized": {"const": false},
+        "clinical_recommendation_authorized": {"const": false}
+      }
+    }
+  }
+}

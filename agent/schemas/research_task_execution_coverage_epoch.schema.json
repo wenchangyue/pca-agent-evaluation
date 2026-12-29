@@ -1,0 +1,438 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/research_task_execution_coverage_epoch.schema.json",
+  "title": "ResearchTaskExecutionCoverageEpoch",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "coverage_epoch_id",
+    "task_id",
+    "delivery_scope_contract_id",
+    "delivery_scope_version",
+    "delivery_scope",
+    "plan_series_id",
+    "root_plan_id",
+    "head_plan_id",
+    "head_plan_version",
+    "head_delivery_scope_alignment",
+    "plan_lineage",
+    "claim_ledger_artifact",
+    "claim_ledger_snapshot_id",
+    "claim_ledger_version",
+    "claim_ledger_created_at_utc",
+    "e2m_source",
+    "e2m_matches_captured_ledger",
+    "captured_at_utc",
+    "permissions"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "coverage_epoch_id": {
+      "type": "string",
+      "pattern": "^coverage_epoch_[0-9a-f]{16}$"
+    },
+    "task_id": {"$ref": "#/$defs/taskId"},
+    "delivery_scope_contract_id": {
+      "type": "string",
+      "pattern": "^delivery_scope_contract_[0-9a-f]{16}$"
+    },
+    "delivery_scope_version": {"type": "integer", "minimum": 1},
+    "delivery_scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_artifact",
+        "contract_artifact_index",
+        "approval_id",
+        "approval_artifact",
+        "approved_at_utc"
+      ],
+      "properties": {
+        "contract_artifact": {"$ref": "#/$defs/jsonArtifact"},
+        "contract_artifact_index": {"$ref": "#/$defs/jsonArtifact"},
+        "approval_id": {
+          "type": "string",
+          "pattern": "^delivery_scope_decision_[0-9a-f]{16}$"
+        },
+        "approval_artifact": {"$ref": "#/$defs/jsonArtifact"},
+        "approved_at_utc": {"$ref": "#/$defs/utcDateTime"}
+      }
+    },
+    "plan_series_id": {
+      "type": "string",
+      "pattern": "^series_[0-9a-f]{16}$"
+    },
+    "root_plan_id": {"$ref": "#/$defs/planId"},
+    "head_plan_id": {"$ref": "#/$defs/planId"},
+    "head_plan_version": {"type": "integer", "minimum": 1},
+    "head_delivery_scope_alignment": {
+      "enum": [
+        "EXACT_PLAN_IDENTITY",
+        "EXACT_EVENT_BINDING",
+        "UNBOUND_LEGACY_HEAD",
+        "DIFFERENT_APPROVED_CONTRACT"
+      ]
+    },
+    "plan_lineage": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/planHistory"}
+    },
+    "claim_ledger_artifact": {
+      "oneOf": [
+        {"$ref": "#/$defs/jsonArtifact"},
+        {"type": "null"}
+      ]
+    },
+    "claim_ledger_snapshot_id": {
+      "type": ["string", "null"],
+      "pattern": "^ledger_snapshot_[0-9]{6}_[0-9a-f]{16}$"
+    },
+    "claim_ledger_version": {
+      "type": ["integer", "null"],
+      "minimum": 1
+    },
+    "claim_ledger_created_at_utc": {
+      "oneOf": [
+        {"$ref": "#/$defs/utcDateTime"},
+        {"type": "null"}
+      ]
+    },
+    "e2m_source": {
+      "oneOf": [
+        {"$ref": "#/$defs/e2mSource"},
+        {"type": "null"}
+      ]
+    },
+    "e2m_matches_captured_ledger": {"type": ["boolean", "null"]},
+    "captured_at_utc": {"$ref": "#/$defs/utcDateTime"},
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "can_build_execution_coverage_matrix",
+        "ready_for_complete_report_writing",
+        "ready_for_partial_report_writing",
+        "can_mark_research_task_complete",
+        "hypothesis_validated",
+        "causal_conclusion_authorized",
+        "clinical_utility_authorized",
+        "clinical_recommendation_authorized"
+      ],
+      "properties": {
+        "can_build_execution_coverage_matrix": {"const": true},
+        "ready_for_complete_report_writing": {"const": false},
+        "ready_for_partial_report_writing": {"const": false},
+        "can_mark_research_task_complete": {"const": false},
+        "hypothesis_validated": {"const": false},
+        "causal_conclusion_authorized": {"const": false},
+        "clinical_utility_authorized": {"const": false},
+        "clinical_recommendation_authorized": {"const": false}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"claim_ledger_artifact": {"type": "null"}},
+        "required": ["claim_ledger_artifact"]
+      },
+      "then": {
+        "properties": {
+          "claim_ledger_snapshot_id": {"type": "null"},
+          "claim_ledger_version": {"type": "null"},
+          "claim_ledger_created_at_utc": {"type": "null"}
+        }
+      },
+      "else": {
+        "properties": {
+          "claim_ledger_snapshot_id": {
+            "type": "string",
+            "pattern": "^ledger_snapshot_[0-9]{6}_[0-9a-f]{16}$"
+          },
+          "claim_ledger_version": {"type": "integer", "minimum": 1},
+          "claim_ledger_created_at_utc": {"$ref": "#/$defs/utcDateTime"}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {"e2m_source": {"type": "null"}},
+        "required": ["e2m_source"]
+      },
+      "then": {
+        "properties": {"e2m_matches_captured_ledger": {"type": "null"}}
+      },
+      "else": {
+        "properties": {"e2m_matches_captured_ledger": {"type": "boolean"}}
+      }
+    }
+  ],
+  "$defs": {
+    "taskId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "planId": {"type": "string", "pattern": "^plan_[0-9a-f]{16}$"},
+    "workNodeId": {"type": "string", "pattern": "^work_[0-9a-f]{16}$"},
+    "utcDateTime": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?\\+00:00$"
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_type",
+        "relative_path",
+        "sha256",
+        "byte_size",
+        "media_type"
+      ],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+        },
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 0},
+        "media_type": {"type": "string", "minLength": 1}
+      }
+    },
+    "jsonArtifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {
+          "properties": {
+            "byte_size": {"type": "integer", "minimum": 1},
+            "media_type": {"const": "application/json"}
+          }
+        }
+      ]
+    },
+    "eventLogArtifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {
+          "properties": {
+            "artifact_type": {"const": "plan_event_log_snapshot"},
+            "media_type": {"const": "application/x-ndjson"}
+          }
+        }
+      ]
+    },
+    "workNodeHistory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "work_node_id",
+        "question_node_id",
+        "capability_id",
+        "capability_version",
+        "runtime_status",
+        "attempt_count",
+        "completion_artifact",
+        "completion_source_plan_id",
+        "inherited_completion"
+      ],
+      "properties": {
+        "work_node_id": {"$ref": "#/$defs/workNodeId"},
+        "question_node_id": {"type": "string", "minLength": 1},
+        "capability_id": {"type": "string", "minLength": 1},
+        "capability_version": {"type": "string", "minLength": 1},
+        "runtime_status": {
+          "enum": [
+            "WAITING_DEPENDENCIES",
+            "READY",
+            "RUNNING",
+            "REVIEW_REQUIRED",
+            "FAILED_RETRYABLE",
+            "REVISION_REQUIRED",
+            "COMPLETED",
+            "BLOCKED",
+            "BLOCKED_BY_DEPENDENCY"
+          ]
+        },
+        "attempt_count": {"type": "integer", "minimum": 0},
+        "completion_artifact": {
+          "oneOf": [
+            {"$ref": "#/$defs/jsonArtifact"},
+            {"type": "null"}
+          ]
+        },
+        "completion_source_plan_id": {
+          "oneOf": [
+            {"$ref": "#/$defs/planId"},
+            {"type": "null"}
+          ]
+        },
+        "inherited_completion": {"type": "boolean"}
+      }
+    },
+    "planHistory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lineage_position",
+        "plan_id",
+        "plan_version",
+        "parent_plan_id",
+        "parent_plan_version",
+        "schema_version",
+        "plan_artifact",
+        "runtime_status",
+        "event_count",
+        "last_event_id",
+        "last_event_occurred_at_utc",
+        "source_event_log_relative_path",
+        "source_event_log_sha256",
+        "source_event_log_byte_size",
+        "event_log_snapshot_artifact",
+        "work_nodes"
+      ],
+      "properties": {
+        "lineage_position": {"type": "integer", "minimum": 1},
+        "plan_id": {"$ref": "#/$defs/planId"},
+        "plan_version": {"type": "integer", "minimum": 1},
+        "parent_plan_id": {
+          "oneOf": [{"$ref": "#/$defs/planId"}, {"type": "null"}]
+        },
+        "parent_plan_version": {"type": ["integer", "null"], "minimum": 1},
+        "schema_version": {"enum": ["1.0.0", "2.0.0", "3.0.0"]},
+        "plan_artifact": {"$ref": "#/$defs/jsonArtifact"},
+        "runtime_status": {"enum": ["ACTIVE", "COMPLETED", "BLOCKED"]},
+        "event_count": {"type": "integer", "minimum": 0},
+        "last_event_id": {
+          "type": ["string", "null"],
+          "pattern": "^plan_event_[0-9a-f]{16}$"
+        },
+        "last_event_occurred_at_utc": {
+          "oneOf": [
+            {"$ref": "#/$defs/utcDateTime"},
+            {"type": "null"}
+          ]
+        },
+        "source_event_log_relative_path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+        },
+        "source_event_log_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_event_log_byte_size": {"type": "integer", "minimum": 0},
+        "event_log_snapshot_artifact": {"$ref": "#/$defs/eventLogArtifact"},
+        "work_nodes": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/workNodeHistory"}
+        }
+      }
+    },
+    "recordContentIndex": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_id",
+        "claim_record_type",
+        "content_unit_ids",
+        "report_block_ids"
+      ],
+      "properties": {
+        "record_id": {
+          "type": "string",
+          "pattern": "^claim_record_[0-9a-f]{16}$"
+        },
+        "claim_record_type": {
+          "enum": [
+            "SOURCE_EVIDENCE",
+            "UNANSWERED",
+            "ANALYSIS_RESULT",
+            "INFERENCE",
+            "HYPOTHESIS"
+          ]
+        },
+        "content_unit_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^combined_report_content_[0-9a-f]{16}$"
+          }
+        },
+        "report_block_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "e2mSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workflow_id",
+        "assembly_id",
+        "status",
+        "researcher_decided_at_utc",
+        "manifest_artifact",
+        "report_json_artifact",
+        "report_markdown_artifact",
+        "source_ledger_artifact",
+        "source_ledger_snapshot_id",
+        "source_ledger_created_at_utc",
+        "source_record_ids",
+        "record_content_index"
+      ],
+      "properties": {
+        "workflow_id": {
+          "type": "string",
+          "pattern": "^integrated_research_report_assembly_[0-9a-f]{16}$"
+        },
+        "assembly_id": {
+          "type": "string",
+          "pattern": "^integrated_research_report_result_[0-9a-f]{16}$"
+        },
+        "status": {"const": "INTEGRATED_REPORT_APPROVED"},
+        "researcher_decided_at_utc": {"$ref": "#/$defs/utcDateTime"},
+        "manifest_artifact": {"$ref": "#/$defs/jsonArtifact"},
+        "report_json_artifact": {"$ref": "#/$defs/jsonArtifact"},
+        "report_markdown_artifact": {
+          "allOf": [
+            {"$ref": "#/$defs/artifact"},
+            {
+              "properties": {
+                "byte_size": {"type": "integer", "minimum": 1},
+                "media_type": {"const": "text/markdown"}
+              }
+            }
+          ]
+        },
+        "source_ledger_artifact": {"$ref": "#/$defs/jsonArtifact"},
+        "source_ledger_snapshot_id": {
+          "type": "string",
+          "pattern": "^ledger_snapshot_[0-9]{6}_[0-9a-f]{16}$"
+        },
+        "source_ledger_created_at_utc": {"$ref": "#/$defs/utcDateTime"},
+        "source_record_ids": {
+          "type": "array",
+          "minItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^claim_record_[0-9a-f]{16}$"
+          }
+        },
+        "record_content_index": {
+          "type": "array",
+          "minItems": 3,
+          "items": {"$ref": "#/$defs/recordContentIndex"}
+        }
+      }
+    }
+  }
+}

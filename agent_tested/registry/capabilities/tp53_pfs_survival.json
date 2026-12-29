@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0.0",
+  "capability_id": "pca.survival.tp53_pfs",
+  "version": "0.1.0",
+  "name": "TP53 mutation and progression-free-survival analysis",
+  "description": "Retrieve a minimal TCGA-PRAD cBioPortal slice, validate patient, sample, mutation and endpoint identities, fit a prespecified univariable Cox model, check proportional hazards, generate Kaplan-Meier Source Data and a publication-style figure, run an age/pathological-T-stage/ERG sensitivity model, and require separate scientific review.",
+  "capability_class": "survival_analysis",
+  "maturity": "EXPERIMENTAL",
+  "supported_subject_types": [
+    "gene"
+  ],
+  "supported_question_types": [
+    "prognosis",
+    "survival",
+    "analysis",
+    "characteristics"
+  ],
+  "input_types": [
+    "Approved ResearchQuestionNode",
+    "Verified cBioPortal study, sample list and profiles",
+    "Registered endpoint and workflow contract"
+  ],
+  "output_types": [
+    "AnalysisStageManifest",
+    "PatientLevelSurvivalMatrix",
+    "CoxModelResult",
+    "ProportionalHazardsDiagnostics",
+    "KaplanMeierSourceData",
+    "AtRiskSourceData",
+    "AnalysisFigure",
+    "ScientificReviewPacket"
+  ],
+  "prerequisites": [
+    "HTTPS network access",
+    "Rscript with survival, ggplot2 and Cairo",
+    "One prespecified primary exposure and survival endpoint"
+  ],
+  "adapter": "pca_research_agent.analysis.tp53_pfs.Tp53PfsSurvivalWorkflow",
+  "workflow": "workflows/tp53_pfs_survival_v1",
+  "tool_ids": [
+    "cbioportal.public_api",
+    "r.survival",
+    "r.ggplot2"
+  ],
+  "resource_ids": [
+    "cbioportal.prad_tcga_pan_can_atlas_2018"
+  ],
+  "validator_ids": [
+    "pca.analysis.cbioportal_identity_validator",
+    "pca.analysis.sample_independence_validator",
+    "pca.analysis.endpoint_validator",
+    "pca.analysis.cox_ph_assumption_validator",
+    "pca.analysis.events_per_parameter_validator",
+    "pca.analysis.collinearity_validator",
+    "pca.analysis.statistical_output_validator",
+    "pca.analysis.artifact_integrity_validator",
+    "pca.analysis.scientific_review_validator"
+  ],
+  "guardrail_ids": [
+    "minimal_remote_data_slice",
+    "one_sample_per_patient",
+    "protein_altering_tp53_definition",
+    "prespecified_pfs_field_pair",
+    "pfs_not_biochemical_recurrence",
+    "cox_proportional_hazards_check",
+    "ten_events_per_coefficient",
+    "vif_below_five",
+    "single_prespecified_primary_hypothesis",
+    "association_not_causation",
+    "source_data_before_plotting",
+    "independent_scientific_review_required"
+  ],
+  "distribution_mode": "CORE_BUNDLED",
+  "execution_mode": "COMPOSITE",
+  "network_required": true,
+  "known_failure_modes": [
+    "wrong_study_or_cancer_type",
+    "duplicate_patient_samples",
+    "wrong_gene_or_profile",
+    "unrecognized_mutation_class",
+    "endpoint_code_mismatch",
+    "nonpositive_survival_time",
+    "insufficient_events_by_group",
+    "proportional_hazards_violation",
+    "insufficient_events_per_coefficient",
+    "high_predictor_collinearity",
+    "missing_adjustment_covariates",
+    "api_response_too_large",
+    "r_runtime_or_package_missing",
+    "statistical_output_inconsistency",
+    "type_3_pdf_font",
+    "artifact_tampering",
+    "scientific_review_disagreement"
+  ],
+  "fallback_capability_ids": [],
+  "test_evidence": [
+    "tests/unit/test_tp53_pfs_analysis.py",
+    "tests/unit/test_analysis_review.py",
+    "workflows/tp53_pfs_survival_v1/analyze.R",
+    "workflows/tp53_pfs_survival_v1/plot.R"
+  ],
+  "availability_reason": "The workflow has explicit cohort, exposure, endpoint, censoring, analysis-unit and statistical contracts plus deterministic validation, proportional-hazards checks, immutable artifacts and a separate scientific-review gate. It remains EXPERIMENTAL because only one molecular exposure, one endpoint and one cohort have been implemented and no independent clinical validation is available."
+}

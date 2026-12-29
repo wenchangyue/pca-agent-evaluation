@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/integrated_research_report_assembly_packet.schema.json",
+  "title": "Integrated ResearchReport Assembly Packet",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "task_id", "workflow_id", "source_e2l_workflow_id",
+    "source_e2l_consumption_id", "source_pair_id", "source_ledger_version",
+    "latest_ledger_version", "active_record_ids", "source_artifacts",
+    "contract_snapshot", "expected_research_report", "prepared_at_utc"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "workflow_id": {"type": "string", "pattern": "^integrated_research_report_assembly_[0-9a-f]{16}$"},
+    "source_e2l_workflow_id": {"type": "string", "pattern": "^inference_hypothesis_consumption_[0-9a-f]{16}$"},
+    "source_e2l_consumption_id": {"type": "string", "pattern": "^inference_hypothesis_consumption_result_[0-9a-f]{16}$"},
+    "source_pair_id": {"type": "string", "pattern": "^inference_hypothesis_pair_[0-9a-f]{16}$"},
+    "source_ledger_version": {"type": "integer", "minimum": 1},
+    "latest_ledger_version": {"type": "integer", "minimum": 2},
+    "active_record_ids": {"type": "array", "minItems": 3, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "source_artifacts": {"type": "array", "minItems": 6, "maxItems": 6, "items": {"$ref": "#/$defs/artifact"}},
+    "contract_snapshot": {"type": "object"},
+    "expected_research_report": {"type": "object"},
+    "prepared_at_utc": {"type": "string", "format": "date-time"}
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    }
+  }
+}

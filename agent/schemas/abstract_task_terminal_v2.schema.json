@@ -1,0 +1,382 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Native abstract task terminal v2",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/packet"
+    },
+    {
+      "$ref": "#/$defs/decision"
+    },
+    {
+      "$ref": "#/$defs/manifest"
+    },
+    {
+      "$ref": "#/$defs/index"
+    },
+    {
+      "$ref": "#/$defs/current"
+    }
+  ],
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_type",
+        "relative_path",
+        "sha256",
+        "byte_size",
+        "media_type"
+      ],
+      "properties": {
+        "artifact_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "relative_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "byte_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "media_type": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "packet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "task_id",
+        "workflow_id",
+        "kind",
+        "prepared_at_utc",
+        "source",
+        "eligible_actions",
+        "research_task_completed"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "2.0.0"
+        },
+        "task_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+        },
+        "workflow_id": {
+          "type": "string",
+          "pattern": "^research_task_completion_workflow_[0-9a-f]{16}$"
+        },
+        "kind": {
+          "const": "abstract_completion_packet"
+        },
+        "prepared_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source": {
+          "type": "object"
+        },
+        "eligible_actions": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "ACCEPT_PARTIAL_AND_CLOSE",
+              "CANCEL_TASK",
+              "CONTINUE_OR_REPLAN"
+            ]
+          }
+        },
+        "research_task_completed": {
+          "const": false
+        }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "task_id",
+        "workflow_id",
+        "kind",
+        "source_packet_sha256",
+        "researcher_id",
+        "action",
+        "confirmed_limits",
+        "decision_reason",
+        "decided_at_utc"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "2.0.0"
+        },
+        "task_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+        },
+        "workflow_id": {
+          "type": "string",
+          "pattern": "^research_task_completion_workflow_[0-9a-f]{16}$"
+        },
+        "kind": {
+          "const": "abstract_terminal_decision"
+        },
+        "source_packet_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "researcher_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._@-]{0,199}$"
+        },
+        "action": {
+          "enum": [
+            "ACCEPT_PARTIAL_AND_CLOSE",
+            "CANCEL_TASK",
+            "CONTINUE_OR_REPLAN"
+          ]
+        },
+        "confirmed_limits": {
+          "const": true
+        },
+        "decision_reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "decided_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "task_id",
+        "workflow_id",
+        "kind",
+        "terminal_decision_id",
+        "boundary_sha256",
+        "task_status",
+        "researcher_action",
+        "stage_artifacts",
+        "source_artifacts",
+        "report_artifact",
+        "previous_terminal",
+        "artifact_index_relative_path",
+        "run_event_log_relative_path",
+        "researcher_id",
+        "researcher_decision_event_at_utc",
+        "permissions"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "2.0.0"
+        },
+        "task_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+        },
+        "workflow_id": {
+          "type": "string",
+          "pattern": "^research_task_completion_workflow_[0-9a-f]{16}$"
+        },
+        "kind": {
+          "const": "abstract_terminal_manifest"
+        },
+        "terminal_decision_id": {
+          "type": "string",
+          "pattern": "^research_task_terminal_[0-9a-f]{16}$"
+        },
+        "boundary_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "task_status": {
+          "enum": [
+            "PARTIAL",
+            "CANCELLED"
+          ]
+        },
+        "researcher_action": {
+          "enum": [
+            "ACCEPT_PARTIAL_AND_CLOSE",
+            "CANCEL_TASK"
+          ]
+        },
+        "stage_artifacts": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/artifact"
+          }
+        },
+        "source_artifacts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/artifact"
+          }
+        },
+        "report_artifact": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/artifact"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "previous_terminal": {
+          "type": "null"
+        },
+        "artifact_index_relative_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "run_event_log_relative_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "researcher_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "researcher_decision_event_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "permissions": {
+          "type": "object"
+        }
+      }
+    },
+    "index": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "task_id",
+        "workflow_id",
+        "kind",
+        "terminal_decision_id",
+        "terminal_manifest_artifact",
+        "source_artifacts",
+        "stage_artifacts",
+        "report_artifact"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "2.0.0"
+        },
+        "task_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+        },
+        "workflow_id": {
+          "type": "string",
+          "pattern": "^research_task_completion_workflow_[0-9a-f]{16}$"
+        },
+        "kind": {
+          "const": "abstract_terminal_index"
+        },
+        "terminal_decision_id": {
+          "type": "string",
+          "pattern": "^research_task_terminal_[0-9a-f]{16}$"
+        },
+        "terminal_manifest_artifact": {
+          "$ref": "#/$defs/artifact"
+        },
+        "source_artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/artifact"
+          }
+        },
+        "stage_artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/artifact"
+          }
+        },
+        "report_artifact": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/artifact"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "current": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "kind",
+        "task_id",
+        "current_terminal_decision_id",
+        "boundary_sha256",
+        "task_status",
+        "terminal_manifest_artifact",
+        "previous_terminal_decision_id",
+        "updated_at_utc"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "2.0.0"
+        },
+        "kind": {
+          "const": "abstract_current_terminal"
+        },
+        "task_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+        },
+        "current_terminal_decision_id": {
+          "type": "string",
+          "pattern": "^research_task_terminal_[0-9a-f]{16}$"
+        },
+        "boundary_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "task_status": {
+          "enum": [
+            "PARTIAL",
+            "CANCELLED"
+          ]
+        },
+        "terminal_manifest_artifact": {
+          "$ref": "#/$defs/artifact"
+        },
+        "previous_terminal_decision_id": {
+          "type": "null"
+        },
+        "updated_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}

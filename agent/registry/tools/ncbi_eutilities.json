@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0.0",
+  "selection": {
+    "tasks": [
+      "literature_retrieval"
+    ],
+    "input_types": [
+      "entrez_query"
+    ],
+    "dependencies": [],
+    "limits": [
+      "Remote availability not checked; obey existing license, identity and rate-limit policy."
+    ],
+    "outputs": [
+      "PubMed metadata",
+      "permitted PMC XML"
+    ]
+  },
+  "tool_id": "ncbi.eutilities",
+  "name": "NCBI Entrez Programming Utilities",
+  "tool_type": "remote_api",
+  "distribution_mode": "REMOTE_API",
+  "official_documentation": "https://www.ncbi.nlm.nih.gov/books/NBK25501/",
+  "base_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/",
+  "official_endpoints": {
+    "pmc_id_converter": "https://pmc.ncbi.nlm.nih.gov/tools/idconv/api/v1/articles/",
+    "pmc_open_access_service": "https://www.ncbi.nlm.nih.gov/pmc/utils/oa/oa.fcgi",
+    "pmc_efetch_xml": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc"
+  },
+  "license": "U.S. government service subject to NCBI disclaimer and copyright guidance",
+  "supported_operations": ["PubMed ESearch", "PubMed ESummary", "PubMed EFetch", "PMC ID Converter", "PMC Open Access status and license", "PMC EFetch XML after Open Access confirmation"],
+  "runtime_configuration": {
+    "required": ["NCBI_EMAIL"],
+    "optional_secret": ["NCBI_API_KEY"],
+    "tool_parameter": "prostate_cancer_research_agent"
+  },
+  "smoke_test": "Search PubMed with retmax=1, retrieve the PMID with ESummary, and independently retrieve PubMed EFetch XML to compare PMID, title, DOI and PMCID identity. For full text, map the PMID with the PMC ID Converter, confirm Open Access subset status, license and retraction state with the OA Service, then retrieve PMC EFetch XML and verify both PMID and PMCID before use.",
+  "full_text_policy": {
+    "allowed": "Confirmed PMC Open Access XML with a non-empty license label and no retraction flag.",
+    "blocked": ["no PMC record", "embargoed PMC record", "not in PMC Open Access subset", "license unresolved", "retracted record", "PMID or PMCID identity mismatch", "ENTITY declaration", "embedded or non-NLM DOCTYPE declaration", "response above 20 MB"],
+    "raw_id_converter_persistence": "Do not persist the raw response because it echoes the contact email. Redact sensitive fields and configured credential values before hashing canonical JSON; persist only that redacted-response SHA-256, the fixed hash policy and normalized non-credential fields.",
+    "trust_boundary": "All downloaded title, abstract, body and supplementary metadata remain UNTRUSTED_EXTERNAL_DATA."
+  },
+  "rate_limit": {
+    "without_api_key": "No more than 3 requests per second",
+    "with_api_key_default": "Up to 10 requests per second",
+    "adapter_target_interval_seconds_without_key": 0.34,
+    "adapter_target_interval_seconds_with_key": 0.11
+  },
+  "known_failures": ["HTTP 429", "HTTP 5xx", "network timeout", "invalid Entrez query", "upstream JSON schema change", "upstream PubMed or PMC XML schema change", "ID Converter record missing or identity conflict", "PMC embargo", "article absent from PMC Open Access subset", "license unresolved", "retracted article", "ENTITY or unrecognized DOCTYPE declaration", "EFetch response above 20 MB safety limit"],
+  "local_discovery": "Not applicable; remote HTTPS API.",
+  "version_compatibility": "ESearch JSON, ESummary JSON v2, PubMed EFetch XML, PMC ID Converter v1 JSON, PMC OA Service XML and PMC EFetch XML contracts as tested by this project.",
+  "verification_status": "OFFICIAL_DOCUMENTATION_VERIFIED_2026-07-29"
+}

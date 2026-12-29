@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/relevance_abstract_snapshot_v2.schema.json",
+  "title": "RelevanceAbstractSnapshotV2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "workflow_id", "task_id", "evidence_manifest_id",
+    "citation_verification_id", "research_question_graph_id",
+    "research_question_node_id", "research_question", "source_verified_at_utc",
+    "source_response_sha256", "trust_boundary", "records",
+    "query_semantic_validation_artifact"
+  ],
+  "properties": {
+    "schema_version": {"const": "2.0.0"},
+    "workflow_id": {"type": "string", "pattern": "^relevance_[0-9a-f]{16}$"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "evidence_manifest_id": {"type": "string", "pattern": "^evidence_[0-9a-f]{16}$"},
+    "citation_verification_id": {"type": "string", "pattern": "^citation_[0-9a-f]{16}$"},
+    "research_question_graph_id": {"type": "string", "minLength": 1},
+    "research_question_node_id": {"type": "string", "minLength": 1},
+    "research_question": {"type": "string", "minLength": 1, "maxLength": 5000},
+    "source_verified_at_utc": {"type": "string", "minLength": 1},
+    "source_response_sha256": {"$ref": "#/$defs/sha256"},
+    "trust_boundary": {"const": "UNTRUSTED_EXTERNAL_DATA"},
+    "query_semantic_validation_artifact": {"$ref": "#/$defs/semantic_artifact"},
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {"$ref": "#/$defs/record"}
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "semantic_artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"const": "query_semantic_validation_report"},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pmid", "title", "publication_types", "availability", "sections",
+        "abstract_text", "abstract_text_sha256", "instruction_like_text_detected"
+      ],
+      "properties": {
+        "pmid": {"type": "string", "pattern": "^[0-9]+$"},
+        "title": {"type": "string", "minLength": 1},
+        "publication_types": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "availability": {"enum": ["PRESENT", "MISSING"]},
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "nlm_category", "text"],
+            "properties": {
+              "label": {"type": ["string", "null"]},
+              "nlm_category": {"type": ["string", "null"]},
+              "text": {"type": "string", "minLength": 1}
+            }
+          }
+        },
+        "abstract_text": {"type": "string", "maxLength": 50000},
+        "abstract_text_sha256": {"$ref": "#/$defs/sha256"},
+        "instruction_like_text_detected": {"type": "boolean"}
+      }
+    }
+  }
+}

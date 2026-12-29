@@ -1,0 +1,109 @@
+diff --git a/scripts/eval/same_llm_compare.py b/scripts/eval/same_llm_compare.py
+index 5fc9b41..787b7fd 100755
+--- a/scripts/eval/same_llm_compare.py
++++ b/scripts/eval/same_llm_compare.py
+@@ -168,7 +168,7 @@ def selected(out, task=None, arm=None):
+                 yield tid, a, directory
+ 
+ 
+-MODELS = {"gpt-6-astra", "gpt-5.6-luna", "gpt-5.6-terra"}
++MODELS = {"gpt-6-astra", "gpt-6.3-astra", "gpt-5.6-luna", "gpt-5.6-terra"}
+ # Open-weight models served by the local Ollama daemon (no paid API; D-268 cross-vendor host).
+ LOCAL_MODELS = {"qwen3.6:35b"}
+ # Cross-vendor hosts on the researcher's MiniMax membership (D-271), served to Codex through
+@@ -180,7 +180,7 @@ MINIMAX_PROVIDER = ('model_providers.minimax={name="MiniMax", base_url="https://
+                     'env_key="MINIMAX_API_KEY", wire_api="responses"}')
+ # Claude hosts run through Claude Code on the researcher's subscription login (no API key), with user,
+ # project and local settings, CLAUDE.md discovery and every MCP server except pca_agent switched off.
+-CLAUDE_MODELS = {"claude-sonnet-5-5"}
++CLAUDE_MODELS = {"claude-sonnet-5-5", "claude-opus-5-6"}
+ # ToolSearch is required: Claude Code defers MCP tool schemas until the host loads them (probe 2026-11-02).
+ CLAUDE_TOOLS = ["Bash", "Read", "Write", "Edit", "Glob", "Grep", "ToolSearch"]
+ CLAUDE_SETTINGS = {"forceLoginMethod": "claudeai", "autoMemoryEnabled": False, "disableBundledSkills": True}
+@@ -470,9 +470,10 @@ def finished(directory):
+ 
+ 
+ def run(out, task=None, arm=None, timeout_min=30, assessments=None, effort="medium", model="gpt-6-astra",
+-        resume=False, site_network=False, web_search=False, accept_zero_call=()):
++        resume=False, site_network=False, web_search=False, accept_zero_call=(), keep_zero_call=False):
+     """web_search: the same live web-search access for both arms (benchmark v5, D-274); searches are
+-    counted in run.json as web_search_events."""
++    counted in run.json as web_search_events. keep_zero_call (D-292 pre-registration): a B run that never calls the
++    agent is recorded as such and kept without halting; CLI versions are recorded per run."""
+     if effort not in {"low", "medium", "high"}:
+         raise ValueError("effort must be low, medium or high")
+     if not math.isfinite(timeout_min) or timeout_min <= 0:
+@@ -497,6 +498,10 @@ def run(out, task=None, arm=None, timeout_min=30, assessments=None, effort="medi
+                 write_json(directory / "run.json", record)
+             if record.get("zero_call_accepted"):
+                 continue
++            if keep_zero_call and not record.get("mcp_tool_calls"):
++                record["zero_call_accepted"] = True
++                write_json(directory / "run.json", record)
++                continue
+             if not record.get("mcp_tool_calls"):
+                 write_halt(out, tid, directory, json.loads((directory / "run.json").read_text()))
+                 raise SystemExit(f"HALT: finished {tid}/B has no pca_agent calls; see {out / HALT_FILE}")
+@@ -525,6 +530,8 @@ def run(out, task=None, arm=None, timeout_min=30, assessments=None, effort="medi
+         mcp_command = shutil.which("pca-agent-mcp", path=host_path())
+         if not mcp_command:
+             raise ValueError("pca-agent-mcp must be installed and on PATH")
++    cli_version = subprocess.run(["claude" if claude else "codex", "--version"], capture_output=True, text=True,
++                                 timeout=60).stdout.strip()
+     needs_login = model not in LOCAL_MODELS | MINIMAX_MODELS | CLAUDE_MODELS
+     extra_env = {"MINIMAX_API_KEY": minimax_key()} if model in MINIMAX_MODELS else {}
+     if needs_login:
+@@ -537,7 +544,7 @@ def run(out, task=None, arm=None, timeout_min=30, assessments=None, effort="medi
+             raise SystemExit(f"HALT present ({os.environ['PCA_HALT_GLOB']}); not starting {tid}/{a}")
+         args = None if claude else command(directory, a, assessments, mcp_command, effort, model, web_search)
+         record = {"task": tid, "arm": a, "model": model, "effort": effort, "web_search": web_search,
+-                  "command": args, "r_version": r_version,
++                  "command": args, "r_version": r_version, "cli_version": cli_version,
+                   "approval_source": "RESEARCHER_POLICY.md" if a == "B" else None,
+                   "researcher_id": "eval-policy-approver" if a == "B" else None,
+                   "exit": None, "seconds": None, "timed_out": False}
+@@ -567,7 +574,7 @@ def run(out, task=None, arm=None, timeout_min=30, assessments=None, effort="medi
+                 directory / "stderr.log"
+             ).open("w") as errors:
+                 try:
+-                    proc = subprocess.Popen(args, cwd=directory, env=env, stdout=events,
++                    proc = subprocess.Popen(args, cwd=directory, env=env, stdin=subprocess.DEVNULL, stdout=events,
+                                             stderr=errors, start_new_session=True)
+                     try:
+                         record["exit"] = proc.wait(timeout=timeout_min * 60)
+@@ -591,12 +598,15 @@ def run(out, task=None, arm=None, timeout_min=30, assessments=None, effort="medi
+                     if issued is not None:
+                         record["login_refreshed"] = sync_codex_auth_back(isolated / "auth.json", issued)
+                     record.update(event_summary(directory / "events.jsonl"))
++                    zero_call = a == "B" and not record.get("mcp_tool_calls")
++                    if zero_call and keep_zero_call:
++                        record["zero_call_accepted"] = True
+                     write_json(directory / "run.json", record)
+                     shutil.rmtree(str(isolated) + "-home", ignore_errors=True)
+-                    if a == "B" and not record.get("mcp_tool_calls"):
++                    if zero_call and not keep_zero_call:
+                         # Written here so an interrupted run also leaves the halt behind.
+                         write_halt(out, tid, directory, record)
+-        if a == "B" and not record.get("mcp_tool_calls"):
++        if zero_call and not keep_zero_call:
+             # Researcher rule (2026-11-02): an agent-arm run that never calls the agent measures
+             # nothing about the agent; stop the batch at once and diagnose before any further run.
+             raise SystemExit(f"HALT: {tid}/B made no pca_agent calls; see {out / HALT_FILE}")
+@@ -639,6 +649,8 @@ def main(argv=None):
+     execute.add_argument("--resume", action="store_true", help="skip arms that already finished")
+     execute.add_argument("--accept-zero-call", action="append", default=[], metavar="TASK",
+                          help="with --resume: keep a diagnosed zero-call B run of TASK as delivered")
++    execute.add_argument("--keep-zero-call", action="store_true",
++                         help="keep B runs that never call the agent as delivered, without halting (D-292)")
+     execute.add_argument("--site-network", action="store_true",
+                          help="pass site proxy and local-model port variables (HPC nodes only)")
+     execute.add_argument("--web-search", action="store_true",
+@@ -654,7 +666,7 @@ def main(argv=None):
+             prepare(args.tasks, out, args.profile, args.inputs, args.web_search)
+         elif args.action == "run":
+             run(out, args.task, args.arm, args.timeout_min, args.upstream_assessments, args.effort, args.model, args.resume,
+-                args.site_network, args.web_search, tuple(args.accept_zero_call))
++                args.site_network, args.web_search, tuple(args.accept_zero_call), args.keep_zero_call)
+         else:
+             collect(out)
+     except (ValueError, OSError, subprocess.SubprocessError) as exc:

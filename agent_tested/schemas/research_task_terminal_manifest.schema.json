@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.org/schemas/research_task_terminal_manifest.schema.json",
+  "title": "ResearchTask Immutable Terminal Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "capability_id", "capability_version", "terminal_decision_id",
+    "workflow_id", "completion_packet_id", "task_id", "delivery_scope_contract_id",
+    "delivery_scope_version", "task_status", "researcher_action", "source_artifacts",
+    "stage_artifacts", "report_artifact", "previous_terminal", "artifact_index_relative_path",
+    "run_event_log_relative_path", "researcher_id", "researcher_decided_at_utc",
+    "researcher_decision_event_at_utc", "permissions", "warnings"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "capability_id": {"const": "pca.task_completion.research_task_terminal_decision"},
+    "capability_version": {"const": "0.1.0"},
+    "terminal_decision_id": {"type": "string", "pattern": "^research_task_terminal_[0-9a-f]{16}$"},
+    "workflow_id": {"type": "string", "pattern": "^research_task_completion_workflow_[0-9a-f]{16}$"},
+    "completion_packet_id": {"type": "string", "pattern": "^research_task_completion_packet_[0-9a-f]{16}$"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "delivery_scope_contract_id": {"type": "string", "pattern": "^delivery_scope_contract_[0-9a-f]{16}$"},
+    "delivery_scope_version": {"type": "integer", "minimum": 1},
+    "task_status": {"enum": ["COMPLETED", "PARTIAL", "FAILED", "CANCELLED"]},
+    "researcher_action": {"enum": ["APPROVE_COMPLETE", "ACCEPT_PARTIAL_AND_CLOSE", "CONFIRM_FAILED", "CANCEL_TASK"]},
+    "source_artifacts": {"type": "array", "minItems": 7, "items": {"$ref": "#/$defs/artifactReference"}},
+    "stage_artifacts": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/artifactReference"}},
+    "report_artifact": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/artifactReference"}]},
+    "previous_terminal": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["terminal_decision_id", "delivery_scope_contract_id", "delivery_scope_version", "task_status", "terminal_manifest_artifact"],
+          "properties": {
+            "terminal_decision_id": {"type": "string", "pattern": "^research_task_terminal_[0-9a-f]{16}$"},
+            "delivery_scope_contract_id": {"type": "string", "pattern": "^delivery_scope_contract_[0-9a-f]{16}$"},
+            "delivery_scope_version": {"type": "integer", "minimum": 1},
+            "task_status": {"enum": ["COMPLETED", "PARTIAL", "FAILED", "CANCELLED"]},
+            "terminal_manifest_artifact": {"$ref": "#/$defs/artifactReference"}
+          }
+        }
+      ]
+    },
+    "artifact_index_relative_path": {"type": "string", "minLength": 1},
+    "run_event_log_relative_path": {"type": "string", "minLength": 1},
+    "researcher_id": {"type": "string", "minLength": 1},
+    "researcher_decided_at_utc": {"$ref": "#/$defs/utcDateTime"},
+    "researcher_decision_event_at_utc": {"$ref": "#/$defs/utcDateTime"},
+    "permissions": {
+      "type": "object", "additionalProperties": false,
+      "required": ["research_task_completed", "hypothesis_validated", "causal_conclusion_authorized", "clinical_utility_authorized", "clinical_recommendation_authorized"],
+      "properties": {
+        "research_task_completed": {"type": "boolean"},
+        "hypothesis_validated": {"const": false},
+        "causal_conclusion_authorized": {"const": false},
+        "clinical_utility_authorized": {"const": false},
+        "clinical_recommendation_authorized": {"const": false}
+      }
+    },
+    "warnings": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+  },
+  "$defs": {
+    "utcDateTime": {"type": "string", "format": "date-time", "pattern": "(?:Z|\\+00:00)$"},
+    "artifactReference": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1, "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

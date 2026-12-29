@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/capability_selection_policy_registry.schema.json",
+  "title": "CapabilitySelectionPolicyRegistry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "registry_version",
+    "unconstrained_capabilities",
+    "policies"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "registry_version": {"type": "string", "minLength": 1},
+    "unconstrained_capabilities": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/unconstrainedCapability"}
+    },
+    "policies": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/policy"}
+    }
+  },
+  "$defs": {
+    "nonEmptyString": {"type": "string", "minLength": 1},
+    "unconstrainedCapability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capability_id", "version", "reason"],
+      "properties": {
+        "capability_id": {"$ref": "#/$defs/nonEmptyString"},
+        "version": {"$ref": "#/$defs/nonEmptyString"},
+        "reason": {"$ref": "#/$defs/nonEmptyString"}
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capability_id",
+        "version",
+        "required_all_subjects",
+        "subject_match_scope",
+        "required_context"
+      ],
+      "properties": {
+        "capability_id": {"$ref": "#/$defs/nonEmptyString"},
+        "version": {"$ref": "#/$defs/nonEmptyString"},
+        "required_all_subjects": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/nonEmptyString"}
+        },
+        "subject_match_scope": {
+          "enum": ["INTENT_ONLY", "INTENT_AND_NODE_QUESTION"]
+        },
+        "required_context": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/contextConstraint"}
+        }
+      }
+    },
+    "contextConstraint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "allowed_values", "required_status"],
+      "properties": {
+        "field": {
+          "enum": [
+            "disease",
+            "disease_stage",
+            "subtype",
+            "specimen_site",
+            "treatment_context",
+            "species_model",
+            "comparator",
+            "clinical_endpoint",
+            "time_origin",
+            "analysis_unit",
+            "data_modality",
+            "biological_compartment"
+          ]
+        },
+        "allowed_values": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/nonEmptyString"}
+        },
+        "required_status": {"enum": ["EXPLICIT", "INFERRED"]}
+      }
+    }
+  }
+}

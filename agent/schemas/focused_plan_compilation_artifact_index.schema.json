@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/focused_plan_compilation_artifact_index.schema.json",
+  "title": "FocusedPlanCompilationArtifactIndex",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_index_id",
+    "task_id",
+    "focused_plan_compilation_id",
+    "focused_plan_candidate_id",
+    "plan_id",
+    "status",
+    "persisted_at_utc",
+    "source_decomposition_bundle_artifact",
+    "persisted_plan_artifact",
+    "credential_scan",
+    "files"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "artifact_index_id": {
+      "type": "string",
+      "pattern": "^focused_compilation_index_[0-9a-f]{16}$"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "focused_plan_compilation_id": {
+      "type": "string",
+      "pattern": "^focused_compilation_[0-9a-f]{16}$"
+    },
+    "focused_plan_candidate_id": {
+      "type": "string",
+      "pattern": "^focused_candidate_[0-9a-f]{16}$"
+    },
+    "plan_id": {
+      "type": "string",
+      "pattern": "^plan_[0-9a-f]{16}$"
+    },
+    "status": {"const": "READY"},
+    "persisted_at_utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?\\+00:00$"
+    },
+    "source_decomposition_bundle_artifact": {
+      "$ref": "#/$defs/artifactReference"
+    },
+    "persisted_plan_artifact": {
+      "$ref": "#/$defs/artifactReference"
+    },
+    "credential_scan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "rejected_field_names"],
+      "properties": {
+        "status": {"const": "PASS"},
+        "rejected_field_names": {
+          "const": [
+            "api_key",
+            "apikey",
+            "authorization",
+            "email",
+            "ncbi_api_key",
+            "ncbi_email",
+            "secret",
+            "token"
+          ]
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "prefixItems": [
+        {"$ref": "#/$defs/candidateArtifact"},
+        {"$ref": "#/$defs/reviewArtifact"},
+        {"$ref": "#/$defs/decisionArtifact"},
+        {"$ref": "#/$defs/planArtifact"},
+        {"$ref": "#/$defs/manifestArtifact"},
+        {"$ref": "#/$defs/registrySnapshotArtifact"}
+      ],
+      "items": false
+    }
+  },
+  "$defs": {
+    "artifactReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_type",
+        "relative_path",
+        "sha256",
+        "byte_size",
+        "media_type"
+      ],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+        },
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "candidateArtifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifactReference"},
+        {"properties": {"artifact_type": {"const": "focused_plan_candidate"}}}
+      ]
+    },
+    "reviewArtifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifactReference"},
+        {"properties": {"artifact_type": {"const": "focused_plan_review_receipt"}}}
+      ]
+    },
+    "decisionArtifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifactReference"},
+        {"properties": {"artifact_type": {"const": "focused_plan_researcher_decision"}}}
+      ]
+    },
+    "planArtifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifactReference"},
+        {"properties": {"artifact_type": {"const": "research_plan_graph"}}}
+      ]
+    },
+    "manifestArtifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifactReference"},
+        {"properties": {"artifact_type": {"const": "focused_plan_compilation_manifest"}}}
+      ]
+    },
+    "registrySnapshotArtifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifactReference"},
+        {"properties": {"artifact_type": {"const": "focused_plan_registry_snapshot"}}}
+      ]
+    }
+  }
+}

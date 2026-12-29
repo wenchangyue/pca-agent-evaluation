@@ -1,0 +1,260 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/claim_direction_model_access_decision.schema.json",
+  "title": "ClaimDirectionModelAccessDecision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "claim_direction_access_decision_id", "decision_sha256",
+    "task_id", "control_session_id", "claim_direction_entry_id",
+    "claim_direction_entry_artifact", "batch_digest", "inner_direction_workflow_ids", "ordered_record_sha256",
+    "claim_count", "record_count", "pair_count", "total_abstract_characters",
+    "max_abstract_characters", "claims", "records", "managed_contract_sha256",
+    "proposal_prompt_version", "review_prompt_version",
+    "proposal_output_schema_version", "review_output_schema_version",
+    "output_fixture_version", "capacity_projection", "capacity_projection_sha256",
+    "direction_semantics", "batch_conditioning_not_equivalent_to_per_claim",
+    "stage_attempt_envelope", "action", "researcher_id", "researcher_assurance",
+    "decision_reason", "confirmations", "model_plan", "model_plan_sha256",
+    "allowlist_overlap_executor_sha256", "total_release_cost_usd_ceiling",
+    "independent_review_minimum", "runtime_verifiable_model_identity",
+    "direction_is_truth_assessment", "can_execute_evidence_appraisal",
+    "can_enter_claim_ledger", "causal_conclusion_authorized",
+    "clinical_recommendation_authorized", "report_conclusion_authorized",
+    "decided_at_utc"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "claim_direction_access_decision_id": {"type": "string", "pattern": "^claim_direction_access_decision_[0-9a-f]{16}$"},
+    "decision_sha256": {"$ref": "#/$defs/sha256"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "control_session_id": {"type": "string", "minLength": 1},
+    "claim_direction_entry_id": {"type": "string", "pattern": "^claim_direction_entry_[0-9a-f]{16}$"},
+    "claim_direction_entry_artifact": {"$ref": "#/$defs/artifact"},
+    "batch_digest": {"$ref": "#/$defs/sha256"},
+    "inner_direction_workflow_ids": {"type": "array", "minItems": 1, "maxItems": 10, "uniqueItems": true, "items": {"type": "string", "pattern": "^direction_[0-9a-f]{16}$"}},
+    "ordered_record_sha256": {"$ref": "#/$defs/sha256"},
+    "claim_count": {"type": "integer", "minimum": 1, "maximum": 10},
+    "record_count": {"type": "integer", "minimum": 1, "maximum": 20},
+    "pair_count": {"type": "integer", "minimum": 1, "maximum": 200},
+    "total_abstract_characters": {"type": "integer", "minimum": 1, "maximum": 100000},
+    "max_abstract_characters": {"type": "integer", "minimum": 1, "maximum": 100000},
+    "claims": {"type": "array", "minItems": 1, "maxItems": 10, "items": {"$ref": "#/$defs/claim"}},
+    "records": {"type": "array", "minItems": 1, "maxItems": 20, "items": {"$ref": "#/$defs/record"}},
+    "managed_contract_sha256": {"$ref": "#/$defs/sha256"},
+    "proposal_prompt_version": {"const": "pubmed_claim_direction_batch_proposal_v1"},
+    "review_prompt_version": {"const": "pubmed_claim_direction_batch_review_v1"},
+    "proposal_output_schema_version": {"const": "0.1.0"},
+    "review_output_schema_version": {"const": "0.1.0"},
+    "output_fixture_version": {"const": "0.1.0"},
+    "capacity_projection": {"$ref": "#/$defs/capacity"},
+    "capacity_projection_sha256": {"$ref": "#/$defs/sha256"},
+    "direction_semantics": {
+      "type": "object", "additionalProperties": false,
+      "required": ["SUPPORTS", "REFUTES", "MIXED", "DOES_NOT_ADDRESS", "INSUFFICIENT_EVIDENCE"],
+      "properties": {
+        "SUPPORTS": {"type": "string", "minLength": 1},
+        "REFUTES": {"type": "string", "minLength": 1},
+        "MIXED": {"type": "string", "minLength": 1},
+        "DOES_NOT_ADDRESS": {"type": "string", "minLength": 1},
+        "INSUFFICIENT_EVIDENCE": {"type": "string", "minLength": 1}
+      }
+    },
+    "batch_conditioning_not_equivalent_to_per_claim": {"const": true},
+    "stage_attempt_envelope": {
+      "type": "object", "additionalProperties": false,
+      "required": ["estimated_attempts_per_stage", "maximum_attempts_per_stage", "strictly_serial", "automatic_sharding_allowed", "automatic_claim_reduction_allowed"],
+      "properties": {
+        "estimated_attempts_per_stage": {"const": 1},
+        "maximum_attempts_per_stage": {"const": 2},
+        "strictly_serial": {"const": true},
+        "automatic_sharding_allowed": {"const": false},
+        "automatic_claim_reduction_allowed": {"const": false}
+      }
+    },
+    "action": {"enum": ["APPROVE", "REJECT"]},
+    "researcher_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "researcher_assurance": {"const": "SELF_ASSERTED_LOCAL_RESEARCHER"},
+    "decision_reason": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "confirmations": {"$ref": "#/$defs/confirmations"},
+    "host_runtime_contract_version": {"const": "0.1.0"},
+    "subscription_host_soft_budget_acknowledged": {"const": true},
+    "hard_pre_request_cost_cap_required": {"const": false},
+    "model_plan": {"$ref": "#/$defs/model_plan"},
+    "model_plan_sha256": {"$ref": "#/$defs/sha256"},
+    "allowlist_overlap_executor_sha256": {"type": "array", "uniqueItems": true, "maxItems": 8, "items": {"$ref": "#/$defs/sha256"}},
+    "total_release_cost_usd_ceiling": {"type": "number", "minimum": 0, "maximum": 40000},
+    "independent_review_minimum": {"const": "DISTINCT_SESSION_SELF_ASSERTED"},
+    "runtime_verifiable_model_identity": {"const": false},
+    "direction_is_truth_assessment": {"const": false},
+    "can_execute_evidence_appraisal": {"const": false},
+    "can_enter_claim_ledger": {"const": false},
+    "causal_conclusion_authorized": {"const": false},
+    "clinical_recommendation_authorized": {"const": false},
+    "report_conclusion_authorized": {"const": false},
+    "decided_at_utc": {"type": "string", "format": "date-time"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "claim": {
+      "type": "object", "additionalProperties": false,
+      "required": ["claim_ordinal", "claim_id", "target_claim", "scope_statement"],
+      "properties": {
+        "claim_ordinal": {"type": "integer", "minimum": 1, "maximum": 10},
+        "claim_id": {"type": "string", "pattern": "^claim_[0-9a-f]{16}$"},
+        "target_claim": {"type": "string", "minLength": 1, "maxLength": 2000},
+        "scope_statement": {"type": "string", "minLength": 1, "maxLength": 2000}
+      }
+    },
+    "record": {
+      "type": "object", "additionalProperties": false,
+      "required": ["record_position", "pmid"],
+      "properties": {
+        "record_position": {"type": "integer", "minimum": 1, "maximum": 20},
+        "pmid": {"type": "string", "pattern": "^[0-9]+$"}
+      }
+    },
+    "confirmations": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "reviewed_exact_claims_records_and_pair_count",
+        "approves_proposal_claim_title_abstract_pmid_disclosure",
+        "approves_review_proposal_and_same_abstract_disclosure",
+        "understands_batch_conditioning_differs_from_per_claim_conditioning",
+        "understands_cross_claim_anchoring_order_and_tail_degradation_risk",
+        "understands_each_stage_allows_at_most_two_strictly_serial_attempts",
+        "accepts_version_locked_tokenizer_and_numeric_cost_envelope",
+        "understands_attempt_exhaustion_causes_a_hard_block",
+        "understands_direction_does_not_assess_truth_quality_causality_or_clinical_meaning",
+        "understands_prior_model_permission_does_not_carry_over",
+        "understands_executor_and_session_identity_are_self_asserted",
+        "accepts_exact_contract_prompt_schema_fixture_and_adapter_versions",
+        "understands_no_automatic_appraisal_claim_ledger_or_report_permission"
+      ],
+      "properties": {
+        "reviewed_exact_claims_records_and_pair_count": {"type": "boolean"},
+        "approves_proposal_claim_title_abstract_pmid_disclosure": {"type": "boolean"},
+        "approves_review_proposal_and_same_abstract_disclosure": {"type": "boolean"},
+        "understands_batch_conditioning_differs_from_per_claim_conditioning": {"type": "boolean"},
+        "understands_cross_claim_anchoring_order_and_tail_degradation_risk": {"type": "boolean"},
+        "understands_each_stage_allows_at_most_two_strictly_serial_attempts": {"type": "boolean"},
+        "accepts_version_locked_tokenizer_and_numeric_cost_envelope": {"type": "boolean"},
+        "understands_attempt_exhaustion_causes_a_hard_block": {"type": "boolean"},
+        "understands_direction_does_not_assess_truth_quality_causality_or_clinical_meaning": {"type": "boolean"},
+        "understands_prior_model_permission_does_not_carry_over": {"type": "boolean"},
+        "understands_executor_and_session_identity_are_self_asserted": {"type": "boolean"},
+        "accepts_exact_contract_prompt_schema_fixture_and_adapter_versions": {"type": "boolean"},
+        "understands_no_automatic_appraisal_claim_ledger_or_report_permission": {"type": "boolean"}
+        ,"accepts_subscription_host_budget_is_not_a_hard_pre_request_cap": {"type": "boolean"}
+        ,"accepts_subscription_billing_may_differ_from_reported_api_equivalent": {"type": "boolean"}
+        ,"approves_one_underlying_call_and_no_undeclared_auxiliary_models_per_attempt": {"type": "boolean"}
+      }
+    },
+    "tokenizer": {
+      "type": "object", "additionalProperties": false,
+      "required": ["tokenizer_id", "tokenizer_version", "encoding_name", "vocabulary_size", "mergeable_ranks_sha256", "special_tokens_sha256", "tokenizer_descriptor_sha256"],
+      "properties": {
+        "tokenizer_id": {"const": "tiktoken:o200k_base"},
+        "tokenizer_version": {"const": "0.13.0"},
+        "encoding_name": {"const": "o200k_base"},
+        "vocabulary_size": {"const": 200019},
+        "mergeable_ranks_sha256": {"$ref": "#/$defs/sha256"},
+        "special_tokens_sha256": {"$ref": "#/$defs/sha256"},
+        "tokenizer_descriptor_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "stage_projection": {
+      "type": "object", "additionalProperties": false,
+      "required": ["realistic_request_bytes", "maximal_request_bytes", "realistic_input_tokens", "maximal_input_tokens", "required_input_token_ceiling", "realistic_output_bytes", "maximal_valid_output_bytes", "realistic_output_tokens", "maximal_valid_output_tokens", "max_response_bytes_per_stage", "output_byte_headroom", "maximal_fixture_variable_characters", "maximal_fixture_structural_bytes", "supported_variable_utf8_bytes", "supported_mean_utf8_bytes_per_variable_character_millionths", "realistic_request_sha256", "maximal_request_sha256", "realistic_output_fixture_sha256", "maximal_output_fixture_sha256"],
+      "properties": {
+        "realistic_request_bytes": {"type": "integer", "minimum": 1},
+        "maximal_request_bytes": {"type": "integer", "minimum": 1},
+        "realistic_input_tokens": {"type": "integer", "minimum": 1},
+        "maximal_input_tokens": {"type": "integer", "minimum": 1},
+        "required_input_token_ceiling": {"type": "integer", "minimum": 1},
+        "realistic_output_bytes": {"type": "integer", "minimum": 1},
+        "maximal_valid_output_bytes": {"type": "integer", "minimum": 1, "maximum": 250000},
+        "realistic_output_tokens": {"type": "integer", "minimum": 1},
+        "maximal_valid_output_tokens": {"type": "integer", "minimum": 1},
+        "max_response_bytes_per_stage": {"const": 250000},
+        "output_byte_headroom": {"type": "integer", "minimum": 0},
+        "maximal_fixture_variable_characters": {"type": "integer", "minimum": 1},
+        "maximal_fixture_structural_bytes": {"type": "integer", "minimum": 1},
+        "supported_variable_utf8_bytes": {"type": "integer", "minimum": 1},
+        "supported_mean_utf8_bytes_per_variable_character_millionths": {"type": "integer", "minimum": 1000000},
+        "realistic_request_sha256": {"$ref": "#/$defs/sha256"},
+        "maximal_request_sha256": {"$ref": "#/$defs/sha256"},
+        "realistic_output_fixture_sha256": {"$ref": "#/$defs/sha256"},
+        "maximal_output_fixture_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "capacity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "claim_direction_entry_id", "batch_digest", "fixture_version", "projection_scope", "host_wrapper_input_token_reserve", "tokenizer", "stages", "capacity_projection_sha256"],
+      "properties": {
+        "schema_version": {"const": "0.1.0"},
+        "claim_direction_entry_id": {"type": "string", "pattern": "^claim_direction_entry_[0-9a-f]{16}$"},
+        "batch_digest": {"$ref": "#/$defs/sha256"},
+        "fixture_version": {"const": "0.1.0"},
+        "projection_scope": {"const": "CANONICAL_JSON_PAYLOAD_WITH_FIXED_HOST_WRAPPER_RESERVE"},
+        "host_wrapper_input_token_reserve": {"const": 4096},
+        "tokenizer": {"$ref": "#/$defs/tokenizer"},
+        "stages": {
+          "type": "object", "additionalProperties": false,
+          "required": ["ClaimDirectionBatchProposal", "ClaimDirectionBatchReview"],
+          "properties": {
+            "ClaimDirectionBatchProposal": {"$ref": "#/$defs/stage_projection"},
+            "ClaimDirectionBatchReview": {"$ref": "#/$defs/stage_projection"}
+          }
+        },
+        "capacity_projection_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "executor": {
+      "type": "object", "additionalProperties": false,
+      "required": ["model_provider_label", "model_name_label", "host_client_label", "executor_identity_sha256", "output_tokenizer_id", "output_tokenizer_version", "tokenizer_descriptor", "executor_input_token_ceiling", "executor_max_output_tokens", "requested_max_output_tokens", "capacity_projection", "input_cost_usd_per_million_tokens", "output_cost_usd_per_million_tokens", "calculated_max_attempt_cost_usd", "per_attempt_cost_usd_ceiling", "pricing_basis", "maximum_attempts"],
+      "properties": {
+        "model_provider_label": {"type": "string", "minLength": 1, "maxLength": 160},
+        "model_name_label": {"type": "string", "minLength": 1, "maxLength": 160},
+        "host_client_label": {"type": "string", "minLength": 1, "maxLength": 160},
+        "executor_identity_sha256": {"$ref": "#/$defs/sha256"},
+        "output_tokenizer_id": {"const": "tiktoken:o200k_base"},
+        "output_tokenizer_version": {"const": "0.13.0"},
+        "tokenizer_descriptor": {"$ref": "#/$defs/tokenizer"},
+        "executor_input_token_ceiling": {"type": "integer", "minimum": 1, "maximum": 2000000},
+        "executor_max_output_tokens": {"type": "integer", "minimum": 1, "maximum": 1000000},
+        "requested_max_output_tokens": {"type": "integer", "minimum": 1, "maximum": 1000000},
+        "capacity_projection": {"$ref": "#/$defs/stage_projection"},
+        "input_cost_usd_per_million_tokens": {"type": "number", "minimum": 0, "maximum": 10000},
+        "output_cost_usd_per_million_tokens": {"type": "number", "minimum": 0, "maximum": 10000},
+        "calculated_max_attempt_cost_usd": {"type": "number", "minimum": 0, "maximum": 10000},
+        "per_attempt_cost_usd_ceiling": {"type": "number", "minimum": 0, "maximum": 10000},
+        "pricing_basis": {"type": "string", "minLength": 1, "maxLength": 500},
+        "maximum_attempts": {"const": 2}
+        ,"host_runtime_profile": {"type": "object"}
+        ,"host_runtime_profile_sha256": {"$ref": "#/$defs/sha256"}
+        ,"cost_control_semantics": {"const": "HOST_REPORTED_API_EQUIVALENT_SOFT_STOP"}
+        ,"hard_pre_request_cost_cap": {"const": false}
+      }
+    },
+    "model_plan": {
+      "type": "object", "additionalProperties": false,
+      "required": ["ClaimDirectionBatchProposal", "ClaimDirectionBatchReview"],
+      "properties": {
+        "ClaimDirectionBatchProposal": {"type": "array", "maxItems": 8, "items": {"$ref": "#/$defs/executor"}},
+        "ClaimDirectionBatchReview": {"type": "array", "maxItems": 8, "items": {"$ref": "#/$defs/executor"}}
+      }
+    }
+  }
+}

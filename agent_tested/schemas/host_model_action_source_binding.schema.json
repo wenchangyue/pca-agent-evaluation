@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/host_model_action_source_binding.schema.json",
+  "title": "HostModelActionSourceBinding",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "source_type",
+    "task_id",
+    "action_type",
+    "source_action_intent_event_id",
+    "expected_action_key_sha256",
+    "child_attempt_label",
+    "model_action_request_id",
+    "model_action_request_artifact"
+  ],
+  "properties": {
+    "schema_version": {"enum": ["0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.5.0", "0.6.0"]},
+    "source_type": {"const": "CODEX_HOST_HANDOFF"},
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "action_type": {
+      "enum": [
+        "DECOMPOSE",
+        "FOCUS_SELECT",
+        "AUTHOR_EVIDENCE_ENTRY",
+        "EXECUTE_RELEVANCE_PROPOSAL",
+        "EXECUTE_RELEVANCE_SCIENTIFIC_REVIEW",
+        "EXECUTE_EXPLICIT_CLAIM_PROPOSAL",
+        "EXECUTE_EXPLICIT_CLAIM_FORMULATION_REVIEW",
+        "EXECUTE_CLAIM_DIRECTION_BATCH_PROPOSAL",
+        "EXECUTE_CLAIM_DIRECTION_BATCH_REVIEW"
+      ]
+    },
+    "source_action_intent_event_id": {
+      "type": "string",
+      "pattern": "^control_event_[0-9a-f]{16}$"
+    },
+    "expected_action_key_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "child_attempt_label": {
+      "type": "string",
+      "pattern": "^m4[efijk]-[a-z0-9-]{1,47}-[0-9a-f]{16}$"
+    },
+    "model_action_request_id": {
+      "type": "string",
+      "pattern": "^model_action_request_[0-9a-f]{16}$"
+    },
+    "model_action_request_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {"properties": {"artifact_type": {"const": "research_task_model_action_request"}}}
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"schema_version": {"const": "0.1.0"}}},
+      "then": {
+        "properties": {
+          "action_type": {"enum": ["DECOMPOSE", "FOCUS_SELECT"]},
+          "child_attempt_label": {"pattern": "^m4e-[a-z0-9-]{1,47}-[0-9a-f]{16}$"}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"schema_version": {"const": "0.2.0"}}},
+      "then": {
+        "properties": {
+          "action_type": {"const": "AUTHOR_EVIDENCE_ENTRY"},
+          "child_attempt_label": {"pattern": "^m4f-[a-z0-9-]{1,47}-[0-9a-f]{16}$"}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"schema_version": {"const": "0.3.0"}}},
+      "then": {
+        "properties": {
+          "action_type": {
+            "enum": [
+              "EXECUTE_RELEVANCE_PROPOSAL",
+              "EXECUTE_RELEVANCE_SCIENTIFIC_REVIEW"
+            ]
+          },
+          "child_attempt_label": {"pattern": "^m4i-[a-z0-9-]{1,47}-[0-9a-f]{16}$"}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"schema_version": {"const": "0.4.0"}}},
+      "then": {
+        "properties": {
+          "action_type": {
+            "enum": [
+              "EXECUTE_EXPLICIT_CLAIM_PROPOSAL",
+              "EXECUTE_EXPLICIT_CLAIM_FORMULATION_REVIEW"
+            ]
+          },
+          "child_attempt_label": {"pattern": "^m4j-[a-z0-9-]{1,47}-[0-9a-f]{16}$"}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"schema_version": {"enum": ["0.5.0", "0.6.0"]}}},
+      "then": {
+        "properties": {
+          "action_type": {
+            "enum": [
+              "EXECUTE_CLAIM_DIRECTION_BATCH_PROPOSAL",
+              "EXECUTE_CLAIM_DIRECTION_BATCH_REVIEW"
+            ]
+          },
+          "child_attempt_label": {"pattern": "^m4k-[a-z0-9-]{1,47}-[0-9a-f]{16}$"}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    }
+  }
+}

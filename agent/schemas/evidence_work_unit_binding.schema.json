@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/evidence_work_unit_binding.schema.json",
+  "title": "Evidence Work Unit Binding",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "work_unit_binding_id",
+    "identity_sha256",
+    "binding_status",
+    "scope_kind",
+    "task_id",
+    "research_question_graph_id",
+    "research_question_node_id",
+    "stage",
+    "capability_id",
+    "capability_version",
+    "claim_binding_workflow_id",
+    "claim_binding_id",
+    "claim_id",
+    "identity_ready",
+    "can_materialize_work_node"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "work_unit_binding_id": {
+      "type": ["string", "null"],
+      "pattern": "^work_unit_binding_[0-9a-f]{16}$"
+    },
+    "identity_sha256": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "binding_status": {
+      "enum": ["READY", "WAITING_FOR_EXPLICIT_CLAIM", "LEGACY_UNBOUND"]
+    },
+    "scope_kind": {"enum": ["QUESTION_SHARED", "EXPLICIT_CLAIM"]},
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "research_question_graph_id": {"type": "string", "minLength": 1},
+    "research_question_node_id": {"type": "string", "minLength": 1},
+    "stage": {
+      "enum": [
+        "EVIDENCE_SEARCH",
+        "CITATION_VERIFICATION",
+        "RELEVANCE_SCREENING",
+        "CLAIM_DIRECTION_SCREENING",
+        "APPRAISAL_READINESS"
+      ]
+    },
+    "capability_id": {"type": "string", "minLength": 1},
+    "capability_version": {"type": "string", "minLength": 1},
+    "claim_binding_workflow_id": {
+      "type": ["string", "null"],
+      "pattern": "^claim_binding_[0-9a-f]{16}$"
+    },
+    "claim_binding_id": {
+      "type": ["string", "null"],
+      "pattern": "^claim_binding_result_[0-9a-f]{16}$"
+    },
+    "claim_id": {
+      "type": ["string", "null"],
+      "pattern": "^claim_[0-9a-f]{16}$"
+    },
+    "identity_ready": {"type": "boolean"},
+    "can_materialize_work_node": {"const": false}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"binding_status": {"const": "READY"}}},
+      "then": {
+        "properties": {
+          "work_unit_binding_id": {"type": "string"},
+          "identity_sha256": {"type": "string"},
+          "identity_ready": {"const": true}
+        }
+      },
+      "else": {
+        "properties": {
+          "work_unit_binding_id": {"const": null},
+          "identity_sha256": {"const": null},
+          "identity_ready": {"const": false}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"scope_kind": {"const": "QUESTION_SHARED"}}},
+      "then": {
+        "properties": {
+          "binding_status": {"const": "READY"},
+          "claim_binding_workflow_id": {"const": null},
+          "claim_binding_id": {"const": null},
+          "claim_id": {"const": null}
+        }
+      },
+      "else": {
+        "if": {"properties": {"binding_status": {"const": "READY"}}},
+        "then": {
+          "properties": {
+            "claim_binding_workflow_id": {"type": "string"},
+            "claim_binding_id": {"type": "string"},
+            "claim_id": {"type": "string"}
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"binding_status": {"const": "LEGACY_UNBOUND"}}},
+      "then": {
+        "properties": {
+          "scope_kind": {"const": "EXPLICIT_CLAIM"},
+          "claim_binding_workflow_id": {"const": null},
+          "claim_binding_id": {"const": null},
+          "claim_id": {"type": "string"}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "binding_status": {"const": "WAITING_FOR_EXPLICIT_CLAIM"}
+        }
+      },
+      "then": {
+        "properties": {"scope_kind": {"const": "EXPLICIT_CLAIM"}},
+        "not": {
+          "properties": {
+            "claim_binding_workflow_id": {"type": "string"},
+            "claim_binding_id": {"type": "string"},
+            "claim_id": {"type": "string"}
+          }
+        }
+      }
+    }
+  ]
+}

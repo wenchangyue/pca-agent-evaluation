@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-agent.local/schemas/query_semantic_validation_report.schema.json",
+  "title": "QuerySemanticValidationReport",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "validation_id", "validation_sha256", "validation_mode",
+    "task_id", "attempt_id", "generation", "contract", "candidate_id",
+    "candidate_sha256", "decision_id", "decision_artifact", "execution_release_id",
+    "execution_release_sha256", "execution_release_artifact", "search_manifest_id",
+    "search_manifest_artifact", "raw_esearch_artifact", "approved_query",
+    "observed_query_translation", "observed_ast", "observed_ast_sha256",
+    "leaf_results", "boolean_topology_result", "diagnostics", "status",
+    "reason_codes", "can_proceed_to_citation_verification",
+    "can_support_managed_relevance_entry", "trust_boundary", "validator_name",
+    "validator_version", "evaluated_at_utc"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "validation_id": {"type": "string", "pattern": "^query_semantic_validation_[0-9a-f]{16}$"},
+    "validation_sha256": {"$ref": "#/$defs/sha256"},
+    "validation_mode": {"enum": ["PROSPECTIVE_GATE", "RETROSPECTIVE_AUDIT"]},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "attempt_id": {"type": "string", "pattern": "^evidence_network_attempt_[0-9a-f]{16}$"},
+    "generation": {"type": "integer", "minimum": 1},
+    "contract": {"$ref": "#/$defs/contract"},
+    "candidate_id": {"type": "string", "pattern": "^evidence_entry_candidate_[0-9a-f]{16}$"},
+    "candidate_sha256": {"$ref": "#/$defs/sha256"},
+    "decision_id": {"type": "string", "pattern": "^evidence_network_decision_[0-9a-f]{16}$"},
+    "decision_artifact": {"$ref": "#/$defs/artifact"},
+    "execution_release_id": {"type": "string", "pattern": "^evidence_network_release_[0-9a-f]{16}$"},
+    "execution_release_sha256": {"$ref": "#/$defs/sha256"},
+    "execution_release_artifact": {"$ref": "#/$defs/artifact"},
+    "search_manifest_id": {"type": "string", "pattern": "^evidence_[0-9a-f]{16}$"},
+    "search_manifest_artifact": {"$ref": "#/$defs/artifact"},
+    "raw_esearch_artifact": {"$ref": "#/$defs/artifact"},
+    "approved_query": {"type": "string", "minLength": 1, "maxLength": 4096},
+    "observed_query_translation": {"type": "string"},
+    "observed_ast": {
+      "oneOf": [{"type": "null"}, {"$ref": "#/$defs/queryNode"}]
+    },
+    "observed_ast_sha256": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/sha256"}]},
+    "leaf_results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["leaf_id", "result"],
+        "properties": {
+          "leaf_id": {"type": "string", "pattern": "^leaf_[0-9]{3}$"},
+          "result": {
+            "enum": [
+              "PRESERVED", "PRESERVED_SINGLE_TOKEN_QUOTE_NORMALIZATION", "DROPPED",
+              "CHANGED_UNQUOTED_MULTIWORD_TO_QUOTED", "CHANGED_QUOTE_MODE",
+              "CHANGED_BOOLEAN_POSITION"
+            ]
+          }
+        }
+      }
+    },
+    "boolean_topology_result": {"enum": ["PRESERVED", "CHANGED", "NOT_EVALUATED"]},
+    "diagnostics": {"$ref": "#/$defs/diagnostics"},
+    "status": {"enum": ["PASS", "REVIEW_REQUIRED", "BLOCKED"]},
+    "reason_codes": {"$ref": "#/$defs/reasonCodes"},
+    "can_proceed_to_citation_verification": {"type": "boolean"},
+    "can_support_managed_relevance_entry": {"type": "boolean"},
+    "trust_boundary": {"const": "UNTRUSTED_EXTERNAL_DATA_VALIDATED_DETERMINISTICALLY"},
+    "validator_name": {"const": "pca_pubmed_query_semantic_validator"},
+    "validator_version": {"const": "0.1.0"},
+    "evaluated_at_utc": {"type": "string", "format": "date-time"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "reasonCodes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "BOOLEAN_TOPOLOGY_CHANGED",
+          "NCBI_DIAGNOSTIC_LIST_MALFORMED",
+          "NCBI_DIAGNOSTIC_REVIEW_REQUIRED",
+          "NCBI_ERRORLIST_MALFORMED",
+          "NCBI_QUERY_ERROR",
+          "NCBI_QUERY_RESPONSE_MALFORMED",
+          "NCBI_WARNINGLIST_MALFORMED",
+          "PHRASE_IGNORED",
+          "QUERY_AST_PARSE_FAILED",
+          "QUERY_CONTRACT_UNSUPPORTED",
+          "QUERY_TRANSLATION_EMPTY",
+          "QUERY_TRANSLATION_MISSING",
+          "QUOTED_PHRASE_NOT_FOUND",
+          "RAW_QUERY_TRANSLATION_MISMATCH",
+          "REQUIRED_BOOLEAN_BRANCH_DROPPED",
+          "REQUIRED_QUERY_LEAF_CHANGED",
+          "REQUIRED_QUERY_LEAF_DROPPED",
+          "UNQUOTED_MULTIWORD_TERM"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version", "parser_version", "validation_mode", "approved_query",
+        "approved_query_sha256", "compile_status", "reason_codes", "canonical_ast",
+        "canonical_ast_sha256", "leaves", "requires_exact_boolean_topology",
+        "allows_automatic_term_mapping", "contract_sha256"
+      ],
+      "properties": {
+        "schema_version": {"const": "0.1.0"},
+        "parser_version": {"const": "pubmed_explicit_field_boolean_v1"},
+        "validation_mode": {"enum": ["PROSPECTIVE_GATE", "RETROSPECTIVE_AUDIT"]},
+        "approved_query": {"type": "string", "minLength": 1, "maxLength": 4096},
+        "approved_query_sha256": {"$ref": "#/$defs/sha256"},
+        "compile_status": {"enum": ["SUPPORTED", "BLOCKED", "UNSUPPORTED_FOR_PROSPECTIVE_GATE"]},
+        "reason_codes": {
+          "type": "array",
+          "items": {"enum": ["QUERY_AST_PARSE_FAILED", "QUERY_CONTRACT_UNSUPPORTED", "UNQUOTED_MULTIWORD_TERM"]},
+          "uniqueItems": true
+        },
+        "canonical_ast": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/queryNode"}]},
+        "canonical_ast_sha256": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/sha256"}]},
+        "leaves": {"type": "array", "items": {"$ref": "#/$defs/queryLeaf"}},
+        "requires_exact_boolean_topology": {"const": true},
+        "allows_automatic_term_mapping": {"const": false},
+        "contract_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "diagnostics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version", "query_translation_present", "query_translation",
+        "phrases_ignored", "quoted_phrases_not_found", "output_messages",
+        "error_items", "unknown_diagnostic_keys", "reason_codes",
+        "raw_esearch_artifact", "diagnostics_sha256"
+      ],
+      "properties": {
+        "schema_version": {"const": "0.1.0"},
+        "query_translation_present": {"type": "boolean"},
+        "query_translation": {"type": "string"},
+        "phrases_ignored": {"$ref": "#/$defs/strings"},
+        "quoted_phrases_not_found": {"$ref": "#/$defs/strings"},
+        "output_messages": {"$ref": "#/$defs/strings"},
+        "error_items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["code", "message"],
+            "properties": {"code": {"type": "string", "minLength": 1}, "message": {"type": "string"}}
+          }
+        },
+        "unknown_diagnostic_keys": {"$ref": "#/$defs/strings"},
+        "reason_codes": {
+          "type": "array",
+          "items": {"enum": ["NCBI_DIAGNOSTIC_LIST_MALFORMED", "NCBI_ERRORLIST_MALFORMED", "NCBI_QUERY_RESPONSE_MALFORMED", "NCBI_WARNINGLIST_MALFORMED"]},
+          "uniqueItems": true
+        },
+        "raw_esearch_artifact": {"$ref": "#/$defs/artifact"},
+        "diagnostics_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "strings": {"type": "array", "items": {"type": "string"}},
+    "queryLeaf": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["leaf_id", "term", "quoted", "field", "boolean_path"],
+      "properties": {
+        "leaf_id": {"type": "string", "pattern": "^leaf_[0-9]{3}$"},
+        "term": {"type": "string", "minLength": 1},
+        "quoted": {"type": "boolean"},
+        "field": {"enum": ["Title/Abstract", "MeSH Terms"]},
+        "boolean_path": {"type": "string", "minLength": 1}
+      }
+    },
+    "queryNode": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "leaf"],
+          "properties": {"kind": {"const": "LEAF"}, "leaf": {"$ref": "#/$defs/queryLeaf"}}
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "children"],
+          "properties": {
+            "kind": {"enum": ["AND", "OR"]},
+            "children": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/queryNode"}}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "children"],
+          "properties": {
+            "kind": {"const": "NOT"},
+            "children": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/queryNode"}}
+          }
+        }
+      ]
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    }
+  }
+}

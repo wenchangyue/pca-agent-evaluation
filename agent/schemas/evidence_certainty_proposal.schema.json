@@ -1,0 +1,212 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/evidence_certainty_proposal.schema.json",
+  "title": "GRADE Certainty Proposal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "workflow_id",
+    "claim_id",
+    "assessor_id",
+    "model_provenance",
+    "assessment_target",
+    "included_pmids",
+    "starting_certainty",
+    "starting_policy",
+    "effect_basis",
+    "decision_thresholds",
+    "downgrade_assessments",
+    "upgrade_assessments",
+    "missing_evidence_acknowledgement",
+    "final_certainty",
+    "calculation",
+    "causal_conclusion_claimed",
+    "clinical_recommendation_claimed",
+    "claim_ledger_admission_claimed",
+    "conclusion_boundary",
+    "classification_confidence"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "workflow_id": {"type": "string", "pattern": "^certainty_[0-9a-f]{16}$"},
+    "claim_id": {"type": "string", "pattern": "^claim_[0-9a-f]{16}$"},
+    "assessor_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "model_provenance": {"$ref": "#/$defs/provenance"},
+    "assessment_target": {"type": "object"},
+    "included_pmids": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[0-9]+$"}
+    },
+    "starting_certainty": {"enum": ["HIGH", "MODERATE", "LOW", "VERY_LOW"]},
+    "starting_policy": {"type": "string", "minLength": 1},
+    "effect_basis": {"type": "object"},
+    "decision_thresholds": {"type": "object"},
+    "downgrade_assessments": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {"$ref": "#/$defs/downgrade"}
+    },
+    "upgrade_assessments": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {"$ref": "#/$defs/upgrade"}
+    },
+    "missing_evidence_acknowledgement": {
+      "$ref": "#/$defs/missing_evidence"
+    },
+    "final_certainty": {"enum": ["HIGH", "MODERATE", "LOW", "VERY_LOW"]},
+    "calculation": {"$ref": "#/$defs/calculation"},
+    "causal_conclusion_claimed": {"const": false},
+    "clinical_recommendation_claimed": {"const": false},
+    "claim_ledger_admission_claimed": {"const": false},
+    "conclusion_boundary": {"type": "string", "minLength": 1, "maxLength": 5000},
+    "classification_confidence": {"type": "number", "minimum": 0, "maximum": 1}
+  },
+  "$defs": {
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "model", "mode", "reasoning_effort"],
+      "properties": {
+        "provider": {"type": "string", "minLength": 1, "maxLength": 200},
+        "model": {"type": "string", "minLength": 1, "maxLength": 200},
+        "mode": {"enum": ["CODEX_HOST", "PROVIDER_API", "LOCAL_FALLBACK"]},
+        "reasoning_effort": {"type": "string", "minLength": 1, "maxLength": 200}
+      }
+    },
+    "pmids": {
+      "type": "array",
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[0-9]+$"}
+    },
+    "spans": {
+      "type": "array",
+      "maxItems": 100,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^span_[A-Za-z0-9._-]{1,80}$"
+      }
+    },
+    "downgrade": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "domain",
+        "judgement",
+        "downgrade",
+        "rationale",
+        "evidence_pmids",
+        "evidence_span_ids"
+      ],
+      "properties": {
+        "domain": {
+          "enum": [
+            "RISK_OF_BIAS",
+            "INCONSISTENCY",
+            "INDIRECTNESS",
+            "IMPRECISION",
+            "PUBLICATION_BIAS"
+          ]
+        },
+        "judgement": {
+          "enum": ["NOT_SERIOUS", "SERIOUS", "VERY_SERIOUS"]
+        },
+        "downgrade": {"type": "integer", "minimum": 0, "maximum": 2},
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 5000},
+        "evidence_pmids": {"$ref": "#/$defs/pmids"},
+        "evidence_span_ids": {"$ref": "#/$defs/spans"},
+        "observational_design_double_downgraded": {"const": false}
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {"domain": {"const": "RISK_OF_BIAS"}},
+            "required": ["domain"]
+          },
+          "then": {
+            "required": ["observational_design_double_downgraded"]
+          },
+          "else": {
+            "not": {
+              "required": ["observational_design_double_downgraded"]
+            }
+          }
+        }
+      ]
+    },
+    "upgrade": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "factor",
+        "judgement",
+        "upgrade",
+        "rationale",
+        "evidence_pmids",
+        "evidence_span_ids"
+      ],
+      "properties": {
+        "factor": {
+          "enum": [
+            "LARGE_EFFECT",
+            "DOSE_RESPONSE",
+            "OPPOSING_PLAUSIBLE_CONFOUNDING"
+          ]
+        },
+        "judgement": {
+          "enum": ["NO_UPGRADE", "UPGRADE_ONE", "UPGRADE_TWO"]
+        },
+        "upgrade": {"type": "integer", "minimum": 0, "maximum": 2},
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 5000},
+        "evidence_pmids": {"$ref": "#/$defs/pmids"},
+        "evidence_span_ids": {"$ref": "#/$defs/spans"}
+      }
+    },
+    "missing_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "participant_overlap_unresolved_acknowledged",
+        "information_size_not_established_acknowledged",
+        "systematic_search_limits_acknowledged",
+        "publication_bias_test_not_performed_acknowledged",
+        "absence_of_test_not_used_as_automatic_downgrade"
+      ],
+      "properties": {
+        "participant_overlap_unresolved_acknowledged": {"const": true},
+        "information_size_not_established_acknowledged": {"const": true},
+        "systematic_search_limits_acknowledged": {"const": true},
+        "publication_bias_test_not_performed_acknowledged": {"const": true},
+        "absence_of_test_not_used_as_automatic_downgrade": {"const": true}
+      }
+    },
+    "calculation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "starting_certainty",
+        "starting_score",
+        "total_downgrade",
+        "total_upgrade",
+        "final_score",
+        "final_certainty"
+      ],
+      "properties": {
+        "starting_certainty": {"enum": ["HIGH", "MODERATE", "LOW", "VERY_LOW"]},
+        "starting_score": {"type": "integer", "minimum": 0, "maximum": 3},
+        "total_downgrade": {"type": "integer", "minimum": 0, "maximum": 10},
+        "total_upgrade": {"type": "integer", "minimum": 0, "maximum": 4},
+        "final_score": {"type": "integer", "minimum": 0, "maximum": 3},
+        "final_certainty": {"enum": ["HIGH", "MODERATE", "LOW", "VERY_LOW"]}
+      }
+    }
+  }
+}

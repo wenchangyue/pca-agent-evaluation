@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/managed_claim_direction_batch_review.schema.json",
+  "title": "ManagedClaimDirectionBatchReview",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "claim_direction_entry_id", "batch_digest", "prompt_version",
+    "independent_review", "model_provenance", "pairs"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "claim_direction_entry_id": {"type": "string", "pattern": "^claim_direction_entry_[0-9a-f]{16}$"},
+    "batch_digest": {"$ref": "#/$defs/sha256"},
+    "prompt_version": {"const": "pubmed_claim_direction_batch_review_v1"},
+    "independent_review": {"const": true},
+    "model_provenance": {"$ref": "#/$defs/model_provenance"},
+    "pairs": {
+      "type": "array", "minItems": 1, "maxItems": 200,
+      "items": {"$ref": "#/$defs/pair"}
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "direction": {"enum": ["SUPPORTS", "REFUTES", "MIXED", "DOES_NOT_ADDRESS", "INSUFFICIENT_EVIDENCE"]},
+    "model_provenance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["provider", "model", "mode", "reasoning_effort"],
+      "properties": {
+        "provider": {"type": "string", "minLength": 1, "maxLength": 200},
+        "model": {"type": "string", "minLength": 1, "maxLength": 200},
+        "mode": {"enum": ["CODEX_HOST", "CLAUDE_CODE_HOST", "PROVIDER_API", "OTHER_HOST"]},
+        "reasoning_effort": {"type": "string", "minLength": 1, "maxLength": 200}
+      }
+    },
+    "pair": {
+      "type": "object", "additionalProperties": false,
+      "required": ["pair_ordinal", "claim_id", "pmid", "action", "final_direction", "rationale", "evidence_spans", "confidence"],
+      "properties": {
+        "pair_ordinal": {"type": "integer", "minimum": 1, "maximum": 200},
+        "claim_id": {"type": "string", "pattern": "^claim_[0-9a-f]{16}$"},
+        "pmid": {"type": "string", "pattern": "^[0-9]+$"},
+        "action": {"enum": ["AGREE", "OVERRIDE", "BLOCK"]},
+        "final_direction": {"enum": ["SUPPORTS", "REFUTES", "MIXED", "DOES_NOT_ADDRESS", "INSUFFICIENT_EVIDENCE", null]},
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 160},
+        "evidence_spans": {"type": "array", "uniqueItems": true, "maxItems": 2, "items": {"type": "string", "minLength": 1, "maxLength": 160}},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"action": {"const": "BLOCK"}}, "required": ["action"]},
+          "then": {"properties": {"final_direction": {"const": null}, "evidence_spans": {"maxItems": 0}}},
+          "else": {"properties": {"final_direction": {"$ref": "#/$defs/direction"}}}
+        },
+        {
+          "if": {"properties": {"action": {"const": "AGREE"}}, "required": ["action"]},
+          "then": {"properties": {"evidence_spans": {"maxItems": 0}}}
+        },
+        {
+          "if": {"properties": {"action": {"const": "OVERRIDE"}, "final_direction": {"enum": ["SUPPORTS", "REFUTES"]}}, "required": ["action", "final_direction"]},
+          "then": {"properties": {"evidence_spans": {"minItems": 1}}}
+        },
+        {
+          "if": {"properties": {"action": {"const": "OVERRIDE"}, "final_direction": {"const": "MIXED"}}, "required": ["action", "final_direction"]},
+          "then": {"properties": {"evidence_spans": {"minItems": 2}}}
+        },
+        {
+          "if": {"properties": {"action": {"const": "OVERRIDE"}, "final_direction": {"enum": ["DOES_NOT_ADDRESS", "INSUFFICIENT_EVIDENCE"]}}, "required": ["action", "final_direction"]},
+          "then": {"properties": {"evidence_spans": {"maxItems": 0}}}
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/task_completion_model_action_cancellation.schema.json",
+  "title": "TaskCompletionModelActionCancellation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "cancellation_id",
+    "task_id",
+    "action_type",
+    "source_action_intent_event_id",
+    "source_action_key_sha256",
+    "model_action_request_artifact",
+    "researcher_id",
+    "cancellation_reason",
+    "confirmation",
+    "cancelled_at_utc",
+    "cancellation_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "cancellation_id": {
+      "type": "string",
+      "pattern": "^task_completion_model_action_cancellation_[0-9a-f]{16}$"
+    },
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "action_type": {
+      "enum": [
+        "SUBMIT_FOCUSED_DELIVERY_SCOPE_PROPOSAL",
+        "FINALIZE_DELIVERY_SCOPE_REVIEW"
+      ]
+    },
+    "source_action_intent_event_id": {
+      "type": "string",
+      "pattern": "^control_event_[0-9a-f]{16}$"
+    },
+    "source_action_key_sha256": {"$ref": "#/$defs/sha256"},
+    "model_action_request_artifact": {"$ref": "#/$defs/artifact"},
+    "researcher_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "cancellation_reason": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "confirmation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "confirmed_abandon_pending_request",
+        "confirmed_no_model_result_was_adopted"
+      ],
+      "properties": {
+        "confirmed_abandon_pending_request": {"const": true},
+        "confirmed_no_model_result_was_adopted": {"const": true}
+      }
+    },
+    "cancelled_at_utc": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|\\+00:00)$"
+    },
+    "cancellation_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"const": "research_task_model_action_request"},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    }
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/evidence_synthesis_interpretation.schema.json",
+  "title": "Evidence Synthesis Interpretation Proposal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "workflow_id",
+    "claim_id",
+    "interpreter_id",
+    "model_provenance",
+    "mode",
+    "included_pmids",
+    "study_summaries",
+    "numeric_restatement",
+    "cross_study_summary",
+    "conflict_assessment",
+    "heterogeneity_interpretation",
+    "risk_of_bias_context",
+    "limitations",
+    "pooled_effect_claimed",
+    "significance_vote_counting_used",
+    "primary_model_selected",
+    "grade_certainty_language_used",
+    "causal_conclusion_claimed",
+    "final_applicability_judgement_claimed",
+    "conclusion_boundary",
+    "classification_confidence"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "workflow_id": {"type": "string", "pattern": "^synthesis_[0-9a-f]{16}$"},
+    "claim_id": {"type": "string", "pattern": "^claim_[0-9a-f]{16}$"},
+    "interpreter_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "model_provenance": {"$ref": "#/$defs/provenance"},
+    "mode": {"enum": ["META_ANALYSIS_CANDIDATE", "STRUCTURED_TABULATION"]},
+    "included_pmids": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[0-9]+$"}
+    },
+    "study_summaries": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {"$ref": "#/$defs/study_summary"}
+    },
+    "numeric_restatement": {
+      "oneOf": [{"$ref": "#/$defs/numeric_restatement"}, {"type": "null"}]
+    },
+    "cross_study_summary": {"type": "string", "minLength": 1, "maxLength": 8000},
+    "conflict_assessment": {
+      "enum": ["CONSISTENT_DIRECTION", "MIXED_DIRECTION", "INSUFFICIENT_TO_ASSESS"]
+    },
+    "heterogeneity_interpretation": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 5000
+    },
+    "risk_of_bias_context": {"type": "string", "minLength": 1, "maxLength": 5000},
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 30,
+      "items": {"type": "string", "minLength": 1, "maxLength": 3000}
+    },
+    "pooled_effect_claimed": {"type": "boolean"},
+    "significance_vote_counting_used": {"const": false},
+    "primary_model_selected": {"const": false},
+    "grade_certainty_language_used": {"const": false},
+    "causal_conclusion_claimed": {"const": false},
+    "final_applicability_judgement_claimed": {"const": false},
+    "conclusion_boundary": {"type": "string", "minLength": 1, "maxLength": 5000},
+    "classification_confidence": {"type": "number", "minimum": 0, "maximum": 1}
+  },
+  "$defs": {
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "model", "mode", "reasoning_effort"],
+      "properties": {
+        "provider": {"type": "string", "minLength": 1, "maxLength": 200},
+        "model": {"type": "string", "minLength": 1, "maxLength": 200},
+        "mode": {"enum": ["CODEX_HOST", "PROVIDER_API", "LOCAL_FALLBACK"]},
+        "reasoning_effort": {"type": "string", "minLength": 1, "maxLength": 200}
+      }
+    },
+    "study_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pmid", "statement", "evidence_span_ids"],
+      "properties": {
+        "pmid": {"type": "string", "pattern": "^[0-9]+$"},
+        "statement": {"type": "string", "minLength": 1, "maxLength": 5000},
+        "evidence_span_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 40,
+          "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^span_[A-Za-z0-9._-]{1,80}$"}
+        }
+      }
+    },
+    "model_restatement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model", "estimate", "lower_ci", "upper_ci", "p_value"],
+      "properties": {
+        "model": {
+          "enum": [
+            "COMMON_EFFECT_INVERSE_VARIANCE",
+            "RANDOM_EFFECTS_REML_KNHA"
+          ]
+        },
+        "estimate": {"type": "number"},
+        "lower_ci": {"type": "number"},
+        "upper_ci": {"type": "number"},
+        "p_value": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
+    "numeric_restatement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "effect_measure",
+        "k",
+        "common_effect",
+        "random_effects",
+        "i_squared",
+        "tau_squared"
+      ],
+      "properties": {
+        "effect_measure": {"type": "string", "minLength": 1},
+        "k": {"type": "integer", "minimum": 2, "maximum": 20},
+        "common_effect": {"$ref": "#/$defs/model_restatement"},
+        "random_effects": {"$ref": "#/$defs/model_restatement"},
+        "i_squared": {"type": "number", "minimum": 0, "maximum": 100},
+        "tau_squared": {"type": "number", "minimum": 0}
+      }
+    }
+  }
+}

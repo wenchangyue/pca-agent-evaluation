@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/work_node_input_binding.schema.json",
+  "title": "WorkNodeInputBinding",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "work_node_input_binding_id",
+    "binding_status",
+    "task_id",
+    "plan_id",
+    "plan_version",
+    "plan_artifact",
+    "lineage_plan_ids",
+    "plan_execution_event_count",
+    "plan_execution_event_head_id",
+    "plan_execution_event_head_sha256",
+    "consumer_work_node_id",
+    "consumer_work_node_sha256",
+    "consumer_capability_id",
+    "consumer_capability_version",
+    "capability_registry_sha256",
+    "io_contract_id",
+    "io_contract_version",
+    "io_contract_sha256",
+    "scope_binding",
+    "direct_dependency_work_node_ids",
+    "source_bundle_bindings",
+    "provenance",
+    "dataset_passport_admission",
+    "validation_receipt"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "work_node_input_binding_id": {"type": "string", "pattern": "^input_binding_[0-9a-f]{16}$"},
+    "binding_status": {"enum": ["PASS", "BLOCKED"]},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "plan_id": {"type": "string", "pattern": "^plan_[0-9a-f]{16}$"},
+    "plan_version": {"type": "integer", "minimum": 1},
+    "plan_artifact": {"$ref": "#/$defs/artifact"},
+    "lineage_plan_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^plan_[0-9a-f]{16}$"}},
+    "plan_execution_event_count": {"type": "integer", "minimum": 0},
+    "plan_execution_event_head_id": {"type": ["string", "null"], "pattern": "^plan_event_[0-9a-f]{16}$"},
+    "plan_execution_event_head_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "consumer_work_node_id": {"type": "string", "pattern": "^work_[0-9a-f]{16}$"},
+    "consumer_work_node_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "consumer_capability_id": {"type": "string", "minLength": 1},
+    "consumer_capability_version": {"type": "string", "minLength": 1},
+    "capability_registry_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "io_contract_id": {"type": "string", "minLength": 1},
+    "io_contract_version": {"type": "string", "minLength": 1},
+    "io_contract_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "scope_binding": {"type": "object", "minProperties": 1},
+    "direct_dependency_work_node_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^work_[0-9a-f]{16}$"}},
+    "source_bundle_bindings": {"type": "array", "maxItems": 1, "items": {"$ref": "#/$defs/sourceBundle"}},
+    "provenance": {"$ref": "#/$defs/provenance"},
+    "dataset_passport_admission": {"$ref": "#/$defs/passport"},
+    "validation_receipt": {"$ref": "#/$defs/receipt"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"binding_status": {"const": "PASS"}}},
+      "then": {
+        "properties": {
+          "source_bundle_bindings": {"minItems": 1},
+          "validation_receipt": {"properties": {"blocker_codes": {"maxItems": 0}}}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"binding_status": {"const": "BLOCKED"}}},
+      "then": {"properties": {"validation_receipt": {"properties": {"blocker_codes": {"minItems": 1}}}}}
+    }
+  ],
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1, "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 0},
+        "media_type": {"type": "string", "minLength": 1}
+      }
+    },
+    "selectedArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact", "semantic_type", "producer_analysis_unit", "consumer_analysis_unit", "cardinality"],
+      "properties": {
+        "artifact": {"$ref": "#/$defs/artifact"},
+        "semantic_type": {"type": "string", "minLength": 1},
+        "producer_analysis_unit": {"type": "string", "minLength": 1},
+        "consumer_analysis_unit": {"type": "string", "minLength": 1},
+        "cardinality": {"const": 1}
+      }
+    },
+    "sourceBundle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot_name", "producer_work_node_id", "producer_work_node_sha256",
+        "producer_capability_id", "producer_capability_version", "producer_plan_id",
+        "producer_plan_version", "producer_plan_artifact", "producer_plan_registry_version",
+        "inherited_completion_record", "completion", "stage_manifest", "final_manifest",
+        "final_artifact_index", "workflow_contract", "selected_artifacts", "adapter_projection"
+      ],
+      "properties": {
+        "slot_name": {"type": "string", "minLength": 1},
+        "producer_work_node_id": {"type": "string", "pattern": "^work_[0-9a-f]{16}$"},
+        "producer_work_node_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "producer_capability_id": {"type": "string", "minLength": 1},
+        "producer_capability_version": {"type": "string", "minLength": 1},
+        "producer_plan_id": {"type": "string", "pattern": "^plan_[0-9a-f]{16}$"},
+        "producer_plan_version": {"type": "integer", "minimum": 1},
+        "producer_plan_artifact": {"$ref": "#/$defs/artifact"},
+        "producer_plan_registry_version": {"type": "string", "minLength": 1},
+        "inherited_completion_record": {"type": ["object", "null"]},
+        "completion": {"$ref": "#/$defs/artifact"},
+        "stage_manifest": {"$ref": "#/$defs/artifact"},
+        "final_manifest": {"$ref": "#/$defs/artifact"},
+        "final_artifact_index": {"$ref": "#/$defs/artifact"},
+        "workflow_contract": {"$ref": "#/$defs/artifact"},
+        "selected_artifacts": {"type": "array", "items": {"$ref": "#/$defs/selectedArtifact"}},
+        "adapter_projection": {"type": "object", "additionalProperties": false, "required": ["analysis_id"], "properties": {"analysis_id": {"type": "string", "pattern": "^analysis_[0-9a-f]{16}$"}}}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classification", "resource_ids", "source"],
+      "properties": {
+        "classification": {"enum": ["LOCAL_TEST", "REGISTERED_PUBLIC", "UNKNOWN"]},
+        "resource_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "source": {"const": "IO_CONTRACT_AND_VERIFIED_STAGE"}
+      }
+    },
+    "passport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "intended_use", "dataset_passport_artifact"],
+      "properties": {
+        "status": {"enum": ["NOT_REQUIRED", "REQUIRED_BUT_UNAVAILABLE"]},
+        "intended_use": {"type": ["string", "null"], "minLength": 1},
+        "dataset_passport_artifact": {"type": "null"}
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["checks", "blocker_codes"],
+      "properties": {
+        "checks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["check_id", "status"],
+            "properties": {
+              "check_id": {"type": "string", "minLength": 1},
+              "status": {"enum": ["PASS", "BLOCKED", "NOT_DECLARED"]}
+            }
+          }
+        },
+        "blocker_codes": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]{1,119}$"}}
+      }
+    }
+  }
+}

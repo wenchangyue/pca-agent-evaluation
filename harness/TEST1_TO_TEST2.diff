@@ -1,0 +1,254 @@
+diff --git a/scripts/eval/baseline_registry.py b/scripts/eval/baseline_registry.py
+new file mode 100644
+index 0000000..1bc0480
+--- /dev/null
++++ b/scripts/eval/baseline_registry.py
+@@ -0,0 +1,85 @@
++#!/usr/bin/env python3
++"""Stored baselines for agent-independent arms (D-287): arm A (host alone) and arm C (Biomni) are run once per task set
++and reused while their setup is unchanged; arm B is rerun after every agent change.
++
++  record <eval_dir> <host_model> <arm> <run_dir>...   write ~/pca_agent_eval/baselines/<tasks_sha12>_<host>_<arm>.json
++  check  <baseline.json> <launch_manifest.json>        print REUSE, or RERUN with every setup field that differs
++
++The setup key holds what can move an A/C score: task set, rubric freeze, host model and effort, web search, timeout,
++the harness/judge/runner script hashes and the R version. The agent commit is deliberately not part of it."""
++import hashlib, json, sys
++from pathlib import Path
++
++B = Path.home() / "pca_agent_eval/baselines"
++HARNESS = {"A": ["scripts/eval/same_llm_compare.py", "scripts/eval/process_bench.py"], "C": ["scripts/eval/biomni_eval1_runner.py"]}
++SCORING = ["score_runs.py", "score_majority.py", "fingerprint.py"]  # plus the set's <set>_rules.py (s27_rules.py, s28_rules.py)
++
++
++def setup_key(manifest, host, arm, run_json=None):
++    h = manifest["hosts"][host]; s = manifest["script_sha256"]
++    key = {"tasks_sha256": manifest["tasks_sha256"], "rubric_freeze_sha256": manifest["rubric_freeze_sha256"],
++           "host": host, "effort": h.get("effort"), "web_search": manifest["web_search"] if arm == "A" else None,
++           "timeout_minutes": manifest["timeout_minutes"],
++           "scripts": {p: s.get(p) for p in HARNESS[arm] + sorted(k for k in s if k.endswith("_rules.py")) + SCORING}}
++    if run_json:
++        key["r_version"] = run_json.get("r_version")
++    return key
++
++
++def expected_runs(eval_dir, manifest, dirs):
++    """Every (run_dir, task) the baseline must contain: each task in the launch task file, in each run dir."""
++    tasks = [t["id"] for t in json.loads((Path(eval_dir) / manifest["tasks_file"]).read_text())]
++    return {(d, t) for d in dirs for t in tasks}
++
++
++def complete(b, expected):
++    """Exactly the expected runs, each with a score; counts alone are not enough."""
++    got = {(x["run_dir"], x["task"]) for x in b.get("runs", [])}
++    return bool(expected) and got == expected and len(got) == len(b["runs"]) and all(
++        x["score"] is not None for x in b["runs"])
++
++
++def record(eval_dir, host, arm, dirs):
++    e = Path(eval_dir); m = json.loads((e / "final_launch_manifest.json").read_text())
++    maj = e / "sealed/judge_runs" / f"majority_scores_{arm}.json"
++    scores = {(r, t): s for r, t, s, _ in json.loads(maj.read_text())} if maj.exists() else {}
++    runs, rj0 = [], None
++    for d in dirs:
++        for t in sorted((e / d).glob("P*-T*")):
++            rj = t / arm / "run.json"
++            if not rj.exists():
++                continue
++            r = json.loads(rj.read_text()); rj0 = rj0 or r
++            runs.append({"run_dir": d, "task": t.name, "exit": r.get("exit"), "seconds": r.get("seconds"),
++                         "run_json_sha256": hashlib.sha256(rj.read_bytes()).hexdigest(), "score": scores.get((d, t.name))})
++    expected = expected_runs(e, m, dirs)
++    out = {"decision": "D-287", "arm": arm, "eval_dir": str(e), "setup": setup_key(m, host, arm, rj0),
++           "expected_runs": [list(x) for x in sorted(expected)], "runs": runs}
++    out["scores_complete"] = complete(out, expected)
++    B.mkdir(parents=True, exist_ok=True)
++    p = B / f"{m['tasks_sha256'][:12]}_{host}_{arm}.json"; p.write_text(json.dumps(out, indent=1))
++    print(p, len(runs), "of", len(expected), "runs", "scores complete" if out["scores_complete"] else "INCOMPLETE (not reusable)")
++
++
++def check(baseline, manifest):
++    b = json.loads(Path(baseline).read_text()); m = json.loads(Path(manifest).read_text())
++    old = b["setup"]; new = setup_key(m, old["host"], b["arm"])
++    diff = [k for k in new if k != "scripts" and new[k] != old[k]]
++    diff += [f"scripts:{p}" for p in new["scripts"] if new["scripts"][p] != old["scripts"].get(p)]
++    # Coverage is revalidated, not taken from the stored flag; legacy baselines (no expected_runs) are checked
++    # against the task file of their own eval dir and the run dirs they recorded.
++    if b.get("expected_runs") is not None:
++        expected = {tuple(x) for x in b["expected_runs"]}
++    else:
++        bm = json.loads((Path(b["eval_dir"]) / "final_launch_manifest.json").read_text())
++        expected = expected_runs(b["eval_dir"], bm, sorted({x["run_dir"] for x in b.get("runs", [])}))
++    if not complete(b, expected):
++        diff.append("baseline incomplete (expected runs missing, unexpected or unscored)")
++    print("REUSE" if not diff else "RERUN: " + ", ".join(diff))
++    print("note: r_version and the host model build are checked from the first new run.json; a mismatch means rerun.")
++    return not diff
++
++
++if __name__ == "__main__":
++    cmd, *a = sys.argv[1:]
++    record(a[0], a[1], a[2], a[3:]) if cmd == "record" else sys.exit(0 if check(*a) else 1)
+diff --git a/scripts/eval/s27_bootstrap.py b/scripts/eval/s27_bootstrap.py
+new file mode 100644
+index 0000000..cecb7a9
+--- /dev/null
++++ b/scripts/eval/s27_bootstrap.py
+@@ -0,0 +1,71 @@
++#!/usr/bin/env python3
++"""S-27 co-primary analysis as pre-registered (PCA_AGENT_BENCHMARK_V5_S27_PREREG_2026-11-02.md, "Endpoints and analysis").
++Task score = mean over the host's valid replicates; paper score = mean of its two tasks (P10-T(2k-1), P10-T(2k) share one
++DOI); paired paper-block percentile bootstrap, 10,000 resamples, seed 42, 97.5% CI per co-primary (Bonferroni).
++Sensitivity: paired task-level bootstrap over 14 tasks. Reads majority_scores_{A,B}.json; prints and writes s27_primary.json.
++Exploratory hosts add arm C (Biomni) after "|": host:A/B roots|C roots; then B-C and A-C are reported too.
++Usage: python3 s27_bootstrap.py conf host:rep_root,...[|c_root,...] ..."""
++import json, sys
++from pathlib import Path
++import numpy as np
++
++E = Path(__file__).resolve().parent; J = E / "sealed/judge_runs"
++CONF = float(sys.argv[1]); HOSTS = dict(a.split(":") for a in sys.argv[2:])
++TASKS = [f"P10-T{i}" for i in range(1, 15)]; PAPERS = [TASKS[i:i + 2] for i in range(0, 14, 2)]
++
++
++def task_means(arm, roots):
++    rows = json.loads((J / f"majority_scores_{arm}.json").read_text())
++    by = {t: [s for r, tt, s, _ in rows if r in roots and tt == t and s is not None] for t in TASKS}
++    return {t: (float(np.mean(v)) if v else None) for t, v in by.items()}, {t: len(v) for t, v in by.items()}
++
++
++def boot(units, B=10_000, seed=42):
++    rng = np.random.default_rng(seed); d = np.array(units)
++    stats = d[rng.integers(0, len(d), size=(B, len(d)))].mean(axis=1)
++    a = (1 - CONF) / 2
++    return float(d.mean()), float(np.quantile(stats, a)), float(np.quantile(stats, 1 - a))
++
++
++out = {}
++def compare(X, Y):
++    kept = [t for t in TASKS if X[t] is not None and Y[t] is not None]
++    papers = [np.mean([X[t] for t in p if t in kept]) - np.mean([Y[t] for t in p if t in kept]) for p in PAPERS if any(t in kept for t in p)]
++    if len(papers) < 3:
++        return "not estimable"
++    m, lo, hi = boot(papers); _, tlo, thi = boot([X[t] - Y[t] for t in kept])
++    return {"diff": m, "lo": lo, "hi": hi, "task_lo": tlo, "task_hi": thi, "n_papers": len(papers), "tasks_dropped": [t for t in TASKS if t not in kept]}
++
++
++for host, spec in HOSTS.items():
++    roots, _, croots = spec.partition("|")
++    roots = roots.split(","); A, nA = task_means("A", roots); B, nB = task_means("B", roots)
++    kept = [t for t in TASKS if A[t] is not None and B[t] is not None]
++    papers = []
++    for p in PAPERS:
++        ts = [t for t in p if t in kept]
++        if ts:
++            papers.append((p[0], np.mean([B[t] for t in ts]) - np.mean([A[t] for t in ts]), np.mean([A[t] for t in ts]), np.mean([B[t] for t in ts])))
++    res = {"replicates_A": nA, "replicates_B": nB, "tasks_dropped": [t for t in TASKS if t not in kept],
++           "n_papers": len(papers), "mean_A": float(np.mean([A[t] for t in kept])), "mean_B": float(np.mean([B[t] for t in kept])),
++           "per_paper": {p: {"A": a, "B": b, "B_minus_A": d} for p, d, a, b in papers},
++           "per_task": {t: {"A": A[t], "B": B[t]} for t in TASKS}}
++    if len(papers) >= 3:
++        m, lo, hi = boot([d for _, d, _, _ in papers]); res["paper_block"] = {"diff": m, "lo": lo, "hi": hi, "established": lo > 0}
++        m, lo, hi = boot([B[t] - A[t] for t in kept]); res["task_level"] = {"diff": m, "lo": lo, "hi": hi}
++    else:
++        res["paper_block"] = "not estimable"
++    if croots:
++        C, nC = task_means("C", croots.split(",")); res["replicates_C"] = nC; res["per_task_C"] = C
++        res["mean_C"] = float(np.mean([v for v in C.values() if v is not None]))
++        for name, (X, Y) in {"B_minus_C": (B, C), "A_minus_C": (A, C)}.items():
++            res[name] = c = compare(X, Y)
++            print(f"   {name}: {c['diff']:+.1f} [{c['lo']:+.1f}, {c['hi']:+.1f}] ({CONF:.1%}), task-level [{c['task_lo']:+.1f}, {c['task_hi']:+.1f}]" if isinstance(c, dict) else f"   {name}: {c}")
++    out[host] = res
++    pb = res["paper_block"]
++    print(f"{host}: A {res['mean_A']:.1f}  B {res['mean_B']:.1f}  papers {res['n_papers']}  "
++          f"paper-block B-A {pb['diff']:+.1f} [{pb['lo']:+.1f}, {pb['hi']:+.1f}] ({CONF:.1%})  "
++          f"task-level [{res['task_level']['lo']:+.1f}, {res['task_level']['hi']:+.1f}]  established={pb['established']}")
++    for p, v in res["per_paper"].items():
++        print(f"   {p}/{int(p.split('T')[1]) + 1}: A {v['A']:.1f}  B {v['B']:.1f}  diff {v['B_minus_A']:+.1f}")
++(E / f"s27_primary_{'_'.join(HOSTS)}.json").write_text(json.dumps(out, indent=1))
+diff --git a/scripts/eval/same_llm_compare.py b/scripts/eval/same_llm_compare.py
+index df55a51..5fc9b41 100755
+--- a/scripts/eval/same_llm_compare.py
++++ b/scripts/eval/same_llm_compare.py
+@@ -8,6 +8,7 @@ See README.md alongside this file for isolation and event-observation limits.
+ 
+ import argparse
+ import csv
++import glob
+ import json
+ import math
+ import os
+@@ -49,6 +50,9 @@ BENCHMARK_BOUNDARY = (
+     "files or answer keys."
+ )
+ PROFILES = {"analysis": (INSTRUCTIONS, BOUNDARY), "benchmark": (BENCHMARK_INSTRUCTIONS, BENCHMARK_BOUNDARY)}
++# S-27 wrote "Web search is disabled" into every TASK.md while runs had search on; a set prepared with
++# web_search=True states the condition that is actually run, and execute refuses a mismatch (D-289).
++SEARCH_ON = "Web search is available. "
+ ARM_LINE = (
+     "Agent tools are available through pca_agent; read RESEARCHER_POLICY.md for the "
+     "researcher checkpoint policy."
+@@ -91,10 +95,14 @@ def _tree_hash(root):
+     return digest.hexdigest()
+ 
+ 
+-def prepare(tasks_file, out, profile="analysis", inputs_root=None):
++def prepare(tasks_file, out, profile="analysis", inputs_root=None, web_search=False):
+     """inputs_root/<task id>/ (benchmark design v3 §2): the same frozen files are copied to
+     <arm>/inputs/ for every arm, so all systems get identical resources."""
+     instructions, boundary = PROFILES[profile]
++    if web_search:
++        if profile != "benchmark":
++            raise ValueError("--web-search applies to the benchmark profile only")
++        boundary = SEARCH_ON + boundary.removeprefix("Web search is disabled. ")
+     # Benchmark answers must be the bare answer, so approval notes go to NOTES.md (Eval1 pilot
+     # 2026-10-17: the ANSWER.md note broke exact-match scoring in arm B only).
+     policy = POLICY if profile == "analysis" else POLICY.replace(
+@@ -141,7 +149,7 @@ def prepare(tasks_file, out, profile="analysis", inputs_root=None):
+                 (directory / "RESEARCHER_POLICY.md").write_text(policy)
+             (directory / "TASK.md").write_text(content)
+     write_json(out / "manifest.json", {"tasks": tasks, "arms": ["A", "B"], "profile": profile,
+-                                       "inputs_sha256": hashes})
++                                       "inputs_sha256": hashes, "web_search": web_search})
+ 
+ 
+ def selected(out, task=None, arm=None):
+@@ -493,7 +501,10 @@ def run(out, task=None, arm=None, timeout_min=30, assessments=None, effort="medi
+                 write_halt(out, tid, directory, json.loads((directory / "run.json").read_text()))
+                 raise SystemExit(f"HALT: finished {tid}/B has no pca_agent calls; see {out / HALT_FILE}")
+         targets = [t for t in targets if not finished(t[2])]
+-    shipped = json.loads((out / "manifest.json").read_text()).get("inputs_sha256", {})
++    manifest = json.loads((out / "manifest.json").read_text())
++    if manifest.get("web_search", web_search) != web_search:
++        raise ValueError("--web-search differs from what TASK.md states; prepare a new set")
++    shipped = manifest.get("inputs_sha256", {})
+     for tid, a, directory in targets:
+         expected = {"TASK.md"} | ({"RESEARCHER_POLICY.md"} if a == "B" else set()) | (
+             {"inputs"} if tid in shipped else set())
+@@ -521,6 +532,9 @@ def run(out, task=None, arm=None, timeout_min=30, assessments=None, effort="medi
+     if claude:
+         check_claude_subscription(clean_environment(Path(tempfile.gettempdir()), site_network))
+     for tid, a, directory in targets:
++        # PCA_HALT_GLOB (S-28 launcher): a halt left by any parallel chain stops this one before its next task.
++        if os.environ.get("PCA_HALT_GLOB") and glob.glob(os.environ["PCA_HALT_GLOB"]):
++            raise SystemExit(f"HALT present ({os.environ['PCA_HALT_GLOB']}); not starting {tid}/{a}")
+         args = None if claude else command(directory, a, assessments, mcp_command, effort, model, web_search)
+         record = {"task": tid, "arm": a, "model": model, "effort": effort, "web_search": web_search,
+                   "command": args, "r_version": r_version,
+@@ -615,6 +629,7 @@ def main(argv=None):
+     prep.add_argument("--out", required=True)
+     prep.add_argument("--profile", choices=sorted(PROFILES), default="analysis")
+     prep.add_argument("--inputs", help="directory of <task id>/ frozen input folders copied to every arm")
++    prep.add_argument("--web-search", action="store_true", help="TASK.md states that web search is available")
+     execute = sub.add_parser("run")
+     execute.add_argument("--out", required=True)
+     execute.add_argument("--task")
+@@ -636,7 +651,7 @@ def main(argv=None):
+     try:
+         out = output_root(args.out)
+         if args.action == "prepare":
+-            prepare(args.tasks, out, args.profile, args.inputs)
++            prepare(args.tasks, out, args.profile, args.inputs, args.web_search)
+         elif args.action == "run":
+             run(out, args.task, args.arm, args.timeout_min, args.upstream_assessments, args.effort, args.model, args.resume,
+                 args.site_network, args.web_search, tuple(args.accept_zero_call))

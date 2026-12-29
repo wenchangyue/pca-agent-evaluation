@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/work_node_completion.schema.json",
+  "title": "WorkNodeCompletion",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "completion_id",
+    "task_id",
+    "plan_id",
+    "plan_version",
+    "work_node_id",
+    "question_node_id",
+    "capability_id",
+    "capability_version",
+    "attempt_id",
+    "attempt_number",
+    "analysis_id",
+    "stage_manifest",
+    "final_manifest",
+    "final_artifact_index",
+    "outcome",
+    "completed_at_utc",
+    "releases_dependents"
+  ],
+  "properties": {
+    "schema_version": {"enum": ["1.0.0", "2.0.0"]},
+    "completion_id": {"type": "string", "pattern": "^completion_[0-9a-f]{16}$"},
+    "task_id": {"type": "string", "minLength": 1, "maxLength": 80},
+    "plan_id": {"type": "string", "pattern": "^plan_[0-9a-f]{16}$"},
+    "plan_version": {"type": "integer", "minimum": 1},
+    "work_node_id": {"type": "string", "pattern": "^work_[0-9a-f]{16}$"},
+    "question_node_id": {"type": "string", "minLength": 1},
+    "capability_id": {"type": "string", "minLength": 1},
+    "capability_version": {"type": "string", "minLength": 1},
+    "attempt_id": {"type": "string", "pattern": "^attempt_[0-9a-f]{16}$"},
+    "attempt_number": {"type": "integer", "minimum": 1},
+    "analysis_id": {"type": "string", "pattern": "^analysis_[0-9a-f]{16}$"},
+    "stage_manifest": {"$ref": "#/$defs/stageArtifact"},
+    "final_manifest": {"$ref": "#/$defs/finalArtifact"},
+    "final_artifact_index": {"$ref": "#/$defs/finalIndexArtifact"},
+    "outcome": {"const": "APPROVED"},
+    "completed_at_utc": {"type": "string", "format": "date-time"},
+    "releases_dependents": {"const": true},
+    "scope_binding": {"$ref": "#/$defs/scopeBinding"}
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"schema_version": {"const": "1.0.0"}},
+        "required": ["schema_version"]
+      },
+      "then": {"not": {"required": ["scope_binding"]}},
+      "else": {"required": ["scope_binding"]}
+    }
+  ],
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_type",
+        "relative_path",
+        "sha256",
+        "byte_size",
+        "media_type"
+      ],
+      "properties": {
+        "artifact_type": {"type": "string"},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "stageArtifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {
+          "properties": {
+            "artifact_type": {"const": "analysis_stage_manifest"}
+          }
+        }
+      ]
+    },
+    "finalArtifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {
+          "properties": {
+            "artifact_type": {"const": "analysis_final_manifest"}
+          }
+        }
+      ]
+    },
+    "finalIndexArtifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {
+          "properties": {
+            "artifact_type": {"const": "analysis_final_artifact_index"}
+          }
+        }
+      ]
+    },
+    "scopeArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {
+          "enum": [
+            "research_task_delivery_scope_contract",
+            "research_task_delivery_scope_approval_manifest"
+          ]
+        },
+        "relative_path": {"type": "string", "minLength": 1, "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "deliveryDigest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["delivery_item_id", "sha256"],
+      "properties": {
+        "delivery_item_id": {"type": "string", "pattern": "^delivery_[0-9a-f]{16}$"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "scopeBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "delivery_scope_contract_id",
+        "delivery_scope_version",
+        "delivery_scope_contract_artifact",
+        "delivery_scope_approval_id",
+        "delivery_scope_approval_artifact",
+        "scope_item_id",
+        "scope_item_sha256",
+        "required_delivery_item_digests"
+      ],
+      "properties": {
+        "schema_version": {"const": "1.0.0"},
+        "delivery_scope_contract_id": {"type": "string", "pattern": "^delivery_scope_contract_[0-9a-f]{16}$"},
+        "delivery_scope_version": {"type": "integer", "minimum": 1},
+        "delivery_scope_contract_artifact": {"$ref": "#/$defs/scopeArtifact"},
+        "delivery_scope_approval_id": {"type": "string", "pattern": "^delivery_scope_decision_[0-9a-f]{16}$"},
+        "delivery_scope_approval_artifact": {"$ref": "#/$defs/scopeArtifact"},
+        "scope_item_id": {"type": "string", "pattern": "^scope_[0-9a-f]{16}$"},
+        "scope_item_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "required_delivery_item_digests": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/deliveryDigest"}
+        }
+      }
+    }
+  }
+}

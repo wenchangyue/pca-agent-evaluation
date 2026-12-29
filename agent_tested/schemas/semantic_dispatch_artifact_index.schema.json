@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/semantic_dispatch_artifact_index.schema.json",
+  "title": "SemanticDispatchArtifactIndex",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "artifact_index_id", "task_id", "classification_id",
+    "classification_artifact", "source_model_action_request_artifact", "credential_scan"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "artifact_index_id": {"type": "string", "pattern": "^semantic_dispatch_artifact_index_[0-9a-f]{16}$"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "classification_id": {"type": "string", "pattern": "^semantic_dispatch_classification_[0-9a-f]{16}$"},
+    "classification_artifact": {"$ref": "#/$defs/artifact"},
+    "source_model_action_request_artifact": {"$ref": "#/$defs/artifact"},
+    "credential_scan": {
+      "type": "object", "additionalProperties": false,
+      "required": ["policy_version", "status"],
+      "properties": {
+        "policy_version": {"const": "sensitive-json-fields-v1"},
+        "status": {"const": "PASSED"}
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    }
+  }
+}

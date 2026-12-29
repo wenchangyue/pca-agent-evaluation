@@ -1,0 +1,132 @@
+{
+  "id": "pca.multi_gene_or_signature",
+  "version": "0.1.0",
+  "status": "EXPERIMENTAL",
+  "title": "Multi-gene set or signature",
+  "applies_to": {
+    "subject_types": ["gene_set"],
+    "question_types": ["characteristics", "mechanism", "prognosis", "biomarker", "treatment_resistance", "analysis", "evidence_landscape"]
+  },
+  "triggers": ["The research subject is a multi-gene set, panel, score, or signature."],
+  "exclusions": ["Set membership, direction, or scoring definition is unavailable."],
+  "axes": [
+    {
+      "id": "set_definition",
+      "dedupe_key": "subject_identity",
+      "question_templates": {
+        "zh": "如何核实 {subject} 的成员、方向、权重、版本、物种和原始用途？",
+        "en": "How should members, directions, weights, version, species, and original purpose of {subject} be verified?"
+      },
+      "why_templates": {
+        "zh": "同名 signature 可能使用不同基因和算法，定义错误会使所有评分失效。",
+        "en": "Signatures with the same name may use different genes and algorithms; a wrong definition invalidates all scoring."
+      },
+      "priority": 100,
+      "question_types": ["characteristics", "mechanism", "prognosis", "biomarker", "analysis", "evidence_landscape"],
+      "evidence_needs": ["signature_definition", "gene_identifiers", "version_source"],
+      "candidate_capability_classes": ["entity_resolution", "signature_resolution"],
+      "pca_context_requirements": ["species_model", "data_modality"],
+      "dependencies": [],
+      "ambiguity_gates": ["Members, direction, weights, or version are missing."],
+      "skip_conditions": [],
+      "stop_conditions": ["A traceable set definition and unresolved elements are recorded."],
+      "allowed_claim_level": "IDENTITY_ONLY"
+    },
+    {
+      "id": "biological_coherence",
+      "dedupe_key": "signature_biological_coherence",
+      "question_templates": {
+        "zh": "{subject} 的成员是否反映一致的通路、细胞来源或生物过程，还是多个信号的混合？",
+        "en": "Do members of {subject} reflect a coherent pathway, cell source, or process, or a mixture of signals?"
+      },
+      "why_templates": {
+        "zh": "分数相同可能由不同成员驱动，必须检查组成和方向。",
+        "en": "The same score can be driven by different members, so composition and direction must be examined."
+      },
+      "priority": 88,
+      "question_types": ["mechanism", "characteristics", "evidence_landscape"],
+      "evidence_needs": ["pathway_records", "cell_type_records", "member_level_data"],
+      "candidate_capability_classes": ["pathway_analysis", "network_analysis", "cell_identity_mapping"],
+      "pca_context_requirements": ["disease_stage", "biological_compartment"],
+      "dependencies": ["set_definition"],
+      "ambiguity_gates": [],
+      "skip_conditions": [],
+      "stop_conditions": ["Coherent modules, discordant members, and alternative interpretations are reported."],
+      "allowed_claim_level": "BIOLOGICAL_INTERPRETATION_HYPOTHESIS"
+    },
+    {
+      "id": "scoring_transport",
+      "dedupe_key": "signature_scoring_transport",
+      "question_templates": {
+        "zh": "{subject} 应如何评分，不同平台、归一化和队列组成会怎样影响分数？",
+        "en": "How should {subject} be scored, and how do platform, normalization, and cohort composition affect the score?"
+      },
+      "why_templates": {
+        "zh": "算法和输入变化可能比生物学差异更能改变 signature 分数。",
+        "en": "Changes in algorithm and input can affect a signature score more than biology."
+      },
+      "priority": 86,
+      "question_types": ["analysis", "biomarker", "prognosis", "characteristics"],
+      "evidence_needs": ["scoring_algorithm", "expression_units", "platform_metadata"],
+      "candidate_capability_classes": ["signature_scoring", "method_applicability_validation"],
+      "pca_context_requirements": ["data_modality", "disease_stage"],
+      "dependencies": ["set_definition"],
+      "ambiguity_gates": ["A proprietary or incomplete algorithm prevents exact reproduction."],
+      "skip_conditions": [],
+      "stop_conditions": ["Algorithm, inputs, missing genes, normalization, and transport limits are explicit."],
+      "allowed_claim_level": "SCORE_WITHIN_VALIDATED_INPUT_DOMAIN"
+    },
+    {
+      "id": "disease_clinical_validation",
+      "dedupe_key": "clinical_translation",
+      "question_templates": {
+        "zh": "{subject} 在哪些前列腺癌阶段、治疗背景和临床终点中得到独立验证？",
+        "en": "In which prostate-cancer stages, treatment contexts, and clinical endpoints has {subject} been independently validated?"
+      },
+      "why_templates": {
+        "zh": "一个阶段或终点中的表现不能自动转移到另一个场景。",
+        "en": "Performance in one stage or endpoint does not automatically transfer to another setting."
+      },
+      "priority": 78,
+      "question_types": ["biomarker", "prognosis", "treatment_resistance", "analysis"],
+      "evidence_needs": ["independent_cohorts", "outcome_data", "treatment_annotations"],
+      "candidate_capability_classes": ["cross_cohort_validation", "survival_analysis", "biomarker_analysis"],
+      "pca_context_requirements": ["disease_stage", "treatment_context", "clinical_endpoint", "time_origin"],
+      "dependencies": ["set_definition", "scoring_transport"],
+      "ambiguity_gates": ["The intended use or endpoint is unspecified."],
+      "skip_conditions": ["No eligible validation cohort exists."],
+      "stop_conditions": ["Development, internal validation, and external validation evidence are separated."],
+      "allowed_claim_level": "VALIDATION_ONLY_IN_TESTED_CONTEXTS"
+    },
+    {
+      "id": "cellular_resolution",
+      "dedupe_key": "cellular_source_state",
+      "question_templates": {
+        "zh": "{subject} 的分数由哪些细胞和状态驱动，bulk 与 single-cell 结果是否一致？",
+        "en": "Which cells and states drive the {subject} score, and are bulk and single-cell interpretations consistent?"
+      },
+      "why_templates": {
+        "zh": "bulk signature 可能主要反映细胞比例，而不是肿瘤细胞内程序。",
+        "en": "A bulk signature may mainly reflect cell proportions rather than a tumor-intrinsic program."
+      },
+      "priority": 70,
+      "question_types": ["cell_state", "mechanism", "analysis", "characteristics"],
+      "evidence_needs": ["single_cell_data", "bulk_expression", "cell_identity_evidence"],
+      "candidate_capability_classes": ["single_cell_analysis", "signature_scoring", "cell_identity_mapping"],
+      "pca_context_requirements": ["biological_compartment", "analysis_unit"],
+      "dependencies": ["set_definition"],
+      "ambiguity_gates": [],
+      "skip_conditions": ["No cell-resolved evidence is relevant or available."],
+      "stop_conditions": ["Cell source, patient replication, and bulk-to-cell limitations are reported."],
+      "allowed_claim_level": "CELLULAR_ASSOCIATION_ONLY"
+    }
+  ],
+  "global_skip_conditions": [
+    "The axis is unrelated to the signature's declared purpose.",
+    "The signature cannot be reproduced from a traceable definition."
+  ],
+  "global_stop_conditions": [
+    "The subquestion meets its declared acceptance criteria.",
+    "Further work requires a missing proprietary algorithm or new validation cohort."
+  ]
+}

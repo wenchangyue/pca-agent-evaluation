@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/research_task_report_independent_review.schema.json",
+  "title": "Independent Review of a ResearchTask Report Proposal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "workflow_id", "task_id", "proposal_report_id",
+    "source_report_writing_packet_id", "source_report_writing_packet_sha256",
+    "proposal_semantic_check_id", "reviewer_id", "independent_review",
+    "action", "dimension_reviews", "review_reason", "reviewed_at_utc"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "workflow_id": {"type": "string", "pattern": "^research_task_report_workflow_[0-9a-f]{16}$"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "proposal_report_id": {"type": "string", "pattern": "^research_task_report_[0-9a-f]{16}$"},
+    "source_report_writing_packet_id": {"type": "string", "pattern": "^report_writing_packet_[0-9a-f]{16}$"},
+    "source_report_writing_packet_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "proposal_semantic_check_id": {"type": "string", "pattern": "^research_task_report_semantic_check_[0-9a-f]{16}$"},
+    "reviewer_id": {"$ref": "#/$defs/actorId"},
+    "independent_review": {"const": true},
+    "action": {"enum": ["APPROVE", "REVISE", "BLOCK"]},
+    "dimension_reviews": {
+      "type": "array", "minItems": 6, "maxItems": 6,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["dimension", "judgement", "rationale"],
+        "properties": {
+          "dimension": {
+            "enum": [
+              "SCOPE_AND_SOURCE_FIDELITY",
+              "CLAIM_STRENGTH_AND_INFERENCE_BOUNDARY",
+              "NUMERIC_AND_CITATION_TRACE",
+              "METHOD_QC_LIMITATIONS_COMPLETENESS",
+              "ABSTRACT_DISCUSSION_CONCLUSION_FIDELITY",
+              "NO_CAUSAL_CLINICAL_OR_COMPLETION_OVERREACH"
+            ]
+          },
+          "judgement": {"enum": ["PASS", "CONCERN", "BLOCK"]},
+          "rationale": {"type": "string", "minLength": 1, "maxLength": 10000}
+        }
+      }
+    },
+    "review_reason": {"type": "string", "minLength": 1, "maxLength": 20000},
+    "reviewed_at_utc": {"$ref": "#/$defs/utcDateTime"}
+  },
+  "$defs": {
+    "actorId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._@-]{0,199}$"},
+    "utcDateTime": {"type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?\\+00:00$"}
+  }
+}

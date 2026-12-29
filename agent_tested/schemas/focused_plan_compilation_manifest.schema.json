@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/focused_plan_compilation_manifest.schema.json",
+  "title": "FocusedPlanCompilationManifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "focused_plan_compilation_id",
+    "task_id",
+    "focused_plan_candidate_id",
+    "focused_plan_review_receipt_id",
+    "focused_plan_researcher_decision_id",
+    "source_decomposition_bundle_id",
+    "source_graph_id",
+    "focused_graph_id",
+    "focused_review_id",
+    "plan_id",
+    "registry_version",
+    "selection_policy_registry_sha256",
+    "playbook_registry_sha256",
+    "e2n_scope_seed",
+    "full_scope_claim",
+    "omitted_scope_must_remain_visible",
+    "status",
+    "next_stage",
+    "can_execute"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "focused_plan_compilation_id": {"type": "string", "pattern": "^focused_compilation_[0-9a-f]{16}$"},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "focused_plan_candidate_id": {"type": "string", "pattern": "^focused_candidate_[0-9a-f]{16}$"},
+    "focused_plan_review_receipt_id": {"type": "string", "pattern": "^focused_review_[0-9a-f]{16}$"},
+    "focused_plan_researcher_decision_id": {"type": "string", "pattern": "^focused_decision_[0-9a-f]{16}$"},
+    "source_decomposition_bundle_id": {"type": "string", "pattern": "^decomposition_[0-9a-f]{16}$"},
+    "source_graph_id": {"type": "string", "pattern": "^rqg_[0-9a-f]{16}$"},
+    "focused_graph_id": {"type": "string", "pattern": "^rqg_[0-9a-f]{16}$"},
+    "focused_review_id": {"type": "string", "minLength": 1},
+    "plan_id": {"type": "string", "pattern": "^plan_[0-9a-f]{16}$"},
+    "registry_version": {"type": "string", "minLength": 1},
+    "selection_policy_registry_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "playbook_registry_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "e2n_scope_seed": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/scopeSeed"}
+    },
+    "full_scope_claim": {"const": false},
+    "omitted_scope_must_remain_visible": {"const": true},
+    "status": {"const": "READY"},
+    "next_stage": {"const": "PLAN_PERSISTENCE_AND_E2N_SCOPE_PROPOSAL"},
+    "can_execute": {"const": true}
+  },
+  "$defs": {
+    "nonEmptyString": {"type": "string", "minLength": 1},
+    "classArray": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/nonEmptyString"}
+    },
+    "scopeSeed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_question_node_id",
+        "priority",
+        "delivery_scope_disposition",
+        "execution_focus_disposition",
+        "coverage_state",
+        "delivery_scope_reason",
+        "execution_focus_reason",
+        "included_capability_classes",
+        "excluded_capability_classes"
+      ],
+      "properties": {
+        "source_question_node_id": {"$ref": "#/$defs/nonEmptyString"},
+        "priority": {"const": "REQUIRED"},
+        "delivery_scope_disposition": {"const": "INCLUDED"},
+        "execution_focus_disposition": {"enum": ["INCLUDED", "EXCLUDED"]},
+        "coverage_state": {"enum": ["COVERED_BY_FOCUS", "UNCOVERED"]},
+        "delivery_scope_reason": {"$ref": "#/$defs/nonEmptyString"},
+        "execution_focus_reason": {"$ref": "#/$defs/nonEmptyString"},
+        "included_capability_classes": {"$ref": "#/$defs/classArray"},
+        "excluded_capability_classes": {"$ref": "#/$defs/classArray"}
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "execution_focus_disposition": {"const": "INCLUDED"}
+            },
+            "required": ["execution_focus_disposition"]
+          },
+          "then": {
+            "properties": {
+              "coverage_state": {"const": "COVERED_BY_FOCUS"},
+              "included_capability_classes": {"minItems": 1}
+            }
+          },
+          "else": {
+            "properties": {
+              "coverage_state": {"const": "UNCOVERED"},
+              "included_capability_classes": {"maxItems": 0}
+            }
+          }
+        }
+      ]
+    }
+  }
+}

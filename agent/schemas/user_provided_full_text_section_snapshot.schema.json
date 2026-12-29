@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/user_provided_full_text_section_snapshot.schema.json",
+  "title": "User-provided Full-text Section Snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "trust_boundary",
+    "pmid",
+    "pmcid",
+    "article_title",
+    "source_kind",
+    "redistribution_allowed",
+    "retrieved_at_utc",
+    "source_file_sha256",
+    "source_file_byte_size",
+    "page_count",
+    "extraction_method",
+    "source_file_persisted",
+    "sections",
+    "total_character_count",
+    "instruction_like_text_detected"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "trust_boundary": {"const": "UNTRUSTED_EXTERNAL_DATA"},
+    "pmid": {"type": "string", "pattern": "^[0-9]+$"},
+    "pmcid": {
+      "anyOf": [
+        {"type": "string", "pattern": "^PMC[0-9]+$"},
+        {"type": "null"}
+      ]
+    },
+    "article_title": {"type": "string", "minLength": 1, "maxLength": 20000},
+    "source_kind": {
+      "enum": [
+        "INSTITUTIONAL_ACCESS",
+        "AUTHOR_COPY",
+        "PERSONAL_SUBSCRIPTION",
+        "OPEN_ACCESS_OUTSIDE_PMC",
+        "OTHER_LAWFUL_ACCESS"
+      ]
+    },
+    "redistribution_allowed": {"const": false},
+    "retrieved_at_utc": {"type": "string", "format": "date-time"},
+    "source_file_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "source_file_byte_size": {"type": "integer", "minimum": 1, "maximum": 20000000},
+    "page_count": {"type": "integer", "minimum": 1, "maximum": 500},
+    "extraction_method": {"type": "string", "pattern": "^PYPDF_TEXT_V1:pypdf-[0-9]+\\.[0-9]+.*$"},
+    "source_file_persisted": {"const": false},
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/section"}
+    },
+    "total_character_count": {"type": "integer", "minimum": 1, "maximum": 5000000},
+    "instruction_like_text_detected": {"type": "boolean"}
+  },
+  "$defs": {
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["section_id", "path", "title", "text", "text_sha256", "character_count"],
+      "properties": {
+        "section_id": {"type": "string", "pattern": "^section_[0-9a-f]{16}$"},
+        "path": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1, "maxLength": 20000}
+        },
+        "title": {"type": "string", "minLength": 1, "maxLength": 20000},
+        "text": {"type": "string", "minLength": 1, "maxLength": 5000000},
+        "text_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "character_count": {"type": "integer", "minimum": 1, "maximum": 5000000}
+      }
+    }
+  }
+}

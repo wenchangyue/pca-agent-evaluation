@@ -1,0 +1,494 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/work_node_execution_release.schema.json",
+  "title": "WorkNodeExecutionRelease",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "execution_release_id",
+    "status",
+    "blocker_codes",
+    "task_id",
+    "plan_id",
+    "plan_version",
+    "plan_artifact",
+    "lineage_plan_ids",
+    "execution_event_count",
+    "execution_event_head_id",
+    "execution_event_head_sha256",
+    "work_node_id",
+    "work_node_sha256",
+    "capability_id",
+    "capability_version",
+    "adapter",
+    "capability_registry_sha256",
+    "analysis_workflow_registry_sha256",
+    "scope_binding",
+    "attempt_number_to_claim",
+    "dependency_completion_artifacts",
+    "input_types",
+    "output_types",
+    "execution_constraints",
+    "dataset_passport_admission",
+    "input_disposition",
+    "retry_authorization"
+  ],
+  "properties": {
+    "schema_version": {"enum": ["1.0.0", "2.0.0", "3.0.0"]},
+    "execution_release_id": {
+      "type": "string",
+      "pattern": "^execution_release_[0-9a-f]{16}$"
+    },
+    "status": {
+      "enum": [
+        "READY_FOR_ROOT_EXECUTION",
+        "READY_FOR_DEPENDENT_EXECUTION",
+        "TYPED_ARTIFACT_BINDING_REQUIRED",
+        "DEPENDENCY_INPUTS_BOUND",
+        "BLOCKED"
+      ]
+    },
+    "blocker_codes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]{1,119}$"}
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "plan_id": {"type": "string", "pattern": "^plan_[0-9a-f]{16}$"},
+    "plan_version": {"type": "integer", "minimum": 1},
+    "plan_artifact": {"$ref": "#/$defs/planArtifact"},
+    "lineage_plan_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^plan_[0-9a-f]{16}$"}
+    },
+    "execution_event_count": {"type": "integer", "minimum": 0},
+    "execution_event_head_id": {
+      "type": ["string", "null"],
+      "pattern": "^plan_event_[0-9a-f]{16}$"
+    },
+    "execution_event_head_sha256": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "work_node_id": {"type": "string", "pattern": "^work_[0-9a-f]{16}$"},
+    "work_node_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "capability_id": {"type": "string", "minLength": 1, "maxLength": 160},
+    "capability_version": {"type": "string", "minLength": 1, "maxLength": 80},
+    "adapter": {"type": "string", "minLength": 1, "maxLength": 300},
+    "capability_registry_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "analysis_workflow_registry_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "scope_binding": {"$ref": "#/$defs/scopeBinding"},
+    "attempt_number_to_claim": {"type": "integer", "minimum": 1},
+    "dependency_completion_artifacts": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/completionArtifact"}
+    },
+    "input_types": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "output_types": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "execution_constraints": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1, "maxLength": 240}
+    },
+    "dataset_passport_admission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "intended_use", "dataset_passport_artifact"],
+      "properties": {
+        "status": {
+          "enum": ["NOT_REQUIRED", "VERIFIED", "REQUIRED_BUT_UNAVAILABLE"]
+        },
+        "intended_use": {"type": ["string", "null"], "minLength": 1},
+        "dataset_passport_artifact": {
+          "oneOf": [
+            {"$ref": "#/$defs/datasetPassportArtifact"},
+            {"type": "null"}
+          ]
+        }
+      }
+    },
+    "input_disposition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "input_disposition_id",
+        "status",
+        "completed_dependency_work_node_ids"
+      ],
+      "properties": {
+        "input_disposition_id": {
+          "type": "string",
+          "pattern": "^input_disposition_[0-9a-f]{16}$"
+        },
+        "status": {
+          "enum": [
+            "ROOT_EXTERNAL_INPUTS",
+            "DEPENDENCY_BINDING_REQUIRED",
+            "DEPENDENCY_INPUTS_BOUND",
+            "BLOCKED"
+          ]
+        },
+        "completed_dependency_work_node_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^work_[0-9a-f]{16}$"}
+        }
+      }
+    },
+    "retry_authorization": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "prior_outcome_id",
+            "prior_outcome_artifact",
+            "retry_decision_id",
+            "retry_decision_artifact",
+            "failed_work_node_event_id",
+            "failed_work_node_event_sha256"
+          ],
+          "properties": {
+            "prior_outcome_id": {
+              "type": "string",
+              "pattern": "^action_outcome_[0-9a-f]{16}$"
+            },
+            "prior_outcome_artifact": {"$ref": "#/$defs/actionOutcomeArtifact"},
+            "retry_decision_id": {
+              "type": "string",
+              "pattern": "^retry_decision_[0-9a-f]{16}$"
+            },
+            "retry_decision_artifact": {"$ref": "#/$defs/retryDecisionArtifact"},
+            "failed_work_node_event_id": {
+              "type": "string",
+              "pattern": "^plan_event_[0-9a-f]{16}$"
+            },
+            "failed_work_node_event_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        }
+      ]
+    },
+    "work_node_input_binding_id": {
+      "type": "string",
+      "pattern": "^input_binding_[0-9a-f]{16}$"
+    },
+    "work_node_input_binding_artifact": {"$ref": "#/$defs/inputBindingArtifact"},
+    "io_contract_id": {"type": "string", "minLength": 1, "maxLength": 160},
+    "io_contract_version": {"type": "string", "minLength": 1, "maxLength": 80},
+    "io_contract_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "terminal_protocol": {"enum": ["ANALYSIS_STAGE_REVIEW", "OPTIONAL_VERIFIER"]},
+    "dependent_execution_enabled": {"type": "boolean"},
+    "dependent_invocation_registry_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "invocation_registration_id": {
+      "type": "string",
+      "pattern": "^dependent_invocation_[0-9a-f]{16}$"
+    },
+    "invocation_registration_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "invocation_kind": {"const": "SOURCE_ANALYSIS_ID"},
+    "result_artifact_type": {"type": "string", "minLength": 1, "maxLength": 160},
+    "result_schema_version": {"type": "string", "minLength": 1, "maxLength": 80},
+    "requires_leaf": {"const": true}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"schema_version": {"const": "1.0.0"}}},
+      "then": {
+        "properties": {
+          "status": {
+            "enum": [
+              "READY_FOR_ROOT_EXECUTION",
+              "TYPED_ARTIFACT_BINDING_REQUIRED",
+              "BLOCKED"
+            ]
+          }
+        },
+        "not": {
+          "anyOf": [
+            {"required": ["work_node_input_binding_id"]},
+            {"required": ["work_node_input_binding_artifact"]},
+            {"required": ["io_contract_id"]},
+            {"required": ["io_contract_version"]},
+            {"required": ["io_contract_sha256"]},
+            {"required": ["terminal_protocol"]},
+            {"required": ["dependent_execution_enabled"]},
+            {"required": ["dependent_invocation_registry_sha256"]},
+            {"required": ["invocation_registration_id"]},
+            {"required": ["invocation_registration_sha256"]},
+            {"required": ["invocation_kind"]},
+            {"required": ["result_artifact_type"]},
+            {"required": ["result_schema_version"]},
+            {"required": ["requires_leaf"]}
+          ]
+        }
+      }
+    },
+    {
+      "if": {"properties": {"schema_version": {"const": "2.0.0"}}},
+      "then": {
+        "required": [
+          "work_node_input_binding_id",
+          "work_node_input_binding_artifact",
+          "io_contract_id",
+          "io_contract_version",
+          "io_contract_sha256",
+          "terminal_protocol",
+          "dependent_execution_enabled"
+        ],
+        "properties": {
+          "status": {"enum": ["DEPENDENCY_INPUTS_BOUND", "BLOCKED"]},
+          "dependency_completion_artifacts": {"minItems": 1},
+          "retry_authorization": {"const": null},
+          "dependent_execution_enabled": {"const": false}
+        },
+        "not": {
+          "anyOf": [
+            {"required": ["dependent_invocation_registry_sha256"]},
+            {"required": ["invocation_registration_id"]},
+            {"required": ["invocation_registration_sha256"]},
+            {"required": ["invocation_kind"]},
+            {"required": ["result_artifact_type"]},
+            {"required": ["result_schema_version"]},
+            {"required": ["requires_leaf"]}
+          ]
+        }
+      }
+    },
+    {
+      "if": {"properties": {"schema_version": {"const": "3.0.0"}}},
+      "then": {
+        "required": [
+          "work_node_input_binding_id",
+          "work_node_input_binding_artifact",
+          "io_contract_id",
+          "io_contract_version",
+          "io_contract_sha256",
+          "terminal_protocol",
+          "dependent_execution_enabled",
+          "dependent_invocation_registry_sha256",
+          "invocation_registration_id",
+          "invocation_registration_sha256",
+          "invocation_kind",
+          "result_artifact_type",
+          "result_schema_version",
+          "requires_leaf"
+        ],
+        "properties": {
+          "status": {"const": "READY_FOR_DEPENDENT_EXECUTION"},
+          "blocker_codes": {"maxItems": 0},
+          "dependency_completion_artifacts": {"minItems": 1},
+          "input_disposition": {
+            "properties": {"status": {"const": "DEPENDENCY_INPUTS_BOUND"}}
+          },
+          "terminal_protocol": {"const": "OPTIONAL_VERIFIER"},
+          "dependent_execution_enabled": {"const": true}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"status": {"const": "READY_FOR_ROOT_EXECUTION"}}},
+      "then": {
+        "properties": {
+          "blocker_codes": {"maxItems": 0},
+          "dependency_completion_artifacts": {"maxItems": 0},
+          "input_disposition": {
+            "properties": {"status": {"const": "ROOT_EXTERNAL_INPUTS"}}
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {"const": "TYPED_ARTIFACT_BINDING_REQUIRED"}
+        }
+      },
+      "then": {
+        "properties": {
+          "blocker_codes": {
+            "contains": {"const": "TYPED_ARTIFACT_BINDING_REQUIRED"}
+          },
+          "dependency_completion_artifacts": {"minItems": 1},
+          "input_disposition": {
+            "properties": {"status": {"const": "DEPENDENCY_BINDING_REQUIRED"}}
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"status": {"const": "DEPENDENCY_INPUTS_BOUND"}}},
+      "then": {
+        "properties": {
+          "blocker_codes": {"maxItems": 0},
+          "input_disposition": {
+            "properties": {"status": {"const": "DEPENDENCY_INPUTS_BOUND"}}
+          },
+          "dependent_execution_enabled": {"const": false}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"status": {"const": "READY_FOR_DEPENDENT_EXECUTION"}}},
+      "then": {
+        "properties": {
+          "blocker_codes": {"maxItems": 0},
+          "input_disposition": {
+            "properties": {"status": {"const": "DEPENDENCY_INPUTS_BOUND"}}
+          },
+          "dependent_execution_enabled": {"const": true}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"status": {"const": "BLOCKED"}}},
+      "then": {"properties": {"blocker_codes": {"minItems": 1}}}
+    }
+  ],
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "relative_path", "sha256", "byte_size", "media_type"],
+      "properties": {
+        "artifact_type": {"type": "string", "minLength": 1},
+        "relative_path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+        },
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "planArtifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {"properties": {"artifact_type": {"const": "research_plan_graph"}}}
+      ]
+    },
+    "completionArtifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {"properties": {"artifact_type": {"const": "work_node_completion"}}}
+      ]
+    },
+    "datasetPassportArtifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {"properties": {"artifact_type": {"const": "dataset_passport"}}}
+      ]
+    },
+    "actionOutcomeArtifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {"properties": {"artifact_type": {"const": "research_task_action_outcome"}}}
+      ]
+    },
+    "retryDecisionArtifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {"properties": {"artifact_type": {"const": "work_node_retry_decision"}}}
+      ]
+    },
+    "scopeArtifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {
+          "properties": {
+            "artifact_type": {
+              "enum": [
+                "research_task_delivery_scope_contract",
+                "research_task_delivery_scope_approval_manifest"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "deliveryDigest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["delivery_item_id", "sha256"],
+      "properties": {
+        "delivery_item_id": {
+          "type": "string",
+          "pattern": "^delivery_[0-9a-f]{16}$"
+        },
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "scopeBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "delivery_scope_contract_id",
+        "delivery_scope_version",
+        "delivery_scope_contract_artifact",
+        "delivery_scope_approval_id",
+        "delivery_scope_approval_artifact",
+        "scope_item_id",
+        "scope_item_sha256",
+        "required_delivery_item_digests"
+      ],
+      "properties": {
+        "schema_version": {"const": "1.0.0"},
+        "delivery_scope_contract_id": {
+          "type": "string",
+          "pattern": "^delivery_scope_contract_[0-9a-f]{16}$"
+        },
+        "delivery_scope_version": {"type": "integer", "minimum": 1},
+        "delivery_scope_contract_artifact": {"$ref": "#/$defs/scopeArtifact"},
+        "delivery_scope_approval_id": {
+          "type": "string",
+          "pattern": "^delivery_scope_decision_[0-9a-f]{16}$"
+        },
+        "delivery_scope_approval_artifact": {"$ref": "#/$defs/scopeArtifact"},
+        "scope_item_id": {"type": "string", "pattern": "^scope_[0-9a-f]{16}$"},
+        "scope_item_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "required_delivery_item_digests": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/deliveryDigest"}
+        }
+      }
+    },
+    "inputBindingArtifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact"},
+        {"properties": {"artifact_type": {"const": "work_node_input_binding"}, "media_type": {"const": "application/json"}}}
+      ]
+    }
+  }
+}

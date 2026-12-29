@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.0.0",
+  "workflow_id": "pca.genomics.spop_erg_mutual_exclusivity",
+  "version": "0.1.0",
+  "maturity": "EXPERIMENTAL",
+  "research_question": "In primary prostate adenocarcinoma from TCGA-PRAD PanCancer Atlas, are protein-altering SPOP somatic mutations and ERG-involving structural variants mutually exclusive?",
+  "primary_hypothesis": "Protein-altering SPOP mutations are negatively associated with ERG-involving structural variants at the tumor-sample level.",
+  "null_hypothesis": "SPOP mutation status and ERG structural-variant status are independent at the tumor-sample level.",
+  "research_subjects": [
+    {
+      "type": "gene",
+      "symbol": "SPOP",
+      "entrez_gene_id": 8405
+    },
+    {
+      "type": "gene",
+      "symbol": "ERG",
+      "entrez_gene_id": 2078
+    }
+  ],
+  "prostate_cancer_context": {
+    "disease": "Prostate adenocarcinoma",
+    "disease_stage": "Primary localized disease represented in TCGA-PRAD",
+    "specimen": "Primary solid tumor",
+    "treatment_context": "Treatment metadata is not used in this molecular co-occurrence analysis",
+    "analysis_unit": "One tumor sample per unique patient",
+    "data_modality": [
+      "Somatic mutation",
+      "Structural variant"
+    ]
+  },
+  "decomposition": {
+    "playbook_ids": [
+      "pca.single_gene_or_protein",
+      "pca.dataset_or_cohort"
+    ],
+    "research_axis": "genomic",
+    "selection_reason": "This is a prespecified, prostate-cancer-specific molecular subtype relationship that can be tested within one public cohort without cross-dataset batch correction."
+  },
+  "resource": {
+    "resource_id": "cbioportal.prad_tcga_pan_can_atlas_2018",
+    "study_id": "prad_tcga_pan_can_atlas_2018",
+    "mutation_profile_id": "prad_tcga_pan_can_atlas_2018_mutations",
+    "structural_variant_profile_id": "prad_tcga_pan_can_atlas_2018_structural_variants",
+    "sequenced_sample_list_id": "prad_tcga_pan_can_atlas_2018_sequenced",
+    "access_mode": "REMOTE_API_MINIMAL_SLICE"
+  },
+  "exposure_definition": {
+    "name": "SPOP-mutant",
+    "rule": "At least one cBioPortal somatic mutation record for Entrez Gene 8405 with a prespecified protein-altering Variant_Classification.",
+    "excluded_mutation_types": [
+      "Silent",
+      "Intron",
+      "3'UTR",
+      "5'UTR",
+      "IGR"
+    ]
+  },
+  "outcome_definition": {
+    "name": "ERG structural-variant positive",
+    "rule": "At least one cBioPortal structural-variant record in which either breakpoint is Entrez Gene 2078, regardless of fusion partner."
+  },
+  "statistical_plan": {
+    "table": "2 by 2 tumor-level contingency table",
+    "test": "Two-sided Fisher exact test",
+    "test_selection_reason": "A two-sided exact test was prespecified for the single 2 by 2 hypothesis and remains valid without relying on a chi-square approximation.",
+    "effect_size": "Conditional maximum-likelihood odds ratio with 95% confidence interval",
+    "alpha": 0.05,
+    "multiple_testing": "None; one prespecified primary hypothesis",
+    "seed": 42
+  },
+  "biological_sanity_ranges": {
+    "spop_mutant_fraction": [
+      0.05,
+      0.2
+    ],
+    "erg_structural_variant_fraction": [
+      0.3,
+      0.6
+    ],
+    "interpretation": "Ranges are QC warnings, not acceptance criteria for the primary hypothesis."
+  },
+  "literature_context": [
+    {
+      "pmid": "26544944",
+      "title": "The Molecular Taxonomy of Primary Prostate Cancer",
+      "role": "Original TCGA molecular taxonomy and subtype context",
+      "verification_status": "PUBMED_METADATA_VERIFIED_2026-07-28"
+    }
+  ],
+  "known_limitations": [
+    "This is a single-cohort association analysis and does not establish a causal interaction between SPOP and ERG.",
+    "ERG positivity is defined from cBioPortal structural-variant records and is not identical to every possible clinical ERG assay.",
+    "The analysis does not test prognosis, treatment response, expression programs, clonality, or functional mechanism.",
+    "The cBioPortal public API is mutable upstream; each run must retain raw-response hashes, import date, profile identifiers, and retrieval time.",
+    "A result consistent with prior TCGA taxonomy is an engineering and analytic replication, not a novel biological discovery."
+  ],
+  "outputs": [
+    "Immutable raw API slices",
+    "Tumor-level binary analysis matrix",
+    "Contingency table",
+    "Fisher exact test with odds ratio and 95% confidence interval",
+    "Figure Source Data",
+    "PDF and PNG figure",
+    "Deterministic QC",
+    "Independent scientific review packet",
+    "Provenance manifest"
+  ]
+}

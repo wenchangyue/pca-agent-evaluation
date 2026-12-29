@@ -1,0 +1,476 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/domain_adjudication_proposal.schema.json",
+  "title": "ROBINS-E Domain Adjudication Proposal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "workflow_id",
+    "claim_id",
+    "adjudicator_id",
+    "adjudication_context_id",
+    "model_provenance",
+    "method_context_receipts",
+    "records"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "workflow_id": {"type": "string", "pattern": "^adjudication_[0-9a-f]{16}$"},
+    "claim_id": {"type": "string", "pattern": "^claim_[0-9a-f]{16}$"},
+    "adjudicator_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "adjudication_context_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+    },
+    "model_provenance": {"$ref": "#/$defs/provenance"},
+    "method_context_receipts": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/receipt_artifact"}
+    },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {"$ref": "#/$defs/record"}
+    }
+  },
+  "$defs": {
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "model", "mode", "reasoning_effort"],
+      "properties": {
+        "provider": {"type": "string", "minLength": 1, "maxLength": 200},
+        "model": {"type": "string", "minLength": 1, "maxLength": 200},
+        "mode": {"enum": ["CODEX_HOST", "PROVIDER_API", "LOCAL_FALLBACK"]},
+        "reasoning_effort": {"type": "string", "minLength": 1, "maxLength": 200}
+      }
+    },
+    "receipt_artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_type",
+        "relative_path",
+        "sha256",
+        "byte_size",
+        "media_type"
+      ],
+      "properties": {
+        "artifact_type": {
+          "const": "robins_e_adjudication_method_receipt"
+        },
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "byte_size": {"type": "integer", "minimum": 1},
+        "media_type": {"const": "application/json"}
+      }
+    },
+    "evidence_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["assessor_role", "span_id"],
+      "properties": {
+        "assessor_role": {"enum": ["ASSESSOR_ONE", "ASSESSOR_TWO"]},
+        "span_id": {
+          "type": "string",
+          "pattern": "^span_[A-Za-z0-9._-]{1,80}$"
+        }
+      }
+    },
+    "confounder": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "evidence_refs", "rationale"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1, "maxLength": 500},
+        "evidence_refs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/evidence_ref"}
+        },
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 3000}
+      }
+    },
+    "difference_resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field_path",
+        "resolution_basis",
+        "selected_assessor",
+        "rationale"
+      ],
+      "properties": {
+        "field_path": {"type": "string", "minLength": 1, "maxLength": 500},
+        "resolution_basis": {
+          "enum": [
+            "ASSESSORS_AGREE",
+            "SELECT_ASSESSOR_ONE",
+            "SELECT_ASSESSOR_TWO",
+            "ADJUDICATOR_RECONCILIATION"
+          ]
+        },
+        "selected_assessor": {
+          "type": ["string", "null"],
+          "enum": ["ASSESSOR_ONE", "ASSESSOR_TWO", null]
+        },
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 3000}
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "resolution_basis": {"const": "SELECT_ASSESSOR_ONE"}
+            },
+            "required": ["resolution_basis"]
+          },
+          "then": {
+            "properties": {
+              "selected_assessor": {"const": "ASSESSOR_ONE"}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "resolution_basis": {"const": "SELECT_ASSESSOR_TWO"}
+            },
+            "required": ["resolution_basis"]
+          },
+          "then": {
+            "properties": {
+              "selected_assessor": {"const": "ASSESSOR_TWO"}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "resolution_basis": {
+                "enum": [
+                  "ASSESSORS_AGREE",
+                  "ADJUDICATOR_RECONCILIATION"
+                ]
+              }
+            },
+            "required": ["resolution_basis"]
+          },
+          "then": {
+            "properties": {"selected_assessor": {"const": null}}
+          }
+        }
+      ]
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["question_id", "response_code"],
+      "properties": {
+        "question_id": {
+          "type": "string",
+          "pattern": "^[1-7]\\.[0-9]{1,2}$"
+        },
+        "response_code": {
+          "enum": ["Y", "PY", "PN", "N", "SY", "WY", "SN", "WN", "NA", "NI"]
+        }
+      }
+    },
+    "domain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "domain_id",
+        "resolution_basis",
+        "final_variant_id",
+        "final_signalling_responses",
+        "algorithm_suggested_risk",
+        "algorithm_verification",
+        "runtime_algorithm_verified",
+        "final_risk",
+        "algorithm_override",
+        "algorithm_override_rationale",
+        "final_predicted_direction",
+        "final_threatens_conclusions",
+        "retained_evidence_refs",
+        "rationale",
+        "missing_information",
+        "classification_confidence"
+      ],
+      "properties": {
+        "domain_id": {"type": "string", "pattern": "^ROBINS_E_D[1-7]$"},
+        "resolution_basis": {
+          "enum": [
+            "ASSESSORS_AGREE",
+            "SELECT_ASSESSOR_ONE",
+            "SELECT_ASSESSOR_TWO",
+            "ADJUDICATOR_RECONCILIATION"
+          ]
+        },
+        "final_variant_id": {"type": "string", "pattern": "^[A-Z0-9_]+$"},
+        "final_signalling_responses": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {"$ref": "#/$defs/response"}
+        },
+        "algorithm_suggested_risk": {
+          "enum": ["LOW", "SOME_CONCERNS", "HIGH", "VERY_HIGH"]
+        },
+        "algorithm_verification": {
+          "const": "ADJUDICATOR_READ_FROM_OFFICIAL_MATERIAL"
+        },
+        "runtime_algorithm_verified": {"const": false},
+        "final_risk": {
+          "enum": ["LOW", "SOME_CONCERNS", "HIGH", "VERY_HIGH"]
+        },
+        "algorithm_override": {"type": "boolean"},
+        "algorithm_override_rationale": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "final_predicted_direction": {
+          "enum": [
+            "TOWARDS_BENEFIT_HIGHER_EXPOSURE",
+            "TOWARDS_HARM_HIGHER_EXPOSURE",
+            "TOWARDS_NULL",
+            "AWAY_FROM_NULL",
+            "INSUFFICIENT_INFORMATION"
+          ]
+        },
+        "final_threatens_conclusions": {
+          "enum": ["YES", "NO", "CANNOT_TELL"]
+        },
+        "retained_evidence_refs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/evidence_ref"}
+        },
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 5000},
+        "missing_information": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {"type": "string", "minLength": 1, "maxLength": 1000}
+        },
+        "classification_confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {"algorithm_override": {"const": true}},
+            "required": ["algorithm_override"]
+          },
+          "then": {
+            "properties": {
+              "algorithm_override_rationale": {"type": "string"}
+            }
+          },
+          "else": {
+            "properties": {
+              "algorithm_override_rationale": {"const": null}
+            }
+          }
+        }
+      ]
+    },
+    "overall": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm_suggested_overall_risk",
+        "algorithm_verification",
+        "runtime_algorithm_verified",
+        "final_overall_risk",
+        "algorithm_override",
+        "algorithm_override_rationale",
+        "final_predicted_direction",
+        "final_threatens_conclusions",
+        "supporting_domain_ids",
+        "rationale",
+        "classification_confidence"
+      ],
+      "properties": {
+        "algorithm_suggested_overall_risk": {
+          "enum": ["LOW", "SOME_CONCERNS", "HIGH", "VERY_HIGH"]
+        },
+        "algorithm_verification": {
+          "const": "ADJUDICATOR_READ_FROM_OFFICIAL_MATERIAL"
+        },
+        "runtime_algorithm_verified": {"const": false},
+        "final_overall_risk": {
+          "enum": ["LOW", "SOME_CONCERNS", "HIGH", "VERY_HIGH"]
+        },
+        "algorithm_override": {"type": "boolean"},
+        "algorithm_override_rationale": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "final_predicted_direction": {
+          "enum": [
+            "TOWARDS_BENEFIT_HIGHER_EXPOSURE",
+            "TOWARDS_HARM_HIGHER_EXPOSURE",
+            "TOWARDS_NULL",
+            "AWAY_FROM_NULL",
+            "INSUFFICIENT_INFORMATION"
+          ]
+        },
+        "final_threatens_conclusions": {
+          "enum": ["YES", "NO", "CANNOT_TELL"]
+        },
+        "supporting_domain_ids": {
+          "const": [
+            "ROBINS_E_D1",
+            "ROBINS_E_D2",
+            "ROBINS_E_D3",
+            "ROBINS_E_D4",
+            "ROBINS_E_D5",
+            "ROBINS_E_D6",
+            "ROBINS_E_D7"
+          ]
+        },
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 5000},
+        "classification_confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {"algorithm_override": {"const": true}},
+            "required": ["algorithm_override"]
+          },
+          "then": {
+            "properties": {
+              "algorithm_override_rationale": {"type": "string"}
+            }
+          },
+          "else": {
+            "properties": {
+              "algorithm_override_rationale": {"const": null}
+            }
+          }
+        }
+      ]
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pmid",
+        "pmcid",
+        "method_id",
+        "method_version",
+        "status",
+        "blocking_reason",
+        "difference_resolutions",
+        "final_domain_1_variant",
+        "final_domain_2_variant",
+        "final_important_confounders",
+        "domains",
+        "overall_judgement",
+        "limitations",
+        "classification_confidence"
+      ],
+      "properties": {
+        "pmid": {"type": "string", "pattern": "^[0-9]+$"},
+        "pmcid": {
+          "anyOf": [
+            {"type": "string", "pattern": "^PMC[0-9]+$"},
+            {"type": "null"}
+          ]
+        },
+        "method_id": {"const": "pca.method.robins_e_2024"},
+        "method_version": {"const": "0.1.0"},
+        "status": {"enum": ["COMPLETE", "BLOCKED"]},
+        "blocking_reason": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "difference_resolutions": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {"$ref": "#/$defs/difference_resolution"}
+        },
+        "final_domain_1_variant": {
+          "type": ["string", "null"],
+          "enum": ["A", "B", null]
+        },
+        "final_domain_2_variant": {
+          "type": ["string", "null"],
+          "enum": ["A", "B", "C", null]
+        },
+        "final_important_confounders": {
+          "type": "array",
+          "maxItems": 30,
+          "items": {"$ref": "#/$defs/confounder"}
+        },
+        "domains": {
+          "type": "array",
+          "maxItems": 7,
+          "items": {"$ref": "#/$defs/domain"}
+        },
+        "overall_judgement": {
+          "anyOf": [
+            {"$ref": "#/$defs/overall"},
+            {"type": "null"}
+          ]
+        },
+        "limitations": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {"type": "string", "minLength": 1, "maxLength": 1000}
+        },
+        "classification_confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {"status": {"const": "COMPLETE"}},
+            "required": ["status"]
+          },
+          "then": {
+            "properties": {
+              "blocking_reason": {"const": null},
+              "final_domain_1_variant": {"enum": ["A", "B"]},
+              "final_domain_2_variant": {"enum": ["A", "B", "C"]},
+              "domains": {"minItems": 7, "maxItems": 7},
+              "overall_judgement": {"$ref": "#/$defs/overall"}
+            }
+          },
+          "else": {
+            "properties": {
+              "blocking_reason": {"type": "string"},
+              "difference_resolutions": {"maxItems": 0},
+              "final_domain_1_variant": {"const": null},
+              "final_domain_2_variant": {"const": null},
+              "final_important_confounders": {"maxItems": 0},
+              "domains": {"maxItems": 0},
+              "overall_judgement": {"const": null}
+            }
+          }
+        }
+      ]
+    }
+  }
+}

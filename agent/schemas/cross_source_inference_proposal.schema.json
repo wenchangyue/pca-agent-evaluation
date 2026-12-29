@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prostate-cancer-research-agent.local/schemas/cross_source_inference_proposal.schema.json",
+  "title": "Cross-source Inference and Hypothesis Proposal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "workflow_id", "pair_id", "proposer_id", "model_provenance",
+    "selected_statement_content_unit_ids", "selected_scope_content_unit_ids",
+    "selected_limitation_content_unit_ids", "selected_boundary_content_unit_ids",
+    "agent_derived_inference", "testable_hypothesis",
+    "source_statements_rewritten", "scope_broadened", "limitations_or_boundaries_omitted",
+    "causal_upgrade_claimed", "clinical_claimed", "abstract_or_conclusion_claimed",
+    "task_completion_claimed", "classification_confidence"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "workflow_id": {"type": "string", "pattern": "^cross_source_inference_admission_[0-9a-f]{16}$"},
+    "pair_id": {"type": "string", "pattern": "^inference_hypothesis_pair_[0-9a-f]{16}$"},
+    "proposer_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "model_provenance": {"$ref": "#/$defs/provenance"},
+    "selected_statement_content_unit_ids": {"type": "array", "minItems": 2, "uniqueItems": true, "items": {"$ref": "#/$defs/content_id"}},
+    "selected_scope_content_unit_ids": {"type": "array", "minItems": 2, "uniqueItems": true, "items": {"$ref": "#/$defs/content_id"}},
+    "selected_limitation_content_unit_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/content_id"}},
+    "selected_boundary_content_unit_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/content_id"}},
+    "agent_derived_inference": {"$ref": "#/$defs/inference"},
+    "testable_hypothesis": {"$ref": "#/$defs/hypothesis"},
+    "source_statements_rewritten": {"const": false},
+    "scope_broadened": {"const": false},
+    "limitations_or_boundaries_omitted": {"const": false},
+    "causal_upgrade_claimed": {"const": false},
+    "clinical_claimed": {"const": false},
+    "abstract_or_conclusion_claimed": {"const": false},
+    "task_completion_claimed": {"const": false},
+    "classification_confidence": {"type": "number", "minimum": 0, "maximum": 1}
+  },
+  "$defs": {
+    "content_id": {"type": "string", "pattern": "^combined_report_content_[0-9a-f]{16}$"},
+    "provenance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["provider", "model", "mode", "reasoning_effort"],
+      "properties": {
+        "provider": {"type": "string", "minLength": 1, "maxLength": 200},
+        "model": {"type": "string", "minLength": 1, "maxLength": 200},
+        "mode": {"enum": ["CODEX_HOST", "PROVIDER_API", "LOCAL_FALLBACK"]},
+        "reasoning_effort": {"type": "string", "minLength": 1, "maxLength": 200}
+      }
+    },
+    "conflict": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "rationale", "supporting_content_unit_ids", "contradicting_content_unit_ids", "unresolved_content_unit_ids"],
+      "properties": {
+        "status": {"enum": ["NO_CONFLICT_IDENTIFIED", "MIXED_OR_DISCORDANT", "UNRESOLVED"]},
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 5000},
+        "supporting_content_unit_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/content_id"}},
+        "contradicting_content_unit_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/content_id"}},
+        "unresolved_content_unit_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/content_id"}}
+      }
+    },
+    "inference": {
+      "type": "object", "additionalProperties": false,
+      "required": ["object_type", "statement", "scope", "scope_relation", "claim_strength", "conflict_assessment", "limitations", "falsification_conditions", "uncertainty_statement"],
+      "properties": {
+        "object_type": {"const": "AGENT_DERIVED_INFERENCE"},
+        "statement": {"type": "string", "minLength": 1, "maxLength": 8000},
+        "scope": {"type": "object", "minProperties": 1},
+        "scope_relation": {"const": "INTERSECTION_OR_NARROWER"},
+        "claim_strength": {"const": "ASSOCIATION_LEVEL"},
+        "conflict_assessment": {"$ref": "#/$defs/conflict"},
+        "limitations": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 5000}},
+        "falsification_conditions": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 5000}},
+        "uncertainty_statement": {"type": "string", "minLength": 1, "maxLength": 5000}
+      }
+    },
+    "validation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["validation_type", "description", "success_criterion", "failure_criterion"],
+      "properties": {
+        "validation_type": {"enum": ["INDEPENDENT_COHORT", "FUNCTIONAL_EXPERIMENT", "PERTURBATION", "ORTHOGONAL_ASSAY", "PROSPECTIVE_STUDY"]},
+        "description": {"type": "string", "minLength": 1, "maxLength": 5000},
+        "success_criterion": {"type": "string", "minLength": 1, "maxLength": 5000},
+        "failure_criterion": {"type": "string", "minLength": 1, "maxLength": 5000}
+      }
+    },
+    "hypothesis": {
+      "type": "object", "additionalProperties": false,
+      "required": ["object_type", "statement", "scope", "hypothesis_status", "derived_from_inference", "testable_prediction", "conflict_assessment", "limitations", "falsification_conditions", "validation_plan"],
+      "properties": {
+        "object_type": {"const": "TESTABLE_HYPOTHESIS"},
+        "statement": {"type": "string", "minLength": 1, "maxLength": 8000},
+        "scope": {"type": "object", "minProperties": 1},
+        "hypothesis_status": {"const": "UNTESTED"},
+        "derived_from_inference": {"const": true},
+        "testable_prediction": {"type": "string", "minLength": 1, "maxLength": 8000},
+        "conflict_assessment": {"$ref": "#/$defs/conflict"},
+        "limitations": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 5000}},
+        "falsification_conditions": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 5000}},
+        "validation_plan": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/validation"}}
+      }
+    }
+  }
+}
