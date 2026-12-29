@@ -21,7 +21,7 @@ step "Test 1, exploratory hosts (95% CI)"
 step "Test 2, co-primary hosts (97.5% CI)"
 "$PY" primary/s28_bootstrap.py 0.975 claude-sonnet-5-5:fin1_sonnet,fin2_sonnet,fin3_sonnet gpt-5.6-luna:fin1_luna,fin2_luna,fin3_luna
 step "Test 3 (frontier hosts) and sensitivity analyses"; "$PY" primary/test3.py
-step "Table 2: behaviour counts"; "$PY" primary/table2.py
+step "Table 3: behaviour counts"; "$PY" primary/table2.py
 step "Post hoc: one access rule for all tasks (test 2)"; "$PY" posthoc/uniform_access.py
 step "Post hoc: t intervals and permutation tests"; "$R" posthoc/robustness.R > robustness.log && echo "written to posthoc/robustness_results.json"
 step "Post hoc: masked re-judging"; "$PY" posthoc/masked/masked_analysis.py

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Behaviour counts of the co-primary runs (paper Table 2) and native search use, from runs.csv and the verdicts.
+"""Behaviour counts of the co-primary runs (paper Table 3) and native search use, from runs.csv and the verdicts.
 Usage: python table2.py [RELEASE_ROOT]; writes table2.json beside this file."""
 import csv, json, re, statistics, sys
 from pathlib import Path

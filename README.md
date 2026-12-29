@@ -5,7 +5,8 @@ the same model offered the agent (agent condition), on 14 tasks from 7 published
 three runs per task, condition and host (504 runs). **No test established an improvement for any model**, whether smaller (Claude Sonnet
 5.5, GPT-5.6 luna; tests 1 and 2) or frontier (Claude Opus 5.6, GPT-6.3 Astra; test 3, on the tasks of test 2). In a descriptive
 comparison of runs seven weeks apart, with different program versions and data access, the frontier models alone scored 24 to 26 points higher
-than the smaller models with the agent.
+than the smaller models with the agent. The published agent Biomni,
+run on two other models, did not establish an improvement over the same model alone either (exploratory).
 
 - **To use the agent:** follow [`agent/README.md`](agent/README.md) (three commands; Claude Code, Codex or another MCP
   client). That folder is version 0.2.0, which was changed after the tests and was not evaluated.
@@ -19,7 +20,7 @@ than the smaller models with the agent.
 | `agent_tested/` | The evaluated agent, exactly as at the commit of test 2 (`38cb10c`). To get the test-1 version (`68072bf`): `git apply -R --directory=agent_tested agent_tested/TEST1_TO_TEST2.diff`, run from this folder. |
 | `harness/` | Evaluation harness at the test-2 commit: host launch, sandboxed replay, judge bundle and judge call. For test 1: `git apply -R --directory=harness harness/TEST1_TO_TEST2.diff`, run from this folder. For test 3 only the host-launch script changed: `git apply --directory=harness harness/TEST2_TO_TEST3.diff`. |
 | `test1/`, `test2/`, `test3/` | One folder per test, described below. `test3/` is the frontier-host test; its tasks and rubrics are those of test 2. |
-| `analysis/` | `primary/` (bootstrap, scores from verdicts, Table 2, `test3.py` for the third test and all sensitivity analyses), `posthoc/` (small-sample checks, one access rule, masked re-judging with the original rule in `masked/` and the corrected rule in `masked_v2/`), `figures/` (scripts, source tables, images), `published_values.json` (numbers printed in the paper). |
+| `analysis/` | `primary/` (bootstrap, scores from verdicts, behaviour counts of Table 3, `test3.py` for the third test and all sensitivity analyses), `posthoc/` (small-sample checks, one access rule, masked re-judging with the original rule in `masked/` and the corrected rule in `masked_v2/`), `figures/` (scripts, source tables, images), `published_values.json` (numbers printed in the paper). |
 | `paper/` | LaTeX source with figures, and the compiled manuscript. Compile `preprint.tex`, for example with `tectonic paper/preprint.tex`. |
 | `reproduce.sh` | Reruns the score, primary, sensitivity and figure analyses (exceptions below) and compares the results with the released files and the paper. |
 
@@ -65,14 +66,14 @@ quotes does not affect it. It cannot be recomputed here, because the submissions
 It recomputes, and compares with the released files and the printed numbers:
 
 - every run score from the judge verdicts, including the masked re-judging;
-- the primary estimates and intervals of all tests (Table 1) and the behaviour counts (Table 2);
+- the primary estimates and intervals of all tests (Table 1) and the behaviour counts (Table 3);
 - the post hoc analyses and all figures (figure files can differ in bytes when fonts or library versions differ).
 
 The audit of the shared temporary directory and the power calculations for test 3 are supplied as recorded results; `reproduce.sh` does not rerun them.
 
 **What cannot be reproduced from this repository:** the host runs, the sandbox replays and the judge calls. They need the
 unreleased submissions, and hosted models change over time. `analysis/posthoc/masked/run_masked.py`, `collateral.py` and
-`scan2.py`, the scripts in `analysis/posthoc/masked_v2/`, and everything in `test1/scripts/`, `test2/scripts/`, `test3/scripts/` and `harness/`, are records of what was run and do not run
+`scan2.py`, the scripts in `analysis/posthoc/masked_v2/` and `analysis/posthoc/biomni/`, and everything in `test1/scripts/`, `test2/scripts/`, `test3/scripts/` and `harness/`, are records of what was run and do not run
 here.
 
 ## Not included
@@ -81,7 +82,7 @@ here.
   sources. Each task names its source paper by DOI in `tasks/`.
 - Code and reports written by the hosts, run transcripts, and the judge's quotes from them: some host code worked around
   site access checks (paper, Broader impact), and these files contain retrieved text.
-- Run-level data of the earlier comparisons (paper, Table 3), the two earlier GPT-6 Astra task sets and the host-only
+- Run-level data of the earlier comparisons (paper, Tables 2, 4 and 9; the Biomni runs of test 1 are in `test1/`), the two earlier GPT-6 Astra task sets and the host-only
   reruns. Only summary estimates are released (`analysis/figures/fig3_process_rounds.csv`).
 - The commit history of the private development repository. The pre-registrations were committed there before each test
   (2 and 8 November and 28 December 2026), but that timing cannot be checked from this release.

@@ -42,7 +42,7 @@ for key, want in paper["table1"].items():
                                       "task_lo": r["task_level"]["lo"], "task_hi": r["task_level"]["hi"]})
 table2 = load(NEW, "analysis/primary/table2.json")
 for key, want in paper["table2"].items():
-    printed(f"Table 2, {key}", want, table2[key])
+    printed(f"Table 3, {key}", want, table2[key])
 # Test 3 and the sensitivity analyses that cover several tests
 t3 = load(NEW, "analysis/primary/test3_results.json")
 for key, want in paper["table1_test3"].items():

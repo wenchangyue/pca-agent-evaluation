@@ -111,6 +111,22 @@ if (file.exists("frontier_results.json")) {
   save_mm(pa / pb / free(pc, type = "label", side = "l") + plot_layout(heights = c(1.35, 1, 1.1)), "fig3_frontier.pdf", 6, 6)
 }
 
+## Figure 4 (main): Biomni and our agent, each against the same model alone -------------------------------
+bm <- read.csv("fig_biomni_source.csv", check.names = FALSE)
+bm <- bm[bm$contrast != "Our agent minus Biomni", ]
+bm$row <- paste0(bm$round, "\n", bm$model); bm$row <- factor(bm$row, levels = rev(unique(bm$row)))
+bm$contrast <- factor(bm$contrast, levels = c("Our agent", "Biomni"))
+bm$lab <- gsub("-", "\u2212", sprintf("%+.1f (%+.1f to %+.1f)", bm$est, bm$lo, bm$hi)); bm$lab <- sub("+0.0)", "0.0)", bm$lab, fixed = TRUE)
+pdb <- position_dodge(width = 0.62)
+pB <- ggplot(bm, aes(x = est, y = row, colour = contrast)) + geom_vline(xintercept = 0, linewidth = 0.3, colour = "grey50") +
+  geom_errorbar(aes(xmin = lo, xmax = hi), width = 0.25, linewidth = 0.5, orientation = "y", position = pdb) + geom_point(aes(shape = contrast), size = 1.9, position = pdb) +
+  geom_text(aes(x = 104, label = lab, group = contrast), hjust = 0, size = 6.5 / .pt, family = "Arial", colour = "black", position = pdb) +
+  scale_colour_manual(values = c(Biomni = "#8A5A00", `Our agent` = HERO), breaks = c("Biomni", "Our agent"), name = NULL) +
+  scale_shape_manual(values = c(Biomni = 17, `Our agent` = 16), breaks = c("Biomni", "Our agent"), name = NULL) +
+  scale_x_continuous(limits = c(-50, 165), breaks = seq(-50, 100, 25), labels = function(x) gsub("-", "\u2212", x)) +
+  labs(x = "Specialised system minus the same model alone (points of 100; 95% CI)", y = NULL) + theme_paper() + theme(legend.position = "top", legend.margin = margin(0, 0, 0, 0))
+save_mm(pB, "fig_biomni.pdf", 6, 3.7)
+
 ## Figure S2: every run, to show run-to-run variation --------------------------------------------------
 pr <- read.csv("figS_source_per_run.csv")
 pr$test <- c(`S-27` = "Held-out test 1", `S-28` = "Held-out test 2", `D-292` = "Held-out test 3 (tasks of test 2)")[pr$test]

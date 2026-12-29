@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Third held-out test (frontier hosts) and the sensitivity analyses that cover several tests, from the released scores and verdicts.
-Paper: Table 1 (test 3), Section 5.2, Figure 3, Appendix D (Table 6 and the small-sample, access-rule and precision paragraphs).
+Paper: Table 1 (test 3), Section 5.2, Figure 3, Appendix D (Tables 7 and 8, the small-sample, access-rule and precision paragraphs).
 Usage: python test3.py [RELEASE_ROOT]; writes test3_results.json beside this file."""
 import collections, copy, importlib.util, itertools, json, sys
 from pathlib import Path

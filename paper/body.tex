@@ -12,7 +12,8 @@ Claude Opus 5.6 and $+1.3$ ($-1.4$ to $+5.7$) for GPT-6.3 Astra. No improvement 
 For GPT-6.3 Astra the upper confidence limit was
 5.7 points in the primary analysis and reached 10.9 in sensitivity analyses; for the other models, larger gains or losses remain possible. In
 descriptive comparisons seven weeks apart, the two frontier models alone scored 26.1 (95\% CI 3.4 to 44.9) and 24.3 (8.3 to 38.9) points above the same
-vendor's smaller model with the agent. We found no evidence that this specialised agent makes a general model better at these tasks. We also report
+vendor's smaller model with the agent. Biomni, a published biomedical agent, was compared with
+the same model alone on two other models in five rounds (exploratory) and did not establish an improvement either. We found no evidence that this specialised agent makes a general model better at these tasks. We also report
 problems that affect such evaluations: models that skip the agent, refusals consistent with over-applied guidance, circumvented bot checks, and faults in our own replay and
 masking steps.
 \end{abstract}
@@ -43,7 +44,7 @@ model was compared with itself, with the same question, base tools, effort setti
 In three pre-registered tests on tasks held out from the development of the agent version they evaluated, the package did not establish an
 improvement for any of four hosts: two smaller models (Claude Sonnet 5.5 and GPT-5.6 luna) on two task sets, and two frontier
 models (Claude Opus 5.6 and GPT-6.3 Astra) on the second set. This paper reports those tests, the earlier comparisons that
-preceded them, and problems that affect any evaluation of this kind: hosts that do not call the agent, guidance that is
+preceded them, exploratory comparisons with the published agent Biomni, and problems that affect any evaluation of this kind: hosts that do not call the agent, guidance that is
 over-applied, circumvention of access controls, run-to-run variation, and faults in the scoring steps themselves. The study
 tests one package in one disease area with four hosts; other work reports gains from paper-specific tools or curated skills
 (Section~\ref{sec:related}), and our result does not generalise to those settings.
@@ -154,7 +155,7 @@ The co-primary hosts of the first two tests were Claude Sonnet 5.5 (\texttt{clau
 setting, and GPT-5.6 luna (\texttt{gpt-5.6-luna}) in the Codex CLI at medium effort. Each ran every task three times
 per condition: 14 tasks $\times$ 2 hosts $\times$ 2 conditions $\times$ 3 runs $=$ 168 co-primary runs per test. In
 the first test, MiniMax-M3 and Qwen3.6-35B (run locally) were exploratory hosts with one run per task, and Biomni was
-run on the same two backbones (Appendix~\ref{app:biomni}). Codex hosts received an empty home directory; the Claude
+run on the same two models (Section~\ref{sec:biomni}, Appendix~\ref{app:biomni}). It had been run on both in the repeat test and on Qwen3.6-35B alone in three earlier rounds. Codex hosts received an empty home directory; the Claude
 host loaded no user or project settings, memory or bundled skills.
 
 \subsection{Differences between the first two tests}
@@ -322,6 +323,55 @@ $+0.6$) for Opus and $-16.0$ ($-44.6$ to $+2.3$) for Astra. The rule had damaged
 corrected rule, written after these scores were seen and fixed before any new judge call, gave $-7.3$ ($-23.0$ to $+6.1$) and $+3.3$ ($-1.1$ to $+10.9$). The same fault had affected our
 masked analysis of the second test (Appendix~\ref{app:posthoc}).
 
+\subsection{Biomni compared with the same model alone}
+\label{sec:biomni}
+
+Biomni \citep{huang2025biomni} is a published biomedical agent with its own scaffold, tools and data lake. We ran it on MiniMax-M3 and Qwen3.6-35B, two models that we
+could use without pay-per-use fees, and compared it with the same model working alone in the coding interface. There were seven comparisons in five rounds. All were exploratory or secondary, with one run per task (three
+in the smallest set), and the intervals are not adjusted for their number. Biomni was not run on the four hosts of Table~\ref{tab:primary}.
+
+Biomni did not establish an improvement over the same model alone in any of the seven (Figure~\ref{fig:biomni}, Table~\ref{tab:biomni}). In two the interval lay
+below zero: Qwen3.6-35B in the repeat test ($-9.9$, 95\% CI $-17.6$ to $-3.4$) and MiniMax-M3 in the first held-out test ($-28.9$, $-47.0$ to $-10.0$). In the other five it included zero, with
+estimates from $-8.5$ to $+25.0$ points. Our agent did no better by this standard in the pre-registered final and held-out comparisons on these two models, where all its intervals included zero. It had an interval above zero in the two
+development sets of October, many of whose questions its database lookups could answer directly (its locus lookup had also been tried on public questions from Biomni's benchmark during development); these gains were not confirmed in the later final set. Compared directly, our agent had the higher mean in all
+seven comparisons, with an interval above zero in three of them, two of which were the development sets and the third near the floor of the scale.
+
+These results do not show that Biomni is ineffective. Part of the difference comes from how the systems fit together. In the first held-out test 5 of 14 MiniMax-M3 sessions
+with Biomni ended without a script or a result file. In all five the last message contained both Biomni's solution tag and its execution tag; in the version we used, a solution tag ends the session even when the message also
+contains code to run. The same pattern ended 2 of 13 sessions of the repeat test. This suggests a mismatch between the model and Biomni's message format. In the tasks where Biomni delivered a script (post hoc), it scored below the model alone in the held-out test (68.3 vs 81.1; 9 tasks) and above it in the repeat test (85.5 vs
+68.4; 10 tasks). With Qwen3.6-35B, 15 of 28 Biomni sessions on process-scored tasks reached the 60-minute limit. Our replay fault (Section~\ref{sec:frontier}) did not affect any Biomni run.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_biomni.pdf}
+  \caption{\textbf{Biomni and our agent, each compared with the same model alone.} Mean difference in points of 100 (percentage of correct answers for the first
+  three rows, process score for the others) with 95\% bootstrap intervals over items, tasks (repeat test) or 7 source studies (held-out test). One run per item or task, except three for Biomni's own questions.
+  Exploratory or secondary comparisons, not adjusted for multiplicity.}
+  \label{fig:biomni}
+\end{figure}
+
+\begin{table}[t]
+  \caption{\textbf{All comparisons with Biomni.} Correct answers (first three rows) or mean process score (0 to 100). Differences are in answers or points, with 95\% bootstrap intervals.
+  Each row uses the same model in all three systems. Biomni's own questions = 4 usable prostate items of its Eval1 benchmark.}
+  \label{tab:biomni}
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{>{\raggedright\arraybackslash}p{3.5cm}lrrrll}
+    \toprule
+    Round & Model & Alone & Agent & Biomni & Biomni $-$ alone & Our agent $-$ Biomni \\
+    \midrule
+    Database questions, development (59) & Qwen3.6 & 26 & 36 & 21 & $-5$ ($-13$ to $+3$) & $+15$ ($+7$ to $+23$) \\
+    Database questions, final (80) & Qwen3.6 & 22 & 25 & 23 & $+1$ ($-7$ to $+9$) & $+2$ ($-6$ to $+10$) \\
+    Biomni's own questions (4 $\times$ 3) & Qwen3.6 & 1 & 10 & 4 & $+3$ ($-2$ to $+9$) & $+6$ ($+2$ to $+10$) \\
+    Repeat test (13 tasks) & MiniMax-M3 & 63.0 & 77.3 & 65.8 & $+2.8$ ($-20.5$ to $+24.3$) & $+11.5$ ($-8.5$ to $+33.8$) \\
+    Repeat test (14 tasks) & Qwen3.6 & 14.9 & 7.7 & 5.0 & $-9.9$ ($-17.6$ to $-3.4$) & $+2.7$ ($-3.6$ to $+7.9$) \\
+    Held-out test 1 (14 tasks) & MiniMax-M3 & 73.5 & 65.9 & 44.6 & $-28.9$ ($-47.0$ to $-10.0$) & $+21.2$ ($-20.3$ to $+52.5$) \\
+    Held-out test 1 (14 tasks) & Qwen3.6 & 3.2 & 6.1 & 0.0 & $-3.2$ ($-8.2$ to $0.0$) & $+6.1$ ($+0.7$ to $+12.9$) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
 \subsection{Agent use, refusals and access}
 \label{sec:failures}
 
@@ -426,7 +476,7 @@ replicate means (14 tasks each) of the same host and condition differed by up to
 \label{sec:earlier}
 
 During development we ran 34 evaluation rounds (3,714 solver runs); 21 compared an agent condition with another condition and 4 ran the agent alone
-(Appendix~\ref{app:ids}). Several development rounds were also pre-registered, but only five comparisons were designated as
+(Appendix~\ref{app:ids}, where Table~\ref{tab:rounds} gives the results of every round). Several development rounds were also pre-registered, but only five comparisons were designated as
 final before December 2026: the two held-out tests and the three in Table~\ref{tab:earlier}, which used different tasks,
 scoring and runtime conditions. The other rounds guided changes to the agent, so we do not use them as evidence of
 benefit. In those rounds the agent raised luna's reporting credits (335 vs 288 over four rounds) but hardly changed its
@@ -513,7 +563,8 @@ Positive reports for Biomni, Paper2Agent and curated skills
 \citep{huang2025biomni,miao2026paper2agent,li2026skillsbench} used different baselines and tasks. Biomni was compared with
 a base model without tools and with a simple agent that could execute code, on benchmark tasks with scored answers; its
 preprint reports a 43.0\% average relative gain over that coding agent. Paper2Agent was compared with Claude Code given the
-paper and its repository, and SkillsBench paired each task with skills curated for it. Our estimates varied in sign between hosts, and the baselines, tasks and scoring differ too much for these studies to refute
+paper and its repository, and SkillsBench paired each task with skills curated for it. In our own runs Biomni did not
+establish an improvement over the same model alone (Section~\ref{sec:biomni}), but on two models of our choice and with sessions that ended early, so this does not contradict their report. Our estimates varied in sign between hosts, and the baselines, tasks and scoring differ too much for these studies to refute
 each other. The absence of an established advantage is in line with BioML-bench \citep{miller2025biomlbench}, with BIABench, where biology-specific
 agents had no overall advantage over general coding agents running the same model and scores varied more between repeated
 runs than between agents \citep{pan2026biabench}, and with the mixed results of Sang et al.\ \citep{sang2026generalization} for Codex and purpose-built agents. Skills refined against observed failures and paired with one software package have
@@ -552,7 +603,7 @@ could have favoured the agent condition, but we cannot estimate the size or dire
 Across three pre-registered tests (504 runs), adding a specialised prostate cancer research agent did not establish an improvement in process scores for any of four general language
 models, two smaller and two frontier. For GPT-6.3 Astra the upper confidence limit was 5.7 points, and 10.9 in sensitivity analyses, with little room for gain on several studies; for
 the other three models, meaningful gains or losses remain possible. In descriptive comparisons seven weeks apart, frontier models working alone scored 24 to 26 points above
-smaller models with the agent. These tests therefore give no evidence that this agent makes a strong general model better at analysing public prostate cancer data, but they do not exclude a gain for any of the four models; only for GPT-6.3 Astra was the interval narrow. A domain agent should
+smaller models with the agent. In exploratory runs on two other models, the published agent Biomni did not establish an improvement over the same model alone either. These tests therefore give no evidence that this agent makes a strong general model better at analysing public prostate cancer data, but they do not exclude a gain for any of the four models; only for GPT-6.3 Astra was the interval narrow. A domain agent should
 be treated as unproven until it beats the same model without it, on tasks kept apart from its development, with an isolated baseline, checked scoring steps and enough
 source studies to detect the gain that matters.
 

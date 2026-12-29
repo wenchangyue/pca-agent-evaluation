@@ -70,26 +70,23 @@ available and that solvers could use published code if they ran it.
 Worked score: if the replay fails for a solver-side reason, E1 and E2 fail; with every other item passed, the run earns
 90 raw points, which the critical cap of E1 limits to 20.
 
-\section{Exploratory comparison with Biomni}
+\section{Details of the Biomni runs}
 \label{app:biomni}
 
-In the first held-out test, Biomni was run locally on MiniMax-M3 and Qwen3.6-35B, one run per task. Scores (host only,
-with agent, Biomni) were 73.5, 65.9 and 44.6 for MiniMax-M3, and 3.2, 6.1 and 0.0 for Qwen3.6-35B. The differences
-with Biomni were: MiniMax-M3, agent condition minus Biomni $+21.2$ (95\% CI $-20.3$ to $+52.5$) and host only minus
-Biomni $+28.9$ ($+10.0$ to $+47.0$); Qwen3.6-35B, $+6.1$ ($+0.7$ to $+12.9$) and $+3.2$ ($0.0$ to $+8.2$). Biomni
-used its own scaffold and search interface, its wrapper stated that search was disabled, the conditions ran in
-different orders, the MiniMax-M3 Biomni runs were repeated once after a usage-quota failure, and Qwen3.6-35B Biomni runs
-timed out in 9 of 14 runs, with none of the 14 replays matching. 
+Section~\ref{sec:biomni} gives all results. Biomni (agent A1, commit \texttt{400c1f3}) ran locally in its own environment with its data lake downloaded and its bundled benchmark files removed, in a sandbox that
+limited writing, with the same 60-minute limit on process-scored tasks. Differences from the other two conditions that affect the comparison:
 
-Biomni was also run in three earlier rounds. In the repeat test (one run per task; 95\% CI, resampling tasks) mean scores
-(host only, with agent, Biomni) were 63.0, 77.3 and 65.8 for MiniMax-M3 (13 tasks) and 14.9, 7.7 and 5.0 for Qwen3.6-35B
-(14 tasks); the agent condition minus Biomni was $+11.5$ ($-8.5$ to $+33.8$) and $+2.7$ ($-3.6$ to $+7.9$), and host only
-minus Biomni $-2.8$ ($-24.3$ to $+20.5$) and $+9.9$ ($+3.4$ to $+17.6$). Web search was enabled for the coding-host
-conditions but not for Biomni. In the deterministic set, on Qwen3.6-35B, host only answered 22, the agent condition 25 and
-Biomni 23 of 80 items (agent minus Biomni $+2$, $-6$ to $+10$), with about half of the runs in each condition timing out.
-In an earlier development version of that set the counts were 26, 36 and 21 of 59 (agent minus Biomni $+15$, $+7$ to
-$+23$). The ordering of the three systems was not consistent across rounds. These numbers describe our local runs on these
-backbones, not the published system with its intended models.
+\begin{itemize}
+  \item \textbf{Interface.} Biomni used its own scaffold and search interface. Its wrapper stated that search was disabled, whereas the coding interface had web search enabled in the repeat test and the first held-out
+  test; MiniMax-M3 and Qwen3.6-35B rarely used it in the repeat test (1 run each alone, 4 and 3 runs with the agent).
+  \item \textbf{Order.} The conditions ran one after another, not in parallel, so effects of the period cannot be separated.
+  \item \textbf{Failures.} The MiniMax-M3 Biomni runs of the first held-out test were repeated once after a usage-quota failure. One MiniMax-M3 session of the repeat test was stopped by the provider's content filter.
+  In the held-out test 13 of 14 Qwen3.6-35B Biomni sessions left no script, 9 of them at the time limit, and no replay matched. In the database questions about half of the Qwen3.6-35B runs of every condition reached
+  their time limit (final set: 42 alone, 39 with our agent, 46 with Biomni, of 80).
+  \item \textbf{Development.} Our agent was developed on tasks and in an interface like these; Biomni was not. A Biomni pipeline check on one development task (score 54) is not counted as a comparison.
+\end{itemize}
+
+The ordering of the three systems was not consistent across rounds. These numbers describe our local runs on these two models, not the published system with its intended models.
 
 \section{Sensitivity and post hoc analyses}
 \label{app:posthoc}
@@ -290,6 +287,79 @@ archived run. Twenty-one task sets were written by a separate model.
 The internal identifiers used in the project records are: held-out test 1 = S-27, held-out test 2 = S-28, frontier-host test = D-292, repeat test
 = S-26 final, development set = S-26 confirmation, question set = same-model v10, deterministic set = PCa-Bench v2.
 
+
+\subsection*{Results of every round}
+
+Table~\ref{tab:rounds} lists every round we ran, whatever its result. Results are ``with agent vs alone''. Astra without a version number is GPT-6 Astra, luna is GPT-5.6 luna and Qwen is Qwen3.6-35B. Reporting credits and traps are explained
+in Table~\ref{tab:earlier}. Except for the rows marked final or held-out, these rounds guided changes to the agent or the tasks, so gains and losses in them are not evidence of its effect. An
+earlier trial on public Biomni questions (17 October) left no recorded score.
+
+{\footnotesize
+\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{4.9cm}>{\raggedright\arraybackslash}p{3.1cm}}
+    \caption{\textbf{Results of every evaluation round, 2026.} The third column gives the models, runs per item and total runs. Intervals are 95\%.}
+    \label{tab:rounds} \\
+    \toprule
+    Round & Items & Design & Result & Note \\
+    \midrule
+    \endfirsthead
+    \toprule
+    Round & Items & Design & Result & Note \\
+    \midrule
+    \endhead
+    \bottomrule
+    \endfoot
+    \multicolumn{5}{l}{\textit{Agent only, no comparison with the model alone}} \\
+    \midrule
+    Replication (R-1 to R-3), 15 Oct & 3 published survival estimates & Agent only; 3 runs & All 3 agreed with the paper (HR 3.71 vs 3.68; 1.82 vs 1.81; 1.28 vs 1.30) & Same TCGA patients as the papers; one endpoint definition unconfirmed \\
+    Blinded literature test 1 (S-3), 15 Oct & 8 questions & Agent only; 2 runs & 2 of 8 could be run and agreed (one weakly); 6 not run because the agent lacked data or a method & Follow-ups after the answers were opened: 4 of 6 agreed, 1 reached a different inference, 1 not scorable \\
+    Blinded literature test 2 (S-5), 15 Oct & 8 questions & Agent only; 4 runs & 3 of 8 could be run: 1 weak agreement, 1 disagreement (SPOP by race), 1 compatible interval with opposite direction & Unblinded follow-ups: 1 agreed, 1 agreed weakly, 1 not comparable \\
+    Demonstrations, 1 Nov & 5 researcher-style tasks & Agent only (GPT-6.1 Sol); 5 runs & All 5 accepted after review & The host also read personal instructions and skills \\
+    \midrule
+    \multicolumn{5}{l}{\textit{Questions scored against published answers; with agent vs alone}} \\
+    \midrule
+    Pilot, 15 Oct & 4 questions & Astra; 1 run & Correct 2 vs 4 of 4 & First agent runs invalid (tool calls rejected); rerun after an interface fix \\
+    v2, 15 Oct & Same 4 & Astra; 3 + 1 runs; 32 & Correct 16 vs 16 of 16 & Questions reused; more tokens with the agent \\
+    v3 (S-6), 15 Oct & 8 new questions & Astra; 3 runs; 48 & Rule passed 15 vs 20 of 24; same conclusion as the paper 9 vs 20 of 24 & Agent offered one data release only. Rerun after a fix, answers known: 20 vs 20 \\
+    v4 (S-7), 16 Oct & 10 new questions & Astra, luna; 3 runs; 120 & Rule passed: Astra 26 vs 30 of 30 (non-inferiority failed), luna 30 vs 30. Estimate matched: Astra 14 vs 21 of 24, luna 20 vs 22 & Rerun of 4 questions, answers known: Astra 30 vs 30 \\
+    v5 (S-9), 16 Oct & 12 items, 4 traps & Astra, luna; 3 runs; 144 & Correct of 36: Astra 24 vs 30 (non-inferiority failed), luna 13 vs 19. Reporting credits of 90: 77 vs 83; 55 vs 45. Traps of 12: 12 vs 12; 8 vs 7 & Agent rerun after a fix, answers known: correct 30 and 21, credits 88 and 68, traps 12 and 9 \\
+    v6 (S-10), 17 Oct & 12 items, 4 traps & Astra, luna; 3 runs; 144 & Correct of 36: Astra 30 vs 32 (margin missed), luna 31 vs 22. Credits of 90: 87 vs 82; 73 vs 58. Traps of 12: 12 vs 12; 10 vs 9 & From here scorers were blind to condition, but most agent answers named its tools \\
+    v7 (S-11), 17 Oct & 16 items, 6 traps & Astra, luna; 3 runs; 192 & Correct of 48: Astra 41 vs 42, luna 31 vs 31. Credits of 120: 105 vs 110; 84 vs 73. Traps of 18: 18 vs 18; 13 vs 13 & Endpoint scored inconsistently \\
+    v8 (S-12), 17 Oct & 16 items, 6 traps & Astra, luna; 3 runs; 192 & Correct of 48: Astra 36 vs 38, luna 20 vs 21. Credits of 126: 116 vs 118; 95 vs 81. Traps of 18: 18 vs 18; 11 vs 11 & Astra outside the margin after an audit (36 vs 39) \\
+    v9 (S-13), 17 Oct & 16 items, 6 traps & Astra, luna; 3 runs; 192 & Correct of 48: Astra 42 vs 39, luna 35 vs 40. Credits of 120: 117 vs 113; 83 vs 76. Traps of 18: 18 vs 18; 13 vs 18 & Task wording steered both conditions towards TCGA-PRAD \\
+    v10, final question set (S-14), 17 Oct & 24 items, 8 traps & Astra, luna; 3 runs; 288 & Correct of 72: 60 vs 59; 45 vs 44. Credits of 189: 170 vs 169; 123 vs 104 ($+19$, $+6$ to $+32$). Traps of 24: 24 vs 23; 19 vs 20 & See Table~\ref{tab:earlier} \\
+    \midrule
+    \multicolumn{5}{l}{\textit{Items with one exact answer; with agent vs alone}} \\
+    \midrule
+    Database questions, development (S-16), 18--20 Oct & 59 items & Astra, luna, Qwen; 1 run; 420 & Astra 58 vs 59; luna 59 vs 59; Qwen 36 vs 26 ($+10$, $+2$ to $+18$); Biomni on Qwen 21 & About half of the Qwen runs timed out; 3 timed-out Qwen runs were credited because an answer file existed \\
+    Biomni's own questions (Eval1), 18--19 Oct & 4 usable items & Qwen; 3 runs; 45 & 10 vs 1 of 12; Biomni 4 of 12 & The agent's locus lookup had been tried on public questions of this benchmark during development \\
+    Database questions, final (S-18), 20--21 Oct & 80 items & Astra, luna, Qwen; 1 run; 560 & Astra 79 vs 79; luna 76 vs 72 ($+4$, $-1$ to $+10$); Qwen 25 vs 22 ($+3$, $-6$ to $+12$); Biomni on Qwen 23 & See Table~\ref{tab:earlier} \\
+    Public benchmark pilot, 22 Oct & 11 items & Astra, luna, MiniMax-M3; 1 run; 66 & Astra 8 vs 8; luna 7 vs 6; MiniMax-M3 7 vs 6 & Both gains came from the same item; not prostate-specific \\
+    Supplied-data pilot (S-20), 22 Oct & 25 questions & Astra, luna, MiniMax-M3; 1 run; 150 & 25 vs 25; 23 vs 24; 25 vs 25 & At ceiling; the agent took 1.5 to 2 times as long \\
+    \midrule
+    \multicolumn{5}{l}{\textit{Models alone, to set task difficulty}} \\
+    \midrule
+    S-21, 22--23 Oct & 40 questions & Alone; 80 runs & Astra 38, MiniMax-M3 28 of 40 & -- \\
+    S-22, 24 Oct & 12 questions & Alone; 60 runs & Astra 12, MiniMax-M3 12, luna 11 of 12; Astra without the data 2 & Too easy \\
+    S-23, 24 Oct & 4 multi-step tasks & Alone; 28 runs & Of 4: luna 4.00, Astra 3.40, MiniMax-M3 3.20, MiniMax-M2.5 3.00, Qwen 2.17 & One run per task \\
+    S-24, 24 Oct & 3 multi-step tasks & Alone; 15 runs & Never scored & Design replaced the next day \\
+    S-25 screening and extension, 24 Oct & 3 + 3 tasks & Alone; 12 + 12 runs & Mean score: Astra 100 and 96.7; luna 21 and 20.3; MiniMax-M3 14 and 18.0; Qwen 3 and 6.0 & Used to adjust the rubric \\
+    S-26 calibration, 25--26 Oct & 7 tasks & Alone; 28 runs & Astra 100, luna 78.9, MiniMax-M3 63.6, Qwen 6.9 & Used to adjust the rubric \\
+    Calibration of held-out test 1 and 2, 2 and 7 Nov & 14 + 14 tasks & Astra alone; 14 + 14 runs & 93.6 and 74.4 & Before each rubric freeze \\
+    \midrule
+    \multicolumn{5}{l}{\textit{Process-scored tasks (0 to 100); with agent vs alone}} \\
+    \midrule
+    S-25 confirmation, 24--26 Oct & 6 tasks & 1 run; 24 + 12 & luna 24.5 vs 24.5; MiniMax-M3 44.0 vs 22.0. Alone only: Astra 98.3, Qwen 1.7 & Conditions not concurrent; no interval computed; one judge call \\
+    Development set (S-26 confirmation), 26 Oct & 14 tasks & 1 run; 84 & luna 50.4 vs 48.8 ($+1.6$, $-3.2$ to $+8.4$); MiniMax-M3 54.8 vs 66.6 ($-11.8$, $-29.6$ to $+11.2$; 12 tasks). Alone only: Astra 100.0, Qwen 9.6 & luna called the agent in 6 of 14 runs \\
+    Development rounds (D-278, D-280), 27--29 Oct & 6 tasks & luna, agent only; 12 runs & 21.2 and 28.0, against 24.5 alone earlier & One run per task although three were planned \\
+    Repeat test (S-26 final), 29--31 Oct & 14 tasks & luna 3 runs, others 1; 165 & luna 71.8 vs 58.4 ($+13.4$, $+5.6$ to $+21.1$); MiniMax-M3 77.3 vs 63.0 ($+14.3$, $-4.2$ to $+32.0$); Qwen 7.7 vs 14.9 ($-7.2$, $-16.6$ to $+1.1$); Biomni 65.8 on MiniMax-M3 and 5.0 on Qwen & See Table~\ref{tab:earlier} \\
+    Pilot of the revised agent, 2 Nov & 4 used tasks & Sonnet, luna; 13 runs & Never scored & Engineering check \\
+    Held-out test 1 (S-27), 2--4 Nov & 14 tasks & Sonnet, luna 3 runs, others 1; 252 & Sonnet 48.8 vs 56.4; luna 61.5 vs 60.8; MiniMax-M3 65.9 vs 73.5 ($-7.6$, $-37.7$ to $+22.3$); Qwen 6.1 vs 3.2 ($+2.9$, $-0.7$ to $+7.9$); Biomni 44.6 on MiniMax-M3 and 0.0 on Qwen & See Table~\ref{tab:primary} \\
+    Targeted rerun, 4--5 Nov & 5 of these tasks & Agent only; 30 runs & Sonnet 54.0 vs 35.0; luna 61.4 vs 67.3 (stored runs alone) & Tasks chosen and fix designed after reading results \\
+    Held-out test 2 (S-28), 8 Nov & 14 tasks & Sonnet, luna; 3 runs; 168 & Sonnet 58.1 vs 63.8; luna 58.2 vs 53.8 & See Table~\ref{tab:primary} \\
+    Held-out test 3 (D-292), 28 Dec & Tasks of test 2 & Opus 5.6, GPT-6.3 Astra; 3 runs; 168 & Opus 77.9 vs 84.2; GPT-6.3 Astra 83.9 vs 82.5 & See Table~\ref{tab:primary} \\
+\end{longtable}
+}
 
 \section{Hosts and roles}
 \label{app:hosts}
